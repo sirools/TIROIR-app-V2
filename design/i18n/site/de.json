@@ -930,17 +930,16 @@
       "title": "Dein erster Gegenstand, erfasst mit einem Foto.",
       "sub": "Kostenlos, ohne Kreditkarte."
     },
-    "ululeInvite": {
-      "label": "Ulule-Kampagne",
-      "close": "Schließen",
-      "text": "Die Tiroir-Kampagne läuft jetzt auf Ulule – unterstütze das Projekt bis zum 21. Dezember →"
-    },
     "ululeBanner": {
       "label": "Ulule-Kampagne",
-      "title": "Tiroir braucht dich",
-      "text": "Unterstütze die Ulule-Kampagne vor Weihnachten und sichere dir deinen ersten Monat Premium ab 15 €.",
-      "cta": "Ich unterstütze Tiroir",
-      "newTab": "(öffnet in einem neuen Tab)"
+      "hero": "Tiroir braucht dich: Unterstütze die Ulule-Kampagne",
+      "ticker": [
+        "Mach mit bei der Ulule-Kampagne von Tiroir, hier geht’s lang, bis zum 21. Dezember, kurz vor Weihnachten",
+        "Dein erster Monat Premium ab 15 €"
+      ],
+      "newTab": "(öffnet in einem neuen Tab)",
+      "pause": "Laufschrift anhalten",
+      "play": "Laufschrift fortsetzen"
     }
   },
   "pricing": {

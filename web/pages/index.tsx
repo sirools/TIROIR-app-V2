@@ -2,8 +2,7 @@ import { useRef } from 'react'
 import Head from 'next/head'
 import HeaderTiroirWeb from '../components/layout/HeaderTiroirWeb'
 import FooterTiroirWeb from '../components/layout/FooterTiroirWeb'
-import UluleInvite from '../components/UluleInvite'
-import UluleBanner from '../components/UluleBanner'
+import { UluleTicker } from '../components/UluleCampaign'
 import Hero from '../components/home/Hero'
 import PhotoSimple from '../components/home/PhotoSimple'
 import ForPros from '../components/home/ForPros'
@@ -34,8 +33,8 @@ export default function Landing() {
         {jsonLd}
       </Head>
 
-      <UluleBanner />
       <HeaderTiroirWeb />
+      <UluleTicker />
 
       <div ref={root} className={s.page} data-motion={motion}>
         <main>
@@ -50,8 +49,6 @@ export default function Landing() {
       </div>
 
       <FooterTiroirWeb />
-
-      <UluleInvite />
     </>
   )
 }

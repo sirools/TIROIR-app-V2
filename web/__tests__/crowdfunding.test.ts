@@ -17,11 +17,11 @@ describe('collecte Ulule : une seule config', () => {
     expect(crowdfundingLive(Date.parse('2026-11-18T12:00:00+01:00'))).toBe(false)
   })
 
-  test('le lien du toast mène à la page Ulule, avec son suivi', () => {
-    const url = new URL(crowdfundingLink('toast'))
+  test('les liens de l’accueil mènent à la page Ulule, avec leur suivi', () => {
+    const url = new URL(crowdfundingLink('bandeau'))
     expect(url.origin + url.pathname).toBe('https://fr.ulule.com/tiroir-app/')
     expect(Object.fromEntries(url.searchParams)).toEqual({
-      utm_source: 'tiroir.app', utm_medium: 'toast', utm_campaign: 'ulule',
+      utm_source: 'tiroir.app', utm_medium: 'bandeau', utm_campaign: 'ulule',
     })
   })
 
@@ -33,11 +33,12 @@ describe('collecte Ulule : une seule config', () => {
     expect(fiche.answer).toMatch(/4\s000 €/)
   })
 
-  test('le toast existe dans les quatre langues du site, sans mention interdite', () => {
+  test('lien du hero et bandeau dans les quatre langues du site, sans mention interdite', () => {
     for (const copy of [fr, en, es, de]) {
-      const t = copy.home.ululeInvite
-      expect(t.text).toContain('Ulule')
-      expect(t.text.trim().endsWith('→')).toBe(true)
+      const t = copy.home.ululeBanner
+      expect(t.hero).toContain('Ulule')
+      expect(t.ticker[0]).toContain('Ulule')
+      expect(t.ticker[0]).toMatch(/21/)
       expect(JSON.stringify(t)).not.toMatch(/famille|postale|t-shirt|soirée/i)
     }
   })

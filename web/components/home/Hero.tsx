@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
 import StoreButtons from '../StoreButtons'
+import { UluleHeroLink } from '../UluleCampaign'
 import { HERO_VARIANT, useCopy } from '../../locales'
 import s from './home.module.css'
 
@@ -63,6 +64,7 @@ export default function Hero() {
     <section ref={ref} className={s.hero} aria-labelledby="home-title">
       <div className={`${s.wrap} ${s.heroGrid}`}>
         <div>
+          <UluleHeroLink />
           <span className={s.badge}>{t.badge}</span>
           <h1 id="home-title" className={s.heroTitle}>{title}</h1>
           <p className={s.heroSub}>{sub}</p>

@@ -250,17 +250,16 @@ const en: Copy = {
       title: 'Your first item, sorted in one photo.',
       sub: 'Free, no card needed.',
     },
-    ululeInvite: {
-      label: 'Ulule campaign',
-      close: 'Close',
-      text: 'The Tiroir campaign is live on Ulule — back the project until December 21 →',
-    },
     ululeBanner: {
       label: 'Ulule campaign',
-      title: 'Tiroir needs you',
-      text: 'Back the Ulule campaign before Christmas and get your first month of Premium from €15.',
-      cta: 'I support Tiroir',
+      hero: 'Tiroir needs you: back the Ulule campaign',
+      ticker: [
+        'Come and join Tiroir’s Ulule campaign, this is where it happens, until December 21, just before Christmas',
+        'Your first month of Premium from €15',
+      ],
       newTab: '(opens in a new tab)',
+      pause: 'Pause the scrolling text',
+      play: 'Resume the scrolling text',
     },
   },
   pricing: {

@@ -1,5 +1,6 @@
 // La collecte Ulule de Tiroir : seule source de vérité pour son adresse,
-// son état et sa date de fin. Le toast de l'accueil, la fiche de Torix et
+// son état et sa date de fin. Le lien du hero et le bandeau défilant de
+// l'accueil (components/UluleCampaign.tsx), la fiche de Torix et
 // l'adresse de repli des liens d'ambassadeurs lisent tout ici.
 //
 // Sans dépendance, lisible par le navigateur comme par le serveur : rien de
@@ -13,7 +14,8 @@ export const CROWDFUNDING = {
   startDate: '2026-11-19T00:00:00+01:00',
   /**
    * Fin de la collecte telle qu'Ulule la publie (api.ulule.com, `date_end`),
-   * heure de Paris. Passé cet instant, le toast disparaît tout seul.
+   * heure de Paris. Passé cet instant, le lien et le bandeau de l'accueil
+   * disparaissent tout seuls.
    */
   endDate: '2026-12-21T23:59:24+01:00',
   /** Collecte « tout ou rien ». */
@@ -32,7 +34,7 @@ export function crowdfundingLive(now: number = Date.now()): boolean {
 /**
  * Adresse de la collecte avec son suivi. Ulule ne remonte dans son export
  * que la source et le support : `medium` dit d'où vient le clic sur le site
- * (« toast »…).
+ * (« hero », « bandeau »).
  */
 export function crowdfundingLink(medium: string): string {
   const url = new URL(CROWDFUNDING.url)

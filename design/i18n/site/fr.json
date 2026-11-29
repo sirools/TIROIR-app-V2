@@ -952,18 +952,17 @@
       "title": "Ton premier objet, rangé en une photo.",
       "sub": "Gratuit, sans carte bancaire."
     },
-    "ululeInvite": {
-      "label": "Collecte Ulule",
-      "close": "Fermer",
-      "text": "La collecte Tiroir est en ligne sur Ulule — soutiens le projet jusqu’au 21 décembre →"
-    },
-    "$ululeBanner": "Bandeau en haut de l’accueil, pendant la collecte (components/UluleBanner.tsx). Tutoiement, demandé par le fondateur (2026-11-29).",
+    "$ululeBanner": "Collecte Ulule sur l’accueil (components/UluleCampaign.tsx) : `hero`, lien dans le hero ; `ticker`, phrases du bandeau défilant sous l’en-tête. Affichés pendant la collecte seulement (lib/crowdfunding.ts). Tutoiement, demandé par le fondateur (2026-11-29). Le 21 décembre est écrit en toutes lettres : à changer si CROWDFUNDING.endDate change.",
     "ululeBanner": {
       "label": "Campagne Ulule",
-      "title": "Tiroir a besoin de toi",
-      "text": "Soutiens la campagne Ulule avant Noël et range ton premier mois de Premium dès 15 €.",
-      "cta": "Je soutiens Tiroir",
-      "newTab": "(s’ouvre dans un nouvel onglet)"
+      "hero": "Tiroir a besoin de toi : soutiens la campagne Ulule",
+      "ticker": [
+        "Viens participer à la campagne Ulule de Tiroir, c’est par ici que ça se passe, jusqu’au 21 décembre, juste avant Noël",
+        "Range ton premier mois de Premium dès 15 €"
+      ],
+      "newTab": "(s’ouvre dans un nouvel onglet)",
+      "pause": "Mettre en pause le défilement",
+      "play": "Relancer le défilement"
     }
   },
   "pricing": {
