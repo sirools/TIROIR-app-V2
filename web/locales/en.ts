@@ -255,6 +255,13 @@ const en: Copy = {
       close: 'Close',
       text: 'The Tiroir campaign is live on Ulule — back the project until December 21 →',
     },
+    ululeBanner: {
+      label: 'Ulule campaign',
+      title: 'Tiroir needs you',
+      text: 'Back the Ulule campaign before Christmas and get your first month of Premium from €15.',
+      cta: 'I support Tiroir',
+      newTab: '(opens in a new tab)',
+    },
   },
   pricing: {
     meta: {

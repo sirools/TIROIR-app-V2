@@ -261,6 +261,14 @@ const fr = {
       close: 'Fermer',
       text: 'La collecte Tiroir est en ligne sur Ulule — soutiens le projet jusqu’au 21 décembre →',
     },
+    // Bandeau en haut de l’accueil, pendant la collecte (components/UluleBanner.tsx). Tutoiement, demandé par le fondateur (2026-11-29).
+    ululeBanner: {
+      label: 'Campagne Ulule',
+      title: 'Tiroir a besoin de toi',
+      text: 'Soutiens la campagne Ulule avant Noël et range ton premier mois de Premium dès 15 €.',
+      cta: 'Je soutiens Tiroir',
+      newTab: '(s’ouvre dans un nouvel onglet)',
+    },
   },
   pricing: {
     meta: {

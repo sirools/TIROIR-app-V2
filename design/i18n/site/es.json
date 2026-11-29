@@ -934,6 +934,13 @@
       "label": "Campaña en Ulule",
       "close": "Cerrar",
       "text": "La campaña de Tiroir ya está en Ulule — apoya el proyecto hasta el 21 de diciembre →"
+    },
+    "ululeBanner": {
+      "label": "Campaña en Ulule",
+      "title": "Tiroir te necesita",
+      "text": "Apoya la campaña de Ulule antes de Navidad y consigue tu primer mes de Premium desde 15 €.",
+      "cta": "Apoyo a Tiroir",
+      "newTab": "(se abre en una pestaña nueva)"
     }
   },
   "pricing": {

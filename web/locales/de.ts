@@ -256,6 +256,13 @@ const de: Copy = {
       close: 'Schließen',
       text: 'Die Tiroir-Kampagne läuft jetzt auf Ulule – unterstütze das Projekt bis zum 21. Dezember →',
     },
+    ululeBanner: {
+      label: 'Ulule-Kampagne',
+      title: 'Tiroir braucht dich',
+      text: 'Unterstütze die Ulule-Kampagne vor Weihnachten und sichere dir deinen ersten Monat Premium ab 15 €.',
+      cta: 'Ich unterstütze Tiroir',
+      newTab: '(öffnet in einem neuen Tab)',
+    },
   },
   pricing: {
     meta: {

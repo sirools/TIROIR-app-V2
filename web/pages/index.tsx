@@ -3,6 +3,7 @@ import Head from 'next/head'
 import HeaderTiroirWeb from '../components/layout/HeaderTiroirWeb'
 import FooterTiroirWeb from '../components/layout/FooterTiroirWeb'
 import UluleInvite from '../components/UluleInvite'
+import UluleBanner from '../components/UluleBanner'
 import Hero from '../components/home/Hero'
 import PhotoSimple from '../components/home/PhotoSimple'
 import ForPros from '../components/home/ForPros'
@@ -33,6 +34,7 @@ export default function Landing() {
         {jsonLd}
       </Head>
 
+      <UluleBanner />
       <HeaderTiroirWeb />
 
       <div ref={root} className={s.page} data-motion={motion}>
