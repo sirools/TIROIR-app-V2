@@ -15,6 +15,7 @@ import {
   Platform,
   Animated,
   PanResponder,
+  AccessibilityInfo,
 } from 'react-native'
 import { useLocalSearchParams, useRouter, useFocusEffect } from 'expo-router'
 import { useTranslation } from 'react-i18next'
@@ -41,6 +42,10 @@ import {
 } from '@/components/ui'
 import { SharePanel } from '@/components/SharePanel'
 import PhotoViewer from '@/components/PhotoViewer'
+import RotatedImage from '@/components/RotatedImage'
+import { nextRotation, photoRotation } from '@/lib/photoRotation'
+import { uploadErrorKey } from '@/lib/uploadError'
+import { rememberObjectCollection } from '@/features/collections/captureDestination'
 import { DocumentsSection, ObjectDocument } from '@/components/DocumentsSection'
 import { InsurancesSection } from '@/components/InsurancesSection'
 import { TiroirObject, ObjectImage, Collection } from '@/types/database'
@@ -135,6 +140,20 @@ interface ImageSliderProps {
 }
 
 type ShadowKey = 'none' | 'soft' | 'diffuse' | 'strong'
+
+/**
+ * Délai avant d'enregistrer une rotation : plusieurs appuis d'affilée
+ * n'enregistrent que la position finale.
+ */
+const ROTATE_SAVE_DELAY_MS = 600
+
+/** Photo choisie, montrée tout de suite, le temps que l'envoi se termine. */
+interface PendingPhoto {
+  asset: ImagePicker.ImagePickerAsset
+  status: 'uploading' | 'error'
+  /** Clé i18n du message d'échec. */
+  errorKey?: string
+}
 
 /**
  * Fonds proposés pour un détourage.
@@ -295,6 +314,13 @@ const ps = StyleSheet.create({
   footnote: { fontSize: Typography.xs, color: Colors.textTertiary, textAlign: 'center' },
 })
 
+/** Diapositive de la photo en cours d'envoi, dans la liste du carrousel. */
+interface PendingSlide { id: '__pending__' }
+const PENDING_SLIDE: PendingSlide = { id: '__pending__' }
+function isPendingSlide(item: ObjectImage | PendingSlide): item is PendingSlide {
+  return item.id === PENDING_SLIDE.id
+}
+
 function ImageSlider({ images, objectId, onImagesChange }: ImageSliderProps) {
   const router = useRouter()
   const { t } = useTranslation()
@@ -307,6 +333,14 @@ function ImageSlider({ images, objectId, onImagesChange }: ImageSliderProps) {
   const [settingCover, setSettingCover] = useState(false)
   const [deleteConfirm, setDeleteConfirm] = useState(false)
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null)
+  const [pending, setPending] = useState<PendingPhoto | null>(null)
+  // Dernière liste connue : les appuis rapides et l'envoi en cours ne
+  // doivent pas travailler sur une copie périmée de `images`.
+  const imagesRef = useRef(images)
+  imagesRef.current = images
+  const rotateTimers = useRef<Record<string, { value: ReturnType<typeof photoRotation>; timer: ReturnType<typeof setTimeout> }>>({})
+  /** Rotation enregistrée en base, par photo, pour revenir en arrière en cas d'échec. */
+  const savedRotation = useRef<Record<string, ReturnType<typeof photoRotation>>>({})
   const canZoom = hasPhotoZoom(profile?.plan)
   const closeLightbox = useCallback(() => setLightboxIndex(null), [])
   const flatRef = useRef<FlatList>(null)
@@ -340,10 +374,23 @@ function ImageSlider({ images, objectId, onImagesChange }: ImageSliderProps) {
       allowsEditing: false,
     })
     if (result.canceled || !result.assets[0]) return
+    uploadAsset(result.assets[0])
+  }
 
+  /**
+   * Envoi d'une photo choisie. L'aperçu local s'affiche aussitôt, à la fin
+   * du carrousel, voilé tant que l'envoi dure ; en cas d'échec il reste là
+   * avec « Réessayer » — la photo n'est pas perdue, le reste de la fiche
+   * n'est pas touché.
+   */
+  async function uploadAsset(asset: ImagePicker.ImagePickerAsset) {
+    if (uploading) return
     setUploading(true)
+    setPending({ asset, status: 'uploading' })
+    AccessibilityInfo.announceForAccessibility(t('object.photo.uploading'))
+    goToSlide(imagesRef.current.length)
+    let uploadedPath: string | null = null
     try {
-      const asset = result.assets[0]
       const { data: { session } } = await supabase.auth.getSession()
       if (!session) throw new Error(t('documents.notAuthenticated'))
       const userId = session.user.id
@@ -376,8 +423,10 @@ function ImageSlider({ images, objectId, onImagesChange }: ImageSliderProps) {
         .from('object-images')
         .upload(storagePath, uploadBody, { contentType: mimeType })
       if (upErr) throw upErr
+      uploadedPath = storagePath
 
-      const isFirstImage = images.length === 0
+      const current = imagesRef.current
+      const isFirstImage = current.length === 0
 
       const { data: inserted, error: insErr } = await supabase
         .from('object_images')
@@ -388,26 +437,90 @@ function ImageSlider({ images, objectId, onImagesChange }: ImageSliderProps) {
           zoom_path: zoomPath,
           mime_type: mimeType,
           is_cover: isFirstImage,
-          position: images.length,
+          position: current.length,
         })
         .select()
         .single()
       if (insErr) throw insErr
+      uploadedPath = null
       queueZoomCopy(source, zoomPath)
 
-      const newImages = [...images, inserted as ObjectImage]
+      const newImages = [...imagesRef.current, inserted as ObjectImage]
+      imagesRef.current = newImages
       onImagesChange(newImages)
-      // Aller à la nouvelle image
-      setTimeout(() => {
-        flatRef.current?.scrollToIndex({ index: newImages.length - 1, animated: true })
-        setActiveIndex(newImages.length - 1)
-      }, 100)
+      setPending(null)
+      AccessibilityInfo.announceForAccessibility(t('object.photo.uploaded'))
+      // La nouvelle photo prend la place de l'aperçu : même rang.
+      goToSlide(newImages.length - 1)
     } catch (err) {
-      Alert.alert(t('common.error'), err instanceof Error ? err.message : t('documents.uploadFailed'))
+      console.warn('[photo] envoi', err)
+      // Fichier envoyé mais ligne refusée : on ne laisse pas d'orphelin.
+      if (uploadedPath) supabase.storage.from('object-images').remove([uploadedPath]).catch(() => {})
+      const errorKey = uploadErrorKey(err)
+      setPending({ asset, status: 'error', errorKey })
+      AccessibilityInfo.announceForAccessibility(t(errorKey))
     } finally {
       setUploading(false)
     }
   }
+
+  function cancelPending() {
+    setPending(null)
+    goToSlide(Math.max(0, imagesRef.current.length - 1))
+  }
+
+  /** Amène le carrousel sur une diapositive, après le rendu qui l'ajoute. */
+  function goToSlide(index: number) {
+    setActiveIndex(index)
+    setTimeout(() => flatRef.current?.scrollToOffset({ offset: index * SCREEN_WIDTH, animated: true }), 60)
+  }
+
+  /**
+   * « Pivoter » : un quart de tour horaire, affiché tout de suite partout
+   * (la liste remonte à la fiche). L'enregistrement attend la fin d'une
+   * série d'appuis ; en cas d'échec, la photo revient à sa position
+   * enregistrée. Aucune analyse n'est relancée : seul l'affichage change.
+   */
+  function rotateImage(id: string) {
+    const list = imagesRef.current
+    const img = list.find(i => i.id === id)
+    if (!img) return
+    if (!(id in savedRotation.current)) savedRotation.current[id] = photoRotation(img.rotation)
+    const next = nextRotation(img.rotation)
+    const updated = list.map(i => (i.id === id ? { ...i, rotation: next } : i))
+    imagesRef.current = updated
+    onImagesChange(updated)
+    const timers = rotateTimers.current
+    if (timers[id]) clearTimeout(timers[id].timer)
+    timers[id] = { value: next, timer: setTimeout(() => saveRotation(id, next), ROTATE_SAVE_DELAY_MS) }
+  }
+
+  async function saveRotation(id: string, value: ReturnType<typeof photoRotation>) {
+    delete rotateTimers.current[id]
+    if (savedRotation.current[id] === value) return
+    const { error } = await supabase.from('object_images').update({ rotation: value }).eq('id', id)
+    if (!error) {
+      savedRotation.current[id] = value
+      return
+    }
+    console.warn('[photo] rotation', error)
+    // Un nouvel appui est en attente : c'est lui qui tranchera.
+    if (rotateTimers.current[id]) return
+    const back = savedRotation.current[id] ?? 0
+    const reverted = imagesRef.current.map(i => (i.id === id ? { ...i, rotation: back } : i))
+    imagesRef.current = reverted
+    onImagesChange(reverted)
+    crossAlert(t('common.error'), t('object.photo.rotateError'))
+  }
+
+  // Quitter la fiche pendant le délai n'efface pas le dernier quart de tour.
+  useEffect(() => () => {
+    for (const [id, { value, timer }] of Object.entries(rotateTimers.current)) {
+      clearTimeout(timer)
+      supabase.from('object_images').update({ rotation: value }).eq('id', id).then(() => {})
+    }
+    rotateTimers.current = {}
+  }, [])
 
   async function deleteActive() {
     setDeleteConfirm(false)
@@ -550,14 +663,22 @@ function ImageSlider({ images, objectId, onImagesChange }: ImageSliderProps) {
   }
 
   const total = images.length
+  // Photo en cours d'envoi (ou en échec) : une diapositive de plus, en fin de carrousel.
+  const slides: (ObjectImage | PendingSlide)[] = pending ? [...images, PENDING_SLIDE] : images
+  const onPendingSlide = pending !== null && activeIndex >= images.length
+  /** Tant qu'une photo est en cours d'envoi, les actions sur les photos attendent. */
+  const photoBusy = pending !== null
 
   return (
     <View style={sl.root}>
       {/* Slider */}
       <FlatList
         ref={flatRef}
-        data={images}
+        data={slides}
         keyExtractor={i => i.id}
+        // Diapositives de largeur fixe : scrollToIndex fiable, même vers
+        // une diapositive pas encore rendue (photo en cours d'envoi).
+        getItemLayout={(_, index) => ({ length: SCREEN_WIDTH, offset: SCREEN_WIDTH * index, index })}
         horizontal
         pagingEnabled
         showsHorizontalScrollIndicator={false}
@@ -566,15 +687,61 @@ function ImageSlider({ images, objectId, onImagesChange }: ImageSliderProps) {
           setActiveIndex(idx)
         }}
         renderItem={({ item, index }) => {
+          if (isPendingSlide(item)) {
+            if (!pending) return null
+            const failed = pending.status === 'error'
+            return (
+              <View style={sl.slide}>
+                <Image source={{ uri: pending.asset.uri }} style={sl.img} resizeMode="cover" />
+                <View
+                  style={sl.pendingVeil}
+                  accessible
+                  accessibilityLiveRegion="polite"
+                  accessibilityLabel={failed ? t(pending.errorKey ?? 'object.photo.uploadFailed') : t('object.photo.uploading')}
+                >
+                  {failed ? (
+                    <>
+                      <Text style={sl.pendingText}>{t(pending.errorKey ?? 'object.photo.uploadFailed')}</Text>
+                      <View style={sl.pendingActions}>
+                        <TouchableOpacity
+                          style={sl.retryBtn}
+                          onPress={() => uploadAsset(pending.asset)}
+                          accessibilityRole="button"
+                          accessibilityLabel={t('object.photo.retry')}
+                        >
+                          <Text style={sl.retryText}>{t('object.photo.retry')}</Text>
+                        </TouchableOpacity>
+                        <TouchableOpacity
+                          style={sl.dropBtn}
+                          onPress={cancelPending}
+                          accessibilityRole="button"
+                          accessibilityLabel={t('object.photo.dropPending')}
+                        >
+                          <Text style={sl.dropText}>{t('common.cancel')}</Text>
+                        </TouchableOpacity>
+                      </View>
+                    </>
+                  ) : (
+                    <>
+                      <ActivityIndicator size="large" color="white" />
+                      <Text style={sl.pendingText}>{t('object.photo.uploading')}</Text>
+                    </>
+                  )}
+                </View>
+              </View>
+            )
+          }
           const url = signedUrls[item.storage_path]
           return (
             <TouchableOpacity
               style={sl.slide}
               onPress={() => url && setLightboxIndex(index)}
               activeOpacity={0.95}
+              accessibilityRole="imagebutton"
+              accessibilityLabel={t('object.photoOpen', { n: index + 1, total })}
             >
               {url
-                ? <Image source={{ uri: url }} style={sl.img} resizeMode="cover" />
+                ? <RotatedImage uri={url} rotation={item.rotation} style={sl.img} resizeMode="cover" />
                 : <View style={sl.placeholder}><ActivityIndicator color={Colors.textTertiary} /></View>
               }
               {/* Dit sur l'image même, pas dans un réglage : c'est en la
@@ -597,20 +764,24 @@ function ImageSlider({ images, objectId, onImagesChange }: ImageSliderProps) {
       />
 
       {/* Stepper dots */}
-      {total > 1 && (
+      {slides.length > 1 && (
         <View style={sl.dots}>
-          {images.map((_, i) => (
-            <View key={i} style={[sl.dot, i === safeIndex && sl.dotActive]} />
+          {slides.map((_, i) => (
+            <View key={i} style={[sl.dot, i === (onPendingSlide ? images.length : safeIndex) && sl.dotActive]} />
           ))}
         </View>
       )}
 
       {/* Bouton supprimer (visible si image active existe) */}
-      {total > 0 && (
+      {total > 0 && !onPendingSlide && (
         <TouchableOpacity
-          style={sl.deleteBtn}
+          style={[sl.deleteBtn, photoBusy && sl.btnDisabled]}
           onPress={() => setDeleteConfirm(true)}
+          disabled={photoBusy}
           activeOpacity={0.8}
+          accessibilityRole="button"
+          accessibilityLabel={t('object.photoDeleteTitle')}
+          accessibilityState={{ disabled: photoBusy }}
         >
           <Trash2 size={16} color="white" strokeWidth={2} />
         </TouchableOpacity>
@@ -625,12 +796,15 @@ function ImageSlider({ images, objectId, onImagesChange }: ImageSliderProps) {
       />
 
       {/* Bouton favori (photo de garde) — au-dessus du bouton supprimer */}
-      {total > 1 && (
+      {total > 1 && !onPendingSlide && (
         <TouchableOpacity
-          style={sl.favoriteBtn}
+          style={[sl.favoriteBtn, photoBusy && sl.btnDisabled]}
           onPress={setAsCover}
-          disabled={settingCover || images[safeIndex]?.is_cover}
+          disabled={photoBusy || settingCover || images[safeIndex]?.is_cover}
           activeOpacity={0.8}
+          accessibilityRole="button"
+          accessibilityLabel={t('object.photo.setCover')}
+          accessibilityState={{ disabled: photoBusy || settingCover || !!images[safeIndex]?.is_cover }}
         >
           {settingCover
             ? <ActivityIndicator size="small" color="white" />
@@ -646,10 +820,13 @@ function ImageSlider({ images, objectId, onImagesChange }: ImageSliderProps) {
 
       {/* Bouton ajouter */}
       <TouchableOpacity
-        style={sl.addBtn}
+        style={[sl.addBtn, photoBusy && sl.btnDisabled]}
         onPress={pickAndUpload}
-        disabled={uploading}
+        disabled={photoBusy}
         activeOpacity={0.8}
+        accessibilityRole="button"
+        accessibilityLabel={t('object.photo.add')}
+        accessibilityState={{ disabled: photoBusy, busy: uploading }}
       >
         {uploading
           ? <ActivityIndicator size="small" color="white" />
@@ -658,12 +835,15 @@ function ImageSlider({ images, objectId, onImagesChange }: ImageSliderProps) {
       </TouchableOpacity>
 
       {/* Bouton améliorer (IA, premium) — absent du build hackathon */}
-      {LEGACY_AI_ENABLED && total > 0 && (
+      {LEGACY_AI_ENABLED && total > 0 && !onPendingSlide && (
         <TouchableOpacity
-          style={sl.enhanceBtn}
+          style={[sl.enhanceBtn, photoBusy && sl.btnDisabled]}
           onPress={openStudio}
-          disabled={enhancing}
+          disabled={photoBusy || enhancing}
           activeOpacity={0.8}
+          accessibilityRole="button"
+          accessibilityLabel={t('object.photo.studio')}
+          accessibilityState={{ disabled: photoBusy || enhancing }}
         >
           {enhancing
             ? <ActivityIndicator size="small" color="white" />
@@ -694,10 +874,15 @@ function ImageSlider({ images, objectId, onImagesChange }: ImageSliderProps) {
       {/* Lightbox plein écran */}
       {lightboxIndex !== null && (
         <PhotoViewer
-          items={images.map(i => ({ id: i.id, url: (i.zoom_path && signedUrls[i.zoom_path]) || signedUrls[i.storage_path] }))}
+          items={images.map(i => ({
+            id: i.id,
+            url: (i.zoom_path && signedUrls[i.zoom_path]) || signedUrls[i.storage_path],
+            rotation: i.rotation,
+          }))}
           startIndex={lightboxIndex}
           zoomEnabled={canZoom}
           onClose={closeLightbox}
+          onRotate={rotateImage}
         />
       )}
     </View>
@@ -722,6 +907,27 @@ const sl = StyleSheet.create({
     borderRadius: Radius.full, backgroundColor: 'rgba(0,0,0,0.55)',
   },
   illusTagText: { fontSize: Typography.xs, fontWeight: Typography.semibold, color: 'white' },
+
+  // Photo en cours d'envoi
+  pendingVeil: {
+    ...StyleSheet.absoluteFill,
+    backgroundColor: 'rgba(0,0,0,0.45)',
+    alignItems: 'center', justifyContent: 'center',
+    gap: Spacing.sm, padding: Spacing.lg,
+  },
+  pendingText: { fontSize: Typography.base, fontWeight: Typography.semibold, color: 'white', textAlign: 'center' },
+  pendingActions: { flexDirection: 'row', gap: Spacing.sm, marginTop: Spacing.xs },
+  retryBtn: {
+    paddingVertical: 10, paddingHorizontal: Spacing.lg,
+    borderRadius: Radius.full, backgroundColor: Colors.accent,
+  },
+  retryText: { fontSize: Typography.sm, fontWeight: Typography.bold, color: Colors.textInverse },
+  dropBtn: {
+    paddingVertical: 10, paddingHorizontal: Spacing.lg,
+    borderRadius: Radius.full, borderWidth: 1, borderColor: 'rgba(255,255,255,0.7)',
+  },
+  dropText: { fontSize: Typography.sm, fontWeight: Typography.semibold, color: 'white' },
+  btnDisabled: { opacity: 0.4 },
 
   // Dots
   dots: {
@@ -2408,6 +2614,10 @@ export default function ObjectScreen() {
   // les setObject qui ne passent pas par saveField (chargement, valeur, assurance…).
   const objectRef = useRef<TiroirObject | null>(null)
   useEffect(() => { objectRef.current = object }, [object])
+  // Le bouton appareil photo range le prochain objet dans la même collection.
+  useEffect(() => {
+    if (object) rememberObjectCollection(object.id, object.collection_id ?? null)
+  }, [object?.id, object?.collection_id])
   const [images, setImages] = useState<ObjectImage[]>([])
   const [documents, setDocuments] = useState<ObjectDocument[]>([])
   const [allCollections, setAllCollections] = useState<Collection[]>([])

@@ -7,6 +7,7 @@ import { useRouter } from 'expo-router'
 import { useTranslation } from 'react-i18next'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { supabase } from '@/lib/supabase'
+import RotatedImage from '@/components/RotatedImage'
 import { FormScreen, Colors, Typography, Spacing, Radius } from '@/components/ui'
 import { GlobalMenu, BurgerIcon } from '@/components/GlobalMenu'
 import { SearchResult, TiroirObject } from '@/types/database'
@@ -93,6 +94,7 @@ export default function SearchScreen() {
   const [searching, setSearching] = useState(false)
   const [recentQueries, setRecentQueries] = useState<string[]>([])
   const [coverUrls, setCoverUrls] = useState<Record<string, string>>({})
+  const [coverRotations, setCoverRotations] = useState<Record<string, number>>({})
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   useEffect(() => {
@@ -126,10 +128,12 @@ export default function SearchScreen() {
     if (newIds.length === 0) return
     const { data } = await supabase
       .from('object_images')
-      .select('object_id, storage_path')
+      // « * » : la colonne rotation peut manquer tant que la migration n'est pas passée.
+      .select('*')
       .in('object_id', newIds)
       .eq('is_cover', true)
     if (!data || data.length === 0) return
+    setCoverRotations(prev => ({ ...prev, ...Object.fromEntries(data.map(r => [r.object_id, r.rotation ?? 0])) }))
     const urlMap: Record<string, string> = {}
     await Promise.all(data.map(async row => {
       const { data: signed } = await supabase.storage.from('object-images').createSignedUrl(row.storage_path, 3600)
@@ -197,7 +201,7 @@ export default function SearchScreen() {
       <TouchableOpacity onPress={() => router.push(`/(app)/objects/${item.id}`)} activeOpacity={0.8} style={styles.row}>
         <View style={styles.thumb}>
           {url
-            ? <Image source={{ uri: url }} style={styles.thumbImg} />
+            ? <RotatedImage uri={url} rotation={coverRotations[item.id]} style={styles.thumbImg} />
             : <View style={styles.thumbPlaceholder} />
           }
         </View>

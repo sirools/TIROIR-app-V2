@@ -12,6 +12,7 @@ import {
 import { useAuth } from '@/features/auth/AuthContext'
 import { type PhotoSource, queueZoomCopy, zoomPathFor } from '@/services/zoomCopy'
 import { BUY_CREDITS_ROUTE, isCreditsRefusal } from '@/lib/buyCredits'
+import { uploadErrorKey } from '@/lib/uploadError'
 
 type Phase = 'uploading' | 'analyzing' | 'error'
 
@@ -53,6 +54,13 @@ export default function UploadingScreen() {
   const [showManualNav, setShowManualNav] = useState(false)
   const processedDraftId = useRef<string | null>(null)
   const pendingDraftId = useRef<string | null>(null)
+  /**
+   * Étape qui a échoué, pour que « Réessayer » reprenne là, sur place :
+   * les photos déjà envoyées ne repartent pas, et rien n'est perdu.
+   */
+  const failedStage = useRef<'upload' | 'analysis' | 'confirm'>('upload')
+  /** Photos déjà envoyées (dans l'ordre) : la reprise commence après. */
+  const uploadedRef = useRef(0)
 
   /**
    * Rangement de l'objet. `undefined` = la question n'a pas encore été
@@ -104,6 +112,8 @@ export default function UploadingScreen() {
     setPickerVisible(false)
     confirmStarted.current = false
     pendingDraftId.current = null
+    uploadedRef.current = 0
+    failedStage.current = 'upload'
 
     const parsed: PickedImage[] = JSON.parse(imagesParam)
     if (parsed.length === 0) {
@@ -127,11 +137,13 @@ export default function UploadingScreen() {
     setConfidence(to)
   }
 
-  async function run(imgs: PickedImage[]) {
+  async function run(imgs: PickedImage[], startAt = 0) {
     try {
       // Phase upload
-      for (let i = 0; i < imgs.length; i++) {
+      failedStage.current = 'upload'
+      for (let i = startAt; i < imgs.length; i++) {
         await uploadImage(imgs[i], i)
+        uploadedRef.current = i + 1
         const pct = Math.round(((i + 1) / imgs.length) * 100)
         setUploadProgress(pct)
         setUploadedCount(i + 1)
@@ -139,8 +151,9 @@ export default function UploadingScreen() {
       setStep('upload', 'done')
       setStep('identify', 'active')
       setPhase('analyzing')
+      failedStage.current = 'analysis'
       // La destination n'est demandée que si le parcours ne l'impose pas.
-      if (!collectionId) setPickerVisible(true)
+      if (!collectionId && destination === undefined) setPickerVisible(true)
 
       // Simuler la progression pendant l'appel IA (durée ~3-6s)
       setTimeout(() => {
@@ -163,6 +176,13 @@ export default function UploadingScreen() {
       setAnalysisDone(true)
     } catch (err) {
       console.error('[Upload]', err)
+      // Envoi raté : un message clair (réseau, fichier trop lourd) plutôt que l'erreur brute.
+      if (failedStage.current === 'upload') {
+        setError(t(uploadErrorKey(err)))
+        setOutOfCredits(false)
+        setPhase('error')
+        return
+      }
       setError(err instanceof Error ? err.message : t('uploading.genericError'))
       setOutOfCredits(isCreditsRefusal(err))
       setPhase('error')
@@ -171,11 +191,12 @@ export default function UploadingScreen() {
 
   async function runAnalysisOnly() {
     try {
+      failedStage.current = 'analysis'
       setStep('upload', 'done')
       setStep('identify', 'active')
       setPhase('analyzing')
       // La destination n'est demandée que si le parcours ne l'impose pas.
-      if (!collectionId) setPickerVisible(true)
+      if (!collectionId && destination === undefined) setPickerVisible(true)
 
       setTimeout(() => { setStep('identify', 'done'); setStep('attrs', 'active'); animateConfidence(30) }, 1200)
       setTimeout(() => { setStep('attrs', 'done'); setStep('sheet', 'active'); animateConfidence(72) }, 2800)
@@ -208,6 +229,7 @@ export default function UploadingScreen() {
   }, [analysisDone, destination])
 
   async function finalize(dest: PickedCollection | null) {
+    failedStage.current = 'confirm'
     try {
       const { data: objectId, error: confirmError } = await supabase.rpc('confirm_draft', {
         p_draft_id: draftId,
@@ -271,13 +293,33 @@ export default function UploadingScreen() {
     queueZoomCopy(img.source, zoomPath)
   }
 
-  async function handleRetry() {
-    setPhase('uploading')
-    setUploadProgress(0)
-    setUploadedCount(0)
+  /**
+   * « Réessayer » reprend sur place, à l'étape qui a échoué : les photos
+   * restent à l'écran, celles déjà envoyées ne repartent pas, et la
+   * collection choisie est gardée.
+   */
+  function handleRetry() {
     setError(null)
     setOutOfCredits(false)
-    setStepStatuses({ upload: 'active', identify: 'pending', attrs: 'pending', sheet: 'pending' })
+    const stage = failedStage.current
+    if (stage === 'upload') {
+      setPhase('uploading')
+      setStep('upload', 'active')
+      run(images, uploadedRef.current)
+    } else if (stage === 'analysis') {
+      runAnalysisOnly()
+    } else {
+      setPhase('analyzing')
+      confirmStarted.current = false
+      if (destination !== undefined) {
+        confirmStarted.current = true
+        finalize(destination)
+      }
+    }
+  }
+
+  /** Abandon : le brouillon est rejeté et on revient à la capture. */
+  async function handleAbandon() {
     processedDraftId.current = null
     await supabase.rpc('reject_draft', { p_draft_id: draftId })
     router.back()
@@ -287,13 +329,17 @@ export default function UploadingScreen() {
     return (
       <Screen>
         <View style={styles.errorContainer}>
-          <Text style={styles.errorIcon}>⚠️</Text>
+          {/* La photo reste visible : elle n'est pas perdue. */}
+          {images[0]
+            ? <Image source={{ uri: images[0].uri }} style={styles.errorPhoto} resizeMode="cover" accessibilityIgnoresInvertColors />
+            : <Text style={styles.errorIcon}>⚠️</Text>}
           <Text style={styles.errorTitle}>{t('uploading.errorTitle')}</Text>
           <Text style={styles.errorText}>{error}</Text>
           {outOfCredits && (
             <Button label={t('credits.buy')} onPress={() => router.push(BUY_CREDITS_ROUTE)} style={styles.retryBtn} />
           )}
           <Button label={t('uploading.retry')} onPress={handleRetry} style={styles.retryBtn} variant={outOfCredits ? 'secondary' : 'primary'} />
+          <Button label={t('uploading.abandon')} onPress={handleAbandon} style={styles.retryBtn} variant="ghost" />
         </View>
       </Screen>
     )
@@ -578,6 +624,7 @@ const styles = StyleSheet.create({
   },
   confidenceFill: { height: '100%', backgroundColor: Colors.accent, borderRadius: 3 },
 
+  errorPhoto: { width: 120, height: 120, borderRadius: Radius.lg, marginBottom: Spacing.md },
   errorContainer: {
     flex: 1, alignItems: 'center', justifyContent: 'center',
     padding: Spacing.xl, gap: Spacing.lg,

@@ -15,6 +15,7 @@ import { isLot, lotTotal } from '../../../lib/quantity'
 import { canPrepareListing } from '../../../lib/listing'
 import type { Locale } from '../../../lib/localeRouting'
 import { fill, intlLocale, useCopy } from '../../../locales'
+import { rotAttr, rotationsFor } from '../../../lib/photoRotation'
 
 interface ValueSource {
   site: string
@@ -98,6 +99,8 @@ interface Props {
   token: string
   object: ObjectDetail | null
   images: string[]
+  /** Rotation d'affichage de chaque photo, alignée sur images. */
+  rotations?: number[]
   /** Présent si le propriétaire est abonné : c'est ce qui ouvre le zoom. */
   zoomImages?: string[] | null
   documents: DocMeta[]
@@ -215,7 +218,8 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
 
   const { data: imgRows } = await supabase
     .from('object_images')
-    .select('storage_path, zoom_path')
+    // « * » : la colonne rotation peut manquer tant que la migration n'est pas passée.
+    .select('*')
     .eq('object_id', objectId)
     .order('position')
 
@@ -227,12 +231,14 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
   const canZoom = hasPhotoZoom(owner?.plan, owner?.pro_expires_at)
 
   let images: string[] = []
+  let rotations: number[] = []
   let zoomImages: string[] | null = null
   if (imgRows && imgRows.length) {
     const paths = imgRows.map(r => r.storage_path)
     const { data: signed } = await supabase.storage.from('object-images')
       .createSignedUrls(canZoom ? [...paths, ...zoomPaths(imgRows)] : paths, 3600)
     images = zoomUrls(imgRows.map(r => ({ storage_path: r.storage_path })), signed ?? [])
+    rotations = rotationsFor(imgRows, signed ?? [])
     if (canZoom) zoomImages = zoomUrls(imgRows, signed ?? [])
   }
 
@@ -298,10 +304,10 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
 
   const canList = isOwner && canPrepareListing(owner?.plan, owner?.pro_expires_at)
 
-  return { props: { token, object, images, zoomImages, documents, insurances, fields, isOwner, canList } }
+  return { props: { token, object, images, rotations, zoomImages, documents, insurances, fields, isOwner, canList } }
 }
 
-export default function SharedObjectDetailPage({ token, object, images, zoomImages, documents, insurances, fields = ALL_FIELDS, error, gated, isOwner = false, canList = false }: Props) {
+export default function SharedObjectDetailPage({ token, object, images, rotations = [], zoomImages, documents, insurances, fields = ALL_FIELDS, error, gated, isOwner = false, canList = false }: Props) {
   const { t: { share: t }, locale } = useCopy()
   const to = t.object
   const money = (amount: number, rawCurrency: string | null | undefined) => formatMoney(locale, amount, rawCurrency)
@@ -458,13 +464,13 @@ export default function SharedObjectDetailPage({ token, object, images, zoomImag
             <div className="hero-gallery">
               {images.length > 0 && !zoomImages && (
                 <div className="gallery-main">
-                  <img src={images[activeImg]} alt={object.title} className="gallery-img" />
+                  <img src={images[activeImg]} alt={object.title} className="gallery-img" {...rotAttr(rotations[activeImg])} />
                 </div>
               )}
               {images.length > 0 && zoomImages
                 ? (
                   <button type="button" className="gallery-main gallery-open" aria-label={to.viewer.open} onClick={() => setViewerOpen(true)}>
-                    <img src={images[activeImg]} alt={object.title} className="gallery-img" />
+                    <img src={images[activeImg]} alt={object.title} className="gallery-img" {...rotAttr(rotations[activeImg])} />
                     <span className="gallery-zoom-hint" aria-hidden="true"><ZoomIn size={16} /></span>
                   </button>
                 )
@@ -478,7 +484,7 @@ export default function SharedObjectDetailPage({ token, object, images, zoomImag
                       className={`thumb ${i === activeImg ? 'active' : ''}`}
                       onClick={() => setActiveImg(i)}
                     >
-                      <img src={src} alt="" />
+                      <img src={src} alt="" {...rotAttr(rotations[i])} />
                     </button>
                   ))}
                 </div>
@@ -486,6 +492,7 @@ export default function SharedObjectDetailPage({ token, object, images, zoomImag
               {viewerOpen && zoomImages && (
                 <PhotoZoomViewer
                   images={zoomImages}
+                  rotations={rotations}
                   alt={object.title}
                   startIndex={activeImg}
                   onClose={i => { setActiveImg(i); setViewerOpen(false) }}

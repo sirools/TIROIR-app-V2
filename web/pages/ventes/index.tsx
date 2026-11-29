@@ -12,6 +12,7 @@ import { loadSales, requireOwner, type SaleRow } from '../../lib/inventoryServer
 import { auctionsEnabled, timeLeft } from '../../lib/auction'
 import { listAuctions, type AuctionSummary } from '../../lib/auctionServer'
 import { fill, intlLocale, useCopy } from '../../locales'
+import { rotAttr } from '../../lib/photoRotation'
 
 type Props = { sales: SaleRow[]; auctions: AuctionSummary[]; auctionsOn: boolean }
 
@@ -133,7 +134,7 @@ export default function SalesPage({ sales, auctions, auctionsOn }: Props) {
                     <Link href={`/mes-collections/objets/${o.id}`} legacyBehavior passHref>
                       <a className="row">
                         <span className="thumb">
-                          {o.thumb ? <img src={o.thumb} alt="" loading="lazy" /> : <span aria-hidden="true">📦</span>}
+                          {o.thumb ? <img src={o.thumb} alt="" loading="lazy" {...rotAttr(o.thumbRot)} /> : <span aria-hidden="true">📦</span>}
                         </span>
                         <span className="text">
                           <span className="title">{o.title}{(o.quantity ?? 1) > 1 ? ` ×${o.quantity}` : ''}</span>

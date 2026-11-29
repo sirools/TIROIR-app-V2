@@ -20,6 +20,7 @@ import type { Locale } from '../../../../lib/localeRouting'
 import { fill, intlLocale, useCopy } from '../../../../locales'
 import PhotoZoomViewer from '../../../../components/share/PhotoZoomViewer'
 import { hasPhotoZoom, zoomPaths, zoomUrls } from '../../../../lib/photoZoom'
+import { rotAttr, rotationsFor } from '../../../../lib/photoRotation'
 
 type Props = {
   token: string
@@ -27,6 +28,8 @@ type Props = {
   title: string | null
   description: string | null
   images: string[]
+  /** Rotation d'affichage de chaque photo, alignée sur images. */
+  rotations?: number[]
   /** Présent si le propriétaire est abonné : c'est ce qui ouvre le zoom. */
   zoomImages?: string[] | null
   owner: string
@@ -87,7 +90,8 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
   const [{ data: row }, { data: profile }, { data: imgRows }] = await Promise.all([
     admin.from('objects').select(columns).eq('id', objectId).single(),
     admin.from('profiles').select('display_name, plan, pro_expires_at').eq('id', link.user_id).single(),
-    admin.from('object_images').select('storage_path, zoom_path').eq('object_id', objectId).order('position'),
+    // « * » : la colonne rotation peut manquer tant que la migration n'est pas passée.
+    admin.from('object_images').select('*').eq('object_id', objectId).order('position'),
   ])
   if (!row) return empty(token, objectId, 'not_found')
 
@@ -99,19 +103,21 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
 
   const canZoom = hasPhotoZoom(profile?.plan, profile?.pro_expires_at)
   let images: string[] = []
+  let rotations: number[] = []
   let zoomImages: string[] | null = null
   if (imgRows?.length) {
     const paths = imgRows.map(r => r.storage_path)
     const { data: signed } = await admin.storage.from('object-images')
       .createSignedUrls(canZoom ? [...paths, ...zoomPaths(imgRows)] : paths, 3600)
     images = zoomUrls(imgRows.map(r => ({ storage_path: r.storage_path })), signed ?? [])
+    rotations = rotationsFor(imgRows, signed ?? [])
     if (canZoom) zoomImages = zoomUrls(imgRows, signed ?? [])
   }
 
   const owner = firstNameOf(profile?.display_name)
   return {
     props: {
-      token, objectId, images, zoomImages, owner,
+      token, objectId, images, rotations, zoomImages, owner,
       title: o.title, description: o.description,
       sheet: buildSaleSheet(o, owner),
       facts: {
@@ -123,7 +129,7 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
   }
 }
 
-export default function SalePrototype({ token, objectId, title, description, images, zoomImages, owner, sheet, facts, error }: Props) {
+export default function SalePrototype({ token, objectId, title, description, images, rotations = [], zoomImages, owner, sheet, facts, error }: Props) {
   const { t: { share: t }, locale } = useCopy()
   const ts = t.sale
   const money = (n: number, currency: string) => formatMoney(locale, n, currency)
@@ -189,15 +195,16 @@ export default function SalePrototype({ token, objectId, title, description, ima
               {zoomImages ? (
                 <button type="button" className="main-open" aria-label={t.object.viewer.open} onClick={() => setViewerOpen(true)}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img className="main-img" src={images[active]} alt={title} />
+                  <img className="main-img" src={images[active]} alt={title} {...rotAttr(rotations[active])} />
                 </button>
               ) : (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img className="main-img" src={images[active]} alt={title} />
+                <img className="main-img" src={images[active]} alt={title} {...rotAttr(rotations[active])} />
               )}
               {viewerOpen && zoomImages && (
                 <PhotoZoomViewer
                   images={zoomImages}
+                  rotations={rotations}
                   alt={title}
                   startIndex={active}
                   onClose={i => { setActive(i); setViewerOpen(false) }}
@@ -208,7 +215,7 @@ export default function SalePrototype({ token, objectId, title, description, ima
                   {images.map((src, i) => (
                     <button key={src} type="button" className={`thumb${i === active ? ' on' : ''}`} onClick={() => setActive(i)} aria-label={fill(ts.photo, { n: i + 1 })}>
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={src} alt="" />
+                      <img src={src} alt="" {...rotAttr(rotations[i])} />
                     </button>
                   ))}
                 </div>
