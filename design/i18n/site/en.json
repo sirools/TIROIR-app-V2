@@ -857,6 +857,8 @@
         }
       ],
       "usesTitle": "It’s also great for…",
+      "$familyUse": "Premier cas de « Ça sert aussi à… », lien vers la section famille.",
+      "familyUse": "Families: sorting through a lifetime of things together, before the day they have to be shared out.",
       "uses": [
         "Putting together an insurance claim",
         "Moving house without losing a thing",
@@ -864,6 +866,45 @@
         "Clearing out a wardrobe"
       ],
       "why": "Why it works: image-recognition AI describes each photo. The result is only a suggestion — every field can be edited, and your changes always win."
+    },
+    "family": {
+      "eyebrow": "As a family",
+      "$titles": "Three titles; the one shown is chosen in locales/index.ts (FAMILY_TITLE).",
+      "titles": [
+        "A lifetime of things, sorted as a family.",
+        "What matters, we sort together.",
+        "Your family’s memories, close at hand."
+      ],
+      "sub": "Photograph your parents’ or grandparents’ things, with them beside you. Every item keeps its story, and the whole family knows where it is.",
+      "steps": [
+        {
+          "title": "You take the photos.",
+          "text": "Tiroir writes up each item for you."
+        },
+        {
+          "title": "She tells the story.",
+          "text": "Where it came from, what it means, who she’d like to have it: you note it on the item. She decides."
+        },
+        {
+          "title": "You share.",
+          "text": "The whole family sees the same list, read-only, through a private, password-protected link."
+        }
+      ],
+      "result": "When the time comes to pass things on, everyone has already seen the same list.",
+      "legal": "Tiroir doesn’t replace a will or a lawyer: it helps start the conversation.",
+      "shotAlt": "Leather-strap watch, photographed with Tiroir",
+      "fiche": {
+        "name": "Grandma’s watch",
+        "label": "Its story",
+        "story": "“A gift from your grandfather in 1962. For Lea, one day.”"
+      },
+      "share": {
+        "title": "Grandma’s things",
+        "count": "48 items",
+        "readOnly": "Read-only",
+        "password": "Password-protected"
+      },
+      "photoAlt": "A grandmother and her granddaughter looking at a family keepsake together"
     },
     "value": {
       "eyebrow": "What your things are worth",
