@@ -178,6 +178,8 @@ const de: Copy = {
         },
       ],
       usesTitle: 'Auch praktisch, um…',
+      // Premier cas de « Ça sert aussi à… », lien vers la section famille.
+      familyUse: 'Familien: gemeinsam die Dinge eines Lebens ordnen, bevor sie aufgeteilt werden müssen.',
       uses: [
         'Unterlagen für die Hausratversicherung vorzubereiten',
         'Umzuziehen, ohne etwas zu verlieren',
@@ -185,6 +187,45 @@ const de: Copy = {
         'Den Kleiderschrank auszumisten',
       ],
       why: 'Warum das funktioniert: Eine KI zur Bilderkennung beschreibt jedes Foto. Das Ergebnis bleibt ein Vorschlag – jedes Feld lässt sich ändern, und deine Korrekturen haben immer Vorrang.',
+    },
+    family: {
+      eyebrow: 'In der Familie',
+      // Drei Titel; der angezeigte wird in locales/index.ts gewählt (FAMILY_TITLE).
+      titles: [
+        'Die Dinge eines Lebens, gemeinsam geordnet.',
+        'Was zählt, ordnen wir zusammen.',
+        'Das Familiengedächtnis, immer griffbereit.',
+      ],
+      sub: 'Fotografiere die Dinge deiner Eltern oder Großeltern – gemeinsam mit ihnen. Jeder Gegenstand behält seine Geschichte, und die ganze Familie weiß, wo er ist.',
+      steps: [
+        {
+          title: 'Du fotografierst.',
+          text: 'Tiroir schreibt für dich den Steckbrief jedes Gegenstands.',
+        },
+        {
+          title: 'Oma erzählt.',
+          text: 'Woher der Gegenstand kommt, was er ihr bedeutet, wem sie ihn einmal anvertrauen möchte: Du schreibst es in seinen Steckbrief. Sie entscheidet.',
+        },
+        {
+          title: 'Du teilst.',
+          text: 'Die ganze Familie sieht dieselbe Liste – nur zum Ansehen, über einen privaten, passwortgeschützten Link.',
+        },
+      ],
+      result: 'Wenn es ans Weitergeben geht, kennen alle schon dieselbe Liste.',
+      legal: 'Tiroir ersetzt weder ein Testament noch einen Notar: Es bereitet das Gespräch vor.',
+      shotAlt: 'Armbanduhr mit Lederarmband, mit Tiroir fotografiert',
+      fiche: {
+        name: 'Omas Uhr',
+        label: 'Ihre Geschichte',
+        story: '„Ein Geschenk von deinem Opa, 1962. Für Lea, irgendwann.“',
+      },
+      share: {
+        title: 'Omas Sachen',
+        count: '48 Gegenstände',
+        readOnly: 'Nur ansehen',
+        password: 'Passwortgeschützt',
+      },
+      photoAlt: 'Eine Großmutter und ihre Enkelin betrachten gemeinsam ein Familienstück',
     },
     value: {
       eyebrow: 'Der Wert deiner Sachen',

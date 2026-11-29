@@ -183,6 +183,8 @@ const fr = {
         },
       ],
       usesTitle: 'Ça sert aussi à…',
+      // Premier cas de « Ça sert aussi à… », lien vers la section famille.
+      familyUse: 'La famille : ranger ensemble les objets d’une vie, avant d’avoir à les partager.',
       uses: [
         'Préparer un dossier d’assurance',
         'Déménager sans rien perdre',
@@ -190,6 +192,45 @@ const fr = {
         'Faire le tri dans un dressing',
       ],
       why: 'Pourquoi ça marche : une intelligence artificielle de reconnaissance d’image décrit chaque photo. Le résultat reste une proposition — chaque champ se modifie, et tes corrections priment toujours.',
+    },
+    family: {
+      eyebrow: 'En famille',
+      // Trois titres ; le titre affiché se choisit dans locales/index.ts (FAMILY_TITLE).
+      titles: [
+        'Les objets d’une vie, rangés en famille.',
+        'Ce qui compte, on le range ensemble.',
+        'Une mémoire de famille, à portée de main.',
+      ],
+      sub: 'Photographie les objets de tes parents ou de tes grands-parents, avec eux. Chaque objet garde son histoire, et toute la famille sait où il est.',
+      steps: [
+        {
+          title: 'Tu photographies.',
+          text: 'Tiroir rédige la fiche de chaque objet à ta place.',
+        },
+        {
+          title: 'Elle raconte.',
+          text: 'D’où vient l’objet, ce qu’il représente, à qui elle aimerait le confier : tu l’écris sur sa fiche. C’est elle qui décide.',
+        },
+        {
+          title: 'Tu partages.',
+          text: 'Toute la famille consulte la même liste, en lecture seule, par lien privé protégé par mot de passe.',
+        },
+      ],
+      result: 'Le jour où il faut transmettre, tout le monde a déjà vu la même liste.',
+      legal: 'Tiroir ne remplace ni un testament ni un notaire : il prépare la conversation.',
+      shotAlt: 'Montre à bracelet en cuir, photographiée avec Tiroir',
+      fiche: {
+        name: 'Montre de Mamie',
+        label: 'Son histoire',
+        story: '« Offerte par ton grand-père en 1962. Pour Léa, plus tard. »',
+      },
+      share: {
+        title: 'Les objets de Mamie',
+        count: '48 objets',
+        readOnly: 'Lecture seule',
+        password: 'Protégé par mot de passe',
+      },
+      photoAlt: 'Une grand-mère et sa petite-fille regardent ensemble un objet de famille',
     },
     value: {
       eyebrow: 'La valeur de tes objets',
