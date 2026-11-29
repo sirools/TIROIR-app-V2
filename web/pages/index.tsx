@@ -8,6 +8,7 @@ import PhotoSimple from '../components/home/PhotoSimple'
 import Creatives from '../components/home/Creatives'
 import ProBusiness from '../components/home/ProBusiness'
 import ForEveryone from '../components/home/ForEveryone'
+import Family from '../components/home/Family'
 import Value from '../components/home/Value'
 import PricingFaq from '../components/home/PricingFaq'
 import FinalCta from '../components/home/FinalCta'
@@ -43,6 +44,7 @@ export default function Landing() {
           <Creatives />
           <ProBusiness />
           <ForEveryone />
+          <Family />
           <Value />
           <PricingFaq />
           <FinalCta />
@@ -51,8 +53,7 @@ export default function Landing() {
 
       <FooterTiroirWeb />
 
-      {/* L'enquête n'existe qu'en français et en anglais. */}
-      {(locale === 'fr' || locale === 'en') && <UluleInvite />}
+      <UluleInvite />
     </>
   )
 }

@@ -1,5 +1,6 @@
-import { Camera, Link2, ShieldCheck } from 'lucide-react'
+import { ArrowDown, Camera, Link2, ShieldCheck } from 'lucide-react'
 import { useCopy } from '../../locales'
+import { FAMILY_ANCHOR } from './Family'
 import s from './home.module.css'
 
 const ICONS = [Camera, ShieldCheck, Link2]
@@ -32,6 +33,12 @@ export default function ForEveryone() {
         <div className={s.uses}>
           <h3 className={s.usesTitle}>{t.usesTitle}</h3>
           <ul className={s.usesList}>
+            <li className={s.usesFamily}>
+              <a href={`#${FAMILY_ANCHOR}`}>
+                {t.familyUse}
+                <ArrowDown size={16} strokeWidth={2.5} aria-hidden="true" />
+              </a>
+            </li>
             {t.uses.map(u => <li key={u}>{u}</li>)}
           </ul>
         </div>

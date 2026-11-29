@@ -13,6 +13,9 @@ import { SITE_LANGUAGE_NAMES, SITE_LANGUAGE_INTL } from './languages.generated'
 /** Accroche active de la homepage : 1, 2 ou 3 (textes dans chaque langue, home.hero.variants). */
 export const HERO_VARIANT: 1 | 2 | 3 = 1
 
+/** Titre actif de la section famille de la homepage : 1, 2 ou 3 (home.family.titles). */
+export const FAMILY_TITLE: 1 | 2 | 3 = 1
+
 export const COPIES: Record<Locale, Copy> = { fr, en, de, es, pt }
 
 // Noms et balises Intl : design/i18n/languages.json (module généré).

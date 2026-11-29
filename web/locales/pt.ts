@@ -36,6 +36,8 @@ const pt: Copy = {
     navCollections: 'Coleções',
     navShares: 'Compartilhamentos',
     navSales: 'Vendas',
+    navMessages: 'Mensagens',
+    navUnread: '{n} não lidas',
     appNav: 'Navegação do seu Tiroir',
     accountMenu: 'Menu da conta',
     menuProfile: 'Perfil',
@@ -47,6 +49,7 @@ const pt: Copy = {
     meta: {
       title: 'Tiroir — uma foto, e suas coisas estão organizadas',
       description: 'Fotografe um objeto: o Tiroir escreve a ficha, organiza e estima o valor. Para criativos, profissionais e todo mundo que quer saber o que tem.',
+      siteDescription: 'Fotografe seus objetos e deixe o Tiroir escrever as fichas, organizá-los e estimar quanto valem.',
     },
     hero: {
       badge: 'Disponível para iOS e Android',
@@ -215,6 +218,7 @@ const pt: Copy = {
         },
       ],
       usesTitle: 'Também serve para…',
+      familyUse: 'Famílias: organizar juntos os objetos de uma vida, antes do dia de dividi-los.',
       uses: [
         'Montar a documentação do seguro',
         'Fazer a mudança sem perder nada',
@@ -222,6 +226,44 @@ const pt: Copy = {
         'Organizar o guarda-roupa',
       ],
       why: 'Por que funciona: uma inteligência artificial de reconhecimento de imagem descreve cada foto. O resultado é só uma sugestão — cada campo pode ser editado, e suas correções sempre prevalecem.',
+    },
+    family: {
+      eyebrow: 'Em família',
+      titles: [
+        'Os objetos de uma vida, organizados em família.',
+        'O que importa, a gente organiza junto.',
+        'A memória da família, ao alcance da mão.',
+      ],
+      sub: 'Fotografe os objetos dos seus pais ou avós, junto com eles. Cada objeto guarda sua história, e toda a família sabe onde ele está.',
+      steps: [
+        {
+          title: 'Você fotografa.',
+          text: 'O Tiroir escreve a ficha de cada objeto para você.',
+        },
+        {
+          title: 'Ela conta a história.',
+          text: 'De onde vem o objeto, o que ele representa, a quem ela gostaria de deixá-lo: você anota na ficha. Quem decide é ela.',
+        },
+        {
+          title: 'Você compartilha.',
+          text: 'Toda a família vê a mesma lista, somente leitura, por um link privado protegido por senha.',
+        },
+      ],
+      result: 'Quando chegar a hora de passar adiante, todos já terão visto a mesma lista.',
+      legal: 'O Tiroir não substitui um testamento nem um advogado: ele prepara a conversa.',
+      shotAlt: 'Relógio com pulseira de couro, fotografado com o Tiroir',
+      fiche: {
+        name: 'Relógio da vovó',
+        label: 'A história dele',
+        story: '“Presente do seu avô em 1962. Para a Léa, um dia.”',
+      },
+      share: {
+        title: 'As coisas da vovó',
+        count: '48 objetos',
+        readOnly: 'Somente leitura',
+        password: 'Protegido por senha',
+      },
+      photoAlt: 'Uma avó e sua neta olham juntas um objeto de família',
     },
     value: {
       eyebrow: 'O valor das suas coisas',
@@ -291,14 +333,7 @@ const pt: Copy = {
     ululeInvite: {
       label: 'Campanha no Ulule',
       close: 'Fechar',
-      title: 'O Natal chega mais cedo',
-      textBefore: 'Em {date}, o Tiroir de famille estreia no Ulule: um mês antes do Natal, para dar ao Tiroir os meios de crescer.',
-      textLive: 'Até 15 de dezembro, apoie o Tiroir no Ulule com uma doação de qualquer valor. Um empurrãozinho antes do Natal.',
-      raised: '{amount} arrecadados',
-      next: 'Próxima meta: {amount}',
-      allReached: 'Todas as metas foram alcançadas. Obrigado!',
-      milestones: 'Metas',
-      cta: 'Ver a campanha',
+      text: 'A campanha do Tiroir está no ar no Ulule — apoie o projeto até 21 de dezembro →',
     },
   },
   errors: {

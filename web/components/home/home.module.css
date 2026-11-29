@@ -250,6 +250,69 @@
 /* Sans vidéo (SHOW_DEMO_VIDEO) : la réassurance et le CTA, centrés, seuls. */
 .psDemoSolo { grid-template-columns: minmax(0, 420px); justify-content: center; }
 
+/* ───────────── En famille ─────────────
+ * Reprend les étapes de « Une photo, c'est tout » (psSteps), sur fond
+ * beige pour se détacher des sections blanche et beige-2 qui l'entourent.
+ * Visuels statiques : seule la révélation au scroll bouge (data-rv). */
+
+.familySec { background: var(--beige); scroll-margin-top: var(--hdr); }
+.familySec .psVis { height: auto; min-height: 124px; padding: 10px 0; align-self: stretch; background: var(--beige-2); }
+.fmPhoto { margin: 0 0 16px; border-radius: 20px; overflow: hidden; aspect-ratio: 4 / 3; background: var(--beige-2); }
+.fmPhoto img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+/* 2 · la fiche et son histoire */
+.fmFiche {
+  width: 108px;
+  padding: 8px;
+  border-radius: 12px;
+  background: var(--white);
+  box-shadow: var(--shadow);
+  font-size: 10px;
+  line-height: 1.25;
+}
+.fmFiche .psFicheHead strong { font-weight: 800; }
+.fmLabel { margin: 4px 0 2px; padding-top: 4px; border-top: 1px solid var(--border-light); color: var(--muted); font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+.fmStory { margin: 0; font-style: italic; color: var(--ink); }
+
+/* 3 · le lien partagé */
+.fmShare {
+  display: grid;
+  gap: 4px;
+  justify-items: start;
+  width: 108px;
+  padding: 8px;
+  border-radius: 12px;
+  background: var(--white);
+  box-shadow: var(--shadow);
+  font-size: 10px;
+  line-height: 1.2;
+}
+.fmShareTitle { font-size: 11px; font-weight: 800; }
+.fmShareCount { color: var(--muted); margin-bottom: 2px; }
+.fmTag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px;
+  border-radius: 8px;
+  background: var(--orange-soft);
+  color: var(--ink);
+  font-weight: 700;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+.fmTag svg { color: var(--orange-700); flex: none; }
+
+.fmResult {
+  margin: 4px 0 0;
+  font-size: clamp(19px, 5vw, 24px);
+  line-height: 1.3;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+.fmLegal { margin: 12px 0 0; font-size: 13px; line-height: 1.5; color: var(--muted); }
+
 /* ───────────── Pour les créatifs (Premium, vous) ─────────────
  * Fond beige chaud : on reste dans le site, mais on change de public. */
 
@@ -452,6 +515,22 @@
   border: 1px solid var(--border);
   font-size: 14px;
 }
+.usesList .usesFamily { flex-basis: 100%; padding: 0; border: 0; background: none; }
+.usesFamily a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: var(--orange-soft);
+  border: 1px solid var(--orange);
+  color: var(--ink);
+  font-weight: 700;
+  line-height: 1.4;
+  text-decoration: none;
+}
+.usesFamily a:hover { text-decoration: underline; }
+.usesFamily svg { flex: none; color: var(--orange-700); }
 .why {
   margin: 20px 0 0;
   padding: 12px 14px;
@@ -717,4 +796,12 @@
   .psDemoSolo { grid-template-columns: minmax(0, 420px); }
   .psDemoSolo .psCta { justify-items: center; text-align: center; }
   .psDemoSolo .psCta [role="group"] { justify-items: center; }
+  .familySec .psVis { height: 188px; padding: 0; }
+  .fmFiche { width: 176px; padding: 12px; font-size: 13px; }
+  .fmShare { width: 220px; padding: 12px; font-size: 13px; }
+  .fmLabel { font-size: 11px; }
+  .fmShareTitle { font-size: 14px; }
+  .fmPhoto { margin-bottom: 24px; aspect-ratio: 21 / 9; }
+  .fmResult { margin-top: 0; text-align: center; }
+  .fmLegal { text-align: center; }
 }
