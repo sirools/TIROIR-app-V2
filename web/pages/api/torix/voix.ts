@@ -2,13 +2,15 @@
 // Cloud Text-to-Speech, voix Standard. Réservé au propriétaire de Torix ;
 // tout autre appelant reçoit un 404 (requireTorixOwnerApi).
 //
-// La clé, GOOGLE_TTS_API_KEY, reste sur le serveur (variable Vercel,
-// restreinte à l'API Text-to-Speech) : elle ne part jamais au navigateur.
+// Le badge Google — compte de service (GOOGLE_TTS_SERVICE_ACCOUNT) ou clé
+// API (GOOGLE_TTS_API_KEY), variables Vercel — reste sur le serveur
+// (lib/googleServiceAccount.ts) : il ne part jamais au navigateur.
 // La page appelle cette route une fois par couplet, puis assemble le
 // fichier complet elle-même : chaque réponse reste petite et un couplet
 // raté se relance seul.
 import type { NextApiRequest, NextApiResponse } from 'next'
 import { requireTorixOwnerApi } from '../../../lib/adminAuth'
+import { googleTtsAuth } from '../../../lib/googleServiceAccount'
 import {
   assembler,
   erreurRequete,
@@ -32,17 +34,17 @@ function echecGoogle(status: number, body: string): Echec {
     return { status: 502, code: 'voix', error: 'Google ne connaît pas cette voix. Choisis-en une autre.' }
   }
   if (status === 401 || status === 403) {
-    return { status: 502, code: 'cle', error: 'Google refuse la clé : vérifie GOOGLE_TTS_API_KEY et que l’API Text-to-Speech est activée.' }
+    return { status: 502, code: 'cle', error: 'Google refuse l’accès : vérifie que l’API Cloud Text-to-Speech est activée sur le projet, et le badge (compte de service ou clé) posé dans Vercel.' }
   }
   return { status: 502, code: 'google', error: `Google Text-to-Speech a répondu ${status}. Réessaie.` }
 }
 
-async function synthese(key: string, r: VoixRequete, input: { text: string } | { ssml: string }): Promise<Uint8Array | Echec> {
+async function synthese(auth: Record<string, string>, r: VoixRequete, input: { text: string } | { ssml: string }): Promise<Uint8Array | Echec> {
   let res: Response
   try {
     res = await fetch(ENDPOINT, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'X-Goog-Api-Key': key },
+      headers: { 'Content-Type': 'application/json', ...auth },
       body: JSON.stringify({
         input,
         voice: { languageCode: VOIX[r.langue].languageCode, name: r.voix },
@@ -69,10 +71,8 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   if (invalide) return res.status(400).json({ code: 'requete', error: invalide })
   const requete = r as VoixRequete
 
-  const key = process.env.GOOGLE_TTS_API_KEY?.trim()
-  if (!key) {
-    return res.status(503).json({ code: 'config', error: 'La synthèse vocale n’est pas configurée : GOOGLE_TTS_API_KEY manque côté serveur.' })
-  }
+  const auth = await googleTtsAuth()
+  if (!auth.ok) return res.status(auth.code === 'config' ? 503 : 502).json({ code: auth.code, error: auth.error })
 
   // Caractères envoyés à Google (ce qu'il facture), balises SSML comprises.
   const inputs = requete.silence
@@ -82,7 +82,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
   const sons: Uint8Array[] = []
   for (const input of inputs) {
-    const son = await synthese(key, requete, input)
+    const son = await synthese(auth.headers, requete, input)
     if (!(son instanceof Uint8Array)) return res.status(son.status).json({ code: son.code, error: son.error })
     sons.push(son)
   }

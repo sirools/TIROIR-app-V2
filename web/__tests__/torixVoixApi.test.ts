@@ -22,7 +22,7 @@ const ok = { langue: 'fr', voix: 'fr-FR-Standard-A', vitesse: 'lente', hauteur: 
 const mp3 = (n: number) => ({ ok: true, status: 200, json: async () => ({ audioContent: Buffer.from([0xff, 0xf3, n]).toString('base64') }) })
 
 beforeEach(() => { process.env.GOOGLE_TTS_API_KEY = 'cle-de-test' })
-afterEach(() => { vi.unstubAllGlobals(); delete process.env.GOOGLE_TTS_API_KEY })
+afterEach(() => { vi.unstubAllGlobals(); delete process.env.GOOGLE_TTS_API_KEY; delete process.env.GOOGLE_TTS_SERVICE_ACCOUNT })
 
 describe('/api/torix/voix', () => {
   test('un couplet → MP3, avec les réglages et la clé en en-tête', async () => {

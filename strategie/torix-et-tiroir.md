@@ -63,8 +63,8 @@ décide, pour chaque demande, si elle mérite de coûter quelque chose.
 | Torix Voix (`web/pages/api/torix/voix.ts`) — paroles en MP3, propriétaire seul | Google Cloud Text-to-Speech, voix Standard | 4 M caractères gratuits par mois, puis 4 $ / million (tarif public Google, relevé le 2026-11-30) |
 
 Fournisseurs : **Anthropic (Claude) et Google (Gemini ; Text-to-Speech pour
-la voix de Torix, hors comptes des utilisateurs, clé `GOOGLE_TTS_API_KEY`
-côté serveur seulement)**. Ni Midjourney ni
+la voix de Torix, hors comptes des utilisateurs, compte de service
+`GOOGLE_TTS_SERVICE_ACCOUNT` ou clé `GOOGLE_TTS_API_KEY`, côté serveur seulement)**. Ni Midjourney ni
 DALL·E. Postes les plus chers : les images Gemini et l'estimation de
 valeur. Garde-fous déjà en place : quotas pondérés par coût, alerte de
 dépense réglable dans `/admin`.

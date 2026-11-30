@@ -42,10 +42,11 @@ describe('Torix reste privé', () => {
   test('la voix de Torix passe par la garde, et sa clé reste sur le serveur', () => {
     const api = web('pages/api/torix/voix.ts')
     expect(api.indexOf('requireTorixOwnerApi(req, res)')).toBeGreaterThan(0)
-    expect(api.indexOf('requireTorixOwnerApi(req, res)')).toBeLessThan(api.indexOf('GOOGLE_TTS_API_KEY?.trim()'))
+    expect(api.indexOf('requireTorixOwnerApi(req, res)')).toBeLessThan(api.indexOf('await googleTtsAuth()'))
     const page = web('pages/admin/torix-voix.tsx')
     expect(page).toContain('requireTorixOwnerPage(ctx)')
-    expect(page).not.toContain('GOOGLE_TTS_API_KEY')
+    expect(page).not.toContain('GOOGLE_TTS_')
+    expect(page).not.toContain('googleServiceAccount')
     expect(page).not.toContain('texttospeech.googleapis.com')
   })
 })
