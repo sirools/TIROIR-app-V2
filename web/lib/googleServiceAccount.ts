@@ -90,7 +90,7 @@ async function jetonDAcces(sa: ServiceAccount): Promise<GoogleAuth> {
 
 /** En-têtes d'authentification pour Text-to-Speech : compte de service d'abord, sinon clé API. */
 export async function googleTtsAuth(
-  env: { GOOGLE_TTS_SERVICE_ACCOUNT?: string; GOOGLE_TTS_API_KEY?: string } = process.env,
+  env: Record<string, string | undefined> = process.env,
 ): Promise<GoogleAuth> {
   const brut = env.GOOGLE_TTS_SERVICE_ACCOUNT
   if (brut?.trim()) {
