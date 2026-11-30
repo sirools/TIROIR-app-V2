@@ -60,8 +60,11 @@ décide, pour chaque demande, si elle mérite de coûter quelque chose.
 | `assistant-chat` — assistant | Claude Haiku 4.5 | ~0,1 c / message (*estimé*) |
 | **`estimate-value` — estimation de valeur** | **Claude Sonnet 4.6 + recherche web** | **~5 à 10 c (*estimé, non mesuré*)** |
 | **`enhance-object-photo`, `scene-thumbnail` — images** | **Gemini 2.5 Flash Image** | **3,9 c / image** |
+| Torix Voix (`web/pages/api/torix/voix.ts`) — paroles en MP3, propriétaire seul | Google Cloud Text-to-Speech, voix Standard | 4 M caractères gratuits par mois, puis 4 $ / million (tarif public Google, relevé le 2026-11-30) |
 
-Fournisseurs : **Anthropic (Claude) et Google (Gemini)**. Ni Midjourney ni
+Fournisseurs : **Anthropic (Claude) et Google (Gemini ; Text-to-Speech pour
+la voix de Torix, hors comptes des utilisateurs, clé `GOOGLE_TTS_API_KEY`
+côté serveur seulement)**. Ni Midjourney ni
 DALL·E. Postes les plus chers : les images Gemini et l'estimation de
 valeur. Garde-fous déjà en place : quotas pondérés par coût, alerte de
 dépense réglable dans `/admin`.
