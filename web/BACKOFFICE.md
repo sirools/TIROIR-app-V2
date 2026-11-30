@@ -6,7 +6,7 @@ domaine (`middleware.ts`, logique dans `lib/backofficeRouting.ts`) :
 
 | Domaine | Ce qu'on y trouve |
 | --- | --- |
-| `backoffice.tiroir.app` | `/` = l'admin. Aussi : `/admin/*` (Torix Lab pour son seul propriétaire…), la connexion et la récupération de mot de passe. Tout le reste renvoie vers `tiroir.app`. Jamais indexé. |
+| `backoffice.tiroir.app` | `/` = l'admin. Aussi : `/admin/*` (Torix Lab et Torix Voix pour leur seul propriétaire…), la connexion et la récupération de mot de passe. Tout le reste renvoie vers `tiroir.app`. Jamais indexé. |
 | `tiroir.app` | Le site public. `/admin` renvoie vers `backoffice.tiroir.app`. |
 
 Les gardes serveur (`requireAdminPage`, `requireTorixOwnerPage`) restent la vraie
@@ -92,7 +92,7 @@ la session étant propre à chaque domaine.
   par `pages/_app.tsx` autour de toute page qui renvoie `adminNav`.
 - `lib/adminNav.ts` — la liste des sections et qui les voit (lue
   seulement par le serveur). Un compte ne voit que ce que ses gardes lui
-  ouvrent : Torix Lab pour son seul propriétaire, Marketing seul pour
+  ouvrent : Torix Lab et Torix Voix pour leur seul propriétaire, Marketing seul pour
   `MARKETING_EMAILS`.
 - `components/admin/adminNavPaths.ts` — onglet actif et fil d'Ariane.
 

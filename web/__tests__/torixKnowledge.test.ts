@@ -100,6 +100,15 @@ describe('les fiches suivent le code', () => {
     expect(byId('ia')).toContain('Sonnet 4.6 + recherche web')
   })
 
+  test('voix de Torix : Google Text-to-Speech, voix Standard seulement', () => {
+    const lib = repo('web/lib/torixVoix.ts')
+    const ids = [...lib.matchAll(/id: '([a-z]{2}-[A-Z]{2}-[A-Za-z0-9]+-[A-Z])'/g)].map(m => m[1])
+    expect(ids.length).toBeGreaterThan(0)
+    for (const id of ids) expect(id).toMatch(/-Standard-[A-Z]$/)
+    expect(repo('web/pages/api/torix/voix.ts')).toContain('texttospeech.googleapis.com')
+    expect(byId('ia')).toContain('Google Cloud Text-to-Speech, voix Standard')
+  })
+
   test('prix des forfaits : une seule grille, la page la lit dans lib/offers.ts', () => {
     const pricing = repo('web/pages/pricing.tsx')
     expect(pricing).toContain("from '../lib/offers'")

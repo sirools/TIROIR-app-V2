@@ -71,6 +71,7 @@ export const TOPICS: Topic[] = [
       '• Sonnet 5 / Opus 5 : scènes des forfaits payants.\n' +
       '• Gemini 2.5 Flash Image : retouche photo et vignettes.\n' +
       '• Fiche express (build hackathon seulement, derrière un drapeau) : Firebase AI Logic — modèle embarqué d’abord (Chrome sur le site, Apple Foundation Models sur iPhone, après lecture de la photo par Vision), Gemini 3.5 Flash-Lite dans le cloud ensuite.\n' +
+      '• Torix Voix (back-office, propriétaire seul) : Google Cloud Text-to-Speech, voix Standard seulement, en MP3 — la voix parle, le chant se fait ensuite dans Ableton.\n' +
       'Ni Midjourney ni DALL·E.',
   },
   {
