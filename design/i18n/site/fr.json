@@ -1286,6 +1286,7 @@
       "title": "Tes données, en clair",
       "collected": "Ce qui est collecté : ton adresse e-mail, rien d’autre sur toi. Puis ce que tu crées pendant le TP : les photos d’objets, leurs fiches, le nombre de demandes faites à l’IA, et tes réponses au questionnaire.",
       "purpose": "Pour quoi : te connecter, cataloguer tes objets, limiter et mesurer l’usage de l’IA de la promotion, et améliorer Tiroir grâce à tes retours. Les photos sont envoyées à Claude (Anthropic), le modèle d’IA qui propose les fiches. Rien n’est vendu, aucun e-mail publicitaire : le seul e-mail que tu reçois est ton lien de connexion.",
+      "teacher": "Ce que voit ton enseignant : des chiffres pour la promotion et pour ton groupe (inscrits, demandes faites à l’IA, réponses au questionnaire) et les commentaires laissés dans le questionnaire. Jamais ton nom, ni ton adresse, ni tes photos.",
       "deletion": "Quand tout est supprimé : à la fin de la promotion, ton compte, tes photos et tes fiches sont effacés. Tes réponses au questionnaire sont gardées, sans lien avec ton adresse.",
       "rules": "Ne photographie que des objets : ni personnes, ni documents personnels, ni écrans affichant des données privées.",
       "privacy": "Politique de confidentialité"

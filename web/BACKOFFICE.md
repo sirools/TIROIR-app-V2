@@ -82,7 +82,12 @@ Promotions de l'espace étudiant (`tiroir.app/etudiants`) : interrupteur
 général, création d'une promotion (code, date de fin, quotas, plafond, lien
 Ulule), activation du code, purge des promotions terminées ; par promotion,
 inscrits, IA consommée, coût estimé et retours. Aucune adresse d'étudiant
-affichée. Ouverte aux admins (`requireAdminPage`). Mise en route :
+affichée. Ouverte aux admins, et aux **responsables de promotion**
+(enseignants ajoutés par adresse sous chaque promotion) : eux ne voient que
+cet onglet et leurs promotions, créent leurs groupes, activent leurs codes,
+avancent la date de fin — ni quotas, ni plafond, ni interrupteur, ni purge
+(`requireStudentsPage`, `lib/studentsAccess.ts`). Un responsable qui ouvre
+l'accueil du back-office y est renvoyé. Mise en route :
 `strategie/espace-etudiant.md`.
 
 ## Header du back-office (navigation commune)
