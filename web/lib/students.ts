@@ -11,7 +11,8 @@
 export const STUDENT_DEFAULTS = {
   analysesPerStudent: 8,
   estimatesPerStudent: 3,
-  budgetCents: 20000,
+  // 60 € : de quoi couvrir ~150 étudiants à 0,38 € (01/12/2026 ; 200 € auparavant).
+  budgetCents: 6000,
   maxStudents: 200,
 } as const
 

@@ -35,14 +35,16 @@ Abonnements, prix et Stripe : rien n'a changé.
 
 8 analyses et 3 estimations par étudiant (réduits de 3/4 le 01/12/2026,
 faute de budget ; 30 et 12 auparavant — `supabase/drafts/espace_etudiant_quotas_reduits.sql`),
-plafond de 200 € de **coût estimé** (1 c par unité d'analyse, 10 c par estimation : volontairement
+plafond de 60 € (200 € auparavant) de **coût estimé** (1 c par unité d'analyse, 10 c par estimation : volontairement
 au-dessus des coûts mesurés ou estimés de `torix-et-tiroir.md`, section 3),
 200 étudiants au plus. Tout se change par promotion dans le tableau de bord.
 
 Avec ces quotas : 0,38 € au plus par étudiant en coût estimé (17 à 32 c
 au coût réel attendu), 7,60 € au plus pour un groupe de 20, 57 € pour 150
-étudiants. Le plafond par défaut (200 €) est donc large : le fixer à
-nombre d'étudiants × 0,38 € en créant la promotion. Le protocole des
+étudiants : le plafond par défaut de 60 € couvre une promotion d'environ
+150 étudiants. Au-delà de 157 étudiants (le maximum par défaut est 200),
+c'est le plafond qui arrête l'IA le premier : le relever en créant la
+promotion (nombre d'étudiants × 0,38 €). Le protocole des
 fiches de TP (Dijon, Montbéliard) est recalé pour tenir dans 8 analyses et
 3 estimations. Le poste qui décide est l'estimation de valeur, jamais mesurée.
 

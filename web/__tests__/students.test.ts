@@ -58,7 +58,7 @@ describe('quota', () => {
     const reduced = repo('supabase/drafts/espace_etudiant_quotas_reduits.sql')
     expect(reduced).toContain(`ALTER COLUMN analyses_per_student SET DEFAULT ${STUDENT_DEFAULTS.analysesPerStudent};`)
     expect(reduced).toContain(`ALTER COLUMN estimates_per_student SET DEFAULT ${STUDENT_DEFAULTS.estimatesPerStudent};`)
-    expect(sql).toContain(`budget_cents          INTEGER     NOT NULL DEFAULT ${STUDENT_DEFAULTS.budgetCents}`)
+    expect(reduced).toContain(`ALTER COLUMN budget_cents SET DEFAULT ${STUDENT_DEFAULTS.budgetCents};`)
     expect(sql).toContain(`max_students          INTEGER     NOT NULL DEFAULT ${STUDENT_DEFAULTS.maxStudents}`)
   })
   test('un compte étudiant ne touche jamais aux crédits ni au quota du plan', () => {
