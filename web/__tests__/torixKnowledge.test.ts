@@ -38,6 +38,9 @@ describe('Torix trouve la bonne fiche', () => {
     ['Quelle est l’actualité de Tiroir ?', 'collecte'],
     ['Où en est la campagne Ulule ?', 'collecte'],
     ['Comment soutenir le projet ?', 'collecte'],
+    // Espace étudiant
+    ['Comment marche l’espace étudiant ?', 'etudiants'],
+    ['Quel quota pour le TP de Dijon ?', 'etudiants'],
   ])('%s → %s', (question, id) => {
     expect(findTopic(question)?.id).toBe(id)
   })

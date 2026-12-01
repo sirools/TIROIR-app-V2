@@ -162,6 +162,16 @@ export const TOPICS: Topic[] = [
       'Paiement sur le site par Stripe, prêt en mode test seulement (pas encore en prod) : packs de crédits sur la page Crédits, crédités par le webhook dans le même journal que l’app ; abonnements Premium et Pro (mensuel, annuel ; identifiants de prix dans STRIPE_PRICE_*) par le tunnel Tarifs → compte → Stripe Checkout, activés par le webhook seul (profiles.plan_source = web ; RevenueCat ne touche pas un abonné du site), gérés dans le portail client Stripe ; Business facturé par siège, sur facture à 30 jours (virement ou SEPA), Pro pour les membres sans toucher aux Premium.',
   },
   {
+    id: 'etudiants',
+    keywords: ['etudiant', 'etudiants', 'promotion', 'tp', 'dut', 'dijon', 'ecole'],
+    register: 'fait',
+    source: 'supabase/drafts/espace_etudiant.sql · web/lib/students.ts · web/pages/etudiants/atelier.tsx',
+    answer:
+      'Espace étudiant (brouillon du 01/12/2026, à appliquer avec l’accord du fondateur) : un TP pour une promotion, entrée par code sur tiroir.app/etudiants, compte créé avec la seule adresse e-mail, sans paiement. Fermé par défaut (app_settings.student_space_enabled).\n' +
+      'Quota par promotion, jamais pris sur le quota du plan ni sur les crédits : par défaut 30 analyses et 12 estimations de valeur par étudiant, plafond global de 200 € de coût estimé (1 c par unité d’analyse, 10 c par estimation, volontairement haut), 200 étudiants au plus. Retouche photo et vignettes générées exclues. Quota atteint : l’IA s’arrête, rien n’est facturé.\n' +
+      'Bac à sable : ni partage, ni vente, ni enchère, ni messagerie, ni e-mail de relance pour un compte étudiant. À la date de fin, l’accès se ferme aussitôt ; la nuit suivante, comptes, objets et photos sont supprimés, les retours au questionnaire restent sans lien avec l’adresse. Tableau de bord : backoffice.tiroir.app/admin/etudiants.',
+  },
+  {
     id: 'commandements',
     keywords: ['commandement', 'regles', 'repos', 'loi', 'fidele', 'fidelite'],
     register: 'principe',

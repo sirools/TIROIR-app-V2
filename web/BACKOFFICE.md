@@ -76,6 +76,15 @@ adresses séparées par des virgules), qui n'ont accès à rien d'autre du
 back-office. L'adresse doit être confirmée. Garde :
 `requireMarketingPage` (`lib/adminAuth.ts`).
 
+## Espace étudiant (`/admin/etudiants`)
+
+Promotions de l'espace étudiant (`tiroir.app/etudiants`) : interrupteur
+général, création d'une promotion (code, date de fin, quotas, plafond, lien
+Ulule), activation du code, purge des promotions terminées ; par promotion,
+inscrits, IA consommée, coût estimé et retours. Aucune adresse d'étudiant
+affichée. Ouverte aux admins (`requireAdminPage`). Mise en route :
+`strategie/espace-etudiant.md`.
+
 ## Header du back-office (navigation commune)
 
 Un seul header, sticky, sur toutes les pages admin : logo (retour à
