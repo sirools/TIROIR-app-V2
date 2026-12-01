@@ -54,8 +54,10 @@ describe('inscription', () => {
 
 describe('quota', () => {
   test('valeurs par défaut identiques au SQL', () => {
-    expect(sql).toContain(`analyses_per_student  INTEGER     NOT NULL DEFAULT ${STUDENT_DEFAULTS.analysesPerStudent}`)
-    expect(sql).toContain(`estimates_per_student INTEGER     NOT NULL DEFAULT ${STUDENT_DEFAULTS.estimatesPerStudent}`)
+    // Quotas : valeur par défaut posée en dernier par espace_etudiant_quotas_reduits.sql.
+    const reduced = repo('supabase/drafts/espace_etudiant_quotas_reduits.sql')
+    expect(reduced).toContain(`ALTER COLUMN analyses_per_student SET DEFAULT ${STUDENT_DEFAULTS.analysesPerStudent};`)
+    expect(reduced).toContain(`ALTER COLUMN estimates_per_student SET DEFAULT ${STUDENT_DEFAULTS.estimatesPerStudent};`)
     expect(sql).toContain(`budget_cents          INTEGER     NOT NULL DEFAULT ${STUDENT_DEFAULTS.budgetCents}`)
     expect(sql).toContain(`max_students          INTEGER     NOT NULL DEFAULT ${STUDENT_DEFAULTS.maxStudents}`)
   })

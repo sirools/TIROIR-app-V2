@@ -33,16 +33,18 @@ Abonnements, prix et Stripe : rien n'a changé.
 
 ## Valeurs par défaut d'une promotion
 
-30 analyses et 12 estimations par étudiant, plafond de 200 € de **coût
-estimé** (1 c par unité d'analyse, 10 c par estimation : volontairement
+8 analyses et 3 estimations par étudiant (réduits de 3/4 le 01/12/2026,
+faute de budget ; 30 et 12 auparavant — `supabase/drafts/espace_etudiant_quotas_reduits.sql`),
+plafond de 200 € de **coût estimé** (1 c par unité d'analyse, 10 c par estimation : volontairement
 au-dessus des coûts mesurés ou estimés de `torix-et-tiroir.md`, section 3),
 200 étudiants au plus. Tout se change par promotion dans le tableau de bord.
 
-Ordre de grandeur pour le TP (5 objets chacun, 20 par binôme, une
-estimation par objet du binôme) : ~25 analyses et ~10 estimations par
-étudiant, soit ~1,25 € estimé par étudiant, ~190 € pour 150 étudiants au
-coût estimé, nettement moins au coût réel (Haiku à 0,15–0,74 c l'analyse).
-Le poste qui décide est l'estimation de valeur, jamais mesurée.
+Avec ces quotas : 0,38 € au plus par étudiant en coût estimé (17 à 32 c
+au coût réel attendu), 7,60 € au plus pour un groupe de 20, 57 € pour 150
+étudiants. Le plafond par défaut (200 €) est donc large : le fixer à
+nombre d'étudiants × 0,38 € en créant la promotion. Le protocole des
+fiches de TP (Dijon, Montbéliard) est recalé pour tenir dans 8 analyses et
+3 estimations. Le poste qui décide est l'estimation de valeur, jamais mesurée.
 
 ## Mise en route, dans l'ordre
 
