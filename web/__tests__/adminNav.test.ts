@@ -37,6 +37,12 @@ describe('sections du header admin', () => {
     expect(keys(marketer, false)).toEqual(['marketing'])
   })
 
+  test('responsable de promotion, non admin : Étudiants seulement', () => {
+    process.env.TORIX_OWNER_EMAIL = owner.email
+    process.env.MARKETING_EMAILS = marketer.email
+    expect(adminNavFor(colleague, false, { isCohortManager: true }).sections.map(s => s.key)).toEqual(['etudiants'])
+  })
+
   test('le propriétaire de Torix non admin ne voit pas Torix Lab', () => {
     expect(keys(owner, false)).toEqual([])
   })

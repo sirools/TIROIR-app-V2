@@ -1,4 +1,5 @@
 import type { GetServerSideProps } from 'next'
+import { studentsAccessFor } from '../lib/studentsAccessServer'
 import { useState, useEffect } from 'react'
 import { Settings } from 'lucide-react'
 import { serverSupabase, adminSupabase } from '../lib/supabase'
@@ -2507,7 +2508,14 @@ export const getServerSideProps: GetServerSideProps = async (ctx) => {
     .eq('id', session.user.id)
     .single()
 
-  if (!profile?.is_admin) return { notFound: true }
+  if (!profile?.is_admin) {
+    // Responsable de promotion (enseignant) arrivé sur l'accueil du
+    // back-office : sa seule page est l'espace étudiant.
+    if (await studentsAccessFor(session.user)) {
+      return { redirect: { destination: '/admin/etudiants', permanent: false } }
+    }
+    return { notFound: true }
+  }
 
   const since30d = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString()
   const since7d = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString()

@@ -10,6 +10,7 @@ export default function Notice({ endsAt }: { endsAt?: string }) {
       <h2 id="notice-title">{t.notice.title}</h2>
       <p>{t.notice.collected}</p>
       <p>{t.notice.purpose}</p>
+      <p>{t.notice.teacher}</p>
       <p>
         {t.notice.deletion}
         {endsAt && <> ({new Date(endsAt).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Paris' })})</>}

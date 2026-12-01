@@ -74,6 +74,31 @@ Le poste qui décide est l'estimation de valeur, jamais mesurée.
    une photo, une estimation, le questionnaire, puis désactiver le code et
    vérifier que l'entrée est refusée.
 
+## Responsables de promotion et groupes (Antoine)
+
+Décidé le 01/12/2026 : l'enseignant crée ses groupes ; aucun nom d'étudiant.
+
+- **Ajouter Antoine** : dans `/admin/etudiants`, sous la promotion,
+  « Responsables » → son adresse. Il se connecte (ou crée son compte, puis
+  confirme son adresse) et ouvre `https://backoffice.tiroir.app/admin/etudiants`.
+  Il n'est pas admin : il ne voit que cet onglet et que ses promotions.
+- **Ce qu'il fait** : créer un groupe par TD (nom + code d'entrée),
+  activer ou désactiver le code d'un groupe ou de la promotion, avancer la
+  date de fin.
+- **Ce qui reste à Tiroir (admins)** : créer la promotion, quotas,
+  plafond, date de fin plus tardive, interrupteur général, purge,
+  responsables.
+- **Groupes** : chaque groupe a son code ; tous partagent le quota par
+  étudiant et le plafond de la promotion. Un code de groupe désactivé
+  ferme l'entrée et l'IA de ce groupe seulement. Chiffres par groupe :
+  inscrits, utilisateurs de l'IA, analyses, estimations, retours ; les
+  commentaires portent le nom du groupe, jamais celui de l'étudiant.
+- **Ce qu'il ne voit pas** : aucune adresse, aucun nom, aucune photo, aucun
+  objet d'étudiant. Les étudiants en sont prévenus dans la mention
+  d'information.
+- **SQL** : `supabase/drafts/espace_etudiant_responsables.sql`, après
+  `espace_etudiant.sql`.
+
 ## Décisions laissées ouvertes
 
 - Durée d'ouverture : la date de fin se choisit par promotion.
