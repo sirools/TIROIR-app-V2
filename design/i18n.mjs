@@ -19,8 +19,9 @@ const SECTIONS = ['share', 'account', 'about', 'legal']
 // Sections à part, servies par leur propre point d'entrée (pas dans le type
 // Copy) : générées seulement pour les langues qui les ont. billing = pages
 // Crédits et Équipe (web/locales/billing/index.ts : français, sinon anglais).
-export const OPTIONAL_SECTIONS = ['billing']
-const SECTION_TYPES = { share: 'ShareCopy', account: 'AccountCopy', about: 'AboutCopy', legal: 'LegalCopy', billing: 'BillingCopy' }
+// students = espace étudiant (web/locales/students/index.ts : français seul).
+export const OPTIONAL_SECTIONS = ['billing', 'students']
+const SECTION_TYPES = { share: 'ShareCopy', account: 'AccountCopy', about: 'AboutCopy', legal: 'LegalCopy', billing: 'BillingCopy', students: 'StudentsCopy' }
 
 export function loadI18n(root) {
   const dir = join(root, 'design/i18n')

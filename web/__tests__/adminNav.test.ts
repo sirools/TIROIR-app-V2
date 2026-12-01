@@ -26,11 +26,11 @@ const keys = (u: typeof owner, isAdmin: boolean) => {
 
 describe('sections du header admin', () => {
   test('le propriétaire de Torix voit tout', () => {
-    expect(keys(owner, true)).toEqual(['accueil', 'facturation', 'marketing', 'ulule', 'torix', 'torix-voix'])
+    expect(keys(owner, true)).toEqual(['accueil', 'facturation', 'marketing', 'etudiants', 'ulule', 'torix', 'torix-voix'])
   })
 
   test('un autre admin ne voit pas Torix Lab', () => {
-    expect(keys(colleague, true)).toEqual(['accueil', 'facturation', 'marketing'])
+    expect(keys(colleague, true)).toEqual(['accueil', 'facturation', 'marketing', 'etudiants'])
   })
 
   test('MARKETING_EMAILS sans être admin : Marketing seulement', () => {

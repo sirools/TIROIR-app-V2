@@ -59,6 +59,27 @@ export async function requireAdminPage(
 }
 
 /**
+ * Même garde que requireAdminPage, pour une route API : jeton revalidé
+ * (getUser), is_admin relu avec la clé service. Tout autre appelant reçoit
+ * un 404. Renvoie l'utilisateur, ou null si la réponse est déjà envoyée.
+ */
+export async function requireAdminApi(req: NextApiRequest, res: NextApiResponse): Promise<User | null> {
+  res.setHeader('Cache-Control', 'private, no-store')
+  res.setHeader('X-Robots-Tag', 'noindex, nofollow')
+  const { data: { user } } = await createServerSupabaseClient({ req, res }).auth.getUser()
+  if (user) {
+    const { data: profile } = await adminSupabase()
+      .from('profiles')
+      .select('is_admin')
+      .eq('id', user.id)
+      .single()
+    if (profile?.is_admin) return user
+  }
+  res.status(404).end()
+  return null
+}
+
+/**
  * Pages de Torix : admin de Tiroir ET propriétaire de Torix (cf.
  * torixOwner.ts). Un admin qui n'est pas le propriétaire — un collègue qui
  * gère le back-office — reçoit un 404, comme un inconnu. Sans

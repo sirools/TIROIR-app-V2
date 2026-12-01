@@ -38,3 +38,7 @@ psql "$DB" -q -v ON_ERROR_STOP=1 -f "$HERE/../../migrations/20260625173437_creat
 psql "$DB" -q -v ON_ERROR_STOP=1 -f "$HERE/../../migrations/20261111160815_share_links_private.sql"
 psql "$DB" -q -v privatefile="$HERE/../../migrations/20261111160815_share_links_private.sql" -f "$HERE/share_links_private.test.sql" | tee /dev/stderr | tail -3 | grep -qE "^ +0$"
 echo "✓ share_links_private : tous les tests passent"
+psql "$DB" -q -v ON_ERROR_STOP=1 -f "$HERE/stub_etudiant.sql"
+psql "$DB" -q -v ON_ERROR_STOP=1 -f "$HERE/../espace_etudiant.sql"
+psql "$DB" -q -f "$HERE/espace_etudiant.test.sql" | tee /dev/stderr | tail -3 | grep -qE "^ +0$"
+echo "✓ espace_etudiant : tous les tests passent"
