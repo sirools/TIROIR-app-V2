@@ -3,10 +3,14 @@
 // (supabase/drafts/espace_etudiant.sql) : ce module ne fait que préparer les
 // demandes et traduire les réponses. Sans dépendance Next, pour être testé.
 
-/** Valeurs par défaut d'une promotion : les mêmes que le SQL (testé). */
+/**
+ * Valeurs par défaut d'une promotion : les mêmes que le SQL (testé).
+ * Quotas réduits de 3/4 le 01/12/2026, faute de budget (30 et 12
+ * auparavant) : 0,38 € au plus par étudiant en coût estimé.
+ */
 export const STUDENT_DEFAULTS = {
-  analysesPerStudent: 30,
-  estimatesPerStudent: 12,
+  analysesPerStudent: 8,
+  estimatesPerStudent: 3,
   budgetCents: 20000,
   maxStudents: 200,
 } as const
