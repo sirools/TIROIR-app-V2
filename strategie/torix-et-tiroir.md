@@ -61,6 +61,7 @@ décide, pour chaque demande, si elle mérite de coûter quelque chose.
 | **`estimate-value` — estimation de valeur** | **Claude Sonnet 4.6 + recherche web** | **~5 à 10 c (*estimé, non mesuré*)** |
 | **`enhance-object-photo`, `scene-thumbnail` — images** | **Gemini 2.5 Flash Image** | **3,9 c / image** |
 | Torix Voix (`web/pages/api/torix/voix.ts`) — paroles en MP3, propriétaire seul | Google Cloud Text-to-Speech, voix Standard | 4 M caractères gratuits par mois, puis 4 $ / million (tarif public Google, relevé le 2026-11-30) |
+| Torix Chant (`torix/chant/`, app Mac) — paroles chantées sur ta mélodie, propriétaire seul | Voix d'Apple (AVSpeechSynthesizer), sur l'appareil | 0 (hors ligne, aucun appel) |
 
 Fournisseurs : **Anthropic (Claude) et Google (Gemini ; Text-to-Speech pour
 la voix de Torix, hors comptes des utilisateurs, compte de service

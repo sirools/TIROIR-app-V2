@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import { describe, expect, test } from 'vitest'
 import { OFFERS_V4, euros } from '../lib/offers'
@@ -110,6 +110,15 @@ describe('les fiches suivent le code', () => {
     for (const id of ids) expect(id).toMatch(/-Standard-[A-Z]$/)
     expect(repo('web/pages/api/torix/voix.ts')).toContain('texttospeech.googleapis.com')
     expect(byId('ia')).toContain('Google Cloud Text-to-Speech, voix Standard')
+  })
+
+  test('Torix Chant : voix d’Apple sur l’appareil, aucun appel réseau', () => {
+    expect(repo('torix/chant/Sources/ChantApple/SyntheseApple.swift')).toContain('AVSpeechSynthesizer()')
+    const dossier = path.resolve(__dirname, '../../torix/chant/Sources')
+    const sources = readdirSync(dossier, { recursive: true, encoding: 'utf8' }).filter(f => f.endsWith('.swift'))
+    expect(sources.length).toBeGreaterThan(5)
+    for (const f of sources) expect(readFileSync(path.join(dossier, f), 'utf8')).not.toMatch(/URLSession|https?:\/\//)
+    expect(byId('ia')).toContain('Torix Chant (app Mac, propriétaire seul) : voix d’Apple (AVSpeechSynthesizer) sur l’appareil, hors ligne')
   })
 
   test('prix des forfaits : une seule grille, la page la lit dans lib/offers.ts', () => {
