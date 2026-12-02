@@ -83,6 +83,15 @@ public func decouperParoles(_ paroles: String, langue: Langue) -> [[Syllabe]] {
           if parts.count == 2 { return SyllabeBrute(texte: parts[0], ipa: parts[1]) }
           return s.syllabeImposee(parts.first ?? "")
         }.filter { !$0.texte.isEmpty }
+        // Un morceau sans voyelle (l'article « l- » en darija) ne se chante
+        // pas seul : il se colle au morceau suivant (ou au précédent).
+        var k = 0
+        while morceaux.count > 1, k < morceaux.count {
+          if morceaux[k].sansVoyelle {
+            let m = morceaux.remove(at: k)
+            if k < morceaux.count { morceaux[k] = collerMot([m, morceaux[k]]) } else { morceaux[k - 1] = collerMot([morceaux[k - 1], m]) }
+          } else { k += 1 }
+        }
       } else {
         morceaux = s.syllabes(mot)
       }
@@ -112,6 +121,13 @@ public func decouperParoles(_ paroles: String, langue: Langue) -> [[Syllabe]] {
   return phrases
 }
 
+/// Morceaux d'un même mot : recollés sans espace.
+private func collerMot(_ m: [SyllabeBrute]) -> SyllabeBrute {
+  let ipa = m.contains { $0.ipa != nil } ? m.map { $0.ipa ?? $0.texte }.joined() : nil
+  return SyllabeBrute(texte: m.map(\.texte).joined(), ipa: ipa)
+}
+
+/// Mots entiers : recollés avec une espace dans le texte affiché.
 private func coller(_ m: [SyllabeBrute]) -> SyllabeBrute {
   let ipa = m.contains { $0.ipa != nil } ? m.map { $0.ipa ?? $0.texte }.joined() : nil
   return SyllabeBrute(texte: m.map(\.texte).joined(separator: " "), ipa: ipa)

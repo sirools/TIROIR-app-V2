@@ -53,11 +53,12 @@ final class SyllabesTests: XCTestCase {
   }
 
   func testArabiziMotsSansVoyelleColles() {
-    let p = decouperParoles("f ddar l-bab", langue: .darija)
-    // « f » n'a pas de voyelle : il se colle à « ddar ». « l-bab » : tiret imposé,
-    // « l » seul n'a pas de voyelle mais reste écrit à la main.
-    XCTAssertEqual(p[0].map(\.texte), ["f ddar", "l", "bab"])
-    XCTAssertEqual(p[0][0].ipa, "fddar")
+    let p = decouperParoles("f ddar l-7en-nach", langue: .darija)
+    // « f » n'a pas de voyelle : il se colle à « ddar ». « l- » (article) se
+    // colle à la syllabe imposée qui le suit.
+    XCTAssertEqual(p[0].map(\.texte), ["f ddar", "l7en", "nach"])
+    XCTAssertEqual(p[0].map(\.ipa), ["fddar", "lħən", "naʃ"])
+    XCTAssertEqual(p[0].map(\.mot), [0, 1, 1])
   }
 }
 
