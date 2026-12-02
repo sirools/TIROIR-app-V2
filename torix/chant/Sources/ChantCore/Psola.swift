@@ -39,7 +39,11 @@ public func marquesDePeriode(_ x: [Float], trames: [TrameHauteur], frequence: Do
       let t = max(20, Int((frequence / f).rounded()))
       let q: Int
       if let d = marques.last, d.voisee {
-        q = max(d.position + t / 2, pic(p - t / 5, p + t / 5))
+        // La marque suivante est là où l'onde ressemble le plus à la période
+        // précédente (corrélation), pas au plus grand échantillon : sur une
+        // vraie voix, le plus grand pic saute d'une bosse à l'autre et les
+        // grains se décaleraient.
+        q = max(d.position + t / 2, semblable(x, reference: d.position, autour: d.position + t, rayon: t / 4, demi: t / 2))
       } else {
         q = pic(p, p + t - 1)
       }
@@ -52,6 +56,23 @@ public func marquesDePeriode(_ x: [Float], trames: [TrameHauteur], frequence: Do
     }
   }
   return marques
+}
+
+/// Position, dans [autour − rayon, autour + rayon], dont le voisinage
+/// (± demi) ressemble le plus à celui de `reference` (corrélation normalisée).
+func semblable(_ x: [Float], reference r: Int, autour c: Int, rayon: Int, demi: Int) -> Int {
+  var meilleur = c, score = -Double.infinity
+  for q in max(demi, c - rayon)...max(demi, min(x.count - 1 - demi, c + rayon)) {
+    var xy = 0.0, yy = 0.0
+    for k in -demi..<demi {
+      let a = r + k, b = q + k
+      guard a >= 0, a < x.count, b >= 0, b < x.count else { continue }
+      xy += Double(x[a]) * Double(x[b]); yy += Double(x[b]) * Double(x[b])
+    }
+    let s = yy > 0 ? xy / yy.squareRoot() : -Double.infinity
+    if s > score { score = s; meilleur = q }
+  }
+  return meilleur
 }
 
 /// Rend `longueur` échantillons.
@@ -76,11 +97,15 @@ func psola(_ x: [Float], marques: [Marque], longueur: Int,
   while t < Double(longueur) {
     let o = Int(t)
     let m = marques[plusProche(versSource(o))]
-    let T = m.periode
+    var T = m.periode
     var pasSortie = Double(T)
     var gain: Float = 1
     if m.voisee, let f = cible(o) {
       pasSortie = frequence / f
+      // Grain d'au plus une période de sortie de chaque côté : sinon, en
+      // montant, la périodicité de la voix d'origine déborde d'un grain sur
+      // l'autre et tire la note vers sa hauteur.
+      T = max(16, min(T, Int(pasSortie.rounded())))
       // La somme des fenêtres vaut T / pas : on la ramène à 1 (volume constant).
       gain = Float(min(2, max(0.5, pasSortie / Double(T))))
     }

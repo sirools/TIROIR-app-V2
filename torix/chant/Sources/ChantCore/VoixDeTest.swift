@@ -4,7 +4,16 @@
 import Foundation
 
 public struct VoixDeTest {
+  public enum Onde { case impulsions, douce }
   public var f0: Double = 115
+  /// `.douce` : onde glottique de Rosenberg (plus proche d'une vraie voix
+  /// qu'un train d'impulsions : son énergie est surtout dans les graves).
+  public var onde: Onde = .impulsions
+  /// Irrégularités d'une vraie voix : dérive de hauteur (part de f0 sur la
+  /// syllabe), gigue d'une période à l'autre, bande des formants.
+  public var derive = 0.08
+  public var gigue = 0.0
+  public var bande = 1.0
   public init() {}
 
   static let formants: [Character: (Double, Double, Double)] = [
@@ -28,13 +37,26 @@ public struct VoixDeTest {
     func voise(_ d: Double, _ f: (Double, Double, Double), gain: Double) {
       let n = Int(d * sr)
       var phase = 0.0
-      var r = [Resonateur(f.0, 90, sr), Resonateur(f.1, 110, sr), Resonateur(f.2, 150, sr)]
+      var r = [Resonateur(f.0, 90 * bande, sr), Resonateur(f.1, 110 * bande, sr), Resonateur(f.2, 150 * bande, sr)]
+      var giguePeriode = 0.0
       for i in 0..<n {
         let t = Double(i) / Double(n)
-        let f = f0 * (1.04 - 0.08 * t) // intonation parlée qui descend
+        let f = f0 * (1 + derive / 2 - derive * t) * (1 + giguePeriode) // intonation parlée qui descend
+        let avant = phase
         phase += f / sr
         var src = 0.0
-        if phase >= 1 { phase -= 1; src = 1 }
+        if phase >= 1 {
+          phase -= 1
+          if onde == .impulsions { src = 1 }
+          giguePeriode = gigue * Double(hasard.signe())
+        }
+        if onde == .douce {
+          // Dérivée de l'onde de Rosenberg (ouverture 60 %, fermeture 25 %).
+          func g(_ p: Double) -> Double {
+            p < 0.6 ? 0.5 * (1 - cos(.pi * p / 0.6)) : p < 0.85 ? cos(.pi / 2 * (p - 0.6) / 0.25) : 0
+          }
+          src = (g(phase) - g(avant < phase ? avant : 0)) * 8
+        }
         var v = src
         for k in r.indices { v = r[k].filtrer(v) }
         let env = min(1, Double(i) / (0.008 * sr), Double(n - i) / (0.01 * sr))

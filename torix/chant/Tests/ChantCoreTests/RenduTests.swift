@@ -127,3 +127,34 @@ final class ExportTests: XCTestCase {
     XCTAssertEqual(relu.tempo, 90, accuracy: 0.01)
   }
 }
+
+/// Voix irrégulière (onde glottique douce, hauteur qui dérive, gigue,
+/// formants étroits) : le « i » de « cri » sur une voix grave avait fait
+/// dériver la note de 75 cents avec la vraie voix d'Apple.
+final class VoixIrreguliereTests: XCTestCase {
+  func testCriMonteJusteDepuisUneVoixGrave() {
+    for f0 in [95.0, 105, 115] {
+      var v = VoixDeTest()
+      v.f0 = f0; v.onde = .douce; v.derive = 0.2; v.gigue = 0.02; v.bande = 0.4
+      for cible in [48.0, 52, 55, 57, 60] {
+        let notes = [Note(debut: 0.5, duree: 0.3, hauteur: cible)]
+        let al = aligner(decouperParoles("cri", langue: .francais), sur: notes)
+        let r = chanter(al.placements, melodie: Melodie(notes: notes, duree: 1.2), reglages: ReglagesChant()) { v.dire($0) }
+        XCTAssertEqual(r.rapport.mesurees.count, 1, "voix \(f0) Hz → \(nomDeNote(cible))")
+        XCTAssertTrue(r.rapport.horsTolerance.isEmpty, "voix \(f0) Hz → \(nomDeNote(cible)) : \(r.rapport.resume)")
+      }
+    }
+  }
+
+  func testYINNeMontePasDOctaveSurUnFormantGrave() {
+    // Harmonique 2 renforcée (formant du « i » vers 300 Hz) : on lit 165 Hz, pas 330.
+    let x = (0..<48_000).map { i -> Float in
+      let w: Double = 2 * Double.pi * 165 * Double(i) / 48_000
+      let v: Double = 0.2 * sin(w) + 0.6 * sin(2 * w) + 0.1 * sin(3 * w)
+      return Float(v)
+    }
+    let f = suivreHauteur(x, frequence: 48_000).filter { $0.temps > 0.1 && $0.temps < 0.9 }.compactMap(\.f0)
+    XCTAssertGreaterThan(f.count, 100)
+    for v in f { XCTAssertEqual(v, 165, accuracy: 2) }
+  }
+}

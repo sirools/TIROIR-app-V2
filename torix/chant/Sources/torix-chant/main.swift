@@ -106,6 +106,15 @@ func principal() async throws {
       print("\(k + 1). \(morceaux.joined(separator: " · "))  (\(s.count))")
     }
 
+  case "hauteur":
+    // Courbe de hauteur d'un fichier, trame par trame (pour vérifier à l'œil).
+    let x = try chargerSon(url(try option("son")))
+    let de = try nombre("de", 0), a = try nombre("a", .infinity)
+    for t in suivreHauteur(x, frequence: frequenceRendu) where t.temps >= de && t.temps <= a {
+      let h = t.f0.map { "\(nomDeNote(midi($0)))\t\(String(format: "%+.0f", (midi($0) - midi($0).rounded()) * 100))" } ?? "—"
+      print(String(format: "%.3f\t%.1f dB\t", t.temps, t.energie) + h)
+    }
+
   case "melodie":
     let m = try melodie()
     afficher(m)
@@ -166,6 +175,7 @@ func principal() async throws {
       torix-chant — le mode chant de Torix, hors ligne.
         voix      [--langue fr|ary]                      voix d’Apple installées
         syllabes  --paroles f.txt [--langue fr|ary]      vérifier le découpage
+        hauteur   --son f.wav [--de 0.8 --a 1.2]         courbe de hauteur, trame par trame
         melodie   --ref memo.m4a | --midi m.mid --titre T --sortie D [--quantifier 0.5]
         chanter   --ref memo.m4a [--midi m.mid] --paroles f.txt --langue fr|ary --titre T --sortie D
                   [--alignement a.json] [--voix id] [--vibrato 15] [--transposer N] [--sans-respiration]

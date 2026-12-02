@@ -78,6 +78,20 @@ public func suivreHauteur(_ signal: [Float], frequence: Double, reglages r: Regl
         for t in tauMin..<tauMax where d[t] < d[meilleur] { meilleur = t }
         if d[meilleur] < r.seuilVoise { choisi = meilleur }
       }
+      // Octave trop haute : quand une harmonique domine (formant du « i »
+      // sur la 2e ou 3e harmonique), le premier creux sous le seuil est une
+      // fraction de la vraie période. On garde un multiple nettement plus net.
+      if choisi > 0 {
+        var meilleur = choisi
+        for m in 2...3 {
+          let centre = choisi * m
+          guard centre + 3 < tauMax else { break }
+          var t = centre
+          for c in (centre - 3)...(centre + 3) where d[c] < d[t] { t = c }
+          if d[choisi] > 0.02, d[t] < 0.5 * d[meilleur] { meilleur = t }
+        }
+        choisi = meilleur
+      }
       var f0: Double?
       var aper = 1.0
       if choisi > 0 {
