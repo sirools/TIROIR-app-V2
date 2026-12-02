@@ -69,7 +69,6 @@ final class HauteurTests: XCTestCase {
 
   func testChangementDeHauteurSansSilence() {
     let x = voixSynthetique([Note(debut: 0.1, duree: 0.4, hauteur: 60)], duree: 1)
-      .enumerated().map { $0.element } // première note
     let y = voixSynthetique([Note(debut: 0.5, duree: 0.4, hauteur: 64)], duree: 1)
     let somme = zip(x, y).map { $0 + $1 }
     let notes = extraireMelodie(somme, frequence: 48_000).notes
