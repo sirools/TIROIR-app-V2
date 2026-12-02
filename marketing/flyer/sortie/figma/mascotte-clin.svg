@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="40 20 270 190" role="img" aria-label="Le personnage Tiroir, qui fait un clin d’œil">
+<g fill="none" stroke="#121212" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+<path d="M122 74 L138 34 H182 L198 74Z" fill="#FFFFFF"/>
+<path d="M136 34 a24 22 0 0 1 48 0Z" fill="#121212"/>
+<circle cx="160" cy="54" r="9" fill="#FF00FF"/>
+<path d="M80 96 q-22 -4 -20 18 q2 14 16 10 M240 96 q22 -4 20 18 q-2 14 -16 10"/>
+<path d="M78 76 Q76 136 78 198 Q160 201 242 197 Q245 136 243 74 Q160 71 78 76Z" fill="#FFFFFF"/>
+<path d="M76 74 q-6 -16 -18 -12 M244 74 q6 -16 18 -12"/>
+<path d="M84 180 Q160 183 236 179"/>
+<path d="M146 189 h28" stroke-width="5"/>
+</g><g fill="none" stroke="#121212" stroke-width="4" stroke-linecap="round">
+<circle cx="124" cy="118" r="8" fill="#121212"/><path d="M112 106 l-5 -7 M122 103 l-1 -8 M132 105 l4 -7"/>
+<path d="M184 120 q12 -12 24 0"/>
+<path d="M120 146 q46 30 80 -8"/><path d="M152 158 q8 20 24 6Z" fill="#FF00FF"/></g></svg>
