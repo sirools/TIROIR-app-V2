@@ -92,3 +92,38 @@ final class RenduTests: XCTestCase {
     XCTAssertLessThan(r.gain, 1)
   }
 }
+
+final class ExportTests: XCTestCase {
+  func testNomsLisibles() {
+    XCTAssertEqual(slug("L’hymne du grillon !"), "l-hymne-du-grillon")
+    XCTAssertEqual(slug("Été brûlant, cœur"), "ete-brulant-coeur")
+    XCTAssertEqual(slug("!!!"), "sans-titre")
+    XCTAssertEqual(NomsExport.complet("L’hymne du grillon", .francais, tempo: 90), "torix_l-hymne-du-grillon_fr_complet_90bpm.wav")
+    XCTAssertEqual(NomsExport.phrase("Dudul", .darija, 3, tempo: 90), "torix_dudul_ary_p03_90bpm.wav")
+    XCTAssertEqual(NomsExport.melodie("Dudul", tempo: 90), "torix_dudul_melodie_90bpm.mid")
+    XCTAssertEqual(NomsExport.alignement("Dudul", .francais), "torix_dudul_fr_alignement.json")
+  }
+
+  func testExportCompletEtCalage() throws {
+    let notes = [Note(debut: 0.3, duree: 0.3, hauteur: 55), Note(debut: 1.2, duree: 0.4, hauteur: 57)]
+    let m = Melodie(notes: notes, duree: 1.9876)
+    let al = aligner(decouperParoles("cri\nquet", langue: .francais), sur: notes)
+    let r = chanter(al.placements, melodie: m, reglages: ReglagesChant()) { VoixDeTest().dire($0) }
+    let dossier = FileManager.default.temporaryDirectory.appendingPathComponent("torix-chant-\(UUID().uuidString)")
+    defer { try? FileManager.default.removeItem(at: dossier) }
+    let urls = try exporter(r.rendu, melodie: m, titre: "Dudul", langue: .francais, dossier: dossier)
+    XCTAssertEqual(urls.map(\.lastPathComponent), [
+      "torix_dudul_fr_complet_90bpm.wav", "torix_dudul_fr_p01_90bpm.wav", "torix_dudul_fr_p02_90bpm.wav",
+      "torix_dudul_melodie_90bpm.mid", "torix_dudul_fr_alignement.json",
+    ])
+    for u in urls where u.pathExtension == "wav" {
+      let son = try lireWAV(Data(contentsOf: u))
+      XCTAssertEqual(son.frequence, 48_000)
+      XCTAssertEqual(son.echantillons.count, Int((1.9876 * 48_000).rounded()))
+    }
+    let relu = try melodieDepuisMIDI(Data(contentsOf: urls[3]), dureeReference: m.duree)
+    XCTAssertEqual(relu.notes.map(\.hauteur), [55, 57])
+    XCTAssertEqual(relu.echantillons, m.echantillons)
+    XCTAssertEqual(relu.tempo, 90, accuracy: 0.01)
+  }
+}
