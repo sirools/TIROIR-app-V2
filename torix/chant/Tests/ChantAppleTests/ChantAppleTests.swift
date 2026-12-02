@@ -26,6 +26,19 @@ final class ChantAppleTests: XCTestCase {
     try exporter(r.rendu, melodie: m, titre: titre, langue: langue, dossier: URL(fileURLWithPath: d))
   }
 
+  /// Écrit le son brut de chaque syllabe (tel que la voix d'Apple le dit,
+  /// avant tout traitement), pour reproduire un défaut hors du Mac.
+  private func exporterSyllabesBrutes(_ placements: [Placement], _ s: SyntheseApple, langue: Langue) async throws {
+    guard let d = ProcessInfo.processInfo.environment["TORIX_CHANT_EXPORTS"] else { return }
+    let dossier = URL(fileURLWithPath: d).appendingPathComponent("syllabes-brutes")
+    try FileManager.default.createDirectory(at: dossier, withIntermediateDirectories: true)
+    for (i, p) in placements.enumerated() {
+      let x = try await s.dire(p.syllabe)
+      let nom = String(format: "%@_%02d_%@.wav", langue.rawValue, i + 1, slug(p.syllabe.texte))
+      try wav24(x).write(to: dossier.appendingPathComponent(nom))
+    }
+  }
+
   func testUneSyllabeFrancaiseADeLaVoyelle() async throws {
     let s = SyntheseApple(voix: try voix(.francais))
     let x = try await s.dire(Syllabe(texte: "cri", phrase: 0, mot: 0))
@@ -82,6 +95,7 @@ final class ChantAppleTests: XCTestCase {
     // Le · cri · quet · cro · que · le · gril · lon : 8 syllabes sur 6 notes
     // (les deux plus longues sont coupées).
     XCTAssertEqual(al.placements.count, 8)
+    try await exporterSyllabesBrutes(al.placements, s, langue: .francais)
     let r = try await chanterAvecApple(al.placements, melodie: m, synthese: s, reglages: ReglagesChant())
     print(r.rapport.resume)
     XCTAssertEqual(r.rendu.complet.count, m.echantillons)
@@ -96,6 +110,7 @@ final class ChantAppleTests: XCTestCase {
     let notes = (0..<5).map { Note(debut: 0.5 + Double($0) * 0.4, duree: 0.35, hauteur: [50, 53, 55, 53, 50][$0]) }
     let m = Melodie(notes: notes, duree: 3.5)
     let al = aligner(decouperParoles("3la sar-din mez-yan", langue: .darija), sur: notes)
+    try await exporterSyllabesBrutes(al.placements, s, langue: .darija)
     let r = try await chanterAvecApple(al.placements, melodie: m, synthese: s, reglages: ReglagesChant())
     print(r.rapport.resume)
     XCTAssertEqual(r.rendu.complet.count, m.echantillons)
