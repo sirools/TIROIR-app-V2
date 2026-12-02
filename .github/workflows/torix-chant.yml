@@ -1,0 +1,37 @@
+# Torix chant (torix/chant/) : compilation et tests sur Mac, seulement quand
+# ce dossier change. Les WAV des phrases test sont joints au run (écoute).
+name: Torix chant (macOS)
+
+on:
+  push:
+    paths: ['torix/chant/**', '.github/workflows/torix-chant.yml']
+  pull_request:
+    paths: ['torix/chant/**', '.github/workflows/torix-chant.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  mac:
+    runs-on: macos-15
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: torix/chant
+    steps:
+      - uses: actions/checkout@v4
+      - run: swift --version
+      - name: Compilation (app, outil, bibliothèques)
+        run: swift build -c release
+      - name: Voix installées
+        run: .build/release/torix-chant voix --langue fr; .build/release/torix-chant voix --langue ary
+      - name: Tests
+        run: swift test
+        env:
+          TORIX_CHANT_EXPORTS: ${{ runner.temp }}/exports
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: torix-chant-phrases-test
+          path: ${{ runner.temp }}/exports
+          if-no-files-found: ignore
