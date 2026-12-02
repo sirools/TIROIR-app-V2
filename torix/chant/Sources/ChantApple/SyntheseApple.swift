@@ -8,8 +8,8 @@
 //
 // Les voix « améliorées » et « premium » se téléchargent une fois (Réglages
 // Système → Accessibilité → Contenu énoncé → Voix du système → Gérer les
-// voix) puis marchent en mode avion. Les voix Siri ne sont pas accessibles
-// aux apps.
+// voix) puis marchent en mode avion. Les voix Siri sont listées par macOS
+// mais muettes pour une app : on les écarte.
 #if canImport(AVFoundation)
 import AVFoundation
 import ChantCore
@@ -33,10 +33,15 @@ public final class SyntheseApple: @unchecked Sendable {
       case .enhanced: qualite = 1
       default: qualite = 2
       }
-      return qualite * 2 + (v.language.lowercased() == langue.lowercased() ? 0 : 1)
+      // Voix Apple classiques d'abord ; les voix « Eloquence » (Grandma,
+      // Rocko…) sont des voix de démonstration, à la fin.
+      let famille = v.identifier.contains(".eloquence.") ? 1 : 0
+      return (qualite * 2 + famille) * 2 + (v.language.lowercased() == langue.lowercased() ? 0 : 1)
     }
     return AVSpeechSynthesisVoice.speechVoices()
       .filter { $0.language.lowercased().hasPrefix(prefixe) }
+      // Les voix Siri sont listées mais ne produisent rien pour une app.
+      .filter { !$0.identifier.lowercased().contains("siri") }
       .sorted { (rang($0), $0.name) < (rang($1), $1.name) }
   }
 

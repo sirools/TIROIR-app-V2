@@ -18,7 +18,8 @@ mélodie et son phrasé sont gardés.
   - Pour la darija, télécharge une voix **arabe** (Majed). Elle lit
     l'alphabet phonétique que Torix tire de l'arabizi.
 
-  Les voix Siri ne sont pas accessibles aux apps. Une fois téléchargées, les
+  Les voix Siri (« Daniel », « Marie »…) sont muettes pour une app : Torix
+  les écarte. Une fois téléchargées, les
   voix marchent hors ligne.
 - **L'app.** Ouvre `torix/chant/Package.swift` dans Xcode, choisis le schéma
   **TorixStudio**, puis ⌘R. Tu peux aussi lancer en ligne de commande :

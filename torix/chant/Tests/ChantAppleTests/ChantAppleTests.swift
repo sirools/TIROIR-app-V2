@@ -9,6 +9,12 @@ import XCTest
 @testable import ChantApple
 
 final class ChantAppleTests: XCTestCase {
+  func testLesVoixSiriSontEcartees() {
+    let v = SyntheseApple.voixDisponibles(langue: "fr-FR")
+    XCTAssertFalse(v.contains { $0.identifier.lowercased().contains("siri") })
+    if let premiere = v.first { XCTAssertFalse(premiere.identifier.contains(".eloquence."), premiere.identifier) }
+  }
+
   private func voix(_ l: Langue) throws -> AVSpeechSynthesisVoice {
     guard let v = SyntheseApple.voixParDefaut(pour: l) else { throw XCTSkip("Aucune voix \(l.langueVoix) installée sur ce Mac.") }
     print("Voix \(l.rawValue) : \(v.name) (\(v.language), \(v.identifier))")
@@ -73,12 +79,14 @@ final class ChantAppleTests: XCTestCase {
     ]
     let m = Melodie(notes: notes, duree: 4)
     let al = aligner(decouperParoles("Le cri-quet cro-que le grillon", langue: .francais), sur: notes)
-    XCTAssertEqual(al.placements.count, 6)
+    // Le · cri · quet · cro · que · le · gril · lon : 8 syllabes sur 6 notes
+    // (les deux plus longues sont coupées).
+    XCTAssertEqual(al.placements.count, 8)
     let r = try await chanterAvecApple(al.placements, melodie: m, synthese: s, reglages: ReglagesChant())
     print(r.rapport.resume)
     XCTAssertEqual(r.rendu.complet.count, m.echantillons)
     XCTAssertTrue(r.avertissements.isEmpty, r.avertissements.joined(separator: "\n"))
-    XCTAssertGreaterThanOrEqual(r.rapport.mesurees.count, 5, r.rapport.resume)
+    XCTAssertGreaterThanOrEqual(r.rapport.mesurees.count, 6, r.rapport.resume)
     XCTAssertTrue(r.rapport.horsTolerance.isEmpty, r.rapport.resume)
     try exporterSiDemande(r, m, titre: "phrase test", langue: .francais)
   }
