@@ -158,3 +158,18 @@ final class VoixIrreguliereTests: XCTestCase {
     for v in f { XCTAssertEqual(v, 165, accuracy: 2) }
   }
 }
+
+/// Un vrai son : « cri » chanté en E3 par Torix (voix Thomas d'Apple),
+/// tiré d'un run sur Mac. Le rendu était juste (165 Hz à l'autocorrélation
+/// et au spectre) mais YIN lisait 172 Hz, à cause d'un faux creux.
+final class VraieVoixTests: XCTestCase {
+  func testCriDeThomasSeLitEnE3() throws {
+    let url = try XCTUnwrap(Bundle.module.url(forResource: "cri-thomas-e3", withExtension: "wav", subdirectory: "Ressources"))
+    let son = try lireWAV(Data(contentsOf: url))
+    let f = suivreHauteur(son.echantillons, frequence: son.frequence).filter { $0.temps > 0.05 && $0.temps < 0.18 }.compactMap(\.f0)
+    XCTAssertGreaterThan(f.count, 15)
+    let moyenne = f.map(midi).reduce(0, +) / Double(f.count)
+    XCTAssertEqual(cents(moyenne, 52), 0, accuracy: 10, "lu : \(nomDeNote(moyenne)) \(String(format: "%+.0f", cents(moyenne, 52))) cents")
+    for v in f { XCTAssertEqual(cents(midi(v), 52), 0, accuracy: 20) }
+  }
+}

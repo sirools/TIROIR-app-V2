@@ -67,8 +67,15 @@ public func suivreHauteur(_ signal: [Float], frequence: Double, reglages r: Regl
       var tau = tauMin
       while tau < tauMax {
         if d[tau] < r.seuil {
-          while tau + 1 < tauMax, d[tau + 1] < d[tau] { tau += 1 }
-          choisi = tau
+          // Le plus bas de toute la zone sous le seuil, pas le premier creux :
+          // sur un « i », un faux petit creux précède la vraie période (vu sur
+          // la voix Thomas : 172 Hz lus au lieu de 165).
+          var fond = tau
+          while tau + 1 < tauMax, d[tau + 1] < r.seuil || d[tau + 1] < d[tau] {
+            tau += 1
+            if d[tau] < d[fond] { fond = tau }
+          }
+          choisi = fond
           break
         }
         tau += 1
@@ -77,6 +84,14 @@ public func suivreHauteur(_ signal: [Float], frequence: Double, reglages r: Regl
         var meilleur = tauMin
         for t in tauMin..<tauMax where d[t] < d[meilleur] { meilleur = t }
         if d[meilleur] < r.seuilVoise { choisi = meilleur }
+      }
+      // Faux creux voisin : un creux à moins de 8 % deux fois plus profond
+      // est la vraie période (ce n'est jamais une octave).
+      if choisi > 0 {
+        let a = max(tauMin, Int(Double(choisi) * 0.92)), b = min(tauMax - 1, Int(Double(choisi) * 1.08) + 1)
+        var fond = choisi
+        if a <= b { for t in a...b where d[t] < d[fond] { fond = t } }
+        if d[fond] < 0.5 * d[choisi] { choisi = fond }
       }
       // Octave trop haute : quand une harmonique domine (formant du « i »
       // sur la 2e ou 3e harmonique), le premier creux sous le seuil est une

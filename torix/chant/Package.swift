@@ -25,7 +25,7 @@ let package = Package(
     .target(name: "ChantApple", dependencies: ["ChantCore"]),
     .executableTarget(name: "torix-chant", dependencies: ["ChantCore", "ChantApple"]),
     .executableTarget(name: "TorixStudio", dependencies: ["ChantCore", "ChantApple"]),
-    .testTarget(name: "ChantCoreTests", dependencies: ["ChantCore"]),
+    .testTarget(name: "ChantCoreTests", dependencies: ["ChantCore"], resources: [.copy("Ressources")]),
     .testTarget(name: "ChantAppleTests", dependencies: ["ChantCore", "ChantApple"]),
   ]
 )
