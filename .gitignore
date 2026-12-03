@@ -42,3 +42,6 @@ npm-debug.log*
 v4/e2e/suggestions/shots/
 v4/e2e/suggestions/.pgrst.*
 v4/e2e/suggestions/.*.log
+
+# Envoi Ulule aux inscrits : adresses exclues à la main
+scripts/ulule-inscrits.exclus.txt

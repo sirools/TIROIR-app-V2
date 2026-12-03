@@ -190,6 +190,24 @@
         "Si tu as la moindre question, réponds simplement à ce message : c’est moi qui lis."
       ],
       "signature": "Clément"
+    },
+    "inscrits": {
+      "$comment": "Envoi unique à tous les inscrits de Tiroir (décembre 2026), par scripts/ulule-inscrits.mjs. Marqueurs : {lien} (Ulule, avec UTM), {desinscription}. La ligne « {bouton} » devient le bouton en HTML et le lien en clair dans la version texte.",
+      "from": "Clément de Tiroir <hello@tiroir.app>",
+      "subject": "Tiroir a besoin de toi avant le 15 décembre",
+      "preheader": "J’ai lancé une cagnotte Ulule pour financer la suite du projet.",
+      "greeting": "Coucou,",
+      "body": [
+        "Tu fais partie des premières personnes à avoir ouvert Tiroir, et je voulais te l’écrire moi-même : j’ai lancé une cagnotte Ulule pour financer la suite du projet.",
+        "Elle est ouverte jusqu’au 15 décembre. L’objectif est de 4 000 €, et ce sont les petits montants qui font la différence : à partir de 5 €, ton nom rejoint le mur des soutiens, et dès 15 € tu reçois des mois de Premium.",
+        "{bouton}",
+        "Si tu ne peux pas contribuer, partager le lien à une personne qui a des affaires à ranger m’aide déjà beaucoup.",
+        "Merci d’être là depuis le début."
+      ],
+      "button": "Soutenir Tiroir sur Ulule",
+      "signature": "Clément",
+      "unsubscribeLabel": "Me désinscrire",
+      "footer": "Tu reçois ce message parce que tu as un compte Tiroir. Je n’enverrai pas de relance pour cette cagnotte. Pour ne plus recevoir d’e-mails de Tiroir : {desinscription}"
     }
   }
 }
