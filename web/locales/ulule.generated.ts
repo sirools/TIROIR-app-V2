@@ -102,12 +102,12 @@ export const ULULE_EMAIL_TEXTS = {
   },
   "inscrits": {
     "from": "Clément de Tiroir <hello@tiroir.app>",
-    "subject": "Tiroir a besoin de toi avant le 15 décembre",
+    "subject": "Tiroir a besoin de toi avant le 21 décembre",
     "preheader": "J’ai lancé une cagnotte Ulule pour financer la suite du projet.",
     "greeting": "Coucou,",
     "body": [
       "Tu fais partie des premières personnes à avoir ouvert Tiroir, et je voulais te l’écrire moi-même : j’ai lancé une cagnotte Ulule pour financer la suite du projet.",
-      "Elle est ouverte jusqu’au 15 décembre. L’objectif est de 4 000 €, et ce sont les petits montants qui font la différence : à partir de 5 €, ton nom rejoint le mur des soutiens, et dès 15 € tu reçois des mois de Premium.",
+      "Elle est ouverte jusqu’au 21 décembre. L’objectif est de 4 000 €, et ce sont les petits montants qui font la différence : à partir de 5 €, ton nom rejoint le mur des soutiens, et dès 15 € tu reçois un mois de Premium.",
       "{bouton}",
       "Si tu ne peux pas contribuer, partager le lien à une personne qui a des affaires à ranger m’aide déjà beaucoup.",
       "Merci d’être là depuis le début."

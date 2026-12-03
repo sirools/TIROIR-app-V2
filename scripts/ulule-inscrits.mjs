@@ -54,6 +54,26 @@ const T = JSON.parse(readFileSync(join(RACINE, 'design/i18n/email/fr.json'), 'ut
 const TOKENS = JSON.parse(readFileSync(join(RACINE, 'design/tokens.json'), 'utf8')).color
 const C = Object.fromEntries(Object.entries(TOKENS).map(([k, v]) => [k, v.value]))
 
+// Le mail doit dire la même chose que le reste de Tiroir : date de fin et
+// objectif sont relus dans web/lib/crowdfunding.ts (source du site, des
+// autres e-mails Ulule et de Torix). Un écart bloque tout envoi.
+export function verifierCoherence() {
+  const src = readFileSync(join(RACINE, 'web/lib/crowdfunding.ts'), 'utf8')
+  const fin = src.match(/endDate:\s*'([^']+)'/)?.[1]
+  const objectif = Number(src.match(/goalEuros:\s*(\d+)/)?.[1])
+  if (!fin || !objectif) throw new Error('crowdfunding.ts illisible : date de fin ou objectif introuvable')
+  const jour = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', timeZone: 'Europe/Paris' })
+    .format(new Date(fin)).replace(' ', '\u00a0')
+  const montant = new Intl.NumberFormat('fr-FR').format(objectif).replace(/\s/g, '\u202f') + '\u00a0€'
+  const corps = T.body.join(' ')
+  const ecarts = []
+  if (!T.subject.replace(/\s/g, ' ').includes(jour.replace(/\s/g, ' '))) ecarts.push(`objet sans « ${jour} »`)
+  if (!corps.includes(jour)) ecarts.push(`texte sans « ${jour} »`)
+  if (!corps.includes(montant)) ecarts.push(`texte sans « ${montant} »`)
+  if (ecarts.length) throw new Error(`INCOHERENCE avec web/lib/crowdfunding.ts : ${ecarts.join(', ')}`)
+  return { jour, montant }
+}
+
 // ── Arguments ─────────────────────────────────────────────────────
 
 const args = process.argv.slice(2)
@@ -414,6 +434,7 @@ if (PRINCIPAL) {
   }
   // Toujours la clé service : même --test lit l'adresse postale en base.
   if (!SB_KEY) { console.error('SUPABASE_SERVICE_ROLE_KEY manquante'); process.exit(2) }
+  try { verifierCoherence() } catch (e) { console.error(e.message); process.exit(1) }
   const run = { dry: dryRun, test, reel: envoiReel }[MODE]
   run().catch(e => { console.error(e.message); process.exit(1) })
 }
