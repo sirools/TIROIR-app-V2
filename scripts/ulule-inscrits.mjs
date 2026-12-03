@@ -22,7 +22,7 @@
 //
 // Usage :
 //   node scripts/ulule-inscrits.mjs --dry-run [--apercu <dossier>]
-//   node scripts/ulule-inscrits.mjs --test
+//   node scripts/ulule-inscrits.mjs --test [--variante nue|design]   (défaut : design)
 //   node scripts/ulule-inscrits.mjs --envoi-reel [--lot 25] [--limite 200]
 //
 // Environnement :
@@ -92,6 +92,10 @@ const INCLURE_RELAIS_APPLE = has('--inclure-relais-apple')
 const EXCLURE_PRO = has('--exclure-pro')
 const CREER_JETONS = has('--creer-jetons-manquants')
 const APERCU = val('--apercu', null)
+// « nue » : un mail d'une personne à une autre, sans logo, fond, bouton ni
+// pré-en-tête caché — ce qui pèse le plus vers l'onglet Promotions de Gmail.
+const VARIANTE = val('--variante', 'design')
+if (!['nue', 'design'].includes(VARIANTE)) { console.error('--variante nue | design'); process.exit(2) }
 
 // ── Supabase (REST, sans dépendance) ──────────────────────────────
 
@@ -157,8 +161,9 @@ function bouton() {
 </td></tr></table>`
 }
 
-export function rendre({ desinscription, adresse }) {
+export function rendre({ desinscription, adresse, variante = VARIANTE }) {
   if (!adresse) throw new Error('ADRESSE_POSTALE_MANQUANTE')
+  if (variante === 'nue') return rendreNue({ desinscription, adresse })
   const lienDesinscription = `<a href="${esc(desinscription)}" style="color:${C.muted};text-decoration:underline">${esc(T.unsubscribeLabel)}</a>`
   const p = html => `<p style="margin:0 0 18px;font-family:${POLICE};font-size:16px;line-height:26px;color:${C.ink}">${html}</p>`
   const corps = T.body.map(s => (s === '{bouton}' ? bouton() : p(remplir(esc(s), {}))))
@@ -193,6 +198,31 @@ ${remplir(esc(T.footer), { desinscription: lienDesinscription })}<br>${esc(adres
   ].join('\n')
 
   return { subject: T.subject, html, text: texte }
+}
+
+function texteBrut({ desinscription, adresse }) {
+  return [
+    T.greeting, '',
+    ...T.body.flatMap(s => [s === '{bouton}' ? `${T.button} : ${LIEN_ULULE}` : s, '']),
+    T.signature, '', '--',
+    remplir(T.footer, { desinscription }),
+    adresse,
+  ].join('\n')
+}
+
+/** Même texte, mise en forme minimale, comme les autres e-mails Ulule (web/lib/ululeEmails.ts). */
+function rendreNue({ desinscription, adresse }) {
+  const p = html => `<p>${html}</p>`
+  const corps = T.body.map(s => (s === '{bouton}'
+    ? p(`<a href="${esc(LIEN_ULULE)}">${esc(T.button)}</a>`)
+    : p(esc(s))))
+  const pied = remplir(esc(T.footer), { desinscription: `<a href="${esc(desinscription)}">${esc(T.unsubscribeLabel)}</a>` })
+  const html = `<!doctype html><html lang="fr"><head><meta charset="utf-8"></head>` +
+    `<body style="font-size:16px;line-height:1.5">` +
+    [p(esc(T.greeting)), ...corps, p(esc(T.signature)),
+      `<p style="font-size:13px;color:${C.muted}">${pied}<br>${esc(adresse)}</p>`].join('') +
+    `</body></html>`
+  return { subject: T.subject, html, text: texteBrut({ desinscription, adresse }) }
 }
 
 // ── Resend ────────────────────────────────────────────────────────
