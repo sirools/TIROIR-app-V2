@@ -22,7 +22,7 @@
 //
 // Usage :
 //   node scripts/ulule-inscrits.mjs --dry-run [--apercu <dossier>]
-//   node scripts/ulule-inscrits.mjs --test [--variante nue|design]   (défaut : design)
+//   node scripts/ulule-inscrits.mjs --test [--variante nue|design]   (défaut : nue)
 //   node scripts/ulule-inscrits.mjs --envoi-reel [--lot 25] [--limite 200]
 //
 // Environnement :
@@ -94,7 +94,7 @@ const CREER_JETONS = has('--creer-jetons-manquants')
 const APERCU = val('--apercu', null)
 // « nue » : un mail d'une personne à une autre, sans logo, fond, bouton ni
 // pré-en-tête caché — ce qui pèse le plus vers l'onglet Promotions de Gmail.
-const VARIANTE = val('--variante', 'design')
+const VARIANTE = val('--variante', 'nue')
 if (!['nue', 'design'].includes(VARIANTE)) { console.error('--variante nue | design'); process.exit(2) }
 
 // ── Supabase (REST, sans dépendance) ──────────────────────────────
@@ -343,7 +343,8 @@ async function construireListe() {
 function resume(l) {
   console.log(`Comptes en base : ${l.total}`)
   console.log(`Destinataires retenus : ${l.retenus.length}` +
-    ` (dont ${l.retenus.filter(r => r.plan === 'premium').length} Premium, ${l.retenus.filter(r => r.plan === 'pro').length} Pro)`)
+    ` (${['free', 'premium', 'pro'].map(k => `${l.retenus.filter(r => (r.plan || 'free') === k).length} ${k === 'free' ? 'gratuits' : k === 'premium' ? 'Premium' : 'Pro'}`).join(', ')}` +
+    `${l.retenus.some(r => !['free', 'premium', 'pro'].includes(r.plan || 'free')) ? ', autres : ' + l.retenus.filter(r => !['free', 'premium', 'pro'].includes(r.plan || 'free')).map(r => r.plan).join('/') : ''})`)
   console.log(`Déjà au journal de la campagne « ${CAMPAGNE} » : ${l.journal} (dont ${l.pending} en attente)`)
   if (l.sansJeton.length) {
     console.log(`\n⚠ ${l.sansJeton.length} compte(s) sans ligne email_preferences, donc sans jeton de désinscription :`)
