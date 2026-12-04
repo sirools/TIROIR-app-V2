@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { LegalSection } from '../../layout/LegalPage'
-import { CONTACT_EMAIL, SUPPORT_EMAIL } from '../contacts'
+import { CONTACT_EMAIL } from '../contacts'
 
 // Conditions Générales d'Utilisation — traduction allemande (la version
 // française fait foi).
@@ -37,7 +37,7 @@ export default function DeBody() {
           Zugangsdaten sowie für alle über Ihr Konto vorgenommenen Aktivitäten verantwortlich.
         </p>
         <p>
-          Der Dienst richtet sich an Personen, die mindestens 13 Jahre alt sind. Mit der Erstellung
+          Der Dienst richtet sich an Personen, die mindestens 15 Jahre alt sind. Mit der Erstellung
           eines Kontos erklären Sie, diese Altersvoraussetzung zu erfüllen.
         </p>
       </LegalSection>
@@ -141,10 +141,11 @@ export default function DeBody() {
 
       <LegalSection title="10. Kündigung">
         <p>
-          Sie können Ihr Konto jederzeit in der App oder durch eine Nachricht an{' '}
-          <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a> löschen. Die Löschung des Kontos führt
-          zur Löschung Ihrer Daten gemäß unserer{' '}
-          <Link href="/privacy" legacyBehavior passHref><a>Datenschutzerklärung</a></Link>.
+          Sie können Ihr Konto jederzeit in der mobilen App (Einstellungen › Mein Konto löschen) oder
+          durch eine Nachricht an{' '}
+          <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> löschen. Ihr Konto und Ihre Daten werden
+          dann gelöscht, wie in unserer{' '}
+          <Link href="/privacy" legacyBehavior passHref><a>Datenschutzerklärung</a></Link> beschrieben.
         </p>
         <p>
           Wir behalten uns das Recht vor, jedes Konto bei einem Verstoß gegen diese

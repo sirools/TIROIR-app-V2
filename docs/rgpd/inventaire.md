@@ -335,3 +335,14 @@ dans l'app : `mobile/app/privacy.tsx`.
    ou la rendre exemptée au sens de la CNIL (sans identifiant persistant,
    sans user-agent complet, durée limitée) ? La seconde voie évite un
    bandeau pour les visiteurs.
+
+---
+
+## 8. Décisions de Clément
+
+- **4 déc. 2026 — mesure d'audience** : la rendre exemptée de consentement
+  au sens de la CNIL, sans bannière pour les visiteurs (plus d'identifiant
+  persistant ni de user-agent complet, durée de conservation limitée). À
+  faire avec les contrôles côté serveur (PR 2).
+- **4 déc. 2026 — amélioration de Torix** : opt-in, désactivé par défaut
+  (brief du chantier).

@@ -170,7 +170,7 @@ const es: Copy = {
         },
         {
           title: 'Tus datos son tuyos',
-          text: 'Sin publicidad, nada se revende ni se usa para entrenar modelos. Si borras tu cuenta, se borra todo, al instante.',
+          text: 'Sin publicidad, nada se revende ni se usa para entrenar modelos. Puedes borrar tu cuenta cuando quieras: tu inventario, tus fotos y tus documentos se borran al momento.',
         },
         {
           title: 'Compartir solo para ver',

@@ -175,7 +175,7 @@ const fr = {
         },
         {
           title: 'Tes données restent à toi',
-          text: 'Pas de publicité, rien n’est revendu ni utilisé pour entraîner des modèles. Supprimer ton compte efface tout, immédiatement.',
+          text: 'Pas de publicité, rien n’est revendu ni utilisé pour entraîner des modèles. Tu peux supprimer ton compte quand tu veux : ton inventaire, tes photos et tes documents sont effacés tout de suite.',
         },
         {
           title: 'Partage en lecture seule',

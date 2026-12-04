@@ -8,7 +8,7 @@ import DeBody from './DeBody'
 import EsBody from './EsBody'
 
 /** Date de la dernière mise à jour du texte français (AAAA-MM-JJ). */
-export const PRIVACY_UPDATED = '2026-06-25'
+export const PRIVACY_UPDATED = '2026-12-04'
 
 export const PRIVACY_BODIES: Record<Locale, ComponentType> = {
   fr: FrBody, en: EnBody, de: DeBody, es: EsBody,

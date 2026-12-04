@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { LegalSection } from '../../layout/LegalPage'
-import { CONTACT_EMAIL, SUPPORT_EMAIL } from '../contacts'
+import { CONTACT_EMAIL } from '../contacts'
 
 // Conditions Générales d'Utilisation — texte français, version qui fait foi.
 export default function FrBody() {
@@ -35,7 +35,7 @@ export default function FrBody() {
           toute activité effectuée depuis votre compte.
         </p>
         <p>
-          Le Service est destiné aux personnes âgées d&apos;au moins 13 ans. En créant un compte, vous
+          Le Service est destiné aux personnes âgées d&apos;au moins 15 ans. En créant un compte, vous
           déclarez remplir cette condition d&apos;âge.
         </p>
       </LegalSection>
@@ -139,9 +139,10 @@ export default function FrBody() {
 
       <LegalSection title="10. Résiliation">
         <p>
-          Vous pouvez supprimer votre compte à tout moment depuis l&apos;application ou en nous contactant à{' '}
-          <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>. La suppression du compte entraîne
-          l&apos;effacement de vos données conformément à notre{' '}
+          Vous pouvez supprimer votre compte à tout moment depuis l&apos;application mobile (Réglages ›
+          Supprimer mon compte) ou en nous écrivant à{' '}
+          <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>. Votre compte et vos données sont alors
+          effacés, comme le décrit notre{' '}
           <Link href="/privacy" legacyBehavior passHref><a>politique de confidentialité</a></Link>.
         </p>
         <p>

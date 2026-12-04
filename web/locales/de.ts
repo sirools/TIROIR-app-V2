@@ -170,7 +170,7 @@ const de: Copy = {
         },
         {
           title: 'Deine Daten gehören dir',
-          text: 'Keine Werbung, kein Weiterverkauf, kein Training von Modellen. Wer sein Konto löscht, löscht alles – sofort.',
+          text: 'Keine Werbung, kein Weiterverkauf, kein Training von Modellen. Du kannst dein Konto jederzeit löschen: Inventar, Fotos und Dokumente werden sofort gelöscht.',
         },
         {
           title: 'Teilen nur zum Ansehen',
