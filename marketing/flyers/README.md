@@ -49,3 +49,29 @@ et Chromium, et la police Inter installée sur la machine.
 
 **Avant le tirage**, scanne chaque flyer au téléphone (voir
 `VERIFICATIONS.md`).
+
+## Générer les images à la chaîne (Gemini)
+
+`generer_images.py` envoie chaque prompt de `PROMPTS-IMAGES.md` (avec le
+bloc « Style commun ») à l'API Gemini, modèle Nano Banana 2.1
+(`gemini-nano-banana-2.1`). Il fait 2 propositions par flyer en 16:9 et en
+2K, et les range dans `images/candidats/`, dossier non versionné. La
+première proposition devient l'image retenue (`images/<NN>-<slug>.jpg`) si
+aucune n'existe encore. Pour en retenir une autre, copie-la par-dessus.
+
+```bash
+export GEMINI_API_KEY=ta_cle_ai_studio
+```
+
+```bash
+python3 marketing/flyers/generer_images.py
+```
+
+```bash
+python3 marketing/flyers/build.py && node marketing/flyers/render.mjs
+```
+
+Options : numéros de flyers (`… generer_images.py 1 7`), `--variantes 4`,
+`--taille 4K`, `--modele gemini-3-pro-image` (Nano Banana Pro, plus cher).
+
+Les images portent le filigrane invisible SynthID de Google.
