@@ -17,6 +17,10 @@ supérieurs de l'image. Rien d'important à moins de 7 % des bords gauche,
 droit et haut (coupe et fonds perdus). Le bas de l'image touche le titre :
 pas de détail clé tout en bas.
 
+Rendu demandé (fondateur, 4 décembre 2026) : visuels 3D photoréalistes
+dans la DA Tiroir, avec du grain, des ombres portées, et des scènes de la
+vie quotidienne des utilisateurs, une par métier.
+
 Les prompts sont en anglais, la langue où les générateurs d'images sont
 les plus fiables. Le bloc « Style » est commun : collez-le à la suite de
 chaque prompt pour que la série reste homogène.
@@ -24,9 +28,9 @@ chaque prompt pour que la série reste homogène.
 ## Style commun (à coller après chaque prompt)
 
 ```
-Style: photorealistic editorial documentary photograph, as if shot on a full-frame camera with a 35mm lens at f/2.8, eye level, natural and unposed. Warm soft daylight coming from a large window on one side, gentle golden highlights, soft shadows, no harsh flash. Palette: warm cream and light beige (#FFF8EF, #FFF4E6), honey wood, natural linen, deep near-black accents (#121212), with exactly one small touch of bright orange (#F26900) somewhere in the scene (an object, a strap, a label), never on the person's face. Clean, calm, airy, same light and color grading as premium lifestyle product photography on a warm beige background. The person is the subject; the phone is a tool in their hand, held naturally, its screen turned away from the camera or seen at a steep angle so no interface is readable. The moment shown: the clutter is becoming readable, part of the space is still messy in the background while in the foreground objects are now grouped, lined up or labelled. Real human proportions, natural skin texture, real hands with five fingers.
+Style: photorealistic 3D render in the Tiroir art direction, same rendering as the photorealistic 3D objects of the tiroir.app landing page: physically based materials, realistic textures (wood grain, fabric weave, brushed metal, worn leather), soft global illumination. A scene from the everyday working life of this person, in their real workplace, at eye level as if shot with a 35mm lens at f/2.8. Warm soft daylight from a large window on one side, gentle golden highlights, clear soft cast shadows under every object and under the person (contact shadows on the floor and table), no harsh flash. Visible fine film grain over the whole image, like a photo printed on matte paper. Palette: warm cream and light beige (#FFF8EF, #FFF4E6), honey wood, natural linen, deep near-black accents (#121212), with exactly one small touch of bright orange (#F26900) somewhere in the scene (an object, a strap, a label), never on the person's face. Clean, calm, airy. The person is the subject; the phone is a tool in their hand, held naturally, its screen turned away from the camera or seen at a steep angle so no interface is readable. The moment shown: the clutter is becoming readable, part of the space is still messy in the background while in the foreground objects are now grouped, lined up or labelled. Realistic human proportions, natural skin texture, real hands with five fingers.
 Composition: 16:9 landscape, the person's face and the phone in the upper two thirds of the frame, nothing important near the edges, the bottom tenth of the frame calm (floor, table edge, soft blur).
-Avoid: any text, letters, numbers, logos or brand names, app interface or screenshot, close-up of a phone screen, mascot, drawer with a face, cartoon, robot, hologram, virtual assistant, glowing UI overlay, illustration, 3D render look, watercolor, stock-photo smile at the camera, extra fingers, distorted hands.
+Avoid: any text, letters, numbers, logos or brand names, app interface or screenshot, close-up of a phone screen, mascot, drawer with a face, cartoon, toy-like or plastic look, clay render, isometric view, robot, hologram, virtual assistant, glowing UI overlay, flat illustration, watercolor, stock-photo smile at the camera, extra fingers, distorted hands.
 ```
 
 ## 1 · Brocanteur — `images/01-brocanteur.jpg`
