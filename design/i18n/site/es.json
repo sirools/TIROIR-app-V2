@@ -361,6 +361,13 @@
       "email": "Correo electrónico",
       "emailPlaceholder": "ejemplo@gmail.com",
       "password": "Contraseña",
+      "passwordStrengthLabel": "Solidez de la contraseña",
+      "passwordStrength": {
+        "tooShort": "Demasiado corta: {count} de {min} caracteres",
+        "weak": "Débil: fácil de adivinar",
+        "fair": "Aceptable",
+        "strong": "Sólida"
+      },
       "termsBefore": "Al continuar, aceptas las",
       "termsLink": "Condiciones Generales de Uso",
       "termsAfter": ".",
@@ -381,12 +388,16 @@
       "metaDescription": "Crea tu cuenta de Tiroir gratis y cataloga tus objetos.",
       "title": "Crear una cuenta",
       "subtitle": "Gratis, sin tarjeta bancaria. Empieza a catalogar tus objetos en unos segundos.",
-      "passwordHint": "Al menos 6 caracteres.",
+      "passwordHint": "Al menos 12 caracteres. Una frase de unas pocas palabras es una contraseña muy buena.",
       "logMeIn": "Iniciar sesión →",
       "sentBefore": "Casi listo: abre el correo enviado a ",
       "sentAfter": " y toca el enlace. Volverás directamente al enlace compartido para hacer tu sugerencia.",
       "submitting": "Creando…",
       "submit": "Crear mi cuenta",
+      "consentBefore": "Al continuar, confirmas que tienes al menos 15 años, aceptas las",
+      "consentMiddle": "y has leído la",
+      "privacyLink": "política de privacidad",
+      "consentAfter": ".",
       "haveAccount": "¿Ya tienes cuenta?",
       "login": "Iniciar sesión"
     },
@@ -588,7 +599,7 @@
       "passwordTooShort": "La contraseña debe tener al menos {min} caracteres.",
       "passwordMismatch": "Las dos contraseñas no coinciden.",
       "linkingDisabled": "Primero hay que activar la vinculación de cuentas en Supabase (Authentication → «Allow manual linking»).",
-      "identityTaken": "Esta cuenta ya está vinculada a otra cuenta de Tiroir. Inicia sesión con ella, elimina esa segunda cuenta o escribe a support@tiroir.app.",
+      "identityTaken": "Esta cuenta ya está vinculada a otra cuenta de Tiroir. Inicia sesión con ella, elimina esa segunda cuenta o escribe a hello@tiroir.app.",
       "lastIdentity": "No puedes desvincular tu último método de inicio de sesión: añade otro primero."
     },
     "campaign": {
@@ -849,7 +860,7 @@
         },
         {
           "title": "Tus datos son tuyos",
-          "text": "Sin publicidad, nada se revende ni se usa para entrenar modelos. Si borras tu cuenta, se borra todo, al instante."
+          "text": "Sin publicidad, nada se revende ni se usa para entrenar modelos. Puedes borrar tu cuenta cuando quieras: tu inventario, tus fotos y tus documentos se borran al momento."
         },
         {
           "title": "Compartir solo para ver",

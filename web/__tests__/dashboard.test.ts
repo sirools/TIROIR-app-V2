@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import { cardsFor, computeStats, effectivePlan, PROFILE_CARDS, type StatRow } from '../lib/dashboard'
-import { familyOf, isPersona, needsBusinessContact, PERSONAS, PERSONA_FAMILIES } from '../lib/personas'
+import { familyOf, isOfferedPersona, isPersona, needsBusinessContact, offeredFamilies, PERSONAS, PERSONA_FAMILIES } from '../lib/personas'
 
 const row = (over: Partial<StatRow> = {}): StatRow => ({
   status: 'owned', quantity: 1, user_value: null, market_value: null, value_currency: '€', sold_price: null, ...over,
@@ -67,6 +67,16 @@ describe('tableau de bord : cartes selon l’offre et le profil', () => {
     expect(familyOf(null)).toBeNull()
     expect(needsBusinessContact('service_hospitalier')).toBe(true)
     expect(needsBusinessContact('particulier')).toBe(false)
+  })
+
+  test('profils de santé : plus proposés, gardés pour qui les avait', () => {
+    expect(offeredFamilies('').map(f => f.key)).toEqual(['home', 'creation', 'trades', 'commerce', 'other'])
+    expect(offeredFamilies(null).map(f => f.key)).not.toContain('health')
+    expect(offeredFamilies('chirurgien').map(f => f.key)).toContain('health')
+    expect(isOfferedPersona('chirurgien')).toBe(false)
+    expect(isOfferedPersona('infirmiere_coordinatrice')).toBe(false)
+    expect(isOfferedPersona('brocanteur')).toBe(true)
+    expect(isOfferedPersona('admin')).toBe(false)
   })
 
   test('un profil sans cartes propres retombe sur la base ; quatre cartes au plus', () => {

@@ -1,5 +1,5 @@
 import { LegalSection } from '../../layout/LegalPage'
-import { PRIVACY_EMAIL as CONTACT_EMAIL } from '../contacts'
+import { CONTACT_EMAIL } from '../contacts'
 
 // Politique de confidentialité — traduction espagnole (la version française fait foi).
 export default function EsBody() {
@@ -37,8 +37,9 @@ export default function EsBody() {
       </LegalSection>
 
       <LegalSection title="5. Conservación de los datos">
-        <p>Sus datos se conservan mientras su cuenta esté activa. Puede solicitar la eliminación completa de su cuenta y de todos sus datos contactándonos por correo electrónico.</p>
-        <p>Los enlaces para compartir caducados se eliminan automáticamente después de 90 días.</p>
+        <p>Sus datos se conservan mientras su cuenta esté activa.</p>
+        <p>Puede eliminar su cuenta en cualquier momento desde la aplicación móvil (Ajustes › Eliminar mi cuenta) o escribiéndonos a <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>. Su cuenta, sus objetos, fotos, documentos, colecciones y enlaces para compartir se borran entonces de inmediato de nuestra base de datos. Nuestro proveedor de pagos conserva los justificantes de pago durante el tiempo que exige la ley.</p>
+        <p>Un enlace para compartir deja de funcionar en cuanto lo desactiva, o en su fecha de caducidad si eligió una.</p>
       </LegalSection>
 
       <LegalSection title="6. Sus derechos (RGPD)">
@@ -68,7 +69,7 @@ export default function EsBody() {
       </LegalSection>
 
       <LegalSection title="9. Menores">
-        <p>TiROiR no está destinado a personas menores de 13 años. No recopilamos a sabiendas datos personales de niños.</p>
+        <p>TiROiR no está destinado a personas menores de 15 años. No recopilamos a sabiendas datos personales de niños.</p>
       </LegalSection>
 
       <LegalSection title="10. Modificaciones">

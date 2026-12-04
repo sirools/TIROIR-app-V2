@@ -61,7 +61,7 @@ export function linkErrorMessage(message: string): string {
     return 'La liaison de comptes doit d’abord être activée dans Supabase (Authentication → « Allow manual linking »).'
   }
   if (m.includes('already') && (m.includes('linked') || m.includes('exists'))) {
-    return 'Ce compte est déjà rattaché à un autre compte Tiroir. Connecte-toi avec lui, supprime ce second compte ou écris à support@tiroir.app.'
+    return 'Ce compte est déjà rattaché à un autre compte Tiroir. Connecte-toi avec lui, supprime ce second compte ou écris à hello@tiroir.app.'
   }
   if (m.includes('single identity') || m.includes('at least')) {
     return 'Impossible de délier ton dernier moyen de connexion : ajoute-en un autre d’abord.'

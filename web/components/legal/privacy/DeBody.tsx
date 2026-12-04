@@ -1,5 +1,5 @@
 import { LegalSection } from '../../layout/LegalPage'
-import { PRIVACY_EMAIL as CONTACT_EMAIL } from '../contacts'
+import { CONTACT_EMAIL } from '../contacts'
 
 // Politique de confidentialité — traduction allemande (la version française fait foi).
 export default function DeBody() {
@@ -37,8 +37,9 @@ export default function DeBody() {
       </LegalSection>
 
       <LegalSection title="5. Speicherdauer">
-        <p>Ihre Daten werden so lange aufbewahrt, wie Ihr Konto aktiv ist. Sie können die vollständige Löschung Ihres Kontos und aller Ihrer Daten beantragen, indem Sie uns per E-Mail kontaktieren.</p>
-        <p>Abgelaufene Freigabelinks werden nach 90 Tagen automatisch gelöscht.</p>
+        <p>Ihre Daten werden so lange aufbewahrt, wie Ihr Konto aktiv ist.</p>
+        <p>Sie können Ihr Konto jederzeit in der mobilen App löschen (Einstellungen › Mein Konto löschen) oder indem Sie uns an <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> schreiben. Ihr Konto, Ihre Objekte, Fotos, Dokumente, Sammlungen und Freigabelinks werden dann sofort aus unserer Datenbank gelöscht. Zahlungsbelege bewahrt unser Zahlungsdienstleister so lange auf, wie es das Gesetz vorschreibt.</p>
+        <p>Ein Freigabelink funktioniert nicht mehr, sobald Sie ihn deaktivieren, oder ab seinem Ablaufdatum, falls Sie eines gewählt haben.</p>
       </LegalSection>
 
       <LegalSection title="6. Ihre Rechte (DSGVO)">
@@ -68,7 +69,7 @@ export default function DeBody() {
       </LegalSection>
 
       <LegalSection title="9. Minderjährige">
-        <p>TiROiR richtet sich nicht an Personen unter 13 Jahren. Wir erheben wissentlich keine personenbezogenen Daten von Kindern.</p>
+        <p>TiROiR richtet sich nicht an Personen unter 15 Jahren. Wir erheben wissentlich keine personenbezogenen Daten von Kindern.</p>
       </LegalSection>
 
       <LegalSection title="10. Änderungen">

@@ -1,4 +1,5 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+import { removeUserFiles, USER_BUCKETS } from './storage.ts'
 
 const CORS_HEADERS: Record<string, string> = {
   'Access-Control-Allow-Origin': '*',
@@ -44,40 +45,17 @@ Deno.serve(async (req: Request) => {
 
   console.log(`[delete-account] Début suppression pour user ${user.id}`)
 
-  // 1. Supprimer les fichiers Storage (object-images)
-  const { data: storageFiles } = await adminClient.storage
-    .from('object-images')
-    .list(user.id, { limit: 1000 })
-
-  if (storageFiles && storageFiles.length > 0) {
-    // Récupérer récursivement tous les fichiers sous user.id/
-    const { data: allObjects } = await adminClient
-      .from('object_images')
-      .select('storage_path, zoom_path')
-      .eq('user_id', user.id)
-
-    const { data: draftImages } = await adminClient
-      .from('ai_draft_images')
-      .select('storage_path, zoom_path')
-      .eq('user_id', user.id)
-
-    const paths = [
-      ...[...(allObjects ?? []), ...(draftImages ?? [])].flatMap(
-        (r: { storage_path: string; zoom_path: string | null }) =>
-          r.zoom_path ? [r.storage_path, r.zoom_path] : [r.storage_path],
-      ),
-    ]
-
-    // Photos de profil : toutes celles du dossier, pas seulement la
-    // courante, au cas où un remplacement aurait laissé l'ancienne.
-    const { data: avatarFiles } = await adminClient.storage
-      .from('object-images')
-      .list(`${user.id}/avatar`, { limit: 100 })
-    paths.push(...(avatarFiles ?? []).map((f: { name: string }) => `${user.id}/avatar/${f.name}`))
-
-    if (paths.length > 0) {
-      await adminClient.storage.from('object-images').remove(paths)
+  // 1. Fichiers : tout le dossier du compte, dans les deux buckets (photos,
+  //    zooms, brouillons, avatar, couvertures, scènes, documents joints).
+  //    Une erreur arrête tout avant de toucher à la base : on peut réessayer.
+  try {
+    for (const bucket of USER_BUCKETS) {
+      const n = await removeUserFiles(adminClient.storage.from(bucket), user.id)
+      console.log(`[delete-account] ${bucket} : ${n} fichier(s) supprimé(s)`)
     }
+  } catch (e) {
+    console.error(`[delete-account] Erreur stockage: ${e instanceof Error ? e.message : String(e)}`)
+    return err(500, 'STORAGE_DELETE_FAILED')
   }
 
   // 2. Supprimer les données dans l'ordre (FK oblige)

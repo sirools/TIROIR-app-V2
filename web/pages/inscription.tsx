@@ -8,11 +8,13 @@ import { authErrorFromUrl, authErrorKey, suggestsLogin, type AccountErrorKey, ty
 import { localePrefix } from '../lib/localeRouting'
 import { useCopy } from '../locales'
 import PersonaSelect from '../components/account/PersonaSelect'
-import { isPersona } from '../lib/personas'
+import { isOfferedPersona } from '../lib/personas'
 import { useBillingCopy } from '../locales/billing'
 import OfferRecap from '../components/billing/OfferRecap'
 import { offerFromNext } from '../lib/subscribeFlow'
 import { firstTouch } from '../components/SiteVisitTracker'
+import PasswordStrength from '../components/account/PasswordStrength'
+import { MIN_PASSWORD_LENGTH } from '../lib/password'
 
 export default function Inscription() {
   const router = useRouter()
@@ -62,7 +64,7 @@ export default function Inscription() {
         emailRedirectTo: `${window.location.origin}${prefix}${confirm}`,
         // Le profil choisi suit le compte : l'accueil le reprend à la première
         // visite (lib/inventoryServer.ts), une fois l'e-mail confirmé.
-        data: { acq: firstTouch() ?? { source: 'direct' }, locale, ...(isPersona(persona) ? { persona } : {}) },
+        data: { acq: firstTouch() ?? { source: 'direct' }, locale, ...(isOfferedPersona(persona) ? { persona } : {}) },
       },
     })
     if (error) {
@@ -155,11 +157,12 @@ export default function Inscription() {
               value={password}
               onChange={e => setPassword(e.target.value)}
               required
-              minLength={6}
+              minLength={MIN_PASSWORD_LENGTH}
               style={s.input}
               placeholder="••••••••"
               autoComplete="new-password"
             />
+            <PasswordStrength password={password} />
             <span style={s.hint}>{t.signup.passwordHint}</span>
 
             <label style={s.label} htmlFor="signup-persona">
@@ -185,16 +188,19 @@ export default function Inscription() {
             <button type="submit" disabled={loading} style={s.btn}>
               {loading ? t.signup.submitting : t.signup.submit}
             </button>
+            {/* Vaut aussi pour « Continuer avec Google / Apple » : la phrase
+                dit « en continuant ». Âge minimum : 15 ans (CGU, § 3). */}
+            <p style={s.cgu}>
+              {t.signup.consentBefore}{' '}
+              <a href={`${prefix}/cgu`} style={s.cguLink}>{t.common.termsLink}</a>{' '}
+              {t.signup.consentMiddle}{' '}
+              <a href={`${prefix}/privacy`} style={s.cguLink}>{t.signup.privacyLink}</a>{t.signup.consentAfter}
+            </p>
           </form>
 
           <p style={s.switch}>
             {t.signup.haveAccount}{' '}
             <a href={prefix + authHref('/login', next)} style={s.switchLink}>{t.signup.login}</a>
-          </p>
-
-          <p style={s.cgu}>
-            {t.common.termsBefore}{' '}
-            <a href={`${prefix}/cgu`} style={s.cguLink}>{t.common.termsLink}</a>{t.common.termsAfter}
           </p>
         </div>
         {offer && <OfferRecap plan={offer.plan} changeHref={`${prefix}/pricing#formules`} />}
