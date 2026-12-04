@@ -99,10 +99,10 @@ Puis :
 Enregistre (Cmd+S). Lance la scène 1 : klaxon, puis les gouttes dès la
 mesure 2.
 
-## 3. Le clavier et les pads (MPK Mini)
+## 3. Le clavier et les pads (MPK Mini mk3)
 
-Préférences de Live › **Link, Tempo & MIDI** : en face de ton MPK Mini en
-entrée, coche **Track**.
+Préférences de Live › **Link, Tempo & MIDI** › **MIDI Ports** : en face de
+**MPK mini 3** en entrée (Input), coche **Track**. Laisse Remote décoché.
 
 **Arme les deux pistes ensemble** : Cmd+clic sur le bouton d'armement de
 GOUTTES (4) puis de PADS (6) (Live n'arme qu'une piste à la fois sans Cmd).
@@ -112,8 +112,13 @@ sur la piste GOUTTES, sélectionne le Simpler et fais Cmd+G (il passe dans un
 Instrument Rack). Dans le Rack, ouvre la zone **Key** et règle la chaîne de
 **G#1 à G8** (notes 44 à 127). Les notes des pads (36-43) n'atteignent plus
 les gouttes. Le Drum Rack PADS n'a de sons que sur 36-43 : le clavier,
-joué au-dessus, n'y déclenche rien. Monte l'octave du clavier (bouton
-Octave +) pour jouer la mélodie vers la3–la5.
+joué au-dessus, n'y déclenche rien. Appuie deux fois sur **OCT +** du MPK
+pour jouer la mélodie vers la3–la5 (la touche la plus grave devient do3).
+
+Autre solution, si tes pads et tes touches sortent sur deux canaux MIDI
+différents (à vérifier dans le MPK mini III Program Editor) : règle
+**MIDI From** de GOUTTES sur *MPK mini 3, canal des touches* et celui de PADS
+sur *MPK mini 3, canal des pads*. Chaque piste n'entend alors que son côté.
 
 Les gouttes de la grille sont en **la mineur pentatonique** : la, do, ré,
 mi, sol. Pour ne jouer que ces notes au clavier, ajoute l'effet MIDI
@@ -124,48 +129,54 @@ Live 12, active l'échelle du set (Scale : A Minor Pentatonic) et le
 ### Vérifier que tes pads envoient 36 à 43
 
 Je ne peux pas le vérifier d'ici : à faire une fois, et dis-moi le résultat.
+Sur le MPK mini mk3, les pads 1 à 4 sont la rangée du bas, 5 à 8 celle du
+haut ; avec le programme d'usine, la banque A doit envoyer 36 à 43.
 
-1. PADS armée, MPK sur la **banque A** (pas B).
+1. PADS armée. Sur le MPK : banque **A** (bouton **BANK A/B** éteint),
+   **NOTE REPEAT** et **FULL LEVEL** éteints.
 2. Tape le pad 1 (en bas à gauche) : le pad **C1 / 36 Klaxon** du Drum Rack
-   doit s'allumer. Pad 8 : **G1 / 43 Goutte**.
-3. Si autre chose s'allume (souvent : une autre octave, ou les pads 44-51
-   de la banque B) :
-   - soit tu changes le réglage du MPK (logiciel MPK Mini Editor, ou
-     programme d'usine), pour que les pads envoient 36 à 43 ;
-   - soit, plus simple, sur la piste PADS, ajoute l'effet MIDI **Pitch**
-     devant le Drum Rack et décale de la bonne valeur (ex. −8 si tes pads
-     envoient 44-51).
+   doit s'allumer. Pad 4 (en bas à droite) : **D#1 / 39 Pièces**. Pad 5 (en
+   haut à gauche) : **E1 / 40 Tasse**. Pad 8 (en haut à droite) : **G1 / 43 Goutte**.
+3. Si autre chose s'allume :
+   - 44 à 51 : tu es en banque B, repasse en A ;
+   - une autre plage : sur la piste PADS, ajoute l'effet MIDI **Pitch**
+     devant le Drum Rack et décale de la bonne valeur (ex. −12 si le pad 1
+     allume C2), ou recharge le programme d'usine du MPK dans le
+     MPK mini III Program Editor.
 
-Dis-moi le modèle (MPK Mini mk2, mk3, Plus…) et ce qui s'allume : j'adapte.
+## 4. L'APC40 mkII comme surface de contrôle
 
-## 4. L'APC40 comme surface de contrôle
+Branche l'APC40 mkII **avant** d'ouvrir Live. Préférences de Live › **Link,
+Tempo & MIDI** › **Control Surface**, sur une ligne libre :
 
-Préférences de Live › **Link, Tempo & MIDI** › **Control Surface** :
+| Control Surface | Input | Output |
+|---|---|---|
+| APC40 mkII | APC40 mkII | APC40 mkII |
 
-| Ton contrôleur | Control Surface | Input | Output |
-|---|---|---|---|
-| APC40 mkII | APC40 mkII | APC40 mkII | APC40 mkII |
-| APC40 (1re génération) | APC40 | Akai APC40 | Akai APC40 |
-| APC mini mk2 | APC mini mk2 | APC mini mk2 (Port 1) | APC mini mk2 (Port 1) |
-
-Un cadre de couleur apparaît alors dans la vue Session : c'est la zone que
-la grille de l'APC pilote.
+Un cadre de couleur apparaît alors dans la vue Session : c'est la zone de
+8 pistes × 5 scènes que la grille de l'APC pilote. Les pads prennent la
+couleur des clips.
 
 ### Vérifier que la grille lance bien les 8 pistes et les scènes
 
-1. Le cadre doit couvrir les pistes 1 à 8 et les scènes 1 à 5 (APC40 :
-   grille 8×5). Les pads allumés de l'APC doivent correspondre aux cases
-   pleines du tableau ci-dessus.
-2. Appuie sur le bouton de **scène** à droite de la 1re ligne : la scène 1
-   part dans Live. Fais de même pour les lignes 2 à 5.
+1. Le cadre doit couvrir les pistes 1 à 8 et les scènes 1 à 5. Les pads
+   allumés de l'APC doivent correspondre aux cases pleines du tableau
+   ci-dessus (ex. ligne 1 : seules les colonnes 4 GOUTTES et 6 PADS).
+2. Appuie sur le bouton **Scene Launch** à droite de la 1re ligne : la
+   scène 1 part dans Live (klaxon, puis les gouttes). Fais de même pour les
+   lignes 2 à 5.
 3. Appuie sur un pad de la grille (ex. ligne 3, colonne 1) : seul ce clip
-   part. Le bouton **Clip Stop** sous une colonne arrête cette piste.
-4. Scènes 6 à 8 sur l'APC40 : déplace le cadre vers le bas avec les flèches
-   de banque (**Bank Select** ▼). Sur l'APC mini, la grille 8×8 montre
-   les 8 scènes d'un coup.
+   part. Le bouton **Clip Stop** sous une colonne arrête cette piste ;
+   **Stop All Clips**, en bas de la colonne Scene Launch, arrête tout.
+4. Scènes 6 à 8 : déplace le cadre d'une ligne vers le bas avec la flèche
+   ▼ de la section **Bank Select** (en haut à droite), ou de 5 lignes avec
+   **Shift** + ▼. Remonte avec ▲.
+5. Les colonnes 7 et 8 sont les voix : le bouton **Record Arm** de ces
+   colonnes (rangée de boutons juste au-dessus des faders) doit armer les
+   pistes 7 et 8 dans Live.
 
-Si rien ne s'allume : vérifie que l'APC est branché avant d'ouvrir Live, et
-que les menus Input/Output ne sont pas sur « None ».
+Si rien ne s'allume : vérifie que les menus Input/Output ne sont pas sur
+« None », puis débranche et rebranche l'APC.
 
 ## 5. Enregistrer la prise
 
