@@ -1,0 +1,103 @@
+# Ce que j'ai vérifié, ce que j'ai supposé, où j'ai hésité
+
+Relevé fait le 4 décembre 2026 sur la branche de travail.
+
+## Vérifié dans le code
+
+| Promesse du flyer | Où je l'ai vue |
+| --- | --- |
+| « Prends en photo… je les range » : une photo produit la fiche (nom, catégorie, état), l'objet va dans une collection | landing `home.photo` (`design/i18n/site/fr.json`), écran de dépôt de l'app (`uploading.stepSheetSub`), table `objects` (`supabase/migrations/20260622214224_inventory.sql`) |
+| « Je les retrouve pour toi » : recherche dans l'inventaire, emplacement compris | `mobile/app/(app)/search.tsx` (`search.matchLocation = Lieu`), recherche approchée `supabase/migrations/20260702001230_search_objects_fuzzy.sql` |
+| « Tu sais où est chaque objet / sur quel portant / dans quel carton » : champ « Emplacement exact », sur plusieurs niveaux (« Garage, étagère du haut ») | colonne `location_note`, `mobile/app/(app)/objects/edit/[id].tsx`, textes `object.locationSheet.*` |
+| « Je te dis ce qu’ils valent » : estimation fondée sur des annonces comparables | `supabase/functions/estimate-value/index.ts` ; ouverte à l'offre gratuite, sur le quota mensuel (`spendAi`, `_shared/aiSpend.ts`) |
+| « Vendre / Revendre » : statut « Vendu » et prix de vente | statut `sold`, colonne `sold_price`, texte `object.value.salePrice` |
+| « Je garde la trace de qui les a empruntés / ce que tu prêtes / quand il revient » : statut « Prêté », « Prêté à », « Date de retour » | `mobile/app/(app)/objects/[id].tsx` (`LoanCard`, `loaned_to`, `loan_return_date`), pas réservé à Premium |
+| « Je garde leurs factures » : documents joints, type « Facture » | `mobile/src/components/DocumentsSection.tsx`, `documents.typeFacture`, pas réservé à Premium |
+| « Un lien privé, protégé par mot de passe », lecture seule | `supabase/functions/create-share-link/index.ts` (`password_protected`), `mobile/src/components/SharePanel.tsx`, pas réservé à Premium |
+| « Je garde leur histoire » (famille) : ce qu'on écrit sur la fiche | champ `description` ; la landing présente l'usage ainsi (`home.family.steps`) |
+| « Gratuit » : inscription sans carte bancaire | landing (`home.photo.reassure`, `pricing.plans.free`) |
+| Suivi par flyer : les paramètres `utm_…` sont lus au premier passage, rattachés au compte à l'inscription, et comptés à chaque visite | `web/lib/attribution.ts`, `web/components/SiteVisitTracker.tsx` (dans `_app.tsx`), `web/pages/api/track.ts` |
+| Format : les flyers existants sont des A6 portrait, imprimés par 4 sur A4 avec traits de coupe, QR vers `tiroir.app/inscription` | Figma « Tiroir V2 — MVP essentiel », section « Flyers — planches A4 à imprimer » (format seulement : ni mise en page ni visuel repris) |
+| Couleurs et police | `design/tokens.json`, lu directement par `build.py` : beige-2 `#FFF8EF` (fond), beige `#FFF4E6`, encre `#121212`, gris `#5b5b5b`, orange `#F26900`, police Inter |
+
+Aucun texte ne contient « IA », « intelligence artificielle » ni « Torix ».
+Aucun ne parle de la cagnotte. Tout est au tutoiement.
+
+## Supposé, non vérifié
+
+- **Le QR code n'a pas été scanné.** Il est produit par l'encodeur QR de
+  ReportLab, en vecteur, avec la correction d'erreur M. Je n'avais aucun
+  lecteur de QR dans cet environnement. **Scanne chaque flyer au téléphone
+  avant le tirage**, à bout de bras.
+- **Taille du QR** : 23 mm de modules dans une tuile blanche de 27,5 mm. À
+  ma connaissance, on compte environ 10 cm de distance de lecture par
+  centimètre de QR, soit une lecture confortable jusqu'à 25–30 cm, et
+  au-delà avec un téléphone récent. À confirmer au scan.
+- **Les images photoréalistes** : je n'ai pas pu les produire. Prompts dans
+  `PROMPTS-IMAGES.md`.
+- **Imprimeur** : PDF en RVB, polices Inter incorporées (sous forme
+  Type 3, ce que fait Chromium). Les imprimeurs en ligne convertissent
+  d'ordinaire en CMJN. L'orange `#F26900` vif peut se ternir un peu à la
+  conversion : demande une épreuve.
+- **Format du fichier** : 111 × 154 mm (A6 + 3 mm de fonds perdus de
+  chaque côté). Chromium l'arrondit à 111,2 × 154,2 mm, un écart que les
+  imprimeurs centrent sans problème. Pas de traits de coupe dans le fichier
+  (la plupart des imprimeurs les refusent), pas de TrimBox.
+
+## Hésitations
+
+1. **Le « Bleu Bitanium » n'existe pas dans le dépôt.** Ni dans
+   `design/tokens.json`, ni ailleurs. Le seul bleu de ce genre que j'ai
+   trouvé est le fond de la couverture du « Livre bleu », dans le Figma :
+   environ `#1C2E9E`, relevé sur une capture d'écran, donc approximatif.
+   Je ne l'ai **pas** utilisé. La règle du dépôt (`CLAUDE.md`) interdit
+   toute couleur décidée hors de `tokens.json`, et l'ajouter là toucherait
+   les variables du site, ce que tu ne voulais pas. Si c'est la bonne
+   couleur, donne-moi sa valeur exacte : on l'ajoute à `tokens.json` et je
+   l'applique aux flyers (aux pictos, par exemple).
+2. **« Les visuels 3D photoréalistes de la landing ».** La landing du dépôt
+   n'a pas d'images de personnes. Son héros est un téléphone-commode en 3D
+   stylisée (isométrique, pas photoréaliste), et ses autres images sont des
+   objets photographiés en studio sur fond beige
+   (`web/public/screens/chain/`). Les personnes photoréalistes en lumière
+   chaude sont dans le Figma, section « Com — Lancement V4 ». Les prompts
+   reprennent ces deux sources : les gens et la lumière dorée du Figma, la
+   palette crème et beige des objets de la landing. Le téléphone-commode
+   du héros, lui, n'est pas repris : il rappelle la mascotte.
+3. **L'offre gratuite est plus étroite que ce que la landing promet.** La
+   base en ligne (`app_settings`, lue en lecture seule) donne : **10
+   actions IA par mois, 100 objets au maximum, 3 photos par objet**. La
+   landing dit « objets et collections illimités », et la fiche de Torix
+   dit 20 actions par mois. Pour un brocanteur ou un mécano, 100 objets et
+   10 analyses par mois partent vite, et chaque estimation de valeur
+   consomme une action. Les flyers ne promettent rien de chiffré, donc rien
+   de faux, mais « je te dis ce qu’ils valent » n'est vrai que dans la
+   limite du quota. Je n'ai rien modifié sur le site.
+4. **« Tu sais où est chaque objet »** (texte validé du flyer 1, repris sur
+   les autres). C'est vrai si la personne renseigne l'emplacement. Tiroir
+   ne le devine pas, il le garde et le retrouve. Je l'ai jugé honnête :
+   c'est le geste de la personne, comme « réparer ».
+5. **Famille : un titre qui n'est pas une question.** Voir
+   `TEXTES-A-VALIDER.md`.
+6. **Où mène le QR : `/inscription` plutôt que la page d'accueil.** C'est le
+   chemin le plus court vers le compte gratuit, et celui des anciens
+   flyers. Le flyer a déjà fait le travail d'explication. Si tu préfères
+   que les gens voient d'abord la landing, il suffit de changer `url` dans
+   `personas.json`.
+7. **Comment lire les résultats.** Le back-office (Marketing) regroupe
+   visites et inscriptions **par source seulement**. J'ai donc mis le
+   persona dans `utm_source` (`flyer-brocanteur`, `flyer-mecano`…), avec
+   `utm_medium=print` et `utm_campaign=flyers-2026-12`. Chaque flyer aura
+   ainsi sa ligne dans « Inscriptions par source » sans toucher au site.
+   Limite : la source d'inscription est celle du **premier** passage. Une
+   personne qui connaissait déjà le site sur ce téléphone ne sera pas
+   comptée pour le flyer. La ligne « Visites par source », elle, compte
+   chaque scan.
+8. **Lisibilité du bandeau.** Texte blanc sur orange `#F26900` : contraste
+   faible pour les petits corps (la remarque figure déjà dans
+   `design/README.md`). L'action est en gras 13 pt, donc ça passe. La
+   signature est à 7,4 pt : à juger sur l'épreuve papier.
+9. **Pictos.** Dessinés au trait dans l'esprit des icônes du site
+   (`web/public/icons/`), pas repris d'une bibliothèque. Le logo est celui
+   de `web/public/logo-tiroir.svg` (deux tiroirs, sans visage), en
+   négatif blanc.

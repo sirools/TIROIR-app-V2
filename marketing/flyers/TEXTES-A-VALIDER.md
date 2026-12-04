@@ -1,0 +1,119 @@
+# Textes proposés : flyers 3 à 9, à valider
+
+Les flyers 1 (brocanteur) et 2 (réparateur) reprennent mot pour mot les
+textes validés. Seule la typographie a changé : apostrophe courbe (’) et
+espace fine insécable avant « ? ».
+
+Ce qui est commun à tous les flyers :
+- Action : « Gratuit. Scanne et commence. » + QR code
+- Signature par défaut : « Tiroir. Inventorie ton stock, réinvente ta façon
+  de travailler. »
+- Premier picto : « Inventorier : une photo, et c’est rangé »
+
+Pour changer un texte : `personas.json`, puis
+`python3 marketing/flyers/build.py && node marketing/flyers/render.mjs`.
+
+---
+
+## 3 · Costumière
+
+- **Titre :** Qui a encore ce costume ?
+- **Texte :** Prends tes costumes en photo. Je les range, je les retrouve
+  pour toi, et je garde la trace de qui les a empruntés.
+- **Pictos :** Inventorier (une photo, et c’est rangé) / Retrouver (tu sais
+  sur quel portant il est) / Habiller (tu sais qui l’a, et quand il revient)
+- **Signature :** Tiroir. Inventorie tes costumes, réinvente ta façon de
+  travailler.
+
+## 4 · Vidéaste
+
+- **Titre :** Il manque quoi dans le sac ?
+- **Texte :** Prends ton matériel en photo. Je le range, je le retrouve
+  pour toi, et je garde la trace de ce que tu prêtes.
+- **Pictos :** Inventorier (une photo, et c’est rangé) / Retrouver (tu sais
+  dans quelle valise est chaque câble) / Tourner (tu sais ce qui est prêté,
+  et à qui)
+- **Signature :** Tiroir. Inventorie ton matériel, réinvente ta façon de
+  travailler.
+
+## 5 · Mécano
+
+- **Titre :** Elle est où, cette pièce ?
+- **Texte :** Prends tes pièces en photo. Je les range, je les retrouve
+  pour toi, et je te dis ce qu’elles valent.
+- **Pictos :** Inventorier (une photo, et c’est rangé) / Retrouver (tu sais
+  sur quelle étagère est chaque pièce) / Réparer (la bonne pièce en main, tu
+  t’y mets)
+- **Signature :** celle par défaut (« stock » convient aux pièces).
+
+## 6 · Cuisinier
+
+- **Titre :** Tu cherches encore ce moule ?
+- **Texte :** Prends ton matériel en photo. Je le range, je le retrouve
+  pour toi, et je te dis ce qu’il vaut.
+- **Pictos :** Inventorier (une photo, et c’est rangé) / Retrouver (tu sais
+  dans quel placard est chaque ustensile) / Cuisiner (moins à chercher, plus
+  aux fourneaux)
+- **Signature :** Tiroir. Inventorie ta cuisine, réinvente ta façon de
+  travailler.
+
+## 7 · Famille
+
+- **Titre :** Les objets d’une vie, rangés en famille. *(accroche validée)*
+- **Texte :** Prends en photo les objets de la famille. Je les range, je
+  garde leur histoire, et toute la famille voit la même liste.
+- **Pictos :** Inventorier (une photo, et c’est rangé) / Partager (un lien
+  privé, protégé par mot de passe) / Transmettre (chacun sait d’où vient
+  chaque objet)
+- **Signature :** Tiroir. Range les objets d’une vie, transmets-les en
+  famille.
+- **À trancher :** l'accroche validée n'est pas une question, alors que la
+  structure demande un titre-question. Je l'ai gardée en titre. Si tu
+  préfères la question, je propose : « Qui saura d’où vient cette montre ? »,
+  et l'accroche passe en signature : « Tiroir. Les objets d’une vie, rangés
+  en famille. »
+
+## 8 · Musicien *(persona ajouté)*
+
+- **Titre :** Tu sais ce que vaut ton matos ?
+- **Texte :** Prends tes instruments en photo. Je les range, je garde leurs
+  factures, et je te dis ce qu’ils valent.
+- **Pictos :** Inventorier (une photo, et c’est rangé) / Assurer (photos et
+  factures, prêtes pour l’assureur) / Revendre (tu connais son prix avant de
+  l’afficher)
+- **Signature :** Tiroir. Inventorie ton matos, réinvente ta façon de
+  travailler.
+
+## 9 · Décoratrice *(persona ajouté)*
+
+- **Titre :** Il est dans quel carton, ce lustre ?
+- **Texte :** Prends tes accessoires en photo. Je les range, je les
+  retrouve pour toi, et je garde la trace de ce que tu prêtes.
+- **Pictos :** Inventorier (une photo, et c’est rangé) / Retrouver (tu sais
+  dans quel carton est chaque pièce) / Décorer (tu choisis tes pièces sans
+  tout déballer)
+- **Signature :** Tiroir. Inventorie tes décors, réinvente ta façon de
+  travailler.
+
+---
+
+## Pourquoi ces deux ajouts
+
+Le musicien figure à la fois sur la landing (carte « Musicien » de la
+section « Pour les créatifs et les pros ») et dans l'onboarding (métier
+« Musicien »). La décoratrice figure dans l'onboarding (« Décoratrice »,
+usage Créatif : « mon matériel, mes costumes, mes décors ») et elle a un
+vrai lieu de travail, distinct des autres personas.
+
+Métiers de l'onboarding que je n'ai pas transformés en flyer :
+- **Photographe** : même parcours que le vidéaste. Ce flyer peut le couvrir
+  (persona « Vidéaste ou photographe »).
+- **Antiquaire, Revendeur** : même parcours que le brocanteur.
+- **Artisan** : proche du réparateur.
+- **Loueur de matériel**, aussi le « Régisseur » de la landing : proche du
+  vidéaste (prêts, retours). Il mériterait son propre flyer dans un
+  deuxième lot si le flyer vidéaste marche.
+- **Collectionneur, Particulier** : pas de lieu de travail, ce qui sort de
+  l'idée du lot. La landing les vise par « Ça sert aussi à… » (assurance,
+  déménagement, vide-grenier).
+- **Hôpital** : laissé de côté comme demandé (offre Business).
