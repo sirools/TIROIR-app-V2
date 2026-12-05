@@ -78,7 +78,7 @@ A grandmother in her late seventies, silver hair, cardigan, seated at a wooden d
 ## 8 · Musicien (persona ajouté) — `images/08-musicien.jpg`
 
 ```
-A musician in his thirties, short beard, flannel shirt, in his rehearsal room. Around him: electric guitars and a bass on stands, an amplifier, a pedalboard, a keyboard, cables, a drum kit softly blurred in the background, flight cases against the wall. He holds his phone to photograph a cream-colored electric guitar resting on its stand, an open folder of paper receipts on the amplifier next to it. In the foreground, the pedals are now neatly placed on the pedalboard and cables are coiled; in the corner, cases and cables are still piled up. Warm window light from the side, a dim warm lamp in the corner. The orange touch is a guitar strap.
+A musician in his thirties, short beard, flannel shirt, in his rehearsal room. Around him: electric guitars and a bass on stands, an amplifier, a pedalboard, a keyboard, cables, a drum kit softly blurred in the background, flight cases against the wall. He holds his phone to photograph a cream-colored electric guitar resting on its stand, an open folder of paper receipts with no readable writing on the amplifier next to it. In the foreground, the pedals are now neatly placed on the pedalboard and cables are coiled; in the corner, cases and cables are still piled up. Warm window light from the side, a dim warm lamp in the corner. The orange touch is a bright orange guitar strap on the cream guitar, clearly visible.
 ```
 
 ## 9 · Décoratrice (persona ajouté) — `images/09-decoratrice.jpg`
