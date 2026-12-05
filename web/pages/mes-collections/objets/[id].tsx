@@ -13,6 +13,7 @@ import { NO_COLLECTION, normCurrency, STATUSES, STATUS_COLOR, type Status } from
 import { loadObject, requireOwner, type ObjectDetail } from '../../../lib/inventoryServer'
 import { auctionsEnabled } from '../../../lib/auction'
 import { fill, intlLocale, useCopy } from '../../../locales'
+import { rotAttr } from '../../../lib/photoRotation'
 
 type Props = { object: ObjectDetail; canList: boolean; canAuction: boolean }
 
@@ -91,7 +92,7 @@ export default function InventoryObjectPage({ object: o, canList, canAuction }: 
               <div className="photo">
                 {current ? (
                   <a href={current.full} target="_blank" rel="noopener noreferrer">
-                    <img src={current.src} alt={fill(t.photoAlt, { n: photo + 1, title: o.title })} />
+                    <img src={current.src} alt={fill(t.photoAlt, { n: photo + 1, title: o.title })} {...rotAttr(current.rot)} />
                   </a>
                 ) : (
                   <span className="no-photo">{t.noPhoto}</span>
@@ -105,7 +106,7 @@ export default function InventoryObjectPage({ object: o, canList, canAuction }: 
                       aria-label={fill(t.photoAlt, { n: i + 1, title: o.title })} aria-pressed={i === photo}
                       onClick={() => setPhoto(i)}
                     >
-                      <img src={p.src} alt="" loading="lazy" />
+                      <img src={p.src} alt="" loading="lazy" {...rotAttr(p.rot)} />
                     </button>
                   ))}
                 </div>

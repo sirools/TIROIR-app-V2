@@ -22,6 +22,7 @@ import {
 } from '../../lib/inventory'
 import { loadCollection, requireOwner, type CollectionView, type ObjectCard } from '../../lib/inventoryServer'
 import { fill, intlLocale, useCopy } from '../../locales'
+import { rotAttr } from '../../lib/photoRotation'
 
 type Props = { view: CollectionView; routeId: string; canList: boolean; canAuction: boolean }
 
@@ -146,7 +147,7 @@ export default function CollectionPage({ view, routeId, canList, canAuction }: P
     const inner = (
       <>
         <span className="thumb">
-          {o.thumb ? <img src={o.thumb} alt="" loading="lazy" /> : <span className="no-photo" aria-hidden="true">📦</span>}
+          {o.thumb ? <img src={o.thumb} alt="" loading="lazy" {...rotAttr(o.thumbRot)} /> : <span className="no-photo" aria-hidden="true">📦</span>}
           {o.status && BADGED.includes(o.status) && <span className={`badge badge-${o.status}`}>{labelOf(o.status)}</span>}
           {(o.quantity ?? 1) > 1 && <span className="qty">×{o.quantity}</span>}
           {selecting && <span className={`check ${isOn ? 'on' : ''}`} aria-hidden="true">{isOn ? '✓' : ''}</span>}
@@ -285,7 +286,9 @@ export default function CollectionPage({ view, routeId, canList, canAuction }: P
                                   </td>
                                 )}
                                 <td className="col-photo">
-                                  {o.thumb ? <img src={o.thumb} alt="" loading="lazy" /> : <span aria-hidden="true">📦</span>}
+                                  {o.thumb
+                                    ? <span className="cell-thumb"><img src={o.thumb} alt="" loading="lazy" {...rotAttr(o.thumbRot)} /></span>
+                                    : <span aria-hidden="true">📦</span>}
                                 </td>
                                 <td className="cell-title">
                                   {selecting ? o.title : (
@@ -423,7 +426,8 @@ export default function CollectionPage({ view, routeId, canList, canAuction }: P
         .col-check input[type='radio'] { border-radius: 999px; }
         .col-check input:checked { border-color: var(--orange); background: var(--orange); box-shadow: inset 0 0 0 3px var(--white); }
         .col-photo { width: 60px; }
-        .col-photo img { width: 44px; height: 44px; object-fit: cover; border-radius: 8px; display: block; }
+        .cell-thumb { display: block; width: 44px; height: 44px; border-radius: 8px; overflow: hidden; }
+        .col-photo img { width: 44px; height: 44px; object-fit: cover; display: block; }
         .cell-title { font-weight: 600; min-width: 160px; }
         .cell-title a { color: inherit; text-decoration: none; }
         .cell-title a:hover { text-decoration: underline; }

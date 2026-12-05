@@ -18,6 +18,7 @@ import {
   Colors, Typography, Spacing, Radius,
 } from '@/components/ui'
 import { SharePanel } from '@/components/SharePanel'
+import RotatedImage from '@/components/RotatedImage'
 import { Collection, TiroirObject, ObjectGroup } from '@/types/database'
 import { isLot, lotTotal } from '@/features/objects/quantity'
 import { setIconOverride } from '@/utils/collectionIconCache'
@@ -108,6 +109,8 @@ function chunk<T>(items: T[], cols: number): T[][] {
 interface ObjectCardProps {
   object: TiroirObject
   coverUrl: string | null
+  /** Rotation d'affichage de la photo principale. */
+  coverRotation?: number | null
   onPress: () => void
   onLongPress?: () => void
   cols: number
@@ -116,7 +119,7 @@ interface ObjectCardProps {
   isSelected?: boolean
 }
 
-function ObjectCard({ object, coverUrl, onPress, onLongPress, cols, display, isSelectMode, isSelected }: ObjectCardProps) {
+function ObjectCard({ object, coverUrl, coverRotation, onPress, onLongPress, cols, display, isSelectMode, isSelected }: ObjectCardProps) {
   const { t, i18n } = useTranslation()
   const size = cardSize(cols)
   const attrs = (object.attributes as Record<string, string> | null) ?? {}
@@ -143,7 +146,7 @@ function ObjectCard({ object, coverUrl, onPress, onLongPress, cols, display, isS
       {display.showPhoto && (
         <View style={[cardStyles.imageWrap, { height: size }]}>
           {coverUrl ? (
-            <Image source={{ uri: coverUrl }} style={cardStyles.image} resizeMode="cover" />
+            <RotatedImage uri={coverUrl} rotation={coverRotation} style={cardStyles.image} resizeMode="cover" />
           ) : (
             <View style={cardStyles.imagePlaceholder}>
               <Text style={cardStyles.placeholderEmoji}>{cols <= 3 ? '📦' : '·'}</Text>
@@ -575,6 +578,7 @@ export default function CollectionDetailScreen() {
   const [collection, setCollection] = useState<Collection | null>(null)
   const [objects, setObjects] = useState<TiroirObject[]>([])
   const [coverUrls, setCoverUrls] = useState<Record<string, string>>({})
+  const [coverRotations, setCoverRotations] = useState<Record<string, number>>({})
   const [filter, setFilter] = useState('')
   const [searchOpen, setSearchOpen] = useState(false)
   const [loading, setLoading] = useState(true)
@@ -641,10 +645,13 @@ export default function CollectionDetailScreen() {
     if (objs.length > 0) {
       const { data: imgRows } = await supabase
         .from('object_images')
-        .select('object_id, storage_path')
+        // « * » plutôt qu'une liste : la colonne rotation peut manquer tant
+        // que la migration n'est pas passée, sans casser les vignettes.
+        .select('*')
         .in('object_id', objs.map(o => o.id))
         .eq('is_cover', true)
       if (imgRows && imgRows.length > 0) {
+        setCoverRotations(Object.fromEntries(imgRows.map(r => [r.object_id, r.rotation ?? 0])))
         const urlMap: Record<string, string> = {}
         await Promise.all(imgRows.map(async row => {
           const { data } = await supabase.storage.from('object-images').createSignedUrl(row.storage_path, 3600)
@@ -1202,6 +1209,7 @@ export default function CollectionDetailScreen() {
                   key={item.id}
                   object={item}
                   coverUrl={coverUrls[item.id] ?? null}
+                  coverRotation={coverRotations[item.id]}
                   onPress={() => isSelectMode
                     ? toggleSelect(item.id)
                     : router.push({ pathname: '/objects/[id]', params: { id: item.id } })
