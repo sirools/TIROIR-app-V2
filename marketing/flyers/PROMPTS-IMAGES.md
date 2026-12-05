@@ -60,7 +60,7 @@ A young video maker in her late twenties, beanie and dark sweater, kneeling on t
 ## 5 · Mécano — `images/05-mecano.jpg`
 
 ```
-A mechanic in his thirties, navy work overalls with the top tied at the waist, grey t-shirt, a little grease on his forearms, in an independent car garage. Metal shelving full of parts: brake discs, filters, alternators, boxes of bolts, a carburetor on the bench, a classic car with its hood open softly blurred in the background. He holds his phone to photograph a used alternator he holds in his other hand. On the shelf next to him, parts are now sorted into clear bins with handwritten labels; the lower shelf is still a jumble of parts and cardboard boxes. Warm daylight entering through the open garage door, light dust in the air. The orange touch is a pair of work gloves on the shelf.
+A mechanic in his thirties, navy work overalls with the top tied at the waist, grey t-shirt, a little grease on his forearms, in an independent car garage. Metal shelving full of parts: brake discs, filters, alternators, boxes of bolts, a carburetor on the bench, a classic car with its hood open softly blurred in the background. He holds his phone to photograph a used alternator he holds in his other hand. On the shelf next to him, parts are now sorted into clear bins with blank labels; the lower shelf is still a jumble of parts and cardboard boxes. Warm daylight entering through the open garage door, light dust in the air. The orange touch is a pair of work gloves on the shelf.
 ```
 
 ## 6 · Cuisinier — `images/06-cuisinier.jpg`
