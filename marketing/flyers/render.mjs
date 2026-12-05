@@ -1,9 +1,12 @@
 // Tire les PDF d'impression et les aperçus PNG des pages écrites par build.py.
 //   node marketing/flyers/render.mjs
 // Sorties : out/pdf/NN-slug.pdf (A6 + 3 mm de fonds perdus, 111 × 154 mm),
-//           out/pdf/planche-serie.pdf (A2), out/png/*.png (aperçus).
+//           out/pdf/planche-serie.pdf (A2), out/png/*.png (aperçus),
+//           out/pdf/serie-complete.pdf (les flyers à la suite, une page chacun ;
+//           demande pdfunite, de poppler-utils).
 import { createRequire } from 'node:module'
 import { readdirSync, mkdirSync } from 'node:fs'
+import { execFileSync } from 'node:child_process'
 import { dirname, join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
@@ -36,3 +39,8 @@ for (const f of readdirSync(html).filter((n) => n.endsWith('.html')).sort()) {
   console.log('✓', nom)
 }
 await browser.close()
+
+// Toute la série dans un seul PDF, un flyer par page, dans l'ordre des numéros.
+const flyers = readdirSync(pdf).filter((n) => /^\d+-.+\.pdf$/.test(n)).sort().map((n) => join(pdf, n))
+execFileSync('pdfunite', [...flyers, join(pdf, 'serie-complete.pdf')])
+console.log('✓ serie-complete (' + flyers.length + ' pages)')

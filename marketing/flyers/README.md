@@ -8,6 +8,7 @@ modifié.
 | Fichier | Contenu |
 | --- | --- |
 | `out/pdf/01-brocanteur.pdf` … `10-agriculteur.pdf` | Un flyer prêt à imprimer par persona : A6 portrait, recto seul, 3 mm de fonds perdus (fichier 111 × 154 mm) |
+| `out/pdf/serie-complete.pdf` | Les dix flyers à la suite, une page chacun, au même format |
 | `out/pdf/planche-serie.pdf`, `out/png/planche-serie.png` | La série entière côte à côte, au format fini |
 | `out/png/*.png` | Aperçus de chaque flyer |
 | `out/liens-qr.md` | L'adresse encodée dans chaque QR code |
@@ -45,7 +46,7 @@ node marketing/flyers/render.mjs
   défini en dur dans les flyers)
 
 Les dépendances sont Python 3 avec ReportLab (pour le QR code), Playwright
-et Chromium, et la police Inter installée sur la machine.
+et Chromium, `pdfunite` (poppler-utils, pour le PDF de la série), et la police Inter installée sur la machine.
 
 **Avant le tirage**, scanne chaque flyer au téléphone (voir
 `VERIFICATIONS.md`).
