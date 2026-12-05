@@ -12,3 +12,4 @@
 | 08 | Musicien | https://tiroir.app/inscription?utm_source=flyer-musicien&utm_medium=print&utm_campaign=flyers-2026-12 |
 | 09 | Décoratrice | https://tiroir.app/inscription?utm_source=flyer-decoratrice&utm_medium=print&utm_campaign=flyers-2026-12 |
 | 10 | Agriculteur | https://tiroir.app/inscription?utm_source=flyer-agriculteur&utm_medium=print&utm_campaign=flyers-2026-12 |
+| 11 | École et crèche | https://tiroir.app/inscription?utm_source=flyer-ecole&utm_medium=print&utm_campaign=flyers-2026-12 |

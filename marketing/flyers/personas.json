@@ -111,6 +111,17 @@
         { "icone": "etiquette", "verbe": "Compter", "ligne": "tes poules en lot, sur une seule fiche" },
         { "icone": "dossier", "verbe": "Suivre", "ligne": "papiers et factures du véto, avec chaque bête" }
       ]
+    },
+    {
+      "n": 11, "slug": "ecole", "persona": "École et crèche", "statut": "à valider (persona ajouté)",
+      "titre": "Il reste combien|de feutres ?",
+      "texte": "Prends les jouets et le matériel en photo. Je les range, je les compte, et tu sais dans quelle armoire est chacun.",
+      "signature": "Inventorie tes jouets, réinvente ta façon de travailler.",
+      "pictos": [
+        { "icone": "photo", "verbe": "Inventorier", "ligne": "une photo, et c’est rangé" },
+        { "icone": "etiquette", "verbe": "Compter", "ligne": "tu vois ce qu’il reste avant de commander" },
+        { "icone": "partage", "verbe": "Prêter", "ligne": "tu sais quel jeu est parti, et chez qui" }
+      ]
     }
   ]
 }

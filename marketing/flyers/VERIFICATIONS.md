@@ -52,6 +52,26 @@ Ce que l'app **ne fait pas** pour un troupeau, et que le flyer ne dit pas :
 - **l'offre gratuite plafonne à 100 fiches** : un lot de poules tient sur
   une fiche, mais un troupeau de 150 brebis suivies une par une non.
 
+## Flyer 11, école et crèche (ajouté le 5 décembre 2026)
+
+| Promesse | Où je l'ai vue |
+| --- | --- |
+| « Je les compte » | l'analyse photo compte les exemplaires visibles (`supabase/functions/detect-scene/index.ts`, « tu comptes leurs exemplaires ») ; le nombre va dans `objects.quantity` |
+| « Tu vois ce qu’il reste avant de commander » | la quantité se lit sur la fiche ; c'est la personne qui la met à jour |
+| « Dans quelle armoire est chacun » | champ « Emplacement exact » (`location_note`) |
+| « Quel jeu est parti, et chez qui » | statut « Prêté », « Prêté à », « Date de retour » (`LoanCard`) |
+
+Ce que l'app **ne fait pas**, et que le flyer ne dit pas :
+- **pas d'alerte de stock bas** : rien ne prévient quand il reste deux
+  paquets de feutres. D'où « tu vois », et pas « je te préviens » ;
+- **un compte, une personne** : les collègues ne peuvent pas modifier le même
+  inventaire. Le lien de partage est en lecture seule ;
+- **100 fiches dans l'offre gratuite** : une classe tient, une crèche entière
+  peut dépasser. Si les crèches doivent aller vers une offre payante, le
+  flyer devrait passer au vouvoiement (règle de `CLAUDE.md`) : à trancher ;
+- **l'image ne montre aucun enfant**, exprès : une maîtresse ne doit pas
+  croire qu'on photographie les enfants dans Tiroir.
+
 ## Supposé, non vérifié
 
 - **Le QR code n'a pas été scanné.** Il est produit par l'encodeur QR de

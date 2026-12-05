@@ -1,4 +1,4 @@
-# Textes proposés : flyers 3 à 10, à valider
+# Textes proposés : flyers 3 à 11, à valider
 
 Les flyers 1 (brocanteur) et 2 (réparateur) reprennent mot pour mot les
 textes validés. Seule la typographie a changé : apostrophe courbe (’) et
@@ -109,6 +109,21 @@ Pour changer un texte : `personas.json`, puis
   photo, et c’est rangé » (on ne « range » pas une chèvre), et le texte dit
   « je les répertorie » au lieu de « je les range ». Pas d'estimation de
   valeur : voir `VERIFICATIONS.md`.
+
+## 11 · École et crèche *(persona ajouté à ta demande, le 5 décembre)*
+
+- **Titre :** Il reste combien de feutres ?
+- **Texte :** Prends les jouets et le matériel en photo. Je les range, je les
+  compte, et tu sais dans quelle armoire est chacun.
+- **Pictos :** Inventorier (une photo, et c’est rangé) / Compter (tu vois ce
+  qu’il reste avant de commander) / Prêter (tu sais quel jeu est parti, et
+  chez qui)
+- **Signature :** Tiroir. Inventorie tes jouets, réinvente ta façon de
+  travailler.
+- **Un seul flyer pour la maîtresse et la crèche :** le titre parle de
+  feutres (classe comme crèche) et le texte de « jouets et matériel ».
+  Tutoiement, comme toute la série (offre gratuite) : voir `VERIFICATIONS.md`
+  sur la taille d'une crèche.
 
 ---
 
