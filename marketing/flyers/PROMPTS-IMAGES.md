@@ -101,3 +101,22 @@ A farmer in her forties, sun-tanned, hair tied back, wax jacket over a checked s
 ```
 A nursery school teacher in her thirties, hair in a loose bun, soft knitted cardigan over a linen shirt, alone in a bright kindergarten playroom at the end of the day, after the children have gone home: small wooden chairs stacked on low tables, low open shelves, a reading corner with cushions. She kneels by a low wooden shelf and holds her phone with both hands to photograph a wooden toy box full of building blocks. On the shelf in front of her, toys and supplies are now sorted into rows of identical woven baskets and clear jars of crayons and felt pens, each basket with a blank wooden tag; on a table behind her, puzzles, dolls, toy cars and paper rolls are still piled up in a jumble. Warm late-afternoon sun through large windows, long soft shadows on the light wooden floor. The orange touch is a bright orange wooden toy truck on the shelf, clearly visible. No children in the room, no children's drawings with writing, no alphabet posters, no letters or numbers on the walls.
 ```
+
+## 12 · Designeuse (persona ajouté) — `images/12-designeuse.jpg`
+
+Image à générer (5 décembre 2026). La même image sert à la page
+`tiroir.app/pour/designeuse` : la copier aussi dans
+`web/public/usages/designeuse.jpg`, en 1024 × 576 px.
+
+```
+A product designer in her early thirties, hair in a low bun, linen apron over a striped shirt, standing behind the wooden counter of a small shared boutique-workshop where designers sell their own 3D-printed creations. Around her: open shelves with 3D-printed vases with fine layered ridges, lampshades, planters, small jewelry trays and earrings on stands, in matte cream, terracotta and sage tones; a desktop 3D printer softly blurred on a workbench in the background, spools of filament on a peg. She holds her phone with one hand to photograph a ribbed 3D-printed vase she has set on the counter. On the shelf beside her, pieces are now lined up by model in neat rows with blank paper tags; behind her, cardboard boxes of unsorted stock are still open and half unpacked. Soft daylight from the shop window on one side. The orange touch is a spool of bright orange filament on the peg, clearly visible. No readable signage, no price tags with numbers, unbranded printer.
+```
+
+## 13 · Grand public (flyer généraliste) — `images/13-grand-public.jpg`
+
+Image à générer (5 décembre 2026). Pas de page `/pour/` : le QR mène à la
+page d'accueil.
+
+```
+A woman in her thirties, casual sweater and jeans, at home in a bright lived-in living room on a weekend morning, kneeling in front of an open wooden chest of drawers and a low bookshelf. Around her, ordinary everyday belongings: books, a film camera, a board game, a toolbox, a sewing kit, cables in a box, a record player, a suitcase, a houseplant. She holds her phone with both hands to photograph a vintage film camera placed on top of the chest of drawers. In the foreground, the things she has already photographed are grouped neatly in an open drawer and on one shelf; on the floor behind her, a moving box and a pile of mixed objects are still waiting. Warm morning light from a large window, a cup of coffee on the floor beside her. The orange touch is a bright orange ceramic mug, clearly visible. Nobody looks at the camera.
+```

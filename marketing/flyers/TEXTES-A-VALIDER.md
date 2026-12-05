@@ -1,4 +1,4 @@
-# Textes proposés : flyers 3 à 11, à valider
+# Textes proposés : flyers 3 à 13, à valider
 
 Les flyers 1 (brocanteur) et 2 (réparateur) reprennent mot pour mot les
 textes validés. Seule la typographie a changé : apostrophe courbe (’) et
@@ -124,6 +124,37 @@ Pour changer un texte : `personas.json`, puis
   feutres (classe comme crèche) et le texte de « jouets et matériel ».
   Tutoiement, comme toute la série (offre gratuite) : voir `VERIFICATIONS.md`
   sur la taille d'une crèche.
+
+## 12 · Designeuse *(persona ajouté à ta demande, le 5 décembre)*
+
+- **Titre :** Tu as quoi en stock, déjà ?
+- **Texte :** Prends tes créations en photo. Je les range, je les compte, et
+  je garde en mémoire tout ce que tu as en stock.
+- **Pictos :** Inventorier (une photo, et c’est rangé) / Retrouver (tu sais
+  ce qui est en boutique ou à l’atelier) / Vendre (tu notes ce qui est
+  parti, et à quel prix)
+- **Signature :** Tiroir. Inventorie tes créations, réinvente ta façon de
+  travailler.
+- **D'où vient l'accroche :** les trois designeuses de la boutique (créations
+  imprimées en 3D) ont dit que Tiroir les aiderait à mémoriser ce qu'elles
+  ont en stock. Le titre et « je garde en mémoire » reprennent ce mot.
+- **Écart avec le brocanteur :** « Vendre » ne promet pas d'estimation de
+  prix (une création originale n'a pas d'annonces comparables), seulement
+  de noter la vente : voir `VERIFICATIONS.md`.
+- **Page :** `tiroir.app/pour/designeuse`, mêmes textes.
+
+## 13 · Grand public *(flyer généraliste, pour le café, le 5 décembre)*
+
+- **Titre :** Tu sais tout ce que tu as chez toi ?
+- **Texte :** Prends tes affaires en photo. Je les range, je les retrouve
+  pour toi, et tu sais toujours ce que tu as.
+- **Pictos :** Inventorier (une photo, et c’est rangé) / Retrouver (tu sais
+  où est chaque objet) / Prêter (tu sais ce que tu as prêté, et à qui)
+- **Signature :** Tiroir. Inventorie tout ce que tu as, en photo.
+- **Écarts avec le reste de la série :** aucun métier, aucun « stock » ni
+  « façon de travailler » : une app qui répertorie ce qu'on a, pour tout le
+  monde. Le QR mène à la page d'accueil (`tiroir.app`), pas à une page
+  `/pour/`, avec son propre suivi (`utm_source=flyer-grand-public`).
 
 ---
 

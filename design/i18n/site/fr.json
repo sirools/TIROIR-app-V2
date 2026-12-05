@@ -2112,6 +2112,31 @@
             "ligne": "tu sais quel jeu est parti, et chez qui"
           }
         ]
+      },
+      "designeuse": {
+        "nom": "Designeuse",
+        "pour": "Pour les designers et les créatrices",
+        "meta": {
+          "title": "Tiroir pour les designers — Tu as quoi en stock, déjà ?",
+          "description": "Prends tes créations en photo. Je les range, je les compte, et je garde en mémoire tout ce que tu as en stock. Gratuit, sans carte bancaire."
+        },
+        "titre": "Tu as quoi en stock, déjà ?",
+        "texte": "Prends tes créations en photo. Je les range, je les compte, et je garde en mémoire tout ce que tu as en stock.",
+        "alt": "Une designeuse photographie un vase imprimé en 3D sur le comptoir de sa boutique-atelier.",
+        "pictos": [
+          {
+            "verbe": "Inventorier",
+            "ligne": "une photo, et c’est rangé"
+          },
+          {
+            "verbe": "Retrouver",
+            "ligne": "tu sais ce qui est en boutique ou à l’atelier"
+          },
+          {
+            "verbe": "Vendre",
+            "ligne": "tu notes ce qui est parti, et à quel prix"
+          }
+        ]
       }
     }
   }
