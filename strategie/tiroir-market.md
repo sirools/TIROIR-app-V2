@@ -107,7 +107,7 @@ ses propres variables :
 | `MARKET_SELLER_FEE_PERCENT` (8), `MARKET_BUYER_FEE_PERCENT` (3), `MARKET_MIN_FEE_EUR`, `MARKET_PAYMENT_HOURS` (48), `MARKET_SHIP_DAYS` (5), `MARKET_RELEASE_DAYS` (10) | règles (sinon `market_config`) |
 | `STRIPE_TAX_RATE_ID` (existant, HT + 20 %) | TVA des commissions ; une version de test est nécessaire en mode test : `MARKET_STRIPE_TAX_RATE_ID` |
 
-### 3.2 Montage retenu (à confirmer par la vérification de la doc, § 3.6)
+### 3.2 Montage retenu (vérifié dans la doc Stripe, § 3.6)
 
 - **Charges et transferts séparés** (*separate charges and transfers*) :
   l'acheteur paie **la plateforme** ; les fonds restent sur le solde
@@ -116,8 +116,17 @@ ses propres variables :
   `transfer_group` = l'id de commande, clé d'idempotence = l'id de
   commande). C'est ce qui permet « bloqué jusqu'à réception » sans que
   l'argent passe par la banque de Tiroir.
-- **Comptes connectés** « Express » (tableau de bord Stripe léger,
-  onboarding hébergé par Stripe : identité + IBAN), capacité `transfers`.
+- **Comptes connectés** créés avec les *controller properties* (les types
+  Standard / Express / Custom sont dépréciés pour les nouvelles
+  plateformes) : `stripe_dashboard.type = express` (tableau de bord Stripe
+  léger pour le vendeur), `fees.payer = application`,
+  `losses.payments = application`, KYC collecté par Stripe ; capacité
+  `transfers` seule (pas de `card_payments`) ; accord de service `full`
+  (l'accord `recipient` n'est pas proposé pour un vendeur français sur une
+  plateforme française). Onboarding hébergé par Stripe (Account Links) :
+  nom, date de naissance, adresse, téléphone, IBAN, vérification
+  d'identité. Pas d'`on_behalf_of` : Tiroir reste le marchand de la
+  transaction.
 - **Enregistrement du moyen de paiement** pour enchérir : Checkout en
   `mode=setup` (SetupIntent) sur un client Stripe de la plateforme.
 - **Paiement du gagnant** : Checkout `mode=payment`, **en session**
@@ -157,9 +166,24 @@ uniques sur les identifiants Stripe). Événements :
 
 ### 3.6 Points vérifiés dans la doc Stripe
 
-*(Complété à partir de la documentation Stripe à jour : durée maximale de
-conservation des fonds, disponibilité FR des charges séparées, type de
-compte recommandé, accord « recipient », tarification Connect.)*
+Documentation lue le 05/12/2026 :
+
+| Point | Ce que dit Stripe | Conséquence pour Tiroir |
+| --- | --- | --- |
+| Charges séparées FR → FR | Disponible ; plateforme et comptes dans la même région (EEE) ([doc](https://docs.stripe.com/connect/separate-charges-and-transfers)). Stripe le recommande quand la plateforme répond des soldes négatifs. | Montage retenu. |
+| Conservation des fonds | **90 jours au plus** hors États-Unis et Thaïlande ; à réserver à un but clair (« transférer quand un événement survient ») ([doc](https://docs.stripe.com/connect/account-balances)). « Stripe ne fournit pas de service de séquestre. » | 48 h + 5 j + 10 j ≈ 17 j : large. Alerte admin si une commande bloquée dépasse 60 j (litige non tranché). Le mot « séquestre » est à éviter dans les textes : dire « paiement conservé jusqu'à réception ». |
+| `source_transaction` | Le transfert attend que les fonds de la charge soient disponibles ; montant ≤ charge ; à éviter avec le prélèvement SEPA. | Carte et Apple Pay seulement au Checkout du Market. |
+| Remboursement | Avant transfert : débité du solde de la plateforme ; **frais Stripe non rendus** (sauf annulation très rapide). Après transfert : *transfer reversal* séparé. | Perte des frais sur chaque remboursement pour non-expédition. |
+| Litiges carte | Montant et frais débités de la plateforme ; récupération par reversal du transfert. | Libération suspendue dès `charge.dispute.created`. |
+| Carte enregistrée | Débit hors session = MIT, mandat requis, 3-D Secure pouvant être exigé quand même ([doc](https://docs.stripe.com/payments/save-and-reuse)). | Paiement du gagnant **en session** par Checkout (3-D Secure, transfert de responsabilité). |
+| Empreinte bancaire pendant l'enchère | 7 jours standard ; 30 jours seulement en tarification IC+. Aucune doc Stripe spécifique aux enchères. | Pas d'empreinte : SetupIntent seulement. |
+| Apple Pay | Fonctionne sans configuration avec Checkout hébergé. | Rien à faire. |
+| DAC7 | « Platform tax reporting » en **aperçu privé** (rapports XML UE, TIN à l'onboarding) ; Stripe décline toute responsabilité. | À demander à Stripe ; la déclaration reste à la charge de Tiroir. |
+| Tarifs Connect (« vous gérez la tarification ») | **2 € par compte actif et par mois** (actif = a reçu un virement), **0,25 % + 0,10 € par virement** ; cartes EEE 1,5 % + 0,25 € (premium 2,8 %) ; litige ≈ 20 €. | Sur une vente de 20 € : ≈ 0,55 € (carte) + 2 € (compte actif) + 0,15 € (virement) ≈ **2,70 € de frais**. Le minimum de commission doit en tenir compte (voir § 11). |
+| Webhooks | Paiements, remboursements, litiges, Checkout : endpoint « votre compte ». `account.updated`, `payout.failed` : endpoint « comptes connectés ». | Deux endpoints, une route, deux secrets. |
+
+Non vérifié : liste exacte des événements `transfer.*` ; format XML DAC7
+accepté par la DGFiP ; montant exact des frais de litige.
 
 ## 4. Commissions et TVA
 
@@ -296,7 +320,10 @@ onglet. Aucun scraping, aucune automatisation, aucune API non officielle.
 1. **Commissions HT ou TTC ?** Le plan suit les abonnements : 8 % et 3 %
    **HT**, TVA ajoutée (le vendeur cède 9,6 % TTC, l'acheteur paie 3,6 %
    TTC). Alternative : 8 % / 3 % TTC.
-2. **Minimum de commission** : proposition 1 € HT par commission.
+2. **Minimum de commission** : Stripe coûte environ 2,70 € sur une vente
+   de 20 € (dont 2 € par vendeur actif et par mois). Proposition : 2 € HT
+   par commission vendeur, 1 € HT par commission acheteur, ou un prix de
+   départ minimal (par ex. 20 €).
 3. Le bouton **leboncoin** reste-t-il réservé à Pro / Business (comme
    aujourd'hui) ou ouvert à tous les membres du Market ?
 4. **Salle des ventes actuelle** (`/ventes`, sans paiement) : on la garde
