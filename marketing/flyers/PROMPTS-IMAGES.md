@@ -1,7 +1,10 @@
 # Prompts de génération des images
 
-Je n'ai pas pu générer les visuels photoréalistes moi-même. Chaque flyer a
-donc un emplacement réservé et, ci-dessous, son prompt complet.
+Les dix images ont été générées le 5 décembre 2026 avec Flux 2 Pro (Weavy,
+dans Figma), une par flyer, validées par le fondateur, et déposées dans
+`images/`. Elles font 1024 × 576 px, soit environ 234 dpi à l'impression :
+en dessous des 2400 px demandés plus bas. Pour en refaire une, relancer son
+prompt ci-dessous.
 
 **Où déposer l'image :** `marketing/flyers/images/<NN>-<slug>.jpg` (par
 exemple `images/01-brocanteur.jpg`), puis relancer

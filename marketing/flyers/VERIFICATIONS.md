@@ -62,8 +62,12 @@ Ce que l'app **ne fait pas** pour un troupeau, et que le flyer ne dit pas :
   ma connaissance, on compte environ 10 cm de distance de lecture par
   centimètre de QR, soit une lecture confortable jusqu'à 25–30 cm, et
   au-delà avec un téléphone récent. À confirmer au scan.
-- **Les images photoréalistes** : je n'ai pas pu les produire. Prompts dans
-  `PROMPTS-IMAGES.md`.
+- **Les images** : générées par Flux 2 Pro (Weavy), 1024 × 576 px, environ
+  234 dpi sur le flyer (300 dpi est la norme d'imprimerie). Ça passe en A6,
+  mais un imprimeur peut le signaler : demande une épreuve. Défauts connus :
+  tête près du bord haut sur plusieurs flyers (2, 7, 8), touche orange
+  absente sur 4, 5, 6, 7 et 9, petits textes imprimés illisibles sur
+  quelques cartons.
 - **Imprimeur** : PDF en RVB, polices Inter incorporées (sous forme
   Type 3, ce que fait Chromium). Les imprimeurs en ligne convertissent
   d'ordinaire en CMJN. L'orange `#F26900` vif peut se ternir un peu à la
