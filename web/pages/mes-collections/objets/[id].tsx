@@ -1,7 +1,9 @@
 // pages/mes-collections/objets/[id].tsx — la fiche d'un objet du
 // propriétaire connecté : photos, valeur (la sienne, l'estimation et sa
 // fourchette, le prix de vente), statut modifiable, caractéristiques, et
-// « Mettre en vente sur Leboncoin » (Pro, Business). La fiche se modifie
+// « Mettre en vente sur Leboncoin » (Pro, Business), et « Mettre en vente sur
+// Tiroir Market » pour les seuls membres du Market (lib/market/access.ts,
+// calculé côté serveur). La fiche se modifie
 // dans l'app ; ici, seul le statut change.
 import type { GetServerSidePropsContext } from 'next'
 import Head from 'next/head'
@@ -12,23 +14,25 @@ import FooterTiroirWeb from '../../../components/layout/FooterTiroirWeb'
 import { NO_COLLECTION, normCurrency, STATUSES, STATUS_COLOR, type Status } from '../../../lib/inventory'
 import { loadObject, requireOwner, type ObjectDetail } from '../../../lib/inventoryServer'
 import { auctionsEnabled } from '../../../lib/auction'
+import { marketAllowed } from '../../../lib/market/access'
 import { fill, intlLocale, useCopy } from '../../../locales'
 
-type Props = { object: ObjectDetail; canList: boolean; canAuction: boolean }
+type Props = { object: ObjectDetail; canList: boolean; canAuction: boolean; canMarket: boolean }
 
 export async function getServerSideProps(ctx: GetServerSidePropsContext) {
   const gate = await requireOwner(ctx)
   if ('redirect' in gate) return gate
   const object = await loadObject(gate.owner, String(ctx.params?.id ?? ''))
   if (!object) return { notFound: true as const }
-  return { props: { object, canList: gate.owner.canList, canAuction: auctionsEnabled() } }
+  const canMarket = await marketAllowed(gate.owner.admin, gate.owner.userId)
+  return { props: { object, canList: gate.owner.canList, canAuction: auctionsEnabled(), canMarket } }
 }
 
 /** Attributs de service (prêt), montrés ailleurs ou pas du tout. */
 const HIDDEN_ATTRS = ['loaned_to', 'loan_return_date']
 
-export default function InventoryObjectPage({ object: o, canList, canAuction }: Props) {
-  const { t: { inventory: ti, share }, locale } = useCopy()
+export default function InventoryObjectPage({ object: o, canList, canAuction, canMarket }: Props) {
+  const { t: { inventory: ti, share, market: tm }, locale } = useCopy()
   const t = ti.object
   const [status, setStatus] = useState<string | null>(o.status)
   const [busy, setBusy] = useState(false)
@@ -167,6 +171,12 @@ export default function InventoryObjectPage({ object: o, canList, canAuction }: 
                   legacyBehavior passHref
                 >
                   <a className="ghost-btn">{ti.auction.action}</a>
+                </Link>
+              )}
+
+              {canMarket && !['sold', 'given', 'lost'].includes(status ?? '') && (
+                <Link href={`/market/nouvelle?object=${encodeURIComponent(o.id)}`} legacyBehavior passHref>
+                  <a className="ghost-btn">{tm.objectButton}</a>
                 </Link>
               )}
 

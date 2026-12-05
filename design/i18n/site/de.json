@@ -1813,5 +1813,284 @@
         ]
       }
     }
+  },
+  "market": {
+    "$comment": "Tiroir Market: private Verkäufe unter Mitgliedern, Zahlung bis zum Erhalt bei Stripe verwahrt. Gratisangebot: Duzen.",
+    "title": "Tiroir Market",
+    "tagline": "Private Verkäufe unter Tiroir-Mitgliedern. Um öffentlich im Web zu verkaufen, veröffentliche auf leboncoin über die Seite des Gegenstands.",
+    "testMode": "Testmodus: keine echten Zahlungen.",
+    "nav": {
+      "home": "Market",
+      "orders": "Meine Bestellungen",
+      "seller": "Verkäuferkonto"
+    },
+    "objectButton": "Auf Tiroir Market verkaufen",
+    "home": {
+      "open": "Für Mitglieder offene Verkäufe",
+      "mine": "Meine Verkäufe",
+      "bidding": "Meine Gebote und Einladungen",
+      "empty": "Noch keine Verkäufe.",
+      "sellHint": "Um zu verkaufen, öffne einen Gegenstand aus deinem Inventar und wähle „Auf Tiroir Market verkaufen“.",
+      "bids": "{n} Gebot(e)",
+      "endsIn": "Endet in {time}",
+      "leading": "Du bist Höchstbietende:r",
+      "invitation": "Nur auf Einladung"
+    },
+    "time": {
+      "days": "{n} T",
+      "hours": "{n} Std",
+      "minutes": "{n} Min",
+      "seconds": "{n} s"
+    },
+    "status": {
+      "live": "Läuft",
+      "ended_unsold": "Ohne Verkauf beendet",
+      "awaiting_payment": "Wartet auf Zahlung",
+      "sold": "Verkauft",
+      "cancelled": "Zurückgezogen"
+    },
+    "orderStatus": {
+      "en_attente_paiement": "Wartet auf Zahlung",
+      "paye": "Bezahlt, zu versenden",
+      "expedie": "Versendet",
+      "recu": "Erhalten",
+      "fonds_verses": "An Verkäufer:in ausgezahlt",
+      "rembourse": "Erstattet",
+      "litige": "Streitfall offen",
+      "expire": "Zahlung nicht erhalten"
+    },
+    "seller": {
+      "title": "Dein Verkäuferkonto",
+      "intro": "Um auf Tiroir Market zu verkaufen, prüft Stripe, unser Zahlungsdienstleister, deine Identität und speichert das Bankkonto, auf das deine Verkäufe ausgezahlt werden. Tiroir sieht weder deine Dokumente noch deine Bankdaten.",
+      "start": "Mein Verkäuferkonto erstellen",
+      "resume": "Prüfung fortsetzen",
+      "ready": "Dein Verkäuferkonto ist bereit: Du kannst deine Gegenstände verkaufen.",
+      "pending": "Stripe hat die Prüfung noch nicht abgeschlossen.",
+      "requirements": "Stripe braucht noch {n} Angabe(n).",
+      "dashboard": "Meine Auszahlungen (Stripe)",
+      "back": "Zurück zum Verkauf"
+    },
+    "form": {
+      "title": "Auf Tiroir Market verkaufen",
+      "intro": "Privater Verkauf unter Tiroir-Mitgliedern, per Auktion. Tiroir verwahrt die Zahlung bis zum Erhalt und zahlt sie dann an dich aus.",
+      "photos": "Fotos der Anzeige",
+      "titleLabel": "Titel",
+      "description": "Beschreibung",
+      "startPrice": "Startpreis (€)",
+      "estimate": "Torix-Schätzung: {price}",
+      "reserve": "Mindestpreis (€, optional)",
+      "reserveHint": "Unter diesem Preis endet der Verkauf ohne Käufer:in. Er wird den Mitgliedern nie gezeigt.",
+      "ends": "Ende des Verkaufs",
+      "endsPreset": "In {n} Tagen",
+      "shipping": "Versandkosten (€)",
+      "shippingHint": "Du versendest selbst, innerhalb von {days} Tagen nach der Zahlung.",
+      "handDelivery": "Persönliche Übergabe (kein Versand)",
+      "mode": "Wer darf bieten?",
+      "modeOpen": "Alle Market-Mitglieder",
+      "modeInvite": "Nur Mitglieder, die ich einlade (privater Link oder Pseudonym)",
+      "recap": "Wenn der Gegenstand zum Startpreis verkauft wird, erhältst du {net}.",
+      "recapDetail": "{price} + Versand {shipping} − Tiroir-Provision {fee} inkl. MwSt.",
+      "recapFee": "Verkäuferprovision: {pct} % des Verkaufspreises netto (mindestens {min} netto), zzgl. MwSt. Auf den Versand fällt keine Provision an.",
+      "submit": "Verkauf veröffentlichen",
+      "sellerFirst": "Erstelle vor deinem ersten Verkauf dein Verkäuferkonto: Stripe prüft deine Identität und deine Bankverbindung.",
+      "errors": {
+        "objectId": "Gegenstand nicht gefunden.",
+        "title": "Gib einen Titel ein (höchstens 100 Zeichen).",
+        "description": "Beschreibung zu lang (höchstens 4.000 Zeichen).",
+        "photos": "Wähle höchstens 12 Fotos des Gegenstands.",
+        "startPrice": "Startpreis: mindestens {min}.",
+        "reservePrice": "Der Mindestpreis muss mindestens dem Startpreis entsprechen.",
+        "shipping": "Gib die Versandkosten an (0, wenn kostenlos) oder wähle die persönliche Übergabe.",
+        "endsAt": "Das Ende muss zwischen 1 Stunde und 14 Tagen ab jetzt liegen.",
+        "mode": "Wähle, wer bieten darf.",
+        "NOT_OWNED": "Dieser Gegenstand ist nicht in deinem Inventar.",
+        "NOT_AVAILABLE": "Dieser Gegenstand ist bereits verkauft, verschenkt oder verloren.",
+        "ALREADY_LISTED": "Dieser Gegenstand steht bereits auf dem Market zum Verkauf.",
+        "PHOTOS": "Ein Foto gehört nicht zu diesem Gegenstand.",
+        "SELLER_NOT_READY": "Schließe zuerst dein Verkäuferkonto ab.",
+        "generic": "Der Verkauf konnte nicht veröffentlicht werden. Versuche es noch einmal."
+      }
+    },
+    "listing": {
+      "seller": "Verkauft von {name}",
+      "startPrice": "Startpreis",
+      "currentBid": "Aktuelles Gebot",
+      "nextBid": "Mindestgebot: {amount}",
+      "bidLabel": "Dein Gebot (€)",
+      "bid": "Bieten",
+      "total": "Wenn du mit {amount} gewinnst, zahlst du {total}: {amount} + Versand {shipping} + Tiroir-Servicegebühr {fee} inkl. MwSt.",
+      "cardNeeded": "Um zu bieten, speichere zuerst eine Karte. Sie wird nicht belastet: Wenn du gewinnst, zahlst du selbst innerhalb von {hours} Std.",
+      "saveCard": "Karte speichern",
+      "cardSaved": "Karte gespeichert: Du kannst bieten.",
+      "reserveNotMet": "Mindestpreis nicht erreicht",
+      "reserveMet": "Mindestpreis erreicht",
+      "history": "Gebotsverlauf",
+      "noBids": "Noch keine Gebote.",
+      "you": "du",
+      "endsAt": "Endet am {date}",
+      "endsIn": "Endet in {time}",
+      "extended": "Durch ein Last-Minute-Gebot verlängert.",
+      "antiSnipe": "Ein Gebot in den letzten 2 Minuten verlängert den Verkauf um 2 Minuten.",
+      "ownListing": "Das ist dein Verkauf: Du kannst nicht bieten.",
+      "yourReserve": "Dein Mindestpreis: {amount}",
+      "handDelivery": "Persönliche Übergabe",
+      "shipping": "Versand: {amount}",
+      "bidPlaced": "Gebot abgegeben.",
+      "won": "Du hast diesen Verkauf gewonnen.",
+      "lost": "Verkauf beendet.",
+      "invite": {
+        "title": "Mitglieder einladen",
+        "link": "Privater Link zum Teilen",
+        "copy": "Link kopieren",
+        "copied": "Link kopiert",
+        "pseudo": "Pseudonym eines Mitglieds",
+        "add": "Einladen",
+        "added": "Einladung gesendet.",
+        "notFound": "Kein Market-Mitglied mit diesem Pseudonym.",
+        "list": "Eingeladen: {names}"
+      },
+      "cancel": "Verkauf zurückziehen",
+      "cancelConfirm": "Diesen Verkauf zurückziehen? Der Gegenstand ist dann wieder in deinem Inventar verfügbar.",
+      "relist": "Erneut anbieten",
+      "viewOrder": "Bestellung ansehen",
+      "errors": {
+        "LISTING_NOT_FOUND": "Verkauf nicht gefunden.",
+        "LISTING_CLOSED": "Dieser Verkauf ist beendet.",
+        "OWN_LISTING": "Du kannst nicht auf deinen eigenen Verkauf bieten.",
+        "NOT_INVITED": "Dieser Verkauf ist nur auf Einladung.",
+        "NO_PAYMENT_METHOD": "Speichere zuerst eine Karte, um zu bieten.",
+        "ALREADY_LEADING": "Du bist bereits Höchstbietende:r.",
+        "BID_TOO_LOW": "Gebot zu niedrig: mindestens {min}.",
+        "AMOUNT": "Ungültiger Betrag.",
+        "generic": "Dein Gebot konnte nicht abgegeben werden. Versuche es noch einmal."
+      }
+    },
+    "orders": {
+      "title": "Meine Bestellungen",
+      "purchases": "Meine Käufe",
+      "sales": "Meine Verkäufe",
+      "empty": "Noch keine Bestellungen.",
+      "buyer": "Käufer:in: {name}",
+      "seller": "Verkäufer:in: {name}",
+      "pay": "{total} bezahlen",
+      "payBy": "Bezahle vor dem {date}, sonst wird der Verkauf einem anderen Mitglied angeboten.",
+      "paidThanks": "Zahlung erhalten, danke! Die Verkäuferin oder der Verkäufer hat bis zum {date} Zeit zum Versand.",
+      "paymentProcessing": "Stripe bestätigt deine Zahlung. Lade die Seite gleich neu.",
+      "held": "Deine Zahlung wird von Stripe verwahrt, bis du den Erhalt bestätigst. Wird nicht rechtzeitig versendet, bekommst du alles erstattet.",
+      "shipBy": "Versende vor dem {date}. Ohne gemeldeten Versand wird der Käuferin oder dem Käufer erstattet.",
+      "address": "Lieferadresse",
+      "ship": {
+        "title": "Versand melden",
+        "carrier": "Versanddienst (Colissimo, Mondial Relay…)",
+        "tracking": "Sendungsnummer",
+        "label": "Foto des Einlieferungsbelegs (optional)",
+        "submit": "Ich habe das Paket versendet",
+        "hand": "Ich habe den Gegenstand persönlich übergeben"
+      },
+      "tracking": "Sendungsverfolgung: {carrier} {number}",
+      "trackingLink": "Paket verfolgen",
+      "label": "Einlieferungsbeleg",
+      "received": "Ich habe das Paket erhalten",
+      "receivedConfirm": "Erhalt bestätigen? Das Geld wird an die Verkäuferin oder den Verkäufer ausgezahlt, ohne Rückweg.",
+      "releaseAuto": "Ohne Streitfall wird das Geld am {date} ausgezahlt.",
+      "released": "Am {date} an die Verkäuferin oder den Verkäufer ausgezahlt.",
+      "refunded": "Am {date} erstattet.",
+      "dispute": {
+        "open": "Ein Problem melden",
+        "reason": "Grund",
+        "not_received": "Paket nicht erhalten",
+        "not_as_described": "Gegenstand entspricht nicht der Anzeige",
+        "body": "Erkläre, was passiert ist",
+        "photos": "Fotos (optional)",
+        "submit": "Streitfall eröffnen",
+        "opened": "Streitfall am {date} eröffnet. Die Auszahlung ist ausgesetzt, während Tiroir deine Anfrage prüft.",
+        "decided_release": "Streitfall abgeschlossen: Das Geld wurde ausgezahlt.",
+        "decided_refund": "Streitfall abgeschlossen: Der Käuferin oder dem Käufer wurde erstattet."
+      },
+      "amounts": {
+        "price": "Preis",
+        "shipping": "Versand",
+        "buyerFee": "Tiroir-Servicegebühr (inkl. MwSt.)",
+        "total": "Bezahlt insgesamt",
+        "sellerFee": "Tiroir-Provision (inkl. MwSt.)",
+        "net": "Du erhältst"
+      },
+      "invoice": "Tiroir-Rechnung",
+      "errors": {
+        "BAD_STATUS": "Diese Aktion ist für diese Bestellung nicht mehr möglich.",
+        "PAYMENT_EXPIRED": "Die Zahlungsfrist ist abgelaufen.",
+        "carrier": "Gib den Versanddienst an.",
+        "tracking": "Ungültige Sendungsnummer.",
+        "reason": "Wähle einen Grund.",
+        "body": "Erkläre das Problem (höchstens 4.000 Zeichen).",
+        "upload": "Das Foto konnte nicht hochgeladen werden.",
+        "generic": "Das hat nicht geklappt. Versuche es noch einmal."
+      }
+    },
+    "email": {
+      "hello": "Hallo,",
+      "open": "In Tiroir öffnen",
+      "footer": "Tiroir Market — private Verkäufe unter Tiroir-Mitgliedern.",
+      "outbid": {
+        "subject": "Du wurdest bei „{title}“ überboten",
+        "body": "Ein anderes Mitglied hat ein höheres Gebot auf „{title}“ abgegeben. Du kannst weiter bieten, solange der Verkauf läuft."
+      },
+      "won": {
+        "subject": "Du hast „{title}“ gewonnen",
+        "body": "Glückwunsch, du hast „{title}“ gewonnen. Du hast {hours} Stunden Zeit zum Bezahlen, sonst wird der Verkauf einem anderen Mitglied angeboten."
+      },
+      "second_chance": {
+        "subject": "„{title}“ kann dir gehören",
+        "body": "Die Gewinnerin oder der Gewinner von „{title}“ hat nicht bezahlt. Der Verkauf wird dir zu deinem Höchstgebot angeboten: Du hast {hours} Stunden Zeit zum Bezahlen."
+      },
+      "ended_sold": {
+        "subject": "„{title}“ hat einen Abnehmer",
+        "body": "Dein Verkauf „{title}“ ist mit einem Gewinn beendet. Wir sagen dir Bescheid, sobald bezahlt ist."
+      },
+      "ended_unsold": {
+        "subject": "„{title}“: Verkauf ohne Käufer:in beendet",
+        "body": "Dein Verkauf „{title}“ endete ohne ausreichendes Gebot. Du kannst ihn im Market erneut anbieten."
+      },
+      "payment_expired": {
+        "subject": "Zahlungsfrist für „{title}“ abgelaufen",
+        "body": "Die Frist zum Bezahlen von „{title}“ ist abgelaufen: Der Verkauf wurde einem anderen Mitglied angeboten oder beendet."
+      },
+      "paid_buyer": {
+        "subject": "Zahlung für „{title}“ erhalten",
+        "body": "Deine Zahlung für „{title}“ ist eingegangen. Stripe verwahrt sie, bis du den Erhalt bestätigst."
+      },
+      "paid_seller": {
+        "subject": "„{title}“ ist bezahlt: Zeit zum Versenden",
+        "body": "„{title}“ wurde bezahlt. Du hast {days} Tage, um zu versenden und den Versand zu melden; die Adresse steht in der Bestellung."
+      },
+      "shipped": {
+        "subject": "„{title}“ ist unterwegs",
+        "body": "„{title}“ wurde versendet. Die Sendungsverfolgung steht in der Bestellung. Bestätige den Erhalt, sobald du es hast."
+      },
+      "received_seller": {
+        "subject": "„{title}“ ist angekommen",
+        "body": "Der Erhalt von „{title}“ wurde bestätigt. Die Auszahlung ist auf dem Weg zu deinem Konto."
+      },
+      "funds_released": {
+        "subject": "Auszahlung für „{title}“",
+        "body": "Das Geld für „{title}“ wurde auf dein Stripe-Verkäuferkonto ausgezahlt, das es dann auf dein Bankkonto überweist. Deine Provisionsrechnung steht in der Bestellung."
+      },
+      "refunded_buyer": {
+        "subject": "Erstattung für „{title}“",
+        "body": "Deine Bestellung „{title}“ wurde vollständig erstattet, Servicegebühr inklusive. Die Erstattung erscheint in einigen Tagen auf deinem Kontoauszug."
+      },
+      "refunded_seller": {
+        "subject": "„{title}“: Erstattung an die Käuferseite",
+        "body": "Die Bestellung „{title}“ wurde erstattet. Dein Gegenstand ist wieder verfügbar: Du kannst ihn erneut anbieten."
+      },
+      "dispute_seller": {
+        "subject": "Streitfall zu „{title}“",
+        "body": "Zu „{title}“ wurde ein Streitfall eröffnet. Die Auszahlung ist ausgesetzt, während Tiroir die Lage prüft."
+      },
+      "dispute_decided": {
+        "subject": "Streitfall zu „{title}“ abgeschlossen",
+        "body": "Der Streitfall zu „{title}“ ist abgeschlossen. Die Entscheidung steht in der Bestellung."
+      }
+    }
   }
 }

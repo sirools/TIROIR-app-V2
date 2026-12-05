@@ -315,19 +315,70 @@ onglet. Aucun scraping, aucune automatisation, aucune API non officielle.
 - Lutte contre la fraude et objets interdits (contrefaçons, objets
   réglementés) : règles de contenu et signalement.
 
-## 11. Questions au fondateur avant de coder
+## 11. Décisions du fondateur (05/12/2026)
 
-1. **Commissions HT ou TTC ?** Le plan suit les abonnements : 8 % et 3 %
-   **HT**, TVA ajoutée (le vendeur cède 9,6 % TTC, l'acheteur paie 3,6 %
-   TTC). Alternative : 8 % / 3 % TTC.
-2. **Minimum de commission** : Stripe coûte environ 2,70 € sur une vente
-   de 20 € (dont 2 € par vendeur actif et par mois). Proposition : 2 € HT
-   par commission vendeur, 1 € HT par commission acheteur, ou un prix de
-   départ minimal (par ex. 20 €).
-3. Le bouton **leboncoin** reste-t-il réservé à Pro / Business (comme
-   aujourd'hui) ou ouvert à tous les membres du Market ?
-4. **Salle des ventes actuelle** (`/ventes`, sans paiement) : on la garde
-   à côté du Market pendant les tests, d'accord ?
-5. **Mode invitation** : choisir des membres **par pseudo** (pas par
-   e-mail, pour ne pas révéler qui a un compte) — d'accord ?
-6. Web seulement en V1 (pas l'app mobile) — d'accord ?
+« HT, minimum 2 € vendeur, le reste comme proposé, vas-y » :
+
+1. Commissions **HT**, TVA ajoutée : 8 % HT vendeur, 3 % HT acheteur. La
+   TVA suit `BILLING_VAT_MODE`, comme les abonnements : 20 % en
+   `assujetti`, **0 en franchise** (alors aucune TVA facturée).
+2. Minimum **2 € HT** par commission vendeur, **1 € HT** par commission
+   acheteur.
+3. Bouton leboncoin : inchangé (Pro / Business), désormais derrière
+   `LeboncoinBridge` (`web/lib/leboncoin.ts`, dépôt manuel seulement).
+4. `/ventes` (salle des ventes sans paiement) reste à côté du Market.
+5. Invitations **par pseudo** (et lien privé).
+6. **Web seulement** en V1.
+
+## 12. Ce qui est livré (code derrière le drapeau)
+
+| Où | Quoi |
+| --- | --- |
+| `supabase/drafts/market.sql` | Schéma, fonctions (`market_place_bid`, `market_close_due`, `market_expire_order`…), garde des transitions, journal. Retour arrière : `rollback/market.rollback.sql`. Tests : `tests/market.test.sql`, `tests/market_concurrency.sh` (par `tests/run.sh`). |
+| `supabase/drafts/market_cron.sql` | `pg_cron` → `/api/cron/market` toutes les 5 min (à jouer à la main). |
+| `web/lib/market/` | `config` (variables), `fees` (montants), `rules` (règles pures), `engine` (paiement, expédition, libération, remboursement, échéances), `store` (Supabase), `stripe` (appels Connect, Checkout, factures), `webhook`, `emails`, `server` (lectures des pages), `access` (drapeau). |
+| `web/pages/market/` | Accueil, `nouvelle`, `[id]` (vente, enchère, invitation), `vendeur` (compte Stripe), `commandes/`, `commandes/[id]`. |
+| `web/pages/api/market/` | Annonces, enchères, carte, vendeur, commandes, webhook Stripe. |
+| `web/pages/api/cron/market.ts` | Échéances + e-mails (`CRON_SECRET`). |
+| `web/pages/admin/market.tsx`, `web/pages/api/admin/market.ts` | Back-office (propriétaire de Torix seul) : verser / rembourser, avec note. |
+| `design/i18n/site/*.json` → section `market` | Textes fr, en, es, de (tutoiement). |
+| Tests `web/__tests__/market*.test.ts` | Montants et TVA, règles, moteur (libération auto, remboursement, litige, idempotence), webhook (signature, mode, doublon), gardes. |
+
+### Variables (Vercel, serveur)
+
+| Variable | Défaut | Rôle |
+| --- | --- | --- |
+| `MARKET_ENABLED` | absent = éteint | `1` allume le Market pour les comptes de `market_access`. |
+| `MARKET_STRIPE_MODE` | — | `test` ou `live`. |
+| `MARKET_STRIPE_SECRET_KEY` | — | Clé du compte plateforme (test : `sk_test_…`). |
+| `MARKET_STRIPE_WEBHOOK_SECRET` | — | Endpoint « votre compte ». |
+| `MARKET_STRIPE_CONNECT_WEBHOOK_SECRET` | — | Endpoint « comptes connectés ». |
+| `MARKET_STRIPE_TAX_RATE_ID` | — | Taux 20 % exclusif, pour les factures de commission. |
+| `MARKET_SELLER_FEE_PERCENT` / `MARKET_BUYER_FEE_PERCENT` | 8 / 3 | Taux HT. |
+| `MARKET_MIN_SELLER_FEE_EUR` / `MARKET_MIN_BUYER_FEE_EUR` | 2 / 1 | Minimums HT. |
+| `MARKET_MIN_START_EUR`, `MARKET_BID_STEP_EUR` | 5 / 1 | Prix de départ minimal, pas d'enchère. |
+| `MARKET_ANTI_SNIPE_SECONDS` | 120 | Prolongation si enchère dans les dernières secondes. |
+| `MARKET_PAYMENT_HOURS`, `MARKET_SHIP_DAYS`, `MARKET_RELEASE_DAYS` | 48 / 5 / 10 | Délais. |
+| `MARKET_ADDRESS_RETENTION_DAYS`, `MARKET_HOLD_ALERT_DAYS` | 90 / 60 | Effacement des adresses, alerte de retenue. |
+| `CRON_SECRET` | (existe déjà) | Bearer du cron. |
+
+Les taux sont figés sur chaque annonce à sa publication : les changer ne
+touche pas les ventes en cours.
+
+### Mise en route (test)
+
+1. Avec l'accord du fondateur : `market.sql` en prod (éditeur SQL),
+   version relevée, rangé dans `supabase/migrations/`.
+2. Stripe (mode test) → Connect → activer ; profil de plateforme
+   (France, place de marché), branding. Créer un taux de TVA 20 %
+   exclusif → `MARKET_STRIPE_TAX_RATE_ID`.
+3. Deux endpoints webhook vers `https://tiroir.app/api/market/stripe/webhook` :
+   « votre compte » (`checkout.session.completed`, `charge.refunded`,
+   `charge.dispute.created`, `charge.dispute.updated`,
+   `charge.dispute.closed`) et « comptes connectés » (`account.updated`,
+   `payout.failed`).
+4. Variables ci-dessus dans Vercel (Production), `MARKET_ENABLED=1`,
+   redéployer.
+5. `market_cron.sql` (secret dans le Vault d'abord).
+6. Ajouter les comptes testeurs :
+   `INSERT INTO market_access (user_id, note) SELECT id, 'testeur' FROM auth.users WHERE email IN ('…', '…');`

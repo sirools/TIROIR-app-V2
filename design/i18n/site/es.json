@@ -1813,5 +1813,284 @@
         ]
       }
     }
+  },
+  "market": {
+    "$comment": "Tiroir Market: ventas privadas entre miembros, pago retenido por Stripe hasta la recepción. Oferta gratuita: tuteo.",
+    "title": "Tiroir Market",
+    "tagline": "Ventas privadas entre miembros de Tiroir. Para vender al público en la web, publica en leboncoin desde la ficha del objeto.",
+    "testMode": "Modo de prueba: ningún pago real.",
+    "nav": {
+      "home": "Market",
+      "orders": "Mis pedidos",
+      "seller": "Cuenta de vendedor"
+    },
+    "objectButton": "Vender en Tiroir Market",
+    "home": {
+      "open": "Ventas abiertas a los miembros",
+      "mine": "Mis ventas",
+      "bidding": "Mis pujas e invitaciones",
+      "empty": "Todavía no hay ventas.",
+      "sellHint": "Para vender, abre la ficha de un objeto de tu inventario y elige «Vender en Tiroir Market».",
+      "bids": "{n} puja(s)",
+      "endsIn": "Termina en {time}",
+      "leading": "Vas en cabeza",
+      "invitation": "Solo con invitación"
+    },
+    "time": {
+      "days": "{n} d",
+      "hours": "{n} h",
+      "minutes": "{n} min",
+      "seconds": "{n} s"
+    },
+    "status": {
+      "live": "En curso",
+      "ended_unsold": "Cerrada sin venta",
+      "awaiting_payment": "Pendiente de pago",
+      "sold": "Vendida",
+      "cancelled": "Retirada"
+    },
+    "orderStatus": {
+      "en_attente_paiement": "Pendiente de pago",
+      "paye": "Pagado, por enviar",
+      "expedie": "Enviado",
+      "recu": "Recibido",
+      "fonds_verses": "Pagado al vendedor",
+      "rembourse": "Reembolsado",
+      "litige": "Disputa abierta",
+      "expire": "Pago no recibido"
+    },
+    "seller": {
+      "title": "Tu cuenta de vendedor",
+      "intro": "Para vender en Tiroir Market, Stripe, nuestro proveedor de pagos, verifica tu identidad y guarda la cuenta bancaria en la que recibirás tus ventas. Tiroir no ve ni tus documentos ni tus datos bancarios.",
+      "start": "Crear mi cuenta de vendedor",
+      "resume": "Retomar la verificación",
+      "ready": "Tu cuenta de vendedor está lista: puedes poner tus objetos a la venta.",
+      "pending": "Stripe aún no ha terminado la verificación.",
+      "requirements": "Stripe todavía necesita {n} dato(s).",
+      "dashboard": "Mis pagos (Stripe)",
+      "back": "Volver a la puesta en venta"
+    },
+    "form": {
+      "title": "Vender en Tiroir Market",
+      "intro": "Venta privada entre miembros de Tiroir, por subasta. Tiroir retiene el pago del comprador hasta la recepción y luego te lo paga.",
+      "photos": "Fotos del anuncio",
+      "titleLabel": "Título",
+      "description": "Descripción",
+      "startPrice": "Precio de salida (€)",
+      "estimate": "Estimación de Torix: {price}",
+      "reserve": "Precio de reserva (€, opcional)",
+      "reserveHint": "Por debajo de este precio, la venta termina sin comprador. Nunca se muestra a los miembros.",
+      "ends": "Fin de la venta",
+      "endsPreset": "En {n} días",
+      "shipping": "Gastos de envío (€)",
+      "shippingHint": "Lo envías tú, en los {days} días siguientes al pago.",
+      "handDelivery": "Entrega en mano (sin envío)",
+      "mode": "¿Quién puede pujar?",
+      "modeOpen": "Todos los miembros del Market",
+      "modeInvite": "Solo los miembros que invite (enlace privado o seudónimo)",
+      "recap": "Si el objeto se vende al precio de salida, recibirás {net}.",
+      "recapDetail": "{price} + envío {shipping} − comisión de Tiroir {fee} IVA incl.",
+      "recapFee": "Comisión del vendedor: {pct} % del precio de venta sin IVA (mínimo {min} sin IVA), más IVA. El envío no lleva comisión.",
+      "submit": "Publicar la venta",
+      "sellerFirst": "Antes de tu primera venta, crea tu cuenta de vendedor: Stripe verifica tu identidad y tu cuenta bancaria.",
+      "errors": {
+        "objectId": "Objeto no encontrado.",
+        "title": "Pon un título (100 caracteres como máximo).",
+        "description": "Descripción demasiado larga (4000 caracteres como máximo).",
+        "photos": "Elige como máximo 12 fotos del objeto.",
+        "startPrice": "Precio de salida: al menos {min}.",
+        "reservePrice": "El precio de reserva debe ser al menos igual al precio de salida.",
+        "shipping": "Indica los gastos de envío (0 si son gratis) o elige la entrega en mano.",
+        "endsAt": "El fin debe caer entre 1 hora y 14 días a partir de ahora.",
+        "mode": "Elige quién puede pujar.",
+        "NOT_OWNED": "Este objeto no está en tu inventario.",
+        "NOT_AVAILABLE": "Este objeto ya está vendido, regalado o perdido.",
+        "ALREADY_LISTED": "Este objeto ya está a la venta en el Market.",
+        "PHOTOS": "Una foto no corresponde al objeto.",
+        "SELLER_NOT_READY": "Termina primero tu cuenta de vendedor.",
+        "generic": "No se ha podido publicar la venta. Inténtalo de nuevo."
+      }
+    },
+    "listing": {
+      "seller": "Vendido por {name}",
+      "startPrice": "Precio de salida",
+      "currentBid": "Puja actual",
+      "nextBid": "Puja mínima: {amount}",
+      "bidLabel": "Tu puja (€)",
+      "bid": "Pujar",
+      "total": "Si ganas con {amount}, pagarás {total}: {amount} + envío {shipping} + gastos de servicio de Tiroir {fee} IVA incl.",
+      "cardNeeded": "Para pujar, guarda primero una tarjeta. No se cobra: si ganas, pagas tú mismo en las {hours} h siguientes.",
+      "saveCard": "Guardar una tarjeta",
+      "cardSaved": "Tarjeta guardada: ya puedes pujar.",
+      "reserveNotMet": "Precio de reserva no alcanzado",
+      "reserveMet": "Precio de reserva alcanzado",
+      "history": "Historial de pujas",
+      "noBids": "Todavía no hay pujas.",
+      "you": "tú",
+      "endsAt": "Termina el {date}",
+      "endsIn": "Termina en {time}",
+      "extended": "Prolongada por una puja de último minuto.",
+      "antiSnipe": "Una puja en los 2 últimos minutos prolonga la venta 2 minutos.",
+      "ownListing": "Es tu venta: no puedes pujar.",
+      "yourReserve": "Tu precio de reserva: {amount}",
+      "handDelivery": "Entrega en mano",
+      "shipping": "Envío: {amount}",
+      "bidPlaced": "Puja registrada.",
+      "won": "Has ganado esta venta.",
+      "lost": "Venta terminada.",
+      "invite": {
+        "title": "Invitar a miembros",
+        "link": "Enlace privado para compartir",
+        "copy": "Copiar el enlace",
+        "copied": "Enlace copiado",
+        "pseudo": "Seudónimo de un miembro",
+        "add": "Invitar",
+        "added": "Invitación enviada.",
+        "notFound": "Ningún miembro del Market con ese seudónimo.",
+        "list": "Invitados: {names}"
+      },
+      "cancel": "Retirar la venta",
+      "cancelConfirm": "¿Retirar esta venta? El objeto vuelve a estar disponible en tu inventario.",
+      "relist": "Volver a poner a la venta",
+      "viewOrder": "Ver el pedido",
+      "errors": {
+        "LISTING_NOT_FOUND": "Venta no encontrada.",
+        "LISTING_CLOSED": "Esta venta ha terminado.",
+        "OWN_LISTING": "No puedes pujar en tu propia venta.",
+        "NOT_INVITED": "Esta venta es solo con invitación.",
+        "NO_PAYMENT_METHOD": "Guarda primero una tarjeta para pujar.",
+        "ALREADY_LEADING": "Ya eres el mejor postor.",
+        "BID_TOO_LOW": "Puja demasiado baja: al menos {min}.",
+        "AMOUNT": "Importe no válido.",
+        "generic": "No se ha podido registrar la puja. Inténtalo de nuevo."
+      }
+    },
+    "orders": {
+      "title": "Mis pedidos",
+      "purchases": "Mis compras",
+      "sales": "Mis ventas",
+      "empty": "Todavía no hay pedidos.",
+      "buyer": "Comprador: {name}",
+      "seller": "Vendedor: {name}",
+      "pay": "Pagar {total}",
+      "payBy": "Paga antes del {date}; si no, la venta se ofrecerá a otro miembro.",
+      "paidThanks": "¡Pago recibido, gracias! El vendedor tiene hasta el {date} para enviarlo.",
+      "paymentProcessing": "Stripe está confirmando tu pago. Recarga la página en un momento.",
+      "held": "Stripe retiene tu pago hasta que confirmes la recepción. Si no se envía a tiempo, se te reembolsa todo.",
+      "shipBy": "Envíalo antes del {date}. Si no declaras el envío, se reembolsa al comprador.",
+      "address": "Dirección de entrega",
+      "ship": {
+        "title": "Declarar el envío",
+        "carrier": "Transportista (Colissimo, Mondial Relay…)",
+        "tracking": "Número de seguimiento",
+        "label": "Foto del resguardo (opcional)",
+        "submit": "He enviado el paquete",
+        "hand": "He entregado el objeto en mano"
+      },
+      "tracking": "Seguimiento: {carrier} {number}",
+      "trackingLink": "Seguir el paquete",
+      "label": "Resguardo",
+      "received": "He recibido el paquete",
+      "receivedConfirm": "¿Confirmar la recepción? Los fondos se pagarán al vendedor, sin vuelta atrás.",
+      "releaseAuto": "Si no hay disputa, los fondos se pagarán al vendedor el {date}.",
+      "released": "Fondos pagados al vendedor el {date}.",
+      "refunded": "Reembolsado el {date}.",
+      "dispute": {
+        "open": "Señalar un problema",
+        "reason": "Motivo",
+        "not_received": "Paquete no recibido",
+        "not_as_described": "Objeto no conforme al anuncio",
+        "body": "Explica lo que ha pasado",
+        "photos": "Fotos (opcional)",
+        "submit": "Abrir una disputa",
+        "opened": "Disputa abierta el {date}. El pago al vendedor queda suspendido mientras Tiroir revisa tu solicitud.",
+        "decided_release": "Disputa cerrada: los fondos se han pagado al vendedor.",
+        "decided_refund": "Disputa cerrada: se ha reembolsado al comprador."
+      },
+      "amounts": {
+        "price": "Precio",
+        "shipping": "Envío",
+        "buyerFee": "Gastos de servicio de Tiroir (IVA incl.)",
+        "total": "Total pagado",
+        "sellerFee": "Comisión de Tiroir (IVA incl.)",
+        "net": "Recibes"
+      },
+      "invoice": "Factura de Tiroir",
+      "errors": {
+        "BAD_STATUS": "Esta acción ya no es posible para este pedido.",
+        "PAYMENT_EXPIRED": "El plazo de pago ha pasado.",
+        "carrier": "Indica el transportista.",
+        "tracking": "Número de seguimiento no válido.",
+        "reason": "Elige un motivo.",
+        "body": "Explica el problema (4000 caracteres como máximo).",
+        "upload": "No se ha podido subir la foto.",
+        "generic": "No ha funcionado. Inténtalo de nuevo."
+      }
+    },
+    "email": {
+      "hello": "Hola:",
+      "open": "Abrir en Tiroir",
+      "footer": "Tiroir Market — ventas privadas entre miembros de Tiroir.",
+      "outbid": {
+        "subject": "Han superado tu puja en «{title}»",
+        "body": "Otro miembro ha hecho una puja mejor en «{title}». Todavía puedes pujar mientras la venta esté abierta."
+      },
+      "won": {
+        "subject": "Has ganado «{title}»",
+        "body": "Enhorabuena, has ganado «{title}». Tienes {hours} horas para pagar; si no, la venta se ofrecerá a otro miembro."
+      },
+      "second_chance": {
+        "subject": "«{title}» puede ser tuyo",
+        "body": "El ganador de «{title}» no ha pagado. Se te ofrece la venta a tu mejor puja: tienes {hours} horas para pagar."
+      },
+      "ended_sold": {
+        "subject": "«{title}» tiene comprador",
+        "body": "Tu venta «{title}» ha terminado con un ganador. Te avisaremos en cuanto pague."
+      },
+      "ended_unsold": {
+        "subject": "«{title}»: venta terminada sin comprador",
+        "body": "Tu venta «{title}» ha terminado sin una puja suficiente. Puedes volver a ponerla a la venta desde el Market."
+      },
+      "payment_expired": {
+        "subject": "Plazo de pago vencido para «{title}»",
+        "body": "El plazo para pagar «{title}» ha pasado: la venta se ha ofrecido a otro miembro o se ha cerrado."
+      },
+      "paid_buyer": {
+        "subject": "Pago recibido por «{title}»",
+        "body": "Hemos recibido tu pago por «{title}». Stripe lo retiene hasta que confirmes la recepción."
+      },
+      "paid_seller": {
+        "subject": "«{title}» está pagado: te toca enviarlo",
+        "body": "El comprador ha pagado «{title}». Tienes {days} días para enviarlo y declarar el envío; su dirección está en el pedido."
+      },
+      "shipped": {
+        "subject": "«{title}» está en camino",
+        "body": "El vendedor ha enviado «{title}». El seguimiento está en el pedido. Confirma la recepción en cuanto lo tengas."
+      },
+      "received_seller": {
+        "subject": "«{title}» ha llegado",
+        "body": "El comprador ha confirmado la recepción de «{title}». El pago va camino de tu cuenta."
+      },
+      "funds_released": {
+        "subject": "Pago por «{title}»",
+        "body": "Los fondos de «{title}» se han pagado en tu cuenta de vendedor de Stripe, que luego los transfiere a tu banco. Tu factura de comisión está en el pedido."
+      },
+      "refunded_buyer": {
+        "subject": "Reembolso de «{title}»",
+        "body": "Tu pedido «{title}» se ha reembolsado por completo, gastos de servicio incluidos. El reembolso aparecerá en tu extracto en unos días."
+      },
+      "refunded_seller": {
+        "subject": "«{title}»: se ha reembolsado al comprador",
+        "body": "El pedido «{title}» se ha reembolsado al comprador. Tu objeto vuelve a estar disponible: puedes ponerlo a la venta de nuevo."
+      },
+      "dispute_seller": {
+        "subject": "Disputa sobre «{title}»",
+        "body": "Se ha abierto una disputa sobre «{title}». El pago queda suspendido mientras Tiroir revisa la situación."
+      },
+      "dispute_decided": {
+        "subject": "Disputa cerrada sobre «{title}»",
+        "body": "La disputa sobre «{title}» está cerrada. El detalle de la decisión está en el pedido."
+      }
+    }
   }
 }

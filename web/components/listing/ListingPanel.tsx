@@ -18,6 +18,7 @@ import {
 } from '../../lib/listing'
 import type { ListingItem as Item, ListingPhoto as Photo, ListingSale as Sale } from '../../lib/listingServer'
 import { uniqueNames, zipStore, type ZipEntry } from '../../lib/zipStore'
+import { leboncoinBridge } from '../../lib/leboncoin'
 import { fill, intlLocale, useCopy } from '../../locales'
 
 export type ListingPanelProps = {
@@ -80,7 +81,8 @@ async function copyText(text: string): Promise<boolean> {
   }
 }
 
-const LEBONCOIN_NEW = 'https://www.leboncoin.fr/deposer-une-annonce'
+// Dépôt manuel (pas d'API Leboncoin) : voir lib/leboncoin.ts.
+const LEBONCOIN_NEW = leboncoinBridge().depositUrl()
 const LOT = 'lot'
 
 type Card = { key: string; objs: Item[]; listing: Listing }

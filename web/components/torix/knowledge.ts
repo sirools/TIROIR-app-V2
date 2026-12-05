@@ -173,6 +173,16 @@ export const TOPICS: Topic[] = [
       'Responsables de promotion (enseignants, ex. Antoine Pernet à Dijon) : ajoutés par adresse e-mail par un admin, sans être admins. Ils ne voient que leurs promotions, créent un groupe par TD avec son propre code (quota et plafond partagés par la promotion), activent ou désactivent les codes (un code de groupe désactivé coupe l’entrée et l’IA de ce groupe), avancent la date de fin. Quotas, plafond, interrupteur et purge restent aux admins. Aucun nom ni adresse d’étudiant dans le tableau de bord.',
   },
   {
+    id: 'market',
+    keywords: ['market', 'tiroir market', 'vente privee', 'ventes privees', 'enchere', 'encheres', 'commission', 'stripe connect', 'sequestre', 'litige'],
+    register: 'fait',
+    source: 'strategie/tiroir-market.md · supabase/drafts/market.sql · web/lib/market/config.ts · web/lib/market/fees.ts · web/lib/market/engine.ts',
+    answer:
+      'Tiroir Market (V1, code du 05/12/2026, derrière l’interrupteur MARKET_ENABLED et la liste market_access ; brouillon SQL à appliquer avec l’accord du fondateur) : enchères privées entre membres, sur le site seulement. Paiement par Stripe Connect (charges et transferts séparés) : l’argent reste chez Stripe jusqu’à « J’ai bien reçu le colis », ou 10 jours après l’expédition sans litige.\n' +
+      'Commissions HT décidées le 05/12/2026 : vendeur 8 % (minimum 2 €), acheteur 3 % (minimum 1 €), TVA ajoutée selon BILLING_VAT_MODE ; taux figés sur chaque annonce. Exemple, 100 € + 6 € de port, TVA 20 % : l’acheteur paie 109,60 €, le vendeur reçoit 96,40 €.\n' +
+      'Délais : paiement sous 48 h (sinon second enchérisseur), expédition sous 5 jours (sinon remboursement intégral), anti-sniping de 2 minutes. Aucun appel IA. Litiges tranchés par le fondateur seul : backoffice.tiroir.app/admin/market.',
+  },
+  {
     id: 'commandements',
     keywords: ['commandement', 'regles', 'repos', 'loi', 'fidele', 'fidelite'],
     register: 'principe',

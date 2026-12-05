@@ -76,6 +76,16 @@ adresses séparées par des virgules), qui n'ont accès à rien d'autre du
 back-office. L'adresse doit être confirmée. Garde :
 `requireMarketingPage` (`lib/adminAuth.ts`).
 
+## Tiroir Market (`/admin/market`)
+
+Ventes privées entre membres : litiges, contestations bancaires, fonds
+retenus depuis plus de `MARKET_HOLD_ALERT_DAYS` jours, factures en erreur,
+puis toutes les commandes (journal de chaque changement d'état) et les
+ventes. Boutons « Verser au vendeur » et « Rembourser l'acheteur », avec
+une note, journalisés. Réservée au propriétaire de Torix
+(`requireTorixOwnerPage`), comme l'API `/api/admin/market`. Plan et mise en
+route : `strategie/tiroir-market.md`.
+
 ## Espace étudiant (`/admin/etudiants`)
 
 Promotions de l'espace étudiant (`tiroir.app/etudiants`) : interrupteur
