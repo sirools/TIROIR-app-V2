@@ -95,3 +95,65 @@ export function signupsBySource(
     .map(([source, r]) => ({ source, ...r, taux: r.comptes ? Math.round((r.actives / r.comptes) * 100) : 0 }))
     .sort((a, b) => b.comptes - a.comptes || a.source.localeCompare(b.source))
 }
+
+/** Campagne d'une page vue (utm_campaign de son adresse), ou null. */
+export function campaignFromPath(path: string | null | undefined): string | null {
+  const q = (path ?? '').indexOf('?')
+  if (q < 0) return null
+  return clean(new URLSearchParams(path!.slice(q + 1).split('#')[0]).get('utm_campaign'))
+}
+
+export type CampaignRow = {
+  campaign: string
+  /** Visiteurs distincts arrivés par un lien de la campagne. */
+  visiteurs: number
+  /** Pages vues portant la campagne (chaque clic ou scan). */
+  visites: number
+  comptes: number
+  actives: number
+  taux: number
+}
+
+/**
+ * Une ligne par campagne (utm_campaign) : les visites arrivées par ses
+ * liens, et les comptes dont le premier passage la portait. Sert à
+ * comparer les campagnes d'une même source (une par cible sur Instagram :
+ * usage-brocanteur, usage-mecano…). Chiffres agrégés seulement.
+ */
+export function campaignRows(
+  views: { path: string | null; visitor_id?: string | null; ip_hash?: string | null }[],
+  users: { id: string; acq: Acquisition | null }[],
+  activeIds: Set<string>,
+): CampaignRow[] {
+  const map = new Map<string, { visitors: Set<string>; visites: number; comptes: number; actives: number }>()
+  const row = (c: string) => {
+    let r = map.get(c)
+    if (!r) map.set(c, (r = { visitors: new Set(), visites: 0, comptes: 0, actives: 0 }))
+    return r
+  }
+  for (const v of views) {
+    const c = campaignFromPath(v.path)
+    if (!c) continue
+    const r = row(c)
+    r.visites += 1
+    const who = v.visitor_id || v.ip_hash
+    if (who) r.visitors.add(who)
+  }
+  for (const u of users) {
+    const c = u.acq?.campaign
+    if (!c) continue
+    const r = row(c)
+    r.comptes += 1
+    if (activeIds.has(u.id)) r.actives += 1
+  }
+  return Array.from(map.entries())
+    .map(([campaign, r]) => ({
+      campaign,
+      visiteurs: r.visitors.size,
+      visites: r.visites,
+      comptes: r.comptes,
+      actives: r.actives,
+      taux: r.comptes ? Math.round((r.actives / r.comptes) * 100) : 0,
+    }))
+    .sort((a, b) => b.comptes - a.comptes || b.visiteurs - a.visiteurs || a.campaign.localeCompare(b.campaign))
+}

@@ -57,7 +57,7 @@ let failed = false
 
 // Sections du site servies à part, seulement dans certaines langues
 // (design/i18n.mjs, OPTIONAL_SECTIONS) : comptées si la langue les a.
-const OPTIONAL = { site: ['billing', 'students'], app: [] }
+const OPTIONAL = { site: ['billing', 'students', 'usages'], app: [] }
 
 for (const kind of ['app', 'site']) {
   const langs = meta.languages.filter(l => l[kind])

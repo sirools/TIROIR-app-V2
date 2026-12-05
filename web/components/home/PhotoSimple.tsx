@@ -3,7 +3,7 @@ import Image from 'next/image'
 import { Check, Clock } from 'lucide-react'
 import StoreButtons from '../StoreButtons'
 import DemoVideo from '../DemoVideo'
-import { fill, useCopy } from '../../locales'
+import { fill, useCopy, type Copy } from '../../locales'
 import { OFFERS_V4 } from '../../lib/offers'
 import s from './home.module.css'
 
@@ -29,9 +29,15 @@ export const SHOW_DEMO_VIDEO = false
  * ISO avec l'app : Torix remplit nom, catégorie, état ; l'estimation est
  * un geste de plus (« Estimer avec Torix ») ; le tiroir se choisit
  * pendant l'analyse (capture → sélecteur de collection).
+ *
+ * `copy` remplace certains textes : les pages d'entrée par cible
+ * (pages/pour/[cible].tsx) ne nomment ni Torix ni l'IA.
  */
-export default function PhotoSimple() {
-  const { t: { home: { photo: t } }, locale } = useCopy()
+export type PhotoSimpleCopy = Partial<Pick<Copy['home']['photo'], 'sub' | 'steps' | 'reassure'>>
+
+export default function PhotoSimple({ copy }: { copy?: PhotoSimpleCopy } = {}) {
+  const { t: { home: { photo: base } }, locale } = useCopy()
+  const t = { ...base, ...copy }
   const ref = useRef<HTMLElement>(null)
 
   useEffect(() => {
