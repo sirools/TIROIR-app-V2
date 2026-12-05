@@ -13,3 +13,5 @@
 | 09 | Décoratrice | https://tiroir.app/inscription?utm_source=flyer-decoratrice&utm_medium=print&utm_campaign=flyers-2026-12 |
 | 10 | Agriculteur | https://tiroir.app/inscription?utm_source=flyer-agriculteur&utm_medium=print&utm_campaign=flyers-2026-12 |
 | 11 | École et crèche | https://tiroir.app/inscription?utm_source=flyer-ecole&utm_medium=print&utm_campaign=flyers-2026-12 |
+| 12 | Collectionneur d’art | https://tiroir.app/inscription?utm_source=flyer-collectionneur&utm_medium=print&utm_campaign=flyers-2026-12 |
+| 13 | Pépiniériste | https://tiroir.app/inscription?utm_source=flyer-pepinieriste&utm_medium=print&utm_campaign=flyers-2026-12 |

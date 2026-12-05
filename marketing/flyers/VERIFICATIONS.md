@@ -72,6 +72,29 @@ Ce que l'app **ne fait pas**, et que le flyer ne dit pas :
 - **l'image ne montre aucun enfant**, exprès : une maîtresse ne doit pas
   croire qu'on photographie les enfants dans Tiroir.
 
+## Flyers 12 et 13, collectionneur d'art et pépiniériste (ajoutés le 5 décembre 2026)
+
+| Promesse | Où je l'ai vue |
+| --- | --- |
+| « Je garde leurs factures », « prêtes pour l’assureur » | documents joints, types « Facture » et « Assurance » (`DocumentsSection.tsx`, `documents.typeAssurance`) |
+| « Leur histoire » | champ `description`, comme pour la famille |
+| « Ce que tu prêtes », « quelle œuvre est sortie, et chez qui » | statut « Prêté », « Prêté à », « Date de retour » (`LoanCard`) |
+| « Elle est accrochée où », « dans quelle serre, sur quel rang » | champ « Emplacement exact » (`location_note`) |
+| « Je les compte », « le lot a sa fiche » | `objects.quantity` et le comptage de l'analyse photo (`detect-scene`) |
+| « Ce qui part, et à quel prix » | statut « Vendu » et prix de vente (`sold_price`) |
+
+Ce que les flyers **ne disent pas**, exprès :
+- **collectionneur : pas d'estimation de valeur.** `estimate-value` cherche des
+  annonces d'objets comparables ; pour une œuvre unique, il n'y en a pas, et
+  un prix faux serait pire que rien. Le « Collectionneur » figure dans
+  l'onboarding (`onboarding` du site et de l'app) ;
+- **pépiniériste : rien ne suit la croissance ni les saisons**, et la quantité
+  d'un lot se met à jour à la main après chaque vente. Rien dans le code ne
+  parle de plantes : comme pour les animaux, l'analyse photo est écrite pour
+  des objets, à tester sur un olivier en pot avant le tirage ;
+- **100 fiches dans l'offre gratuite** : une collection ou une pépinière
+  peuvent dépasser, sauf à faire une fiche par lot.
+
 ## Supposé, non vérifié
 
 - **Le QR code n'a pas été scanné.** Il est produit par l'encodeur QR de

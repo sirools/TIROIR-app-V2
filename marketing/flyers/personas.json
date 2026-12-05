@@ -122,6 +122,28 @@
         { "icone": "etiquette", "verbe": "Compter", "ligne": "tu vois ce qu’il reste avant de commander" },
         { "icone": "partage", "verbe": "Prêter", "ligne": "tu sais quel jeu est parti, et chez qui" }
       ]
+    },
+    {
+      "n": 12, "slug": "collectionneur", "persona": "Collectionneur d’art", "statut": "à valider (persona ajouté)",
+      "titre": "Elle est accrochée où,|cette toile ?",
+      "texte": "Prends tes œuvres en photo. Je les range, je garde leurs factures et leur histoire, et je garde la trace de ce que tu prêtes.",
+      "signature": "Inventorie ta collection, garde son histoire.",
+      "pictos": [
+        { "icone": "photo", "verbe": "Inventorier", "ligne": "une photo, et c’est rangé" },
+        { "icone": "bouclier", "verbe": "Assurer", "ligne": "photos et factures, prêtes pour l’assureur" },
+        { "icone": "partage", "verbe": "Prêter", "ligne": "tu sais quelle œuvre est sortie, et chez qui" }
+      ]
+    },
+    {
+      "n": 13, "slug": "pepinieriste", "persona": "Pépiniériste", "statut": "à valider (persona ajouté)",
+      "titre": "Il te reste combien|d’oliviers ?",
+      "texte": "Prends tes plants en photo. Je les répertorie, je les compte, et tu sais dans quelle serre est chacun.",
+      "signature": "Inventorie ta pépinière, réinvente ta façon de travailler.",
+      "pictos": [
+        { "icone": "photo", "verbe": "Inventorier", "ligne": "une photo, et le lot a sa fiche" },
+        { "icone": "loupe", "verbe": "Retrouver", "ligne": "tu sais dans quelle serre, sur quel rang" },
+        { "icone": "etiquette", "verbe": "Vendre", "ligne": "tu notes ce qui part, et à quel prix" }
+      ]
     }
   ]
 }

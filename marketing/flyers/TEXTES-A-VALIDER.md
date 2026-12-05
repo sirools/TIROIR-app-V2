@@ -1,4 +1,4 @@
-# Textes proposés : flyers 3 à 11, à valider
+# Textes proposés : flyers 3 à 13, à valider
 
 Les flyers 1 (brocanteur) et 2 (réparateur) reprennent mot pour mot les
 textes validés. Seule la typographie a changé : apostrophe courbe (’) et
@@ -124,6 +124,33 @@ Pour changer un texte : `personas.json`, puis
   feutres (classe comme crèche) et le texte de « jouets et matériel ».
   Tutoiement, comme toute la série (offre gratuite) : voir `VERIFICATIONS.md`
   sur la taille d'une crèche.
+
+## 12 · Collectionneur d'art *(persona ajouté à ta demande, le 5 décembre)*
+
+- **Titre :** Elle est accrochée où, cette toile ?
+- **Texte :** Prends tes œuvres en photo. Je les range, je garde leurs
+  factures et leur histoire, et je garde la trace de ce que tu prêtes.
+- **Pictos :** Inventorier (une photo, et c’est rangé) / Assurer (photos et
+  factures, prêtes pour l’assureur) / Prêter (tu sais quelle œuvre est
+  sortie, et chez qui)
+- **Signature :** Tiroir. Inventorie ta collection, garde son histoire.
+  (Pas « ta façon de travailler » : un collectionneur ne travaille pas sa
+  collection.)
+- **Pas d'estimation de valeur promise** : voir `VERIFICATIONS.md`.
+
+## 13 · Pépiniériste *(persona ajouté à ta demande, le 5 décembre)*
+
+- **Titre :** Il te reste combien d’oliviers ?
+- **Texte :** Prends tes plants en photo. Je les répertorie, je les compte,
+  et tu sais dans quelle serre est chacun.
+- **Pictos :** Inventorier (une photo, et le lot a sa fiche) / Retrouver (tu
+  sais dans quelle serre, sur quel rang) / Vendre (tu notes ce qui part, et
+  à quel prix)
+- **Signature :** Tiroir. Inventorie ta pépinière, réinvente ta façon de
+  travailler.
+
+Les personnes que tu as citées en exemple (Gabin, Yann, Raphaël) ne sont
+nommées nulle part, et les images montrent des personnages inventés.
 
 ---
 

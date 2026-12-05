@@ -101,3 +101,15 @@ A farmer in her forties, sun-tanned, hair tied back, wax jacket over a checked s
 ```
 A nursery school teacher in her thirties, hair in a loose bun, soft knitted cardigan over a linen shirt, alone in a bright kindergarten playroom at the end of the day, after the children have gone home: small wooden chairs stacked on low tables, low open shelves, a reading corner with cushions. She kneels by a low wooden shelf and holds her phone with both hands to photograph a wooden toy box full of building blocks. On the shelf in front of her, toys and supplies are now sorted into rows of identical woven baskets and clear jars of crayons and felt pens, each basket with a blank wooden tag; on a table behind her, puzzles, dolls, toy cars and paper rolls are still piled up in a jumble. Warm late-afternoon sun through large windows, long soft shadows on the light wooden floor. The orange touch is a bright orange wooden toy truck on the shelf, clearly visible. No children in the room, no children's drawings with writing, no alphabet posters, no letters or numbers on the walls.
 ```
+
+## 12 · Collectionneur d'art (persona ajouté) — `images/12-collectionneur.jpg`
+
+```
+An art collector in his sixties, short grey hair, navy wool sweater over a white shirt, in the bright private storage room of his apartment where he keeps his collection. Around him: framed paintings leaning against the walls, some still wrapped in kraft paper and bubble wrap, a few small sculptures on plinths, a tall wooden painting rack. He holds his phone with both hands to photograph a small framed landscape painting standing on an easel in front of him. On the wall nearest to him, paintings now hang in a neat row, each with a small blank card beside it; further back, frames are still stacked against each other on the floor. Soft daylight from a tall window, warm and calm. The orange touch is a bright orange ceramic vase on a sideboard, clearly visible. All artworks are original invented paintings (soft landscapes, abstract color fields, still lifes), no recognizable famous artwork, no signatures or writing on the canvases.
+```
+
+## 13 · Pépiniériste (persona ajouté) — `images/13-pepinieriste.jpg`
+
+```
+A plant nursery grower in his thirties, short beard, canvas work apron over a green sweater, gardening gloves tucked in a pocket, inside a large glass greenhouse of a small family plant nursery. Around him: long benches of potted shrubs, young olive trees in terracotta pots, lavender, rosemary, small citrus trees, stacks of empty pots, a wheelbarrow. He holds his phone with both hands to photograph a young olive tree in its pot that he has placed on a bench in front of him. In the foreground, pots are now lined up in neat rows by size along the bench, each row with a blank plant label; further back, crates, sacks of soil and pots are still piled up unsorted. Warm morning sun through the glass roof, soft green and golden light, a little mist. The orange touch is a bright orange watering can on the bench, clearly visible. No price tags with numbers, no printed labels with writing.
+```
