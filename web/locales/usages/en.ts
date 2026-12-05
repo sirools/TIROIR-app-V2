@@ -309,6 +309,31 @@ const usagesEn: UsagesCopy = {
         },
       ],
     },
+    designeuse: {
+      nom: 'Designer-maker',
+      pour: 'For designers and makers',
+      meta: {
+        title: 'Tiroir for designers — What do you have in stock again?',
+        description: 'Take photos of your creations. I sort them, count them, and remember everything you have in stock. Free, no credit card.',
+      },
+      titre: 'What do you have in stock again?',
+      texte: 'Take photos of your creations. I sort them, count them, and remember everything you have in stock.',
+      alt: 'A designer photographs a 3D-printed vase on the counter of her studio shop.',
+      pictos: [
+        {
+          verbe: 'Catalogue',
+          ligne: 'one photo, and it’s sorted',
+        },
+        {
+          verbe: 'Find',
+          ligne: 'you know what’s in the shop or at the studio',
+        },
+        {
+          verbe: 'Sell',
+          ligne: 'you note what’s gone, and for how much',
+        },
+      ],
+    },
   },
 }
 

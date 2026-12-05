@@ -13,3 +13,5 @@
 | 09 | Décoratrice | https://tiroir.app/pour/decoratrice?utm_source=flyer-decoratrice&utm_medium=print&utm_campaign=flyers-2026-12 |
 | 10 | Agriculteur | https://tiroir.app/pour/agriculteur?utm_source=flyer-agriculteur&utm_medium=print&utm_campaign=flyers-2026-12 |
 | 11 | École et crèche | https://tiroir.app/pour/ecole?utm_source=flyer-ecole&utm_medium=print&utm_campaign=flyers-2026-12 |
+| 12 | Designeuse | https://tiroir.app/pour/designeuse?utm_source=flyer-designeuse&utm_medium=print&utm_campaign=flyers-2026-12 |
+| 13 | Grand public | https://tiroir.app/?utm_source=flyer-grand-public&utm_medium=print&utm_campaign=flyers-2026-12 |

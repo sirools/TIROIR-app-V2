@@ -8,7 +8,7 @@
 /** Les cibles, dans l'ordre des flyers. La clé est l'adresse et le nom de l'image. */
 export const USAGES = [
   'brocanteur', 'reparateur', 'costumiere', 'videaste', 'mecano', 'cuisinier',
-  'famille', 'musicien', 'decoratrice', 'agriculteur', 'ecole',
+  'famille', 'musicien', 'decoratrice', 'agriculteur', 'ecole', 'designeuse',
 ] as const
 
 export type Usage = (typeof USAGES)[number]

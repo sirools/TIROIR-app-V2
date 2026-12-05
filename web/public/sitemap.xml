@@ -547,4 +547,36 @@
     <xhtml:link rel="alternate" hreflang="es" href="https://www.tiroir.app/es/pour/ecole"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.tiroir.app/pour/ecole"/>
   </url>
+  <url>
+    <loc>https://www.tiroir.app/pour/designeuse</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.tiroir.app/pour/designeuse"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.tiroir.app/en/pour/designeuse"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.tiroir.app/de/pour/designeuse"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.tiroir.app/es/pour/designeuse"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.tiroir.app/pour/designeuse"/>
+  </url>
+  <url>
+    <loc>https://www.tiroir.app/en/pour/designeuse</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.tiroir.app/pour/designeuse"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.tiroir.app/en/pour/designeuse"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.tiroir.app/de/pour/designeuse"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.tiroir.app/es/pour/designeuse"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.tiroir.app/pour/designeuse"/>
+  </url>
+  <url>
+    <loc>https://www.tiroir.app/de/pour/designeuse</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.tiroir.app/pour/designeuse"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.tiroir.app/en/pour/designeuse"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.tiroir.app/de/pour/designeuse"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.tiroir.app/es/pour/designeuse"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.tiroir.app/pour/designeuse"/>
+  </url>
+  <url>
+    <loc>https://www.tiroir.app/es/pour/designeuse</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.tiroir.app/pour/designeuse"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.tiroir.app/en/pour/designeuse"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.tiroir.app/de/pour/designeuse"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.tiroir.app/es/pour/designeuse"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.tiroir.app/pour/designeuse"/>
+  </url>
 </urlset>

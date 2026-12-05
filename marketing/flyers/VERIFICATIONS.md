@@ -72,6 +72,38 @@ Ce que l'app **ne fait pas**, et que le flyer ne dit pas :
 - **l'image ne montre aucun enfant**, exprès : une maîtresse ne doit pas
   croire qu'on photographie les enfants dans Tiroir.
 
+## Flyer 12, designeuse (ajouté le 5 décembre 2026)
+
+| Promesse | Où je l'ai vue |
+| --- | --- |
+| « Je les compte » | l'analyse photo compte les exemplaires visibles (`detect-scene`) ; le nombre va dans `objects.quantity` |
+| « Je garde en mémoire tout ce que tu as en stock » | une fiche par création, avec sa quantité ; c'est la personne qui la met à jour après une vente |
+| « Ce qui est en boutique ou à l’atelier » | champ « Emplacement exact » (`location_note`), texte libre |
+| « Tu notes ce qui est parti, et à quel prix » | statut « Vendu » (`sold`) et prix de vente (`sold_price`) |
+
+Ce que l'app **ne fait pas**, et que le flyer ne dit pas :
+- **pas de stock qui baisse tout seul** : passer une fiche en « Vendu » ne
+  retire pas un exemplaire d'un lot. La quantité se corrige à la main ;
+- **pas d'estimation de prix promise** : `estimate-value` cherche des
+  annonces comparables, et une création originale n'en a pas ;
+- **un compte, une personne** : trois designeuses qui partagent une boutique
+  ne peuvent pas modifier le même inventaire. Le lien de partage est en
+  lecture seule. Chacune a son compte, ou une seule tient l'inventaire ;
+- **pas de caisse, pas de lien avec une boutique en ligne** ;
+- **100 fiches dans l'offre gratuite** : large pour des modèles en lot, juste
+  pour des pièces uniques suivies une par une ;
+- **aucun profil « designer » à l'inscription** (`web/lib/personas.ts`) : la
+  page `/pour/designeuse` ne présélectionne donc rien.
+
+## Flyer 13, grand public (ajouté le 5 décembre 2026)
+
+Flyer généraliste, pour un lieu de passage (un café). Il ne promet que le
+socle : fiche par photo, recherche et emplacement, prêts (`LoanCard`). Son
+QR mène à `https://tiroir.app/` (champ `url` du flyer dans `personas.json`),
+avec `utm_source=flyer-grand-public` : l'adresse est plus courte, le QR
+aussi. « Tu sais toujours ce que tu as » vaut dans la limite des 100 fiches
+de l'offre gratuite.
+
 ## Supposé, non vérifié
 
 - **Le QR code n'a pas été scanné.** Il est produit par l'encodeur QR de
