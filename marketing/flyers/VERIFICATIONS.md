@@ -132,11 +132,15 @@ Ce que l'app **ne fait pas**, et que le flyer ne dit pas :
    c'est le geste de la personne, comme « réparer ».
 5. **Famille : un titre qui n'est pas une question.** Voir
    `TEXTES-A-VALIDER.md`.
-6. **Où mène le QR : `/inscription` plutôt que la page d'accueil.** C'est le
-   chemin le plus court vers le compte gratuit, et celui des anciens
-   flyers. Le flyer a déjà fait le travail d'explication. Si tu préfères
-   que les gens voient d'abord la landing, il suffit de changer `url` dans
-   `personas.json`.
+6. **Où mène le QR : la page de la cible.** D'abord `/inscription` (le
+   chemin le plus court, celui des anciens flyers) ; depuis le 5 décembre,
+   à la demande du fondateur, `tiroir.app/pour/<cible>`, la page d'entrée
+   faite pour la cible (son image, sa question, le bouton d'inscription).
+   Le suivi reste celui des flyers : `utm_source=flyer-<cible>`,
+   `utm_medium=print`, `utm_campaign=flyers-2026-12`, à part des campagnes
+   Instagram (`usage-<cible>`). L'adresse plus longue grossit le QR de 41 à
+   45 modules : 0,51 mm par module sur 23 mm, lisible, à scanner sur
+   l'épreuve. Pour changer de destination : `url` dans `personas.json`.
 7. **Comment lire les résultats.** Le back-office (Marketing) regroupe
    visites et inscriptions **par source seulement**. J'ai donc mis le
    persona dans `utm_source` (`flyer-brocanteur`, `flyer-mecano`…), avec

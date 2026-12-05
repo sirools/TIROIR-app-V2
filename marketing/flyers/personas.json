@@ -1,6 +1,6 @@
 {
-  "$comment": "Textes des flyers par usage (série de décembre 2026). Une entrée = un flyer. « statut » : « validé » (mot pour mot, brief du fondateur) ou « à valider » (proposition). Le titre se coupe au « | ». Modifier ici, puis : python3 marketing/flyers/build.py && node marketing/flyers/render.mjs",
-  "url": "https://tiroir.app/inscription",
+  "$comment": "Textes des flyers par usage (série de décembre 2026). Une entrée = un flyer. « statut » : « validé » (mot pour mot, brief du fondateur) ou « à valider » (proposition). Le titre se coupe au « | ». « url » : page d’entrée de la cible sur le site (tiroir.app/pour/<cible>), « {slug} » est remplacé. Modifier ici, puis : python3 marketing/flyers/build.py && node marketing/flyers/render.mjs",
+  "url": "https://tiroir.app/pour/{slug}",
   "utm": { "sourcePrefix": "flyer-", "medium": "print", "campaign": "flyers-2026-12" },
   "signatureDefaut": "Inventorie ton stock, réinvente ta façon de travailler.",
   "action": "Gratuit. Scanne et commence.",

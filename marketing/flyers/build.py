@@ -75,7 +75,8 @@ def lien(flyer: dict) -> str:
         "utm_medium": u["medium"],
         "utm_campaign": u["campaign"],
     })
-    return f'{DATA["url"]}?{q}'
+    # Chaque flyer mène à la page de sa cible (tiroir.app/pour/<cible>).
+    return f'{DATA["url"].format(slug=flyer["slug"])}?{q}'
 
 
 def qr_svg(url: str) -> str:
