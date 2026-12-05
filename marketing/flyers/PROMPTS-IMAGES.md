@@ -66,7 +66,7 @@ A mechanic in his thirties, navy work overalls with the top tied at the waist, g
 ## 6 · Cuisinier — `images/06-cuisinier.jpg`
 
 ```
-A chef in his forties, white chef's jacket with sleeves rolled up, apron, in the kitchen of a small restaurant during the calm afternoon before service. Stainless steel shelves loaded with copper pans, cast iron pots, pastry molds, whisks, mandolines, stacked bowls, a stand mixer. He holds his phone to photograph a fluted tart mold he holds up. On the steel counter in front of him, molds and utensils are now grouped and lined up by size; on the shelf behind, pots are still stacked haphazardly. Warm daylight from a small window mixed with the soft glow of the kitchen, steam-free, clean. The orange touch is a cast iron cocotte on a shelf.
+A chef in his forties, white chef's jacket with sleeves rolled up, apron, in the kitchen of a small restaurant during the calm afternoon before service. Stainless steel shelves loaded with copper pans, cast iron pots, pastry molds, whisks, mandolines, stacked bowls, a stand mixer. He holds his phone to photograph a fluted tart mold he holds up. On the steel counter in front of him, molds and utensils are now grouped and lined up by size; on the shelf behind, pots are still stacked haphazardly. Warm daylight from a small window mixed with the soft glow of the kitchen, steam-free, clean. The orange touch is a bright orange enamelled cast iron cocotte on a shelf, clearly visible.
 ```
 
 ## 7 · Famille — `images/07-famille.jpg`
