@@ -23,6 +23,35 @@ Relevé fait le 4 décembre 2026 sur la branche de travail.
 Aucun texte ne contient « IA », « intelligence artificielle » ni « Torix ».
 Aucun ne parle de la cagnotte. Tout est au tutoiement.
 
+## Flyer 10, agriculteur (ajouté le 5 décembre 2026)
+
+Rien dans le code ne parle d'animaux, d'élevage ni d'agriculture : Tiroir
+est un inventaire d'**objets**. Le flyer ne promet donc que ce que les
+champs génériques font, pour une bête comme pour un objet :
+
+| Promesse | Où je l'ai vue |
+| --- | --- |
+| « Je les répertorie », « la bête a sa fiche » | une fiche par photo, table `objects` (nom, catégorie, description, photos) |
+| « Tes poules en lot, sur une seule fiche » | `objects.quantity` (`supabase/migrations/20260806185511_object_quantity.sql`) : « 6 chaises identiques = une fiche » |
+| « Dans quel pré est chacune » | champ « Emplacement exact » (`location_note`), texte libre |
+| « Papiers et factures du véto » | documents joints, type « Facture » ou « Autre » (`DocumentsSection.tsx`) |
+
+Ce que l'app **ne fait pas** pour un troupeau, et que le flyer ne dit pas :
+- **pas de champ pour le numéro d'identification** (boucle, puce, SIRE) : il
+  irait dans la description, à la main ;
+- **pas de suivi sanitaire, de naissances ni de filiation** ;
+- **ce n'est pas un registre d'élevage.** Bovins, ovins, caprins, porcins et
+  équidés ont des déclarations obligatoires (EDE, IFCE…). Un éleveur pourrait
+  croire que Tiroir les remplace : le flyer évite tout mot comme
+  « registre » ou « identification » ;
+- **l'analyse photo est écrite pour des objets** (`detect-scene`,
+  `describe-object` : « la description d'un objet »). Je n'ai pas testé ce
+  qu'elle donne sur une poule ou un cheval : à essayer avant le tirage ;
+- **pas d'estimation de valeur promise** : `estimate-value` cherche des
+  annonces d'objets comparables, rien ne dit qu'elle tient pour une bête ;
+- **l'offre gratuite plafonne à 100 fiches** : un lot de poules tient sur
+  une fiche, mais un troupeau de 150 brebis suivies une par une non.
+
 ## Supposé, non vérifié
 
 - **Le QR code n'a pas été scanné.** Il est produit par l'encodeur QR de

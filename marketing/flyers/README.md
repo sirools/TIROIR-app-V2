@@ -7,11 +7,11 @@ modifié.
 
 | Fichier | Contenu |
 | --- | --- |
-| `out/pdf/01-brocanteur.pdf` … `09-decoratrice.pdf` | Un flyer prêt à imprimer par persona : A6 portrait, recto seul, 3 mm de fonds perdus (fichier 111 × 154 mm) |
+| `out/pdf/01-brocanteur.pdf` … `10-agriculteur.pdf` | Un flyer prêt à imprimer par persona : A6 portrait, recto seul, 3 mm de fonds perdus (fichier 111 × 154 mm) |
 | `out/pdf/planche-serie.pdf`, `out/png/planche-serie.png` | La série entière côte à côte, au format fini |
 | `out/png/*.png` | Aperçus de chaque flyer |
 | `out/liens-qr.md` | L'adresse encodée dans chaque QR code |
-| `TEXTES-A-VALIDER.md` | Les textes proposés pour les flyers 3 à 9 |
+| `TEXTES-A-VALIDER.md` | Les textes proposés pour les flyers 3 à 10 |
 | `PROMPTS-IMAGES.md` | Le prompt de chaque image à générer, et où la déposer |
 | `VERIFICATIONS.md` | Ce qui a été vérifié dans le code, ce qui est supposé, les hésitations |
 

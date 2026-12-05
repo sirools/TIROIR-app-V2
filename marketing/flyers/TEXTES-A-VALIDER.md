@@ -1,4 +1,4 @@
-# Textes proposés : flyers 3 à 9, à valider
+# Textes proposés : flyers 3 à 10, à valider
 
 Les flyers 1 (brocanteur) et 2 (réparateur) reprennent mot pour mot les
 textes validés. Seule la typographie a changé : apostrophe courbe (’) et
@@ -94,6 +94,21 @@ Pour changer un texte : `personas.json`, puis
   tout déballer)
 - **Signature :** Tiroir. Inventorie tes décors, réinvente ta façon de
   travailler.
+
+## 10 · Agriculteur *(persona ajouté à ta demande, le 5 décembre)*
+
+- **Titre :** Combien de bêtes, et dans quel pré ?
+- **Texte :** Prends tes bêtes en photo. Je les répertorie, je garde leurs
+  papiers, et tu sais dans quel pré est chacune.
+- **Pictos :** Inventorier (une photo, et la bête a sa fiche) / Compter (tes
+  poules en lot, sur une seule fiche) / Suivre (papiers et factures du véto,
+  avec chaque bête)
+- **Signature :** Tiroir. Inventorie ton troupeau, réinvente ta façon de
+  travailler.
+- **Écarts avec le reste de la série :** le premier picto ne dit pas « une
+  photo, et c’est rangé » (on ne « range » pas une chèvre), et le texte dit
+  « je les répertorie » au lieu de « je les range ». Pas d'estimation de
+  valeur : voir `VERIFICATIONS.md`.
 
 ---
 

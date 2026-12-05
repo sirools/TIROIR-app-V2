@@ -86,3 +86,9 @@ A musician in his thirties, short beard, flannel shirt, in his rehearsal room. A
 ```
 A set decorator in her forties, short hair, denim shirt, a pencil behind her ear, in a large prop storage warehouse for film and theatre. Tall shelving holding vintage lamps, chandeliers, picture frames, armchairs, vases, typewriters, telephones, rolled carpets, cardboard boxes. She holds her phone to photograph a small crystal chandelier she has just taken out of a cardboard box, the box open at her feet. Along one aisle, props are now grouped by type with blank labels on the shelves; in the background, furniture and boxes are still stacked high and unsorted. Soft daylight from skylights high above, warm dust in the light. The orange touch is a bright orange vintage table lamp shade on a shelf, clearly visible.
 ```
+
+## 10 · Agriculteur (persona ajouté) — `images/10-agriculteur.jpg`
+
+```
+A farmer in her forties, sun-tanned, hair tied back, wax jacket over a checked shirt, rubber boots, standing in the open doorway of an old stone barn on a small mixed farm in the early morning. Around her: a few hens pecking on the straw at her feet, two goats behind a wooden gate, a small group of sheep in the paddock beyond, a chestnut horse looking over the half door of its stall. She holds her phone with both hands to photograph a brown hen standing on a hay bale in front of her. On the barn wall next to her, halters and lead ropes now hang neatly in a row on pegs, each with a blank wooden tag; deeper in the barn, hay bales, buckets and tools are still piled up unsorted. Low golden morning sun from the side, light mist over the meadow, warm dust in the light. The orange touch is a bright orange halter hanging on a peg, clearly visible. No ear tags with numbers, no brand marks on the animals.
+```

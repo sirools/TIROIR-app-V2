@@ -100,6 +100,17 @@
         { "icone": "loupe", "verbe": "Retrouver", "ligne": "tu sais dans quel carton est chaque pièce" },
         { "icone": "lampe", "verbe": "Décorer", "ligne": "tu choisis tes pièces sans tout déballer" }
       ]
+    },
+    {
+      "n": 10, "slug": "agriculteur", "persona": "Agriculteur", "statut": "à valider (persona ajouté)",
+      "titre": "Combien de bêtes,|et dans quel pré ?",
+      "texte": "Prends tes bêtes en photo. Je les répertorie, je garde leurs papiers, et tu sais dans quel pré est chacune.",
+      "signature": "Inventorie ton troupeau, réinvente ta façon de travailler.",
+      "pictos": [
+        { "icone": "photo", "verbe": "Inventorier", "ligne": "une photo, et la bête a sa fiche" },
+        { "icone": "etiquette", "verbe": "Compter", "ligne": "tes poules en lot, sur une seule fiche" },
+        { "icone": "dossier", "verbe": "Suivre", "ligne": "papiers et factures du véto, avec chaque bête" }
+      ]
     }
   ]
 }
