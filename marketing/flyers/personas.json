@@ -1,0 +1,127 @@
+{
+  "$comment": "Textes des flyers par usage (série de décembre 2026). Une entrée = un flyer. « statut » : « validé » (mot pour mot, brief du fondateur) ou « à valider » (proposition). Le titre se coupe au « | ». Modifier ici, puis : python3 marketing/flyers/build.py && node marketing/flyers/render.mjs",
+  "url": "https://tiroir.app/inscription",
+  "utm": { "sourcePrefix": "flyer-", "medium": "print", "campaign": "flyers-2026-12" },
+  "signatureDefaut": "Inventorie ton stock, réinvente ta façon de travailler.",
+  "action": "Gratuit. Scanne et commence.",
+  "flyers": [
+    {
+      "n": 1, "slug": "brocanteur", "persona": "Brocanteur", "statut": "validé",
+      "titre": "Perdu dans|ton stock ?",
+      "texte": "Prends tes objets en photo. Je les range, je les retrouve pour toi, et je te dis ce qu’ils valent.",
+      "pictos": [
+        { "icone": "photo", "verbe": "Inventorier", "ligne": "une photo, et c’est rangé" },
+        { "icone": "loupe", "verbe": "Retrouver", "ligne": "tu sais où est chaque objet" },
+        { "icone": "etiquette", "verbe": "Vendre", "ligne": "tu connais son prix avant de l’afficher" }
+      ]
+    },
+    {
+      "n": 2, "slug": "reparateur", "persona": "Réparateur", "statut": "validé",
+      "titre": "Perdu dans|ton stock ?",
+      "texte": "Prends en photo ce que tu dois réparer. Je le range, je le retrouve pour toi, et je te dis ce que ça vaut.",
+      "pictos": [
+        { "icone": "photo", "verbe": "Inventorier", "ligne": "une photo, et c’est rangé" },
+        { "icone": "cle", "verbe": "Réparer", "ligne": "tu retrouves la pièce, tu t’y mets" },
+        { "icone": "etiquette", "verbe": "Vendre", "ligne": "tu connais son prix avant de l’afficher" }
+      ]
+    },
+    {
+      "n": 3, "slug": "costumiere", "persona": "Costumière", "statut": "à valider",
+      "titre": "Qui a encore|ce costume ?",
+      "texte": "Prends tes costumes en photo. Je les range, je les retrouve pour toi, et je garde la trace de qui les a empruntés.",
+      "signature": "Inventorie tes costumes, réinvente ta façon de travailler.",
+      "pictos": [
+        { "icone": "photo", "verbe": "Inventorier", "ligne": "une photo, et c’est rangé" },
+        { "icone": "loupe", "verbe": "Retrouver", "ligne": "tu sais sur quel portant il est" },
+        { "icone": "cintre", "verbe": "Habiller", "ligne": "tu sais qui l’a, et quand il revient" }
+      ]
+    },
+    {
+      "n": 4, "slug": "videaste", "persona": "Vidéaste", "statut": "à valider",
+      "titre": "Il manque quoi|dans le sac ?",
+      "texte": "Prends ton matériel en photo. Je le range, je le retrouve pour toi, et je garde la trace de ce que tu prêtes.",
+      "signature": "Inventorie ton matériel, réinvente ta façon de travailler.",
+      "pictos": [
+        { "icone": "photo", "verbe": "Inventorier", "ligne": "une photo, et c’est rangé" },
+        { "icone": "loupe", "verbe": "Retrouver", "ligne": "tu sais dans quelle valise est chaque câble" },
+        { "icone": "camera", "verbe": "Tourner", "ligne": "tu sais ce qui est prêté, et à qui" }
+      ]
+    },
+    {
+      "n": 5, "slug": "mecano", "persona": "Mécano", "statut": "à valider",
+      "titre": "Elle est où,|cette pièce ?",
+      "texte": "Prends tes pièces en photo. Je les range, je les retrouve pour toi, et je te dis ce qu’elles valent.",
+      "pictos": [
+        { "icone": "photo", "verbe": "Inventorier", "ligne": "une photo, et c’est rangé" },
+        { "icone": "loupe", "verbe": "Retrouver", "ligne": "tu sais sur quelle étagère est chaque pièce" },
+        { "icone": "cle", "verbe": "Réparer", "ligne": "la bonne pièce en main, tu t’y mets" }
+      ]
+    },
+    {
+      "n": 6, "slug": "cuisinier", "persona": "Cuisinier", "statut": "à valider",
+      "titre": "Tu cherches encore|ce moule ?",
+      "texte": "Prends ton matériel en photo. Je le range, je le retrouve pour toi, et je te dis ce qu’il vaut.",
+      "signature": "Inventorie ta cuisine, réinvente ta façon de travailler.",
+      "pictos": [
+        { "icone": "photo", "verbe": "Inventorier", "ligne": "une photo, et c’est rangé" },
+        { "icone": "loupe", "verbe": "Retrouver", "ligne": "tu sais dans quel placard est chaque ustensile" },
+        { "icone": "casserole", "verbe": "Cuisiner", "ligne": "moins à chercher, plus aux fourneaux" }
+      ]
+    },
+    {
+      "n": 7, "slug": "famille", "persona": "Famille", "statut": "à valider (accroche validée)",
+      "titre": "Les objets d’une vie,|rangés en famille.",
+      "texte": "Prends en photo les objets de la famille. Je les range, je garde leur histoire, et toute la famille voit la même liste.",
+      "signature": "Range les objets d’une vie, transmets-les en famille.",
+      "pictos": [
+        { "icone": "photo", "verbe": "Inventorier", "ligne": "une photo, et c’est rangé" },
+        { "icone": "partage", "verbe": "Partager", "ligne": "un lien privé, protégé par mot de passe" },
+        { "icone": "cadeau", "verbe": "Transmettre", "ligne": "chacun sait d’où vient chaque objet" }
+      ]
+    },
+    {
+      "n": 8, "slug": "musicien", "persona": "Musicien", "statut": "à valider (persona ajouté)",
+      "titre": "Tu sais ce que vaut|ton matos ?",
+      "texte": "Prends tes instruments en photo. Je les range, je garde leurs factures, et je te dis ce qu’ils valent.",
+      "signature": "Inventorie ton matos, réinvente ta façon de travailler.",
+      "pictos": [
+        { "icone": "photo", "verbe": "Inventorier", "ligne": "une photo, et c’est rangé" },
+        { "icone": "bouclier", "verbe": "Assurer", "ligne": "photos et factures, prêtes pour l’assureur" },
+        { "icone": "etiquette", "verbe": "Revendre", "ligne": "tu connais son prix avant de l’afficher" }
+      ]
+    },
+    {
+      "n": 9, "slug": "decoratrice", "persona": "Décoratrice", "statut": "à valider (persona ajouté)",
+      "titre": "Il est dans quel|carton, ce lustre ?",
+      "texte": "Prends tes accessoires en photo. Je les range, je les retrouve pour toi, et je garde la trace de ce que tu prêtes.",
+      "signature": "Inventorie tes décors, réinvente ta façon de travailler.",
+      "pictos": [
+        { "icone": "photo", "verbe": "Inventorier", "ligne": "une photo, et c’est rangé" },
+        { "icone": "loupe", "verbe": "Retrouver", "ligne": "tu sais dans quel carton est chaque pièce" },
+        { "icone": "lampe", "verbe": "Décorer", "ligne": "tu choisis tes pièces sans tout déballer" }
+      ]
+    },
+    {
+      "n": 10, "slug": "agriculteur", "persona": "Agriculteur", "statut": "validé (persona ajouté)",
+      "titre": "Combien de bêtes,|et dans quel pré ?",
+      "texte": "Prends tes bêtes en photo. Je les répertorie, je garde leurs papiers, et tu sais dans quel pré est chacune.",
+      "signature": "Inventorie ton troupeau, réinvente ta façon de travailler.",
+      "pictos": [
+        { "icone": "photo", "verbe": "Inventorier", "ligne": "une photo, et la bête a sa fiche" },
+        { "icone": "etiquette", "verbe": "Compter", "ligne": "tes poules en lot, sur une seule fiche" },
+        { "icone": "dossier", "verbe": "Suivre", "ligne": "papiers et factures du véto, avec chaque bête" }
+      ]
+    },
+    {
+      "n": 11, "slug": "ecole", "persona": "École et crèche", "statut": "à valider (persona ajouté)",
+      "titre": "Il reste combien|de feutres ?",
+      "texte": "Prends les jouets et le matériel en photo. Je les range, je les compte, et tu sais dans quelle armoire est chacun.",
+      "signature": "Inventorie tes jouets, réinvente ta façon de travailler.",
+      "pictos": [
+        { "icone": "photo", "verbe": "Inventorier", "ligne": "une photo, et c’est rangé" },
+        { "icone": "etiquette", "verbe": "Compter", "ligne": "tu vois ce qu’il reste avant de commander" },
+        { "icone": "partage", "verbe": "Prêter", "ligne": "tu sais quel jeu est parti, et chez qui" }
+      ]
+    }
+  ]
+}
