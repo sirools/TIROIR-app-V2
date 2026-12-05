@@ -20,8 +20,10 @@ const SECTIONS = ['share', 'account', 'about', 'legal']
 // Copy) : générées seulement pour les langues qui les ont. billing = pages
 // Crédits et Équipe (web/locales/billing/index.ts : français, sinon anglais).
 // students = espace étudiant (web/locales/students/index.ts : français seul).
-export const OPTIONAL_SECTIONS = ['billing', 'students']
-const SECTION_TYPES = { share: 'ShareCopy', account: 'AccountCopy', about: 'AboutCopy', legal: 'LegalCopy', billing: 'BillingCopy', students: 'StudentsCopy' }
+// usages = pages d'entrée par cible, /pour/<cible> (web/locales/usages/index.ts),
+// dans les quatre langues du site : à part pour ne pas alourdir les autres pages.
+export const OPTIONAL_SECTIONS = ['billing', 'students', 'usages']
+const SECTION_TYPES = { share: 'ShareCopy', account: 'AccountCopy', about: 'AboutCopy', legal: 'LegalCopy', billing: 'BillingCopy', students: 'StudentsCopy', usages: 'UsagesCopy' }
 
 export function loadI18n(root) {
   const dir = join(root, 'design/i18n')

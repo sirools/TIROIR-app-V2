@@ -32,6 +32,13 @@ export default function Inscription() {
   const { t: { subscribe: ts } } = useBillingCopy()
   const [sentTo, setSentTo]     = useState<string | null>(null)
 
+  // Venu d'une page d'entrée par cible (/pour/<cible>, lib/usages.ts) : le
+  // profil correspondant est proposé d'office, et reste modifiable.
+  useEffect(() => {
+    const p = router.query.persona
+    if (isPersona(p)) setPersona(cur => cur || p)
+  }, [router.query.persona])
+
   // Erreurs d'un retour OAuth raté (?error_description=…)
   useEffect(() => {
     const desc = router.query.error_description

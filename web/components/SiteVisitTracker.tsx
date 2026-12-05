@@ -62,8 +62,15 @@ async function attachSignupInfo(pageLocale: string | undefined) {
   if (Object.keys(updates).length) await supabase.auth.updateUser({ data: updates })
 }
 
+// Dernière page comptée. Une adresse avec paramètres (lien de campagne
+// ?utm_…) fait réafficher le routeur après l'hydratation : sans ce garde,
+// la même visite était comptée deux fois.
+let lastTracked: string | null = null
+
 function trackPageview(path: string) {
   if (path.startsWith('/admin') || path.startsWith('/api')) return
+  if (path === lastTracked) return
+  lastTracked = path
 
   const payload = JSON.stringify({
     path,
