@@ -4,5 +4,6 @@ User-agent: *
 Allow: /
 Disallow: /api/
 Disallow: /admin
+Disallow: /labyrinthe
 
 Sitemap: https://www.tiroir.app/sitemap.xml

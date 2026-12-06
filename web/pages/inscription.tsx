@@ -32,6 +32,13 @@ export default function Inscription() {
   const { t: { subscribe: ts } } = useBillingCopy()
   const [sentTo, setSentTo]     = useState<string | null>(null)
 
+  // Venu d'une page d'entrée par cible (/pour/<cible>, lib/usages.ts) : le
+  // profil correspondant est proposé d'office, et reste modifiable.
+  useEffect(() => {
+    const p = router.query.persona
+    if (isPersona(p)) setPersona(cur => cur || p)
+  }, [router.query.persona])
+
   // Erreurs d'un retour OAuth raté (?error_description=…)
   useEffect(() => {
     const desc = router.query.error_description
@@ -197,7 +204,7 @@ export default function Inscription() {
             <a href={`${prefix}/cgu`} style={s.cguLink}>{t.common.termsLink}</a>{t.common.termsAfter}
           </p>
         </div>
-        {offer && <OfferRecap plan={offer.plan} changeHref={`${prefix}/pricing#formules`} />}
+        {offer && <OfferRecap plan={offer.plan} code={offer.code} changeHref={`${prefix}/pricing#formules`} />}
       </main>
     </>
   )

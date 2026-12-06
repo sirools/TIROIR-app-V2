@@ -534,6 +534,50 @@
       "photo": "Profilfoto",
       "close": "Schließen"
     },
+    "subscription": {
+      "metaTitle": "Mein Abo — Tiroir",
+      "title": "Mein Abo",
+      "signedInAs": "Angemeldet als {email}",
+      "planLabel": "Ihr Tarif",
+      "statusLabel": "Status",
+      "statusActive": "Aktiv",
+      "statusCancelled": "Kündigung vorgemerkt",
+      "statusPastDue": "Zahlung überfällig",
+      "renewsOn": "Nächste Zahlung am {date}. Ihr Abo verlängert sich automatisch.",
+      "endsOn": "Kündigung zum {date} vorgemerkt. Ihr Tarif bleibt bis dahin aktiv, danach wechselt Ihr Konto in den kostenlosen Tarif.",
+      "validUntil": "Gültig bis zum {date}.",
+      "pastDue": "Die letzte Zahlung ist fehlgeschlagen. Ihr Tarif bleibt während der weiteren Versuche aktiv: Bitte aktualisieren Sie Ihre Karte.",
+      "sourceWeb": "Abo auf tiroir.app abgeschlossen.",
+      "sourceApple": "Abo in der App abgeschlossen, Abrechnung über den App Store.",
+      "sourceGoogle": "Abo in der App abgeschlossen, Abrechnung über Google Play.",
+      "sourceApp": "Abo in der App abgeschlossen, Abrechnung über den App Store oder Google Play.",
+      "sourceInvoice": "Tarif auf Rechnung oder in Ihrem Business-Team enthalten.",
+      "includesTitle": "Das ist in Ihrem Tarif enthalten",
+      "manageTitle": "Verwalten oder kündigen",
+      "manageWeb": "Karte und Tarifwechsel verwalten Sie in Ihrem sicheren Zahlungsbereich (Stripe).",
+      "manageCta": "Karte verwalten oder Tarif wechseln",
+      "opening": "Wird geöffnet…",
+      "manageStore": "Ein in der App abgeschlossenes Abo kündigen Sie beim Store, der es abrechnet, nicht auf der Website. Es bleibt bis zum Ende des bereits bezahlten Zeitraums aktiv.",
+      "manageApple": "Im App Store kündigen",
+      "manageGoogle": "Bei Google Play kündigen",
+      "manageInvoice": "Dieser Tarif verlängert sich nicht automatisch: Sie müssen nichts kündigen. Für Änderungen schreiben Sie uns an {email}.",
+      "portalError": "Die Abo-Verwaltung konnte nicht geöffnet werden. Bitte versuchen Sie es gleich noch einmal.",
+      "invoices": "Meine Rechnungen ansehen",
+      "cancelCta": "Abo kündigen",
+      "cancelNote": "Die Kündigung wird zum Ende des bereits bezahlten Zeitraums wirksam.",
+      "cancelConfirmTitle": "Tiroir {tier} kündigen?",
+      "cancelConfirmText": "Ihr Tarif bleibt bis zum {date} aktiv, ohne weitere Abbuchung. Danach wechselt Ihr Konto in den kostenlosen Tarif; Ihre Objekte und Sammlungen bleiben erhalten.",
+      "cancelConfirmTextNoDate": "Ihr Tarif bleibt bis zum Ende des bereits bezahlten Zeitraums aktiv, ohne weitere Abbuchung. Danach wechselt Ihr Konto in den kostenlosen Tarif; Ihre Objekte und Sammlungen bleiben erhalten.",
+      "cancelConfirm": "Kündigung bestätigen",
+      "cancelKeep": "Abo behalten",
+      "cancelling": "Wird gekündigt…",
+      "cancelDone": "Kündigung vorgemerkt. Es wird nichts mehr abgebucht.",
+      "resumeText": "Haben Sie es sich anders überlegt? Solange der laufende Zeitraum nicht abgelaufen ist, können Sie Ihr Abo fortsetzen: Es verlängert sich dann wie gewohnt.",
+      "resumeCta": "Abo fortsetzen",
+      "resuming": "Wird fortgesetzt…",
+      "resumeDone": "Ihr Abo läuft weiter: Es verlängert sich wie gewohnt.",
+      "cancelError": "Der Vorgang ist fehlgeschlagen, es wurde nichts geändert. Bitte versuchen Sie es gleich noch einmal."
+    },
     "myShares": {
       "metaTitle": "Meine Freigaben — TiROiR",
       "title": "Meine Freigaben",
@@ -857,6 +901,8 @@
         }
       ],
       "usesTitle": "Auch praktisch, um…",
+      "$familyUse": "Premier cas de « Ça sert aussi à… », lien vers la section famille.",
+      "familyUse": "Familien: gemeinsam die Dinge eines Lebens ordnen, bevor sie aufgeteilt werden müssen.",
       "uses": [
         "Unterlagen für die Hausratversicherung vorzubereiten",
         "Umzuziehen, ohne etwas zu verlieren",
@@ -864,6 +910,45 @@
         "Den Kleiderschrank auszumisten"
       ],
       "why": "Warum das funktioniert: Eine KI zur Bilderkennung beschreibt jedes Foto. Das Ergebnis bleibt ein Vorschlag – jedes Feld lässt sich ändern, und deine Korrekturen haben immer Vorrang."
+    },
+    "family": {
+      "eyebrow": "In der Familie",
+      "$titles": "Drei Titel; der angezeigte wird in locales/index.ts gewählt (FAMILY_TITLE).",
+      "titles": [
+        "Die Dinge eines Lebens, gemeinsam geordnet.",
+        "Was zählt, ordnen wir zusammen.",
+        "Das Familiengedächtnis, immer griffbereit."
+      ],
+      "sub": "Fotografiere die Dinge deiner Eltern oder Großeltern – gemeinsam mit ihnen. Jeder Gegenstand behält seine Geschichte, und die ganze Familie weiß, wo er ist.",
+      "steps": [
+        {
+          "title": "Du fotografierst.",
+          "text": "Tiroir schreibt für dich den Steckbrief jedes Gegenstands."
+        },
+        {
+          "title": "Oma erzählt.",
+          "text": "Woher der Gegenstand kommt, was er ihr bedeutet, wem sie ihn einmal anvertrauen möchte: Du schreibst es in seinen Steckbrief. Sie entscheidet."
+        },
+        {
+          "title": "Du teilst.",
+          "text": "Die ganze Familie sieht dieselbe Liste – nur zum Ansehen, über einen privaten, passwortgeschützten Link."
+        }
+      ],
+      "result": "Wenn es ans Weitergeben geht, kennen alle schon dieselbe Liste.",
+      "legal": "Tiroir ersetzt weder ein Testament noch einen Notar: Es bereitet das Gespräch vor.",
+      "shotAlt": "Armbanduhr mit Lederarmband, mit Tiroir fotografiert",
+      "fiche": {
+        "name": "Omas Uhr",
+        "label": "Ihre Geschichte",
+        "story": "„Ein Geschenk von deinem Opa, 1962. Für Lea, irgendwann.“"
+      },
+      "share": {
+        "title": "Omas Sachen",
+        "count": "48 Gegenstände",
+        "readOnly": "Nur ansehen",
+        "password": "Passwortgeschützt"
+      },
+      "photoAlt": "Eine Großmutter und ihre Enkelin betrachten gemeinsam ein Familienstück"
     },
     "value": {
       "eyebrow": "Der Wert deiner Sachen",
@@ -1159,7 +1244,13 @@
       "salesTitle": "Laufende Verkäufe",
       "salesOne": "{n} Gegenstand zum Verkauf",
       "salesOther": "{n} Gegenstände zum Verkauf",
-      "seeSales": "Meine Verkäufe ansehen"
+      "seeSales": "Meine Verkäufe ansehen",
+      "labyrinthe": {
+        "title": "Ein Labyrinth wartet auf dich",
+        "text": "Zu Weihnachten habe ich ein Geschenk am Ende eines Labyrinths versteckt: sechs Welten, farbige Phiolen, denen du folgst, und eine goldene Tür, die du öffnest. Dieser Eingang gehört dir, bis Weihnachten. Das Spiel ist auf Französisch.",
+        "cta": "Das Labyrinth betreten",
+        "close": "Einladung ausblenden"
+      }
     },
     "sales": {
       "metaTitle": "Verkäufe — Tiroir",
@@ -1461,6 +1552,316 @@
       "newLinkButton": "Unterhaltung öffnen",
       "footer": "Deine E-Mail-Adresse wird der anderen Person nie angezeigt. Antworte nicht auf diese E-Mail: Die Unterhaltung geht auf Tiroir weiter.",
       "reportSubject": "Unterhaltung gemeldet"
+    }
+  },
+  "usages": {
+    "commun": {
+      "cta": "Kostenloses Konto erstellen",
+      "free": "Kostenlos, ohne Kreditkarte.",
+      "pictosTitle": "Was Tiroir für dich tut",
+      "photo": {
+        "sub": "Tiroir erkennt deinen Gegenstand und füllt seinen Eintrag aus. Du wählst nur die Schublade.",
+        "steps": [
+          {
+            "title": "Du machst das Foto",
+            "text": "Ein Gegenstand, ein Foto. Kein Formular."
+          },
+          {
+            "title": "Tiroir füllt den Eintrag aus",
+            "text": "Name, Kategorie, Zustand: Alles schreibt sich von selbst. Korrigiere, wenn du willst."
+          },
+          {
+            "title": "Schon eingeräumt",
+            "text": "Du wählst die Schublade, während das Foto analysiert wird. Danach findest du alles sofort."
+          }
+        ],
+        "reassure": "Kostenlos, ohne Kreditkarte. {n} Analysen pro Monat inklusive."
+      }
+    },
+    "liste": {
+      "meta": {
+        "title": "Tiroir, für deinen Beruf",
+        "description": "Trödler, Mechaniker, Kostümschneiderin, Kita… Wähle deinen Beruf und sieh, was Tiroir für dich tut. Kostenlos, ohne Kreditkarte."
+      },
+      "titre": "Tiroir, für deinen Beruf",
+      "sub": "Wähle deinen."
+    },
+    "cibles": {
+      "brocanteur": {
+        "nom": "Trödler",
+        "pour": "Für Trödler",
+        "meta": {
+          "title": "Tiroir für Trödler — Verloren in deinem Bestand?",
+          "description": "Fotografiere deine Gegenstände. Ich räume sie ein, finde sie für dich wieder und sage dir, was sie wert sind. Kostenlos, ohne Kreditkarte."
+        },
+        "titre": "Verloren in deinem Bestand?",
+        "texte": "Fotografiere deine Gegenstände. Ich räume sie ein, finde sie für dich wieder und sage dir, was sie wert sind.",
+        "alt": "Ein Trödler fotografiert mit dem Handy eine Messinguhr hinter seinem Flohmarktstand.",
+        "pictos": [
+          {
+            "verbe": "Erfassen",
+            "ligne": "ein Foto, und es ist eingeräumt"
+          },
+          {
+            "verbe": "Finden",
+            "ligne": "du weißt, wo jeder Gegenstand ist"
+          },
+          {
+            "verbe": "Verkaufen",
+            "ligne": "du kennst den Preis, bevor du es anbietest"
+          }
+        ]
+      },
+      "reparateur": {
+        "nom": "Reparaturwerkstatt",
+        "pour": "Für Reparaturwerkstätten",
+        "meta": {
+          "title": "Tiroir für Reparaturwerkstätten — Verloren in deinem Bestand?",
+          "description": "Fotografiere, was du reparieren musst. Ich räume es ein, finde es für dich wieder und sage dir, was es wert ist. Kostenlos, ohne Kreditkarte."
+        },
+        "titre": "Verloren in deinem Bestand?",
+        "texte": "Fotografiere, was du reparieren musst. Ich räume es ein, finde es für dich wieder und sage dir, was es wert ist.",
+        "alt": "Ein Reparateur fotografiert einen offenen Verstärker auf seiner Werkbank, in seiner Werkstatt.",
+        "pictos": [
+          {
+            "verbe": "Erfassen",
+            "ligne": "ein Foto, und es ist eingeräumt"
+          },
+          {
+            "verbe": "Reparieren",
+            "ligne": "du findest das Teil und legst los"
+          },
+          {
+            "verbe": "Verkaufen",
+            "ligne": "du kennst den Preis, bevor du es anbietest"
+          }
+        ]
+      },
+      "costumiere": {
+        "nom": "Kostümschneiderin",
+        "pour": "Für Kostümschneiderinnen",
+        "meta": {
+          "title": "Tiroir für Kostümschneiderinnen — Wer hat dieses Kostüm noch?",
+          "description": "Fotografiere deine Kostüme. Ich räume sie ein, finde sie für dich wieder und halte fest, wer sie ausgeliehen hat. Kostenlos, ohne Kreditkarte."
+        },
+        "titre": "Wer hat dieses Kostüm noch?",
+        "texte": "Fotografiere deine Kostüme. Ich räume sie ein, finde sie für dich wieder und halte fest, wer sie ausgeliehen hat.",
+        "alt": "Eine Kostümschneiderin fotografiert einen Samtgehrock zwischen zwei Kostümständern.",
+        "pictos": [
+          {
+            "verbe": "Erfassen",
+            "ligne": "ein Foto, und es ist eingeräumt"
+          },
+          {
+            "verbe": "Finden",
+            "ligne": "du weißt, an welcher Stange es hängt"
+          },
+          {
+            "verbe": "Einkleiden",
+            "ligne": "du weißt, wer es hat und wann es zurückkommt"
+          }
+        ]
+      },
+      "videaste": {
+        "nom": "Videoproduktion",
+        "pour": "Für Videoschaffende",
+        "meta": {
+          "title": "Tiroir für Videoschaffende — Was fehlt in der Tasche?",
+          "description": "Fotografiere deine Ausrüstung. Ich räume sie ein, finde sie für dich wieder und halte fest, was du verleihst. Kostenlos, ohne Kreditkarte."
+        },
+        "titre": "Was fehlt in der Tasche?",
+        "texte": "Fotografiere deine Ausrüstung. Ich räume sie ein, finde sie für dich wieder und halte fest, was du verleihst.",
+        "alt": "Eine Videografin fotografiert ihre Objektive in einem offenen Koffer, ihre Ausrüstung vor sich aufgereiht.",
+        "pictos": [
+          {
+            "verbe": "Erfassen",
+            "ligne": "ein Foto, und es ist eingeräumt"
+          },
+          {
+            "verbe": "Finden",
+            "ligne": "du weißt, in welchem Koffer jedes Kabel ist"
+          },
+          {
+            "verbe": "Drehen",
+            "ligne": "du weißt, was verliehen ist, und an wen"
+          }
+        ]
+      },
+      "mecano": {
+        "nom": "Mechaniker",
+        "pour": "Für Mechaniker",
+        "meta": {
+          "title": "Tiroir für Mechaniker — Wo ist dieses Teil?",
+          "description": "Fotografiere deine Teile. Ich räume sie ein, finde sie für dich wieder und sage dir, was sie wert sind. Kostenlos, ohne Kreditkarte."
+        },
+        "titre": "Wo ist dieses Teil?",
+        "texte": "Fotografiere deine Teile. Ich räume sie ein, finde sie für dich wieder und sage dir, was sie wert sind.",
+        "alt": "Ein Mechaniker fotografiert eine Lichtmaschine in seiner Werkstatt, vor Regalen voller Teile.",
+        "pictos": [
+          {
+            "verbe": "Erfassen",
+            "ligne": "ein Foto, und es ist eingeräumt"
+          },
+          {
+            "verbe": "Finden",
+            "ligne": "du weißt, in welchem Regal jedes Teil liegt"
+          },
+          {
+            "verbe": "Reparieren",
+            "ligne": "das richtige Teil in der Hand, und du legst los"
+          }
+        ]
+      },
+      "cuisinier": {
+        "nom": "Koch",
+        "pour": "Für Köche",
+        "meta": {
+          "title": "Tiroir für Köche — Suchst du immer noch diese Form?",
+          "description": "Fotografiere deine Küchenausrüstung. Ich räume sie ein, finde sie für dich wieder und sage dir, was sie wert ist. Kostenlos, ohne Kreditkarte."
+        },
+        "titre": "Suchst du immer noch diese Form?",
+        "texte": "Fotografiere deine Küchenausrüstung. Ich räume sie ein, finde sie für dich wieder und sage dir, was sie wert ist.",
+        "alt": "Ein Koch fotografiert eine Tarteform in der Küche seines Restaurants.",
+        "pictos": [
+          {
+            "verbe": "Erfassen",
+            "ligne": "ein Foto, und es ist eingeräumt"
+          },
+          {
+            "verbe": "Finden",
+            "ligne": "du weißt, in welchem Schrank jedes Utensil ist"
+          },
+          {
+            "verbe": "Kochen",
+            "ligne": "weniger suchen, mehr am Herd"
+          }
+        ]
+      },
+      "famille": {
+        "nom": "Familie",
+        "pour": "Für Familien",
+        "meta": {
+          "title": "Tiroir für Familien — Die Dinge eines Lebens, gemeinsam geordnet.",
+          "description": "Fotografiere die Erinnerungsstücke der Familie. Ich räume sie ein, bewahre ihre Geschichte, und die ganze Familie sieht dieselbe Liste. Kostenlos, ohne Kreditkarte."
+        },
+        "titre": "Die Dinge eines Lebens, gemeinsam geordnet.",
+        "texte": "Fotografiere die Erinnerungsstücke der Familie. Ich räume sie ein, bewahre ihre Geschichte, und die ganze Familie sieht dieselbe Liste.",
+        "alt": "Eine Großmutter hält eine alte Armbanduhr hin, die ihre Tochter fotografiert, ihr Enkel steht daneben.",
+        "pictos": [
+          {
+            "verbe": "Erfassen",
+            "ligne": "ein Foto, und es ist eingeräumt"
+          },
+          {
+            "verbe": "Teilen",
+            "ligne": "ein privater Link, mit Passwort geschützt"
+          },
+          {
+            "verbe": "Weitergeben",
+            "ligne": "alle wissen, woher jedes Stück kommt"
+          }
+        ]
+      },
+      "musicien": {
+        "nom": "Musiker",
+        "pour": "Für Musiker",
+        "meta": {
+          "title": "Tiroir für Musiker — Weißt du, was dein Equipment wert ist?",
+          "description": "Fotografiere deine Instrumente. Ich räume sie ein, bewahre ihre Rechnungen auf und sage dir, was sie wert sind. Kostenlos, ohne Kreditkarte."
+        },
+        "titre": "Weißt du, was dein Equipment wert ist?",
+        "texte": "Fotografiere deine Instrumente. Ich räume sie ein, bewahre ihre Rechnungen auf und sage dir, was sie wert sind.",
+        "alt": "Ein Musiker fotografiert seine E-Gitarre in seinem Proberaum.",
+        "pictos": [
+          {
+            "verbe": "Erfassen",
+            "ligne": "ein Foto, und es ist eingeräumt"
+          },
+          {
+            "verbe": "Versichern",
+            "ligne": "Fotos und Rechnungen, bereit für die Versicherung"
+          },
+          {
+            "verbe": "Weiterverkaufen",
+            "ligne": "du kennst den Preis, bevor du es anbietest"
+          }
+        ]
+      },
+      "decoratrice": {
+        "nom": "Ausstattung",
+        "pour": "Für Szenenbild und Ausstattung",
+        "meta": {
+          "title": "Tiroir für Szenenbild und Ausstattung — In welchem Karton ist dieser Kronleuchter?",
+          "description": "Fotografiere deine Requisiten. Ich räume sie ein, finde sie für dich wieder und halte fest, was du verleihst. Kostenlos, ohne Kreditkarte."
+        },
+        "titre": "In welchem Karton ist dieser Kronleuchter?",
+        "texte": "Fotografiere deine Requisiten. Ich räume sie ein, finde sie für dich wieder und halte fest, was du verleihst.",
+        "alt": "Eine Ausstatterin fotografiert einen kleinen Kristallleuchter in einem Requisitenlager.",
+        "pictos": [
+          {
+            "verbe": "Erfassen",
+            "ligne": "ein Foto, und es ist eingeräumt"
+          },
+          {
+            "verbe": "Finden",
+            "ligne": "du weißt, in welchem Karton jedes Stück ist"
+          },
+          {
+            "verbe": "Dekorieren",
+            "ligne": "du wählst deine Stücke, ohne alles auszupacken"
+          }
+        ]
+      },
+      "agriculteur": {
+        "nom": "Landwirtschaft",
+        "pour": "Für Landwirte",
+        "meta": {
+          "title": "Tiroir für Landwirte — Wie viele Tiere, und auf welcher Weide?",
+          "description": "Fotografiere deine Tiere. Ich liste sie auf, bewahre ihre Papiere auf, und du weißt, auf welcher Weide jedes steht. Kostenlos, ohne Kreditkarte."
+        },
+        "titre": "Wie viele Tiere, und auf welcher Weide?",
+        "texte": "Fotografiere deine Tiere. Ich liste sie auf, bewahre ihre Papiere auf, und du weißt, auf welcher Weide jedes steht.",
+        "alt": "Eine Landwirtin fotografiert ein Huhn auf einem Heuballen, im Tor ihrer Scheune.",
+        "pictos": [
+          {
+            "verbe": "Erfassen",
+            "ligne": "ein Foto, und das Tier hat seinen Eintrag"
+          },
+          {
+            "verbe": "Zählen",
+            "ligne": "deine Hühner als Gruppe, in einem einzigen Eintrag"
+          },
+          {
+            "verbe": "Festhalten",
+            "ligne": "Papiere und Tierarztrechnungen, bei jedem Tier"
+          }
+        ]
+      },
+      "ecole": {
+        "nom": "Schulen und Kitas",
+        "pour": "Für Schulen und Kitas",
+        "meta": {
+          "title": "Tiroir für Schulen und Kitas — Wie viele Filzstifte sind noch da?",
+          "description": "Fotografiere die Spielsachen und das Material. Ich räume sie ein, zähle sie, und du weißt, in welchem Schrank alles ist. Kostenlos, ohne Kreditkarte."
+        },
+        "titre": "Wie viele Filzstifte sind noch da?",
+        "texte": "Fotografiere die Spielsachen und das Material. Ich räume sie ein, zähle sie, und du weißt, in welchem Schrank alles ist.",
+        "alt": "Eine Erzieherin fotografiert eine Kiste mit Bausteinen in einem leeren Spielzimmer.",
+        "pictos": [
+          {
+            "verbe": "Erfassen",
+            "ligne": "ein Foto, und es ist eingeräumt"
+          },
+          {
+            "verbe": "Zählen",
+            "ligne": "du siehst, was noch da ist, bevor du nachbestellst"
+          },
+          {
+            "verbe": "Verleihen",
+            "ligne": "du weißt, welches Spiel ausgeliehen ist, und bei wem"
+          }
+        ]
+      }
     }
   }
 }

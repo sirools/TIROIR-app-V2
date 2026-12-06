@@ -23,7 +23,7 @@ type Viewer = {
   email_confirmed_at?: string | null
 }
 
-type Access = { isAdmin: boolean; isTorixOwner: boolean; isMarketing: boolean }
+type Access = { isAdmin: boolean; isTorixOwner: boolean; isMarketing: boolean; isCohortManager: boolean }
 
 /**
  * Sections du header, dans l'ordre d'affichage. `visible` doit refléter la
@@ -34,16 +34,24 @@ const SECTIONS: (AdminNavSection & { visible: (a: Access) => boolean })[] = [
   { key: 'accueil', label: 'Accueil', href: '/admin', visible: a => a.isAdmin },
   { key: 'facturation', label: 'Facturation', href: '/admin/facturation', visible: a => a.isAdmin },
   { key: 'marketing', label: 'Marketing', href: '/admin/marketing', visible: a => a.isAdmin || a.isMarketing },
+  { key: 'etudiants', label: 'Étudiants', href: '/admin/etudiants', visible: a => a.isAdmin || a.isCohortManager },
   { key: 'ulule', label: 'Ulule', href: '/admin/ulule', visible: a => a.isAdmin && a.isTorixOwner },
   { key: 'torix', label: 'Torix Lab', href: '/admin/torix-lab', tone: 'dark', visible: a => a.isAdmin && a.isTorixOwner },
+  { key: 'torix-voix', label: 'Torix Voix', href: '/admin/torix-voix', tone: 'dark', visible: a => a.isAdmin && a.isTorixOwner },
 ]
 
-/** À appeler après la garde de la page, avec le compte qu'elle a validé. */
-export function adminNavFor(user: Viewer, isAdmin: boolean): AdminNav {
+/**
+ * À appeler après la garde de la page, avec le compte qu'elle a validé.
+ * `isCohortManager` : responsable d'une promotion de l'espace étudiant
+ * (lu en base par lib/studentsAccessServer.ts ; seule la page Étudiants
+ * le passe, puisque c'est la seule qu'un responsable peut ouvrir).
+ */
+export function adminNavFor(user: Viewer, isAdmin: boolean, opts: { isCohortManager?: boolean } = {}): AdminNav {
   const access: Access = {
     isAdmin,
     isTorixOwner: isTorixOwner(user),
     isMarketing: isMarketingMember(user),
+    isCohortManager: !!opts.isCohortManager,
   }
   return {
     sections: SECTIONS.filter(s => s.visible(access)).map(({ visible: _visible, ...s }) => s),

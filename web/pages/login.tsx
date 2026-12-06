@@ -186,7 +186,7 @@ export default function Login() {
         </>
         )}
       </div>
-    {offer && <OfferRecap plan={offer.plan} changeHref={`${prefix}/pricing#formules`} />}
+    {offer && <OfferRecap plan={offer.plan} code={offer.code} changeHref={`${prefix}/pricing#formules`} />}
     </main>
   )
 }

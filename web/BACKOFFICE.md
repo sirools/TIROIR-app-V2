@@ -6,7 +6,7 @@ domaine (`middleware.ts`, logique dans `lib/backofficeRouting.ts`) :
 
 | Domaine | Ce qu'on y trouve |
 | --- | --- |
-| `backoffice.tiroir.app` | `/` = l'admin. Aussi : `/admin/*` (Torix Lab pour son seul propriétaire…), la connexion et la récupération de mot de passe. Tout le reste renvoie vers `tiroir.app`. Jamais indexé. |
+| `backoffice.tiroir.app` | `/` = l'admin. Aussi : `/admin/*` (Torix Lab et Torix Voix pour leur seul propriétaire…), la connexion et la récupération de mot de passe. Tout le reste renvoie vers `tiroir.app`. Jamais indexé. |
 | `tiroir.app` | Le site public. `/admin` renvoie vers `backoffice.tiroir.app`. |
 
 Les gardes serveur (`requireAdminPage`, `requireTorixOwnerPage`) restent la vraie
@@ -76,6 +76,20 @@ adresses séparées par des virgules), qui n'ont accès à rien d'autre du
 back-office. L'adresse doit être confirmée. Garde :
 `requireMarketingPage` (`lib/adminAuth.ts`).
 
+## Espace étudiant (`/admin/etudiants`)
+
+Promotions de l'espace étudiant (`tiroir.app/etudiants`) : interrupteur
+général, création d'une promotion (code, date de fin, quotas, plafond, lien
+Ulule), activation du code, purge des promotions terminées ; par promotion,
+inscrits, IA consommée, coût estimé et retours. Aucune adresse d'étudiant
+affichée. Ouverte aux admins, et aux **responsables de promotion**
+(enseignants ajoutés par adresse sous chaque promotion) : eux ne voient que
+cet onglet et leurs promotions, créent leurs groupes, activent leurs codes,
+avancent la date de fin — ni quotas, ni plafond, ni interrupteur, ni purge
+(`requireStudentsPage`, `lib/studentsAccess.ts`). Un responsable qui ouvre
+l'accueil du back-office y est renvoyé. Mise en route :
+`strategie/espace-etudiant.md`.
+
 ## Header du back-office (navigation commune)
 
 Un seul header, sticky, sur toutes les pages admin : logo (retour à
@@ -92,7 +106,7 @@ la session étant propre à chaque domaine.
   par `pages/_app.tsx` autour de toute page qui renvoie `adminNav`.
 - `lib/adminNav.ts` — la liste des sections et qui les voit (lue
   seulement par le serveur). Un compte ne voit que ce que ses gardes lui
-  ouvrent : Torix Lab pour son seul propriétaire, Marketing seul pour
+  ouvrent : Torix Lab et Torix Voix pour leur seul propriétaire, Marketing seul pour
   `MARKETING_EMAILS`.
 - `components/admin/adminNavPaths.ts` — onglet actif et fil d'Ariane.
 

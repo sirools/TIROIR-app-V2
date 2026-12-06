@@ -544,6 +544,52 @@
       "photo": "Photo de profil",
       "close": "Fermer"
     },
+    "subscription": {
+      "$comment": "Page « Mon abonnement » (/abonnement) d’un compte déjà abonné : offre en cours, statut, échéance, ce qu’elle comprend, résiliation. Vouvoiement (abonnés Premium et Pro).",
+      "metaTitle": "Mon abonnement — Tiroir",
+      "title": "Mon abonnement",
+      "signedInAs": "Connecté avec {email}",
+      "planLabel": "Votre offre",
+      "statusLabel": "Statut",
+      "statusActive": "Actif",
+      "statusCancelled": "Résiliation prévue",
+      "statusPastDue": "Paiement en retard",
+      "renewsOn": "Prochaine échéance le {date}. Votre abonnement se renouvelle automatiquement.",
+      "endsOn": "Résiliation prévue le {date}. Votre offre reste active jusque-là, puis votre compte repasse en gratuit.",
+      "validUntil": "Valable jusqu’au {date}.",
+      "pastDue": "Le dernier paiement a échoué. Votre offre reste active pendant les nouvelles tentatives : mettez à jour votre carte.",
+      "sourceWeb": "Abonnement pris sur tiroir.app.",
+      "sourceApple": "Abonnement pris dans l’app, facturé par l’App Store.",
+      "sourceGoogle": "Abonnement pris dans l’app, facturé par Google Play.",
+      "sourceApp": "Abonnement pris dans l’app, facturé par l’App Store ou Google Play.",
+      "sourceInvoice": "Offre réglée sur facture, ou incluse dans votre équipe Business.",
+      "includesTitle": "Ce que comprend votre offre",
+      "manageTitle": "Gérer ou résilier",
+      "manageWeb": "La carte bancaire et le changement d’offre se gèrent dans votre espace de paiement sécurisé (Stripe).",
+      "manageCta": "Gérer ma carte ou changer d’offre",
+      "opening": "Ouverture…",
+      "manageStore": "Un abonnement pris dans l’app se résilie auprès du store qui le facture, pas sur le site. Il reste actif jusqu’à la fin de la période déjà payée.",
+      "manageApple": "Résilier sur l’App Store",
+      "manageGoogle": "Résilier sur Google Play",
+      "manageInvoice": "Cette offre ne se renouvelle pas automatiquement : vous n’avez rien à résilier. Pour la modifier, écrivez-nous à {email}.",
+      "portalError": "Impossible d’ouvrir la gestion de l’abonnement. Réessayez dans un instant.",
+      "invoices": "Voir mes factures",
+      "$cancelCta": "Résiliation d’un abonnement du site, sur la page même (POST /api/stripe/cancel) : toujours à la fin de la période payée, après confirmation, et réversible tant que la période court.",
+      "cancelCta": "Résilier mon abonnement",
+      "cancelNote": "La résiliation prend effet à la fin de la période déjà payée.",
+      "cancelConfirmTitle": "Résilier Tiroir {tier} ?",
+      "cancelConfirmText": "Votre offre reste active jusqu’au {date}, sans nouveau prélèvement. Ensuite, votre compte repasse en gratuit ; vos objets et vos collections sont conservés.",
+      "cancelConfirmTextNoDate": "Votre offre reste active jusqu’à la fin de la période déjà payée, sans nouveau prélèvement. Ensuite, votre compte repasse en gratuit ; vos objets et vos collections sont conservés.",
+      "cancelConfirm": "Confirmer la résiliation",
+      "cancelKeep": "Garder mon abonnement",
+      "cancelling": "Résiliation…",
+      "cancelDone": "Résiliation enregistrée. Vous ne serez plus prélevé.",
+      "resumeText": "Vous avez changé d’avis ? Tant que la période en cours n’est pas terminée, vous pouvez reprendre votre abonnement : il se renouvellera normalement.",
+      "resumeCta": "Reprendre mon abonnement",
+      "resuming": "Reprise…",
+      "resumeDone": "Votre abonnement est repris : il se renouvellera normalement.",
+      "cancelError": "L’opération n’a pas abouti et rien n’a été modifié. Réessayez dans un instant."
+    },
     "myShares": {
       "metaTitle": "Mes partages — TiROiR",
       "title": "Mes partages",
@@ -879,6 +925,8 @@
         }
       ],
       "usesTitle": "Ça sert aussi à…",
+      "$familyUse": "Premier cas de « Ça sert aussi à… », lien vers la section famille.",
+      "familyUse": "La famille : ranger ensemble les objets d’une vie, avant d’avoir à les partager.",
       "uses": [
         "Préparer un dossier d’assurance",
         "Déménager sans rien perdre",
@@ -886,6 +934,45 @@
         "Faire le tri dans un dressing"
       ],
       "why": "Pourquoi ça marche : une intelligence artificielle de reconnaissance d’image décrit chaque photo. Le résultat reste une proposition — chaque champ se modifie, et tes corrections priment toujours."
+    },
+    "family": {
+      "eyebrow": "En famille",
+      "$titles": "Trois titres ; le titre affiché se choisit dans locales/index.ts (FAMILY_TITLE).",
+      "titles": [
+        "Les objets d’une vie, rangés en famille.",
+        "Ce qui compte, on le range ensemble.",
+        "Une mémoire de famille, à portée de main."
+      ],
+      "sub": "Photographie les objets de tes parents ou de tes grands-parents, avec eux. Chaque objet garde son histoire, et toute la famille sait où il est.",
+      "steps": [
+        {
+          "title": "Tu photographies.",
+          "text": "Tiroir rédige la fiche de chaque objet à ta place."
+        },
+        {
+          "title": "Elle raconte.",
+          "text": "D’où vient l’objet, ce qu’il représente, à qui elle aimerait le confier : tu l’écris sur sa fiche. C’est elle qui décide."
+        },
+        {
+          "title": "Tu partages.",
+          "text": "Toute la famille consulte la même liste, en lecture seule, par lien privé protégé par mot de passe."
+        }
+      ],
+      "result": "Le jour où il faut transmettre, tout le monde a déjà vu la même liste.",
+      "legal": "Tiroir ne remplace ni un testament ni un notaire : il prépare la conversation.",
+      "shotAlt": "Montre à bracelet en cuir, photographiée avec Tiroir",
+      "fiche": {
+        "name": "Montre de Mamie",
+        "label": "Son histoire",
+        "story": "« Offerte par ton grand-père en 1962. Pour Léa, plus tard. »"
+      },
+      "share": {
+        "title": "Les objets de Mamie",
+        "count": "48 objets",
+        "readOnly": "Lecture seule",
+        "password": "Protégé par mot de passe"
+      },
+      "photoAlt": "Une grand-mère et sa petite-fille regardent ensemble un objet de famille"
     },
     "value": {
       "eyebrow": "La valeur de tes objets",
@@ -1163,6 +1250,9 @@
       "recapTitle": "Votre offre",
       "billedMonthly": "Facturé {price} chaque mois",
       "billedYearly": "Facturé {price} chaque année",
+      "recapPromo": "Code {code} : −{percent} % sur la première échéance",
+      "billedFirstMonthly": "Facturé {price} le premier mois, puis {full} chaque mois",
+      "billedFirstYearly": "Facturé {price} la première année, puis {full} chaque année",
       "renewal": "Renouvellement automatique, résiliable à tout moment depuis votre compte.",
       "change": "Changer d’offre",
       "signedInAs": "Connecté avec {email}",
@@ -1175,6 +1265,9 @@
       "elsewhere": "Votre compte a déjà une offre payante (dans l’app, ou sur facture). Pour la modifier, passez par l’app ou écrivez-nous.",
       "closed": "Le paiement en ligne ouvre très bientôt.",
       "error": "Le paiement n’a pas pu démarrer. Réessayez dans un instant.",
+      "promoApplied": "Code {code} : −{percent} % sur votre première échéance, valable jusqu’au {date}.",
+      "promoThen": "Puis {price} à chaque échéance.",
+      "promoInvalid": "Ce code n’est plus valable. Vous pouvez payer au prix normal.",
       "accountFirst": "Créez votre compte (ou connectez-vous) : vous passez ensuite directement au paiement.",
       "successMetaTitle": "Merci — Tiroir",
       "successTitle": "Merci !",
@@ -1199,6 +1292,130 @@
       "invoicePaid": "payée",
       "invoiceOpen": "à payer",
       "consentNote": "Sur la page de paiement Stripe, une case vous demande de confirmer l’accès immédiat à votre abonnement et le renoncement à votre droit de rétractation de 14 jours."
+    }
+  },
+  "students": {
+    "$comment": "Espace étudiant (/etudiants, /etudiants/atelier) : TP d'une promotion,\nentrée par code, sans paiement. Français seulement (section optionnelle,\nweb/locales/students/index.ts). Grand public : tutoiement.",
+    "metaTitle": "Espace étudiant — Tiroir",
+    "entry": {
+      "eyebrow": "Espace étudiant",
+      "title": "Bienvenue dans l’espace de TP",
+      "intro": "Ton enseignant t’a donné un code de promotion. Avec ce code et ton adresse e-mail, tu reçois un lien de connexion : pas de mot de passe, pas de paiement.",
+      "codeLabel": "Code de promotion",
+      "codePlaceholder": "ex. DIJON-7KQ2",
+      "emailLabel": "Adresse e-mail",
+      "emailPlaceholder": "prenom.nom@etu.exemple.fr",
+      "consent": "J’ai lu la mention d’information ci-dessous.",
+      "submit": "Recevoir mon lien de connexion",
+      "checking": "Vérification…",
+      "already": "Tu es déjà connecté avec un compte étudiant.",
+      "alreadyCta": "Ouvrir l’atelier",
+      "sent": {
+        "title": "Regarde ta boîte mail",
+        "body": "Un lien de connexion vient de partir vers {email}. Ouvre-le sur cet appareil. Pense à regarder dans les indésirables.",
+        "codeLabel": "Tu as reçu un code à 6 chiffres ? Saisis-le ici, c’est plus simple si le mail arrive sur un autre appareil.",
+        "codeSubmit": "Valider le code",
+        "otherEmail": "Utiliser une autre adresse"
+      },
+      "errors": {
+        "code": "Ce code n’ouvre aucune promotion. Vérifie-le auprès de ton enseignant.",
+        "ferme": "Cette promotion est fermée.",
+        "complet": "Cette promotion est complète.",
+        "compte": "Cette adresse a déjà un compte Tiroir. Pour le TP, utilise une autre adresse, par exemple celle de ton école.",
+        "email": "Cette adresse e-mail n’a pas l’air valide.",
+        "consent": "Coche la case pour confirmer que tu as lu la mention d’information.",
+        "indisponible": "Le service ne répond pas. Réessaie dans un instant.",
+        "send": "Le lien n’a pas pu partir. Attends une minute puis réessaie.",
+        "otp": "Ce code ne fonctionne pas, ou il a expiré."
+      }
+    },
+    "connect": {
+      "opening": "Connexion en cours…",
+      "invalid": "Ce lien ne fonctionne plus : il a déjà servi ou il a expiré. Demande un nouveau lien.",
+      "back": "Revenir à l’entrée"
+    },
+    "notice": {
+      "title": "Tes données, en clair",
+      "collected": "Ce qui est collecté : ton adresse e-mail, rien d’autre sur toi. Puis ce que tu crées pendant le TP : les photos d’objets, leurs fiches, le nombre de demandes faites à l’IA, et tes réponses au questionnaire.",
+      "purpose": "Pour quoi : te connecter, cataloguer tes objets, limiter et mesurer l’usage de l’IA de la promotion, et améliorer Tiroir grâce à tes retours. Les photos sont envoyées à Claude (Anthropic), le modèle d’IA qui propose les fiches. Rien n’est vendu, aucun e-mail publicitaire : le seul e-mail que tu reçois est ton lien de connexion.",
+      "teacher": "Ce que voit ton enseignant : des chiffres pour la promotion et pour ton groupe (inscrits, demandes faites à l’IA, réponses au questionnaire) et les commentaires laissés dans le questionnaire. Jamais ton nom, ni ton adresse, ni tes photos.",
+      "deletion": "Quand tout est supprimé : à la fin de la promotion, ton compte, tes photos et tes fiches sont effacés. Tes réponses au questionnaire sont gardées, sans lien avec ton adresse.",
+      "rules": "Ne photographie que des objets : ni personnes, ni documents personnels, ni écrans affichant des données privées.",
+      "privacy": "Politique de confidentialité"
+    },
+    "atelier": {
+      "metaTitle": "Atelier — Espace étudiant Tiroir",
+      "signOut": "Se déconnecter",
+      "until": "Promotion {cohort} · ouverte jusqu’au {date}",
+      "remaining": "Il te reste {analyses} analyses et {estimates} estimations.",
+      "newTitle": "Cataloguer un objet",
+      "newHelp": "Prends l’objet en photo, bien cadré, sur un fond simple. Torix propose sa fiche.",
+      "pick": "Prendre ou choisir une photo",
+      "remove": "Retirer",
+      "analyze": "Lancer l’analyse",
+      "steps": {
+        "prepare": "Préparation des photos…",
+        "upload": "Envoi des photos…",
+        "analyze": "Torix regarde l’objet…",
+        "save": "Enregistrement de la fiche…"
+      },
+      "elapsed": "Fiche proposée en {s} s.",
+      "proposal": "Proposition de Torix",
+      "titleLabel": "Nom de l’objet",
+      "descriptionLabel": "Description",
+      "attributes": "Caractéristiques",
+      "saveCorrection": "Enregistrer ma correction",
+      "saved": "Correction enregistrée.",
+      "estimate": "Estimer sa valeur",
+      "estimating": "Recherche d’annonces comparables…",
+      "estimateResult": "Valeur estimée : {value} (fourchette {min} – {max})",
+      "estimateNone": "Pas assez d’annonces comparables pour estimer une valeur.",
+      "confidence": {
+        "low": "confiance faible",
+        "medium": "confiance moyenne",
+        "high": "confiance élevée"
+      },
+      "sources": "Sources",
+      "another": "Cataloguer un autre objet",
+      "listTitle": "Mes objets",
+      "listEmpty": "Aucun objet pour l’instant.",
+      "valueShort": "{value}",
+      "errors": {
+        "quota": "Tu as utilisé toutes tes demandes à l’IA pour ce TP. Rien n’est facturé : l’IA s’arrête, c’est tout.",
+        "closed": "L’espace étudiant est fermé : l’IA ne répond plus.",
+        "error": "L’analyse n’a pas abouti. Ta demande t’a été rendue si l’IA n’a rien produit ; réessaie.",
+        "photo": "Cette image n’a pas pu être lue. Essaie une photo JPEG ou PNG.",
+        "objects": "Tu as atteint le nombre maximal d’objets pour ce compte."
+      }
+    },
+    "feedback": {
+      "title": "Ton avis, en 1 minute",
+      "intro": "Trois questions et un champ libre, à remplir en fin de séance.",
+      "ease": "1. La prise en main t’a paru facile ?",
+      "accuracy": "2. Les fiches proposées par l’IA étaient justes ?",
+      "scale": "1 = pas du tout, 5 = tout à fait",
+      "wouldUse": "3. Utiliserais-tu Tiroir pour tes propres objets ?",
+      "wouldUseOptions": {
+        "oui": "Oui",
+        "peut-etre": "Peut-être",
+        "non": "Non"
+      },
+      "comment": "Ce que tu améliorerais en priorité (facultatif)",
+      "submit": "Envoyer mon avis",
+      "missing": "Réponds aux trois questions.",
+      "thanks": "Merci, ton avis est bien arrivé. Tu peux le modifier tant que l’espace est ouvert.",
+      "error": "L’envoi a échoué. Réessaie.",
+      "ulule": "Tiroir se finance en ce moment sur Ulule. Si le projet te plaît, tu peux le soutenir.",
+      "ululeCta": "Voir la campagne"
+    },
+    "closed": {
+      "title": "L’espace étudiant est fermé",
+      "body": "Cette promotion est terminée ou suspendue. Les comptes et les objets du TP sont supprimés à la fin de la promotion."
+    },
+    "notStudent": {
+      "title": "Ce compte n’est pas un compte étudiant",
+      "body": "Tu es connecté avec un compte Tiroir ordinaire. Pour le TP, déconnecte-toi et entre avec le code de ta promotion.",
+      "cta": "Revenir à l’entrée"
     }
   },
   "inventory": {
@@ -1328,7 +1545,14 @@
       "salesTitle": "Ventes en cours",
       "salesOne": "{n} objet en vente",
       "salesOther": "{n} objets en vente",
-      "seeSales": "Voir mes ventes"
+      "seeSales": "Voir mes ventes",
+      "labyrinthe": {
+        "$comment": "Invitation au labyrinthe Torix 360° sur l’accueil de l’espace connecté (décembre 2026) : chaque compte y trouve son lien personnel, sans e-mail. Tutoiement. Disparaît après Noël (web/lib/labyrintheInvitation.ts).",
+        "title": "Un labyrinthe t’attend",
+        "text": "Pour Noël, j’ai caché un cadeau au bout d’un labyrinthe : six mondes, des fioles de couleur à suivre, une porte dorée à ouvrir. Cette entrée est la tienne, jusqu’à Noël.",
+        "cta": "Entrer dans le labyrinthe",
+        "close": "Masquer l’invitation"
+      }
     },
     "sales": {
       "metaTitle": "Ventes — Tiroir",
@@ -1634,6 +1858,320 @@
       "newLinkButton": "Ouvrir la conversation",
       "footer": "Ton adresse e-mail n’est jamais montrée à ton interlocuteur. Ne réponds pas à cet e-mail : la conversation se poursuit sur Tiroir.",
       "reportSubject": "Conversation signalée"
+    }
+  },
+  "usages": {
+    "$comment": "Pages d’entrée par cible, tiroir.app/pour/<cible> (web/pages/pour/[cible].tsx) : une par flyer de la série de décembre 2026, pour les campagnes Instagram. Français : textes des flyers mot pour mot (marketing/flyers/personas.json). Flyers 1 et 2 validés, 3 à 11 à valider. Autres langues : traductions à relire. Jamais « IA », « intelligence artificielle » ni « Torix » ; ne promettre que ce que l’app fait (marketing/flyers/VERIFICATIONS.md). Grand public : tutoiement.",
+    "$commun": "Communs à toutes les cibles. « photo » remplace, sur ces pages, les textes du bloc « Une photo, c’est tout » de la page d’accueil qui nomment Torix ou l’IA.",
+    "commun": {
+      "cta": "Créer mon compte gratuit",
+      "free": "Gratuit, sans carte bancaire.",
+      "pictosTitle": "Ce que Tiroir fait pour toi",
+      "photo": {
+        "sub": "Tiroir reconnaît ton objet et remplit sa fiche. Toi, tu choisis juste le tiroir.",
+        "steps": [
+          {
+            "title": "Tu prends la photo",
+            "text": "Un objet, une photo. Aucun formulaire à remplir."
+          },
+          {
+            "title": "Tiroir remplit la fiche",
+            "text": "Nom, catégorie, état : tout s’écrit tout seul. Tu corriges si tu veux."
+          },
+          {
+            "title": "C’est rangé",
+            "text": "Tu choisis le tiroir pendant l’analyse. Ensuite, tu retrouves tout en un instant."
+          }
+        ],
+        "reassure": "Gratuit, sans carte bancaire. {n} analyses par mois incluses."
+      }
+    },
+    "$liste": "Page tiroir.app/pour : la liste des cibles (lien de la bio Instagram).",
+    "liste": {
+      "meta": {
+        "title": "Tiroir, pour ton métier",
+        "description": "Brocanteur, mécano, costumière, crèche… Choisis ton métier et découvre ce que Tiroir fait pour toi. Gratuit, sans carte bancaire."
+      },
+      "titre": "Tiroir, pour ton métier",
+      "sub": "Choisis le tien."
+    },
+    "$cibles": "Une entrée par cible, dans l’ordre des flyers. La clé est l’adresse (/pour/<clé>) et le nom de l’image (web/public/usages/<clé>.jpg). meta.description = texte + « Gratuit, sans carte bancaire. ».",
+    "cibles": {
+      "brocanteur": {
+        "nom": "Brocanteur",
+        "pour": "Pour les brocanteurs",
+        "meta": {
+          "title": "Tiroir pour les brocanteurs — Perdu dans ton stock ?",
+          "description": "Prends tes objets en photo. Je les range, je les retrouve pour toi, et je te dis ce qu’ils valent. Gratuit, sans carte bancaire."
+        },
+        "titre": "Perdu dans ton stock ?",
+        "texte": "Prends tes objets en photo. Je les range, je les retrouve pour toi, et je te dis ce qu’ils valent.",
+        "alt": "Un brocanteur photographie une pendule en laiton avec son téléphone, derrière son étal de marché aux puces.",
+        "pictos": [
+          {
+            "verbe": "Inventorier",
+            "ligne": "une photo, et c’est rangé"
+          },
+          {
+            "verbe": "Retrouver",
+            "ligne": "tu sais où est chaque objet"
+          },
+          {
+            "verbe": "Vendre",
+            "ligne": "tu connais son prix avant de l’afficher"
+          }
+        ]
+      },
+      "reparateur": {
+        "nom": "Réparateur",
+        "pour": "Pour les réparateurs",
+        "meta": {
+          "title": "Tiroir pour les réparateurs — Perdu dans ton stock ?",
+          "description": "Prends en photo ce que tu dois réparer. Je le range, je le retrouve pour toi, et je te dis ce que ça vaut. Gratuit, sans carte bancaire."
+        },
+        "titre": "Perdu dans ton stock ?",
+        "texte": "Prends en photo ce que tu dois réparer. Je le range, je le retrouve pour toi, et je te dis ce que ça vaut.",
+        "alt": "Un réparateur photographie un amplificateur ouvert sur son établi, dans son atelier.",
+        "pictos": [
+          {
+            "verbe": "Inventorier",
+            "ligne": "une photo, et c’est rangé"
+          },
+          {
+            "verbe": "Réparer",
+            "ligne": "tu retrouves la pièce, tu t’y mets"
+          },
+          {
+            "verbe": "Vendre",
+            "ligne": "tu connais son prix avant de l’afficher"
+          }
+        ]
+      },
+      "costumiere": {
+        "nom": "Costumière",
+        "pour": "Pour les costumières",
+        "meta": {
+          "title": "Tiroir pour les costumières — Qui a encore ce costume ?",
+          "description": "Prends tes costumes en photo. Je les range, je les retrouve pour toi, et je garde la trace de qui les a empruntés. Gratuit, sans carte bancaire."
+        },
+        "titre": "Qui a encore ce costume ?",
+        "texte": "Prends tes costumes en photo. Je les range, je les retrouve pour toi, et je garde la trace de qui les a empruntés.",
+        "alt": "Une costumière photographie une redingote en velours, entre deux portants de costumes.",
+        "pictos": [
+          {
+            "verbe": "Inventorier",
+            "ligne": "une photo, et c’est rangé"
+          },
+          {
+            "verbe": "Retrouver",
+            "ligne": "tu sais sur quel portant il est"
+          },
+          {
+            "verbe": "Habiller",
+            "ligne": "tu sais qui l’a, et quand il revient"
+          }
+        ]
+      },
+      "videaste": {
+        "nom": "Vidéaste",
+        "pour": "Pour les vidéastes",
+        "meta": {
+          "title": "Tiroir pour les vidéastes — Il manque quoi dans le sac ?",
+          "description": "Prends ton matériel en photo. Je le range, je le retrouve pour toi, et je garde la trace de ce que tu prêtes. Gratuit, sans carte bancaire."
+        },
+        "titre": "Il manque quoi dans le sac ?",
+        "texte": "Prends ton matériel en photo. Je le range, je le retrouve pour toi, et je garde la trace de ce que tu prêtes.",
+        "alt": "Une vidéaste photographie ses objectifs dans une valise ouverte, son matériel aligné devant elle.",
+        "pictos": [
+          {
+            "verbe": "Inventorier",
+            "ligne": "une photo, et c’est rangé"
+          },
+          {
+            "verbe": "Retrouver",
+            "ligne": "tu sais dans quelle valise est chaque câble"
+          },
+          {
+            "verbe": "Tourner",
+            "ligne": "tu sais ce qui est prêté, et à qui"
+          }
+        ]
+      },
+      "mecano": {
+        "nom": "Mécano",
+        "pour": "Pour les mécanos",
+        "meta": {
+          "title": "Tiroir pour les mécanos — Elle est où, cette pièce ?",
+          "description": "Prends tes pièces en photo. Je les range, je les retrouve pour toi, et je te dis ce qu’elles valent. Gratuit, sans carte bancaire."
+        },
+        "titre": "Elle est où, cette pièce ?",
+        "texte": "Prends tes pièces en photo. Je les range, je les retrouve pour toi, et je te dis ce qu’elles valent.",
+        "alt": "Un mécanicien photographie un alternateur dans son garage, devant des étagères de pièces.",
+        "pictos": [
+          {
+            "verbe": "Inventorier",
+            "ligne": "une photo, et c’est rangé"
+          },
+          {
+            "verbe": "Retrouver",
+            "ligne": "tu sais sur quelle étagère est chaque pièce"
+          },
+          {
+            "verbe": "Réparer",
+            "ligne": "la bonne pièce en main, tu t’y mets"
+          }
+        ]
+      },
+      "cuisinier": {
+        "nom": "Cuisinier",
+        "pour": "Pour les cuisiniers",
+        "meta": {
+          "title": "Tiroir pour les cuisiniers — Tu cherches encore ce moule ?",
+          "description": "Prends ton matériel en photo. Je le range, je le retrouve pour toi, et je te dis ce qu’il vaut. Gratuit, sans carte bancaire."
+        },
+        "titre": "Tu cherches encore ce moule ?",
+        "texte": "Prends ton matériel en photo. Je le range, je le retrouve pour toi, et je te dis ce qu’il vaut.",
+        "alt": "Un cuisinier photographie un moule à tarte dans la cuisine de son restaurant.",
+        "pictos": [
+          {
+            "verbe": "Inventorier",
+            "ligne": "une photo, et c’est rangé"
+          },
+          {
+            "verbe": "Retrouver",
+            "ligne": "tu sais dans quel placard est chaque ustensile"
+          },
+          {
+            "verbe": "Cuisiner",
+            "ligne": "moins à chercher, plus aux fourneaux"
+          }
+        ]
+      },
+      "famille": {
+        "nom": "Famille",
+        "pour": "Pour les familles",
+        "meta": {
+          "title": "Tiroir pour les familles — Les objets d’une vie, rangés en famille.",
+          "description": "Prends en photo les objets de la famille. Je les range, je garde leur histoire, et toute la famille voit la même liste. Gratuit, sans carte bancaire."
+        },
+        "titre": "Les objets d’une vie, rangés en famille.",
+        "texte": "Prends en photo les objets de la famille. Je les range, je garde leur histoire, et toute la famille voit la même liste.",
+        "alt": "Une grand-mère tend une montre ancienne que sa fille photographie, son petit-fils à leurs côtés.",
+        "pictos": [
+          {
+            "verbe": "Inventorier",
+            "ligne": "une photo, et c’est rangé"
+          },
+          {
+            "verbe": "Partager",
+            "ligne": "un lien privé, protégé par mot de passe"
+          },
+          {
+            "verbe": "Transmettre",
+            "ligne": "chacun sait d’où vient chaque objet"
+          }
+        ]
+      },
+      "musicien": {
+        "nom": "Musicien",
+        "pour": "Pour les musiciens",
+        "meta": {
+          "title": "Tiroir pour les musiciens — Tu sais ce que vaut ton matos ?",
+          "description": "Prends tes instruments en photo. Je les range, je garde leurs factures, et je te dis ce qu’ils valent. Gratuit, sans carte bancaire."
+        },
+        "titre": "Tu sais ce que vaut ton matos ?",
+        "texte": "Prends tes instruments en photo. Je les range, je garde leurs factures, et je te dis ce qu’ils valent.",
+        "alt": "Un musicien photographie sa guitare électrique dans son local de répétition.",
+        "pictos": [
+          {
+            "verbe": "Inventorier",
+            "ligne": "une photo, et c’est rangé"
+          },
+          {
+            "verbe": "Assurer",
+            "ligne": "photos et factures, prêtes pour l’assureur"
+          },
+          {
+            "verbe": "Revendre",
+            "ligne": "tu connais son prix avant de l’afficher"
+          }
+        ]
+      },
+      "decoratrice": {
+        "nom": "Décoratrice",
+        "pour": "Pour les décoratrices",
+        "meta": {
+          "title": "Tiroir pour les décoratrices — Il est dans quel carton, ce lustre ?",
+          "description": "Prends tes accessoires en photo. Je les range, je les retrouve pour toi, et je garde la trace de ce que tu prêtes. Gratuit, sans carte bancaire."
+        },
+        "titre": "Il est dans quel carton, ce lustre ?",
+        "texte": "Prends tes accessoires en photo. Je les range, je les retrouve pour toi, et je garde la trace de ce que tu prêtes.",
+        "alt": "Une décoratrice photographie un petit lustre en cristal dans un entrepôt d’accessoires.",
+        "pictos": [
+          {
+            "verbe": "Inventorier",
+            "ligne": "une photo, et c’est rangé"
+          },
+          {
+            "verbe": "Retrouver",
+            "ligne": "tu sais dans quel carton est chaque pièce"
+          },
+          {
+            "verbe": "Décorer",
+            "ligne": "tu choisis tes pièces sans tout déballer"
+          }
+        ]
+      },
+      "agriculteur": {
+        "nom": "Agriculteur",
+        "pour": "Pour les agriculteurs",
+        "meta": {
+          "title": "Tiroir pour les agriculteurs — Combien de bêtes, et dans quel pré ?",
+          "description": "Prends tes bêtes en photo. Je les répertorie, je garde leurs papiers, et tu sais dans quel pré est chacune. Gratuit, sans carte bancaire."
+        },
+        "titre": "Combien de bêtes, et dans quel pré ?",
+        "texte": "Prends tes bêtes en photo. Je les répertorie, je garde leurs papiers, et tu sais dans quel pré est chacune.",
+        "alt": "Une agricultrice photographie une poule sur une botte de foin, à l’entrée de sa grange.",
+        "pictos": [
+          {
+            "verbe": "Inventorier",
+            "ligne": "une photo, et la bête a sa fiche"
+          },
+          {
+            "verbe": "Compter",
+            "ligne": "tes poules en lot, sur une seule fiche"
+          },
+          {
+            "verbe": "Suivre",
+            "ligne": "papiers et factures du véto, avec chaque bête"
+          }
+        ]
+      },
+      "ecole": {
+        "nom": "École et crèche",
+        "pour": "Pour les écoles et les crèches",
+        "meta": {
+          "title": "Tiroir pour les écoles et les crèches — Il reste combien de feutres ?",
+          "description": "Prends les jouets et le matériel en photo. Je les range, je les compte, et tu sais dans quelle armoire est chacun. Gratuit, sans carte bancaire."
+        },
+        "titre": "Il reste combien de feutres ?",
+        "texte": "Prends les jouets et le matériel en photo. Je les range, je les compte, et tu sais dans quelle armoire est chacun.",
+        "alt": "Une maîtresse photographie une caisse de jeux de construction dans une salle de jeux vide.",
+        "pictos": [
+          {
+            "verbe": "Inventorier",
+            "ligne": "une photo, et c’est rangé"
+          },
+          {
+            "verbe": "Compter",
+            "ligne": "tu vois ce qu’il reste avant de commander"
+          },
+          {
+            "verbe": "Prêter",
+            "ligne": "tu sais quel jeu est parti, et chez qui"
+          }
+        ]
+      }
     }
   }
 }

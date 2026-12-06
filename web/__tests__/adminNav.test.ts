@@ -26,15 +26,21 @@ const keys = (u: typeof owner, isAdmin: boolean) => {
 
 describe('sections du header admin', () => {
   test('le propriétaire de Torix voit tout', () => {
-    expect(keys(owner, true)).toEqual(['accueil', 'facturation', 'marketing', 'ulule', 'torix'])
+    expect(keys(owner, true)).toEqual(['accueil', 'facturation', 'marketing', 'etudiants', 'ulule', 'torix', 'torix-voix'])
   })
 
   test('un autre admin ne voit pas Torix Lab', () => {
-    expect(keys(colleague, true)).toEqual(['accueil', 'facturation', 'marketing'])
+    expect(keys(colleague, true)).toEqual(['accueil', 'facturation', 'marketing', 'etudiants'])
   })
 
   test('MARKETING_EMAILS sans être admin : Marketing seulement', () => {
     expect(keys(marketer, false)).toEqual(['marketing'])
+  })
+
+  test('responsable de promotion, non admin : Étudiants seulement', () => {
+    process.env.TORIX_OWNER_EMAIL = owner.email
+    process.env.MARKETING_EMAILS = marketer.email
+    expect(adminNavFor(colleague, false, { isCohortManager: true }).sections.map(s => s.key)).toEqual(['etudiants'])
   })
 
   test('le propriétaire de Torix non admin ne voit pas Torix Lab', () => {
@@ -107,7 +113,7 @@ describe('un seul header', () => {
     expect(web('pages/_app.tsx')).toContain('<AdminLayout nav={pageProps.adminNav}>')
   })
 
-  test.each(['pages/admin.tsx', 'pages/admin/facturation.tsx', 'pages/admin/marketing.tsx', 'pages/admin/torix-lab.tsx'])(
+  test.each(['pages/admin.tsx', 'pages/admin/facturation.tsx', 'pages/admin/marketing.tsx', 'pages/admin/torix-lab.tsx', 'pages/admin/torix-voix.tsx'])(
     '%s renvoie adminNav et n’a pas de header à elle',
     file => {
       const src = web(file)

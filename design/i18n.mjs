@@ -19,8 +19,11 @@ const SECTIONS = ['share', 'account', 'about', 'legal']
 // Sections à part, servies par leur propre point d'entrée (pas dans le type
 // Copy) : générées seulement pour les langues qui les ont. billing = pages
 // Crédits et Équipe (web/locales/billing/index.ts : français, sinon anglais).
-export const OPTIONAL_SECTIONS = ['billing']
-const SECTION_TYPES = { share: 'ShareCopy', account: 'AccountCopy', about: 'AboutCopy', legal: 'LegalCopy', billing: 'BillingCopy' }
+// students = espace étudiant (web/locales/students/index.ts : français seul).
+// usages = pages d'entrée par cible, /pour/<cible> (web/locales/usages/index.ts),
+// dans les quatre langues du site : à part pour ne pas alourdir les autres pages.
+export const OPTIONAL_SECTIONS = ['billing', 'students', 'usages']
+const SECTION_TYPES = { share: 'ShareCopy', account: 'AccountCopy', about: 'AboutCopy', legal: 'LegalCopy', billing: 'BillingCopy', students: 'StudentsCopy', usages: 'UsagesCopy' }
 
 export function loadI18n(root) {
   const dir = join(root, 'design/i18n')
@@ -187,7 +190,20 @@ export function i18nOutputs(root) {
   out.push(['web/locales/languages.generated.ts', languages])
   out.push(['supabase/functions/_shared/languages.generated.ts', languages])
   out.push(...emailOutputs(root, header))
+  out.push(...campaignOutputs(root, header))
   return out
+}
+
+// ── Pages de campagne (français seulement) ────────────────────────
+// tiroir.app/merci-noel et l'écran final du labyrinthe : servies en
+// français dans toutes les langues du site, comme les e-mails Ulule.
+function campaignOutputs(root, header) {
+  const { load } = loadI18n(root)
+  const fr = load('campagne', 'fr')
+  if (!fr) return []
+  return [['web/locales/campagne.generated.ts', `// ${header('campagne/fr.json')}
+export const CAMPAGNE_TEXTS = ${JSON.stringify(stripNotes(fr), null, 2)} as const
+`]]
 }
 
 // ── E-mails ───────────────────────────────────────────────────────

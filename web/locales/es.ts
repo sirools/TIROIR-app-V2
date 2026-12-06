@@ -178,6 +178,8 @@ const es: Copy = {
         },
       ],
       usesTitle: 'También sirve para…',
+      // Premier cas de « Ça sert aussi à… », lien vers la section famille.
+      familyUse: 'La familia: ordenar juntos los objetos de toda una vida, antes de tener que repartirlos.',
       uses: [
         'Preparar un expediente para el seguro',
         'Mudarte sin perder nada',
@@ -185,6 +187,45 @@ const es: Copy = {
         'Ordenar el armario',
       ],
       why: 'Por qué funciona: una inteligencia artificial de reconocimiento de imágenes describe cada foto. El resultado es solo una propuesta: todos los campos se pueden editar y tus correcciones siempre mandan.',
+    },
+    family: {
+      eyebrow: 'En familia',
+      // Tres títulos; el que se muestra se elige en locales/index.ts (FAMILY_TITLE).
+      titles: [
+        'Los objetos de toda una vida, ordenados en familia.',
+        'Lo que importa, lo ordenamos juntos.',
+        'La memoria de la familia, siempre a mano.',
+      ],
+      sub: 'Fotografía los objetos de tus padres o de tus abuelos, con ellos al lado. Cada objeto conserva su historia y toda la familia sabe dónde está.',
+      steps: [
+        {
+          title: 'Tú haces las fotos.',
+          text: 'Tiroir redacta la ficha de cada objeto por ti.',
+        },
+        {
+          title: 'Ella cuenta.',
+          text: 'De dónde viene el objeto, qué significa, a quién le gustaría dejárselo: tú lo escribes en su ficha. Ella decide.',
+        },
+        {
+          title: 'Tú compartes.',
+          text: 'Toda la familia ve la misma lista, en modo solo lectura, con un enlace privado protegido con contraseña.',
+        },
+      ],
+      result: 'El día en que toque repartir, todos habrán visto ya la misma lista.',
+      legal: 'Tiroir no sustituye un testamento ni a un notario: prepara la conversación.',
+      shotAlt: 'Reloj con correa de cuero, fotografiado con Tiroir',
+      fiche: {
+        name: 'El reloj de la abuela',
+        label: 'Su historia',
+        story: '«Regalo de tu abuelo en 1962. Para Lea, algún día».',
+      },
+      share: {
+        title: 'Los objetos de la abuela',
+        count: '48 objetos',
+        readOnly: 'Solo lectura',
+        password: 'Protegido con contraseña',
+      },
+      photoAlt: 'Una abuela y su nieta miran juntas un objeto de familia',
     },
     value: {
       eyebrow: 'El valor de tus cosas',
@@ -481,6 +522,12 @@ const es: Copy = {
       salesOne: '{n} objeto en venta',
       salesOther: '{n} objetos en venta',
       seeSales: 'Ver mis ventas',
+      labyrinthe: {
+        title: 'Un laberinto te espera',
+        text: 'Por Navidad, he escondido un regalo al final de un laberinto: seis mundos, frascos de colores que seguir y una puerta dorada que abrir. Esta entrada es tuya, hasta Navidad. El juego está en francés.',
+        cta: 'Entrar en el laberinto',
+        close: 'Ocultar la invitación',
+      },
     },
     sales: {
       metaTitle: 'Ventas — Tiroir',

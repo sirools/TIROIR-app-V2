@@ -38,6 +38,9 @@ describe('Torix trouve la bonne fiche', () => {
     ['Quelle est l’actualité de Tiroir ?', 'collecte'],
     ['Où en est la campagne Ulule ?', 'collecte'],
     ['Comment soutenir le projet ?', 'collecte'],
+    // Espace étudiant
+    ['Comment marche l’espace étudiant ?', 'etudiants'],
+    ['Quel quota pour le TP de Dijon ?', 'etudiants'],
   ])('%s → %s', (question, id) => {
     expect(findTopic(question)?.id).toBe(id)
   })
@@ -98,6 +101,15 @@ describe('les fiches suivent le code', () => {
     expect(model('estimate-value')).toBe('claude-sonnet-4-6')
     expect(model('enhance-object-photo')).toBe('gemini-2.5-flash-image')
     expect(byId('ia')).toContain('Sonnet 4.6 + recherche web')
+  })
+
+  test('voix de Torix : Google Text-to-Speech, voix Standard seulement', () => {
+    const lib = repo('web/lib/torixVoix.ts')
+    const ids = [...lib.matchAll(/id: '([a-z]{2}-[A-Z]{2}-[A-Za-z0-9]+-[A-Z])'/g)].map(m => m[1])
+    expect(ids.length).toBeGreaterThan(0)
+    for (const id of ids) expect(id).toMatch(/-Standard-[A-Z]$/)
+    expect(repo('web/pages/api/torix/voix.ts')).toContain('texttospeech.googleapis.com')
+    expect(byId('ia')).toContain('Google Cloud Text-to-Speech, voix Standard')
   })
 
   test('prix des forfaits : une seule grille, la page la lit dans lib/offers.ts', () => {

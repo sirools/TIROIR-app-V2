@@ -4,6 +4,7 @@
 //   /abonnement?offre=premium&periode=annuel
 // Module sans dépendance, testable.
 import { periodsFor, subscriptionPlanFor, type BillingPeriod, type PlanTier, type SubscriptionPlan } from './stripeConfig'
+import { promoFor } from './promoNoel'
 
 const PERIOD_PARAM: Record<BillingPeriod, string> = { monthly: 'mensuel', yearly: 'annuel' }
 
@@ -25,9 +26,14 @@ function offerQuery(tier: PlanTier, period: BillingPeriod): string {
   return `offre=${tier}&periode=${PERIOD_PARAM[period]}`
 }
 
-/** Étape 2 du tunnel : récapitulatif, puis paiement. */
-export function subscribePath(tier: PlanTier, period: BillingPeriod): string {
-  return `/abonnement?${offerQuery(tier, period)}`
+/**
+ * Étape 2 du tunnel : récapitulatif, puis paiement. Un code promo
+ * (?code=NOEL24, lib/promoNoel.ts) suit l'offre jusqu'au paiement,
+ * inscription comprise.
+ */
+export function subscribePath(tier: PlanTier, period: BillingPeriod, code?: string | null): string {
+  const promo = code && /^[A-Z0-9]{3,20}$/.test(code) ? `&code=${code}` : ''
+  return `/abonnement?${offerQuery(tier, period)}${promo}`
 }
 
 /** Retours de Stripe Checkout (chemins sans préfixe de langue). */
@@ -39,10 +45,15 @@ export function checkoutReturnPaths(tier: PlanTier, period: BillingPeriod): { su
   }
 }
 
-/** Offre portée par un retour après connexion (?next=/abonnement?offre=…), ou null. */
-export function offerFromNext(next: string | null | undefined) {
+/**
+ * Offre portée par un retour après connexion (?next=/abonnement?offre=…),
+ * code promo compris s'il vaut pour cette offre, ou null.
+ */
+export function offerFromNext(next: string | null | undefined, now = Date.now()) {
   if (!next) return null
   const [path, query = ''] = next.split('#')[0].split('?')
   if (path !== '/abonnement') return null
-  return offerFromQuery(Object.fromEntries(new URLSearchParams(query)))
+  const params = Object.fromEntries(new URLSearchParams(query))
+  const offer = offerFromQuery(params)
+  return offer ? { ...offer, code: promoFor(params.code, offer.tier, now)?.code ?? null } : null
 }

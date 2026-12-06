@@ -1,38 +1,77 @@
-// Tunnel d'abonnement, étape « paiement » : récapitulatif de l'offre et un
-// seul bouton vers Stripe Checkout (hébergé : carte, Apple Pay, Google Pay).
+// /abonnement : deux pages en une, selon le compte (lib/subscriptionState.ts).
+//
+// Compte déjà abonné (site, app ou facture) — « Mon abonnement », le lien
+// du menu : l'offre en cours, son statut, son échéance, ce qu'elle
+// comprend et comment la résilier (components/billing/MySubscription).
+// Jamais de prix, même arrivé avec une offre dans l'adresse : on ne vend
+// pas un second abonnement.
+//
+// Compte gratuit — tunnel d'abonnement, étape « paiement » :
+// récapitulatif de l'offre et un seul bouton vers Stripe Checkout
+// (hébergé : carte, Apple Pay, Google Pay).
 //
 //   /abonnement?offre=premium&periode=annuel
 //
-// Pas connecté : direction la création de compte, qui ramène ici
-// (l'offre reste affichée à côté du formulaire). Déjà abonné sur le site :
-// gestion de l'abonnement (portail Stripe). Palier payant venu de l'app ou
-// d'une facture : on ne vend pas un second abonnement.
+// Sans offre dans l'adresse : retour aux offres (/pricing). Pas connecté :
+// direction la création de compte, qui ramène ici (l'offre reste affichée
+// à côté du formulaire).
 //
 // Cette page n'active rien : seul le webhook Stripe change le palier.
 import Head from 'next/head'
 import { useState } from 'react'
 import type { GetServerSideProps } from 'next'
+import HeaderApp from '../../components/layout/HeaderApp'
 import HeaderTiroirWeb from '../../components/layout/HeaderTiroirWeb'
 import FooterTiroirWeb from '../../components/layout/FooterTiroirWeb'
 import OfferRecap from '../../components/billing/OfferRecap'
+import MySubscription, { type PaidSubscription } from '../../components/billing/MySubscription'
 import { serverSupabase, adminSupabase } from '../../lib/supabase'
-import { asLocale, localePrefix } from '../../lib/localeRouting'
+import { PARTIAL_LOCALES, asLocale, localePrefix } from '../../lib/localeRouting'
+import { PROFILE_COLUMNS, subscriptionFromProfile, subscriptionView, type ProfileRow, type StoreRow, type SubscriptionState } from '../../lib/subscriptionState'
 import { stripeEnv, subscriptionPlanFor, type BillingPeriod, type PlanTier } from '../../lib/stripeConfig'
 import { offerFromQuery, subscribePath } from '../../lib/subscribeFlow'
-import { fill, formatEur } from '../../locales'
+import { fill, formatEur, useCopy } from '../../locales'
 import { displayVatRate, withVat } from '../../lib/offers'
+import { discounted, promoFor } from '../../lib/promoNoel'
 import { useBillingCopy } from '../../locales/billing'
 
 type Gate = 'OK' | 'WEB' | 'OTHER' | 'CLOSED'
-type Props = { tier: PlanTier; period: BillingPeriod; email: string; gate: Gate }
+type CheckoutProps = { tier: PlanTier; period: BillingPeriod; email: string; gate: Gate; code: string | null }
+type Props = ({ view: 'mine'; sub: PaidSubscription; email: string }) | ({ view: 'checkout' } & CheckoutProps)
 
-export default function Abonnement({ tier, period, email, gate }: Props) {
+export default function Abonnement(props: Props) {
+  return props.view === 'mine' ? <Mine sub={props.sub} email={props.email} /> : <Checkout {...props} />
+}
+
+/** Compte abonné : son abonnement, dans l'espace connecté. */
+function Mine({ sub, email }: { sub: PaidSubscription; email: string }) {
+  const { t: { account: { subscription: t } } } = useCopy()
+  return (
+    <>
+      <Head><title>{t.metaTitle}</title><meta name="robots" content="noindex" /></Head>
+      <HeaderApp />
+      <main className="section">
+        <MySubscription sub={sub} email={email} />
+      </main>
+      <FooterTiroirWeb />
+    </>
+  )
+}
+
+function Checkout({ tier, period, email, gate, code: codeInitial }: CheckoutProps) {
   const { t: { subscribe: t }, locale } = useBillingCopy()
   const plan = subscriptionPlanFor(tier, period)!
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  // Montant TTC débité (TVA 20 % si assujetti).
-  const price = formatEur(withVat(plan.amount / 100, displayVatRate()), locale)
+  // Code promo (?code=NOEL24) : retiré si Stripe le refuse.
+  const [code, setCode] = useState(codeInitial)
+  const promo = promoFor(code, tier)
+  // Montant TTC débité (TVA 20 % si assujetti), réduit sur la première échéance.
+  const full = withVat(plan.amount / 100, displayVatRate())
+  const price = formatEur(discounted(full, promo), locale)
+  const promoDate = promo
+    ? new Intl.DateTimeFormat(locale === 'fr' ? 'fr-FR' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Paris' }).format(promo.until - 1)
+    : ''
 
   async function go(path: '/api/stripe/subscription' | '/api/stripe/portal') {
     setBusy(true); setError(null)
@@ -40,10 +79,11 @@ export default function Abonnement({ tier, period, email, gate }: Props) {
       const res = await fetch(path, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ tier, period, locale }),
+        body: JSON.stringify({ tier, period, locale, ...(promo ? { code: promo.code } : {}) }),
       })
       const json = await res.json().catch(() => ({}))
       if (res.ok && json.url) { window.location.href = json.url; return }
+      if (json.error === 'PROMO') { setCode(null); setError(t.promoInvalid); setBusy(false); return }
       setError(json.error === 'ALREADY_SUBSCRIBED' ? t.already : json.error === 'PAID_ELSEWHERE' ? t.elsewhere : t.error)
     } catch {
       setError(t.error)
@@ -60,11 +100,17 @@ export default function Abonnement({ tier, period, email, gate }: Props) {
           <div style={s.main}>
             <h1 className="h2" style={{ marginBottom: 8 }}>{t.title}</h1>
             <p style={s.muted}>
-              {fill(t.signedInAs, { email })} · <a href={`${localePrefix(locale)}/login?next=${encodeURIComponent(subscribePath(tier, period))}`} style={s.link}>{t.switchAccount}</a>
+              {fill(t.signedInAs, { email })} · <a href={`${localePrefix(locale)}/login?next=${encodeURIComponent(subscribePath(tier, period, promo?.code))}`} style={s.link}>{t.switchAccount}</a>
             </p>
 
             {gate === 'OK' && (
               <>
+                {promo && (
+                  <p role="status" style={s.note}>
+                    {fill(t.promoApplied, { code: promo.code, percent: promo.percentOff, date: promoDate })}{' '}
+                    {fill(t.promoThen, { price: formatEur(full, locale) })}
+                  </p>
+                )}
                 <button type="button" disabled={busy} onClick={() => go('/api/stripe/subscription')} style={{ ...s.btn, opacity: busy ? 0.7 : 1 }}>
                   {busy ? t.redirecting : fill(t.pay, { price })}
                 </button>
@@ -82,7 +128,7 @@ export default function Abonnement({ tier, period, email, gate }: Props) {
             {gate === 'CLOSED' && <p role="status" style={s.note}>{t.closed}</p>}
             {error && <p role="alert" style={s.error}>{error}</p>}
           </div>
-          <OfferRecap plan={plan} />
+          <OfferRecap plan={plan} code={promo?.code} />
         </div>
       </main>
       <FooterTiroirWeb />
@@ -92,15 +138,22 @@ export default function Abonnement({ tier, period, email, gate }: Props) {
 
 export const getServerSideProps: GetServerSideProps<Props> = async ctx => {
   ctx.res.setHeader('Cache-Control', 'private, no-store')
-  const prefix = localePrefix(asLocale(ctx.locale))
+  const locale = asLocale(ctx.locale)
+  const prefix = localePrefix(locale)
   const offer = offerFromQuery(ctx.query)
-  if (!offer) return { redirect: { destination: `${prefix}/pricing#formules`, permanent: false } }
 
   // getUser() : jeton validé par Supabase, pas seulement lu dans le cookie.
   const { data: { user } } = await serverSupabase(ctx).auth.getUser()
+  const sub = user ? await readSubscription(user.id) : null
+  const view = subscriptionView({ signedIn: !!user, paid: !!sub && sub.plan !== 'free', offer: !!offer })
+
+  if (view === 'mine') return { props: { view, sub: sub as PaidSubscription, email: user!.email ?? '' } }
+  if (view === 'offers' || !offer) return { redirect: { destination: `${prefix}/pricing#formules`, permanent: false } }
+  // Le tunnel de paiement n'existe qu'en français et en anglais (web/locales/billing).
+  if (PARTIAL_LOCALES.includes(locale)) return { redirect: { destination: `/en${ctx.resolvedUrl}`, permanent: false } }
   if (!user) {
     // L'inscription (ou la connexion) ramène ici, offre comprise.
-    const next = subscribePath(offer.tier, offer.period)
+    const next = subscribePath(offer.tier, offer.period, promoFor(ctx.query.code, offer.tier)?.code)
     return { redirect: { destination: `${prefix}/inscription?next=${encodeURIComponent(next)}`, permanent: false } }
   }
 
@@ -110,7 +163,35 @@ export const getServerSideProps: GetServerSideProps<Props> = async ctx => {
     // Base pas encore migrée (stripe_subscriptions.sql) : paiement fermé.
     gate = error ? 'CLOSED' : data === 'WEB' || data === 'OTHER' ? data : 'OK'
   }
-  return { props: { tier: offer.tier, period: offer.period, email: user.email ?? '', gate } }
+  const code = promoFor(ctx.query.code, offer.tier)?.code ?? null
+  return { props: { view: 'checkout', tier: offer.tier, period: offer.period, email: user.email ?? '', gate, code } }
+}
+
+/**
+ * Abonnement du compte, lu côté serveur (clé service, le compte connecté
+ * seulement). Null si la lecture échoue : la page se comporte alors comme
+ * pour un compte gratuit, et la garde du paiement reste stripe_subscription_gate.
+ */
+async function readSubscription(userId: string): Promise<SubscriptionState | null> {
+  try {
+    const db = adminSupabase()
+    const { data, error } = await db.from('profiles').select(PROFILE_COLUMNS).eq('id', userId).maybeSingle()
+    if (error || !data) return null
+    const row = data as unknown as ProfileRow
+    const today = new Date().toISOString().slice(0, 10)
+    let state = subscriptionFromProfile(row, today)
+    if (state.source === 'app') {
+      // Achat dans l'app : store et échéance, tenus par le webhook RevenueCat.
+      const { data: stores } = await db.from('subscriptions')
+        .select('source, status, current_period_end, cancel_at_period_end')
+        .eq('user_id', userId).in('source', ['apple', 'google'])
+      state = subscriptionFromProfile(row, today, (stores ?? []) as StoreRow[])
+    }
+    return state
+  } catch (e) {
+    console.warn('[abonnement] lecture de l’abonnement', (e as Error).message)
+    return null
+  }
 }
 
 const s: Record<string, React.CSSProperties> = {

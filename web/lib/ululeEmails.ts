@@ -153,3 +153,49 @@ export function renderCampaign(kind: CampaignKind, v: CampaignValues): RenderedE
     ].join('\n'),
   }
 }
+
+// ── Invitation des inscrits au labyrinthe Torix 360° ──────────────
+
+type LabyrintheValues = {
+  prenom: string
+  /** Lien personnel du joueur (lib/labyrintheJoueur.ts). */
+  lien: string
+  /** La collecte Ulule est ouverte : la phrase qui en parle reste. */
+  collecteOuverte: boolean
+  desinscription: string
+  adresse: string
+}
+
+export function renderLabyrinthe(v: LabyrintheValues): RenderedEmail {
+  const t = T.labyrinthe
+  const asText: Record<string, string> = { prenom: v.prenom, lien: v.lien, fin: COLLECTE.fin, desinscription: v.desinscription }
+  const asHtml: Record<string, string> = {
+    prenom: esc(v.prenom), lien: link(v.lien, t.linkLabel), fin: COLLECTE.fin,
+    desinscription: link(v.desinscription, T.prelaunch.unsubscribeLabel),
+  }
+  // Le paragraphe « {collecte} » : la phrase de la collecte, ou rien une fois close.
+  const body = t.body.filter(s => s !== '{collecte}' || v.collecteOuverte).map(s => (s === '{collecte}' ? t.collecte : s))
+  const greeting = v.prenom ? t.greeting : t.greetingAnonymous
+  const h = (s: string) => fill(esc(s), asHtml)
+  const x = (s: string) => fill(s, asText)
+  const adresseHtml = v.adresse ? `<br>${esc(v.adresse)}` : ''
+
+  return {
+    subject: t.subject,
+    html: page([
+      para(h(greeting)),
+      ...body.map(s => para(h(s))),
+      ...t.closing.map(s => para(h(s))),
+      para(h(t.signature)),
+      `<p style="font-size:13px">${h(t.footer)}${adresseHtml}</p>`,
+    ].join('')),
+    text: [
+      x(greeting), '',
+      ...body.flatMap(s => [x(s), '']),
+      ...t.closing.flatMap(s => [x(s), '']),
+      x(t.signature), '', '--',
+      x(t.footer),
+      ...(v.adresse ? [v.adresse] : []),
+    ].join('\n'),
+  }
+}

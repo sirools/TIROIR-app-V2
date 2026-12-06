@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { acquisitionFrom, parseAcquisition, signupsBySource, sourceFromReferrer } from '../lib/attribution'
+import { acquisitionFrom, campaignFromPath, campaignRows, parseAcquisition, signupsBySource, sourceFromReferrer } from '../lib/attribution'
 import { isMarketingMember, marketingEmails } from '../lib/marketingAccess'
 
 describe('source d’une visite', () => {
@@ -56,5 +56,31 @@ describe('accès à la page Marketing', () => {
     expect(isMarketingMember({ email: 'adrien@example.com', email_confirmed_at: null }, raw)).toBe(false)
     expect(isMarketingMember({ email: 'intrus@example.com', email_confirmed_at: '2026-10-01' }, raw)).toBe(false)
     expect(isMarketingMember(null, raw)).toBe(false)
+  })
+})
+
+describe('campagnes', () => {
+  test('la campagne se lit dans l’adresse de la page vue', () => {
+    expect(campaignFromPath('/pour/mecano?utm_source=instagram&utm_campaign=Usage-Mecano')).toBe('usage-mecano')
+    expect(campaignFromPath('/pour/mecano?utm_campaign=usage-mecano#prix')).toBe('usage-mecano')
+    expect(campaignFromPath('/pour/mecano')).toBeNull()
+    expect(campaignFromPath(null)).toBeNull()
+  })
+
+  test('une ligne par campagne : visites et inscriptions', () => {
+    // Visite de /pour/mecano par un lien Instagram, puis inscription.
+    const views = [
+      { path: '/pour/mecano?utm_source=instagram&utm_medium=paid-social&utm_campaign=usage-mecano', visitor_id: 'v1' },
+      { path: '/pour/mecano?utm_source=instagram&utm_medium=paid-social&utm_campaign=usage-mecano', visitor_id: 'v1' },
+      { path: '/pour/brocanteur?utm_source=instagram&utm_campaign=usage-brocanteur', visitor_id: 'v2' },
+      { path: '/inscription?persona=mecano', visitor_id: 'v1' },
+    ]
+    const acq = parseAcquisition({ source: 'instagram', medium: 'paid-social', campaign: 'usage-mecano', landing: '/pour/mecano' })
+    expect(acq?.campaign).toBe('usage-mecano')
+    const rows = campaignRows(views, [{ id: 'u1', acq }, { id: 'u2', acq: { source: 'direct' } }], new Set(['u1']))
+    expect(rows).toEqual([
+      { campaign: 'usage-mecano', visiteurs: 1, visites: 2, comptes: 1, actives: 1, taux: 100 },
+      { campaign: 'usage-brocanteur', visiteurs: 1, visites: 1, comptes: 0, actives: 0, taux: 0 },
+    ])
   })
 })

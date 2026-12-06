@@ -4,10 +4,12 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { DEFAULT_SITE_HOST } from './backofficeRouting'
 import { CROWDFUNDING } from './crowdfunding'
 import { firstNameOf, formatEuros, formatLaunchDate, parseExport, type ExportOrder } from './ulule'
-import { renderCampaign, renderPrelaunch, renderThanks, type CampaignKind, type RenderedEmail } from './ululeEmails'
+import { renderCampaign, renderLabyrinthe, renderPrelaunch, renderThanks, type CampaignKind, type RenderedEmail } from './ululeEmails'
+import { jetonDe } from './labyrintheJoueur'
+import { crowdfundingLive } from './crowdfunding'
 import { fetchUluleAmountCents } from './ululeProgress'
 
-export const EMAIL_KINDS = ['prelaunch', 'launch', 'reminder', 'last48h', 'recap', 'thanks'] as const
+export const EMAIL_KINDS = ['prelaunch', 'launch', 'reminder', 'last48h', 'recap', 'thanks', 'labyrinthe'] as const
 export type EmailKind = typeof EMAIL_KINDS[number]
 export const isEmailKind = (v: unknown): v is EmailKind => EMAIL_KINDS.includes(v as EmailKind)
 
@@ -89,11 +91,29 @@ const unsubscribeLink = (token: string) => `${publicSite()}/desinscription?t=${t
 // Gmail et Yahoo exigent la désinscription en un clic.
 const oneClick = (url: string) => ({ 'List-Unsubscribe': `<${url}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' })
 
-type Recipient = { name: string; slug: string | null; token: string | null }
+type Recipient = { name: string; slug: string | null; token: string | null; /** Compte Tiroir (invitation au labyrinthe). */ userId?: string | null }
+
+/** Le lien personnel d'un inscrit vers le labyrinthe ; sans clé configurée, rien ne part. */
+export function labyrintheLink(userId: string): string {
+  const jeton = jetonDe(`u:${userId}`)
+  if (!jeton) throw new Error('LABYRINTHE_CLE manquante ou compte invalide : aucun lien personnel possible.')
+  return `${publicSite()}/labyrinthe?j=${jeton}`
+}
 
 /** Le message d'une personne, pour un e-mail donné. */
 function messageFor(kind: EmailKind, r: Recipient, ctx: Context): { email: RenderedEmail; headers?: Record<string, string> } {
   if (kind === 'thanks') return { email: renderThanks({ prenom: firstNameOf(r.name) }) }
+  if (kind === 'labyrinthe') {
+    // Inscrit de Tiroir : toujours un jeton de désinscription (email_preferences).
+    const lienDesinscription = unsubscribeLink(r.token!)
+    return {
+      email: renderLabyrinthe({
+        prenom: firstNameOf(r.name), lien: labyrintheLink(r.userId!), collecteOuverte: crowdfundingLive(),
+        desinscription: lienDesinscription, adresse: ctx.adresse,
+      }),
+      headers: oneClick(lienDesinscription),
+    }
+  }
   if (kind === 'prelaunch') return prelaunchFor({ name: r.name, slug: r.slug!, token: r.token! }, ctx.campaign.launch_at, ctx.adresse)
 
   const desinscription = r.token ? unsubscribeLink(r.token) : null
@@ -124,9 +144,10 @@ function prelaunchFor(r: { name: string; slug: string; token: string }, launchAt
   }
 }
 
-export async function sendTest(db: SupabaseClient, kind: EmailKind, to: string, prenom: string) {
+export async function sendTest(db: SupabaseClient, kind: EmailKind, to: string, prenom: string, userId?: string) {
   const ctx = await campaignContext(db, kind)
-  const { email } = messageFor(kind, { name: prenom, slug: 'test', token: 'test' }, ctx)
+  // Le test du labyrinthe porte le vrai lien personnel de l'admin : il peut jouer.
+  const { email } = messageFor(kind, { name: prenom, slug: 'test', token: 'test', userId }, ctx)
   return sendEmail({ to, email: { ...email, subject: `[Test] ${email.subject}` } })
 }
 
@@ -134,25 +155,31 @@ export type BatchReport = { sent: number; failed: number; done: boolean; stopped
 
 export async function sendBatch(db: SupabaseClient, kind: EmailKind): Promise<BatchReport> {
   const ctx = await campaignContext(db, kind)
-  const { data: todo, error } = await db.rpc('ulule_next_recipients', { p_kind: kind, p_limit: BATCH_SIZE })
+  // L'invitation au labyrinthe part aux inscrits de Tiroir, pas aux ambassadeurs.
+  const { data: todo, error } = kind === 'labyrinthe'
+    ? await db.rpc('labyrinthe_email_recipients', { p_limit: BATCH_SIZE })
+    : await db.rpc('ulule_next_recipients', { p_kind: kind, p_limit: BATCH_SIZE })
   if (error) throw new Error(error.message)
   const recipients = (todo ?? []) as {
-    email: string; name: string; ambassador_id: string | null; slug: string | null; unsubscribe_token: string | null
+    email: string; name: string; ambassador_id?: string | null; slug?: string | null
+    unsubscribe_token: string | null; user_id?: string | null
   }[]
+  // Sans clé du labyrinthe, on s'arrête avant de réserver qui que ce soit.
+  if (kind === 'labyrinthe' && recipients.length) labyrintheLink(recipients[0].user_id!)
 
   let sent = 0
   let failed = 0
   for (const r of recipients) {
     // Réserver AVANT d'envoyer : la contrainte d'unicité décide seule.
     const { data: claimed, error: claimError } = await db.from('ulule_emails')
-      .upsert({ kind, recipient_email: r.email, ambassador_id: r.ambassador_id },
+      .upsert({ kind, recipient_email: r.email, ambassador_id: r.ambassador_id ?? null },
         { onConflict: 'kind,recipient_email', ignoreDuplicates: true })
       .select('id')
     if (claimError) throw new Error(claimError.message)
     if (!claimed?.length) continue
     const id = claimed[0].id as number
 
-    const message = messageFor(kind, { name: r.name, slug: r.slug, token: r.unsubscribe_token }, ctx)
+    const message = messageFor(kind, { name: r.name, slug: r.slug ?? null, token: r.unsubscribe_token, userId: r.user_id }, ctx)
 
     const result = await sendEmail({ to: r.email, ...message, idempotencyKey: `ulule-${kind}-${id}` })
 

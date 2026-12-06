@@ -1,0 +1,182 @@
+/* Écran final du labyrinthe Torix 360° : il clôt le parcours du
+   contributeur, aux couleurs de la page de Noël (design/tokens.json),
+   avec le cadeau de Noël (lib/promoNoel.ts) tant qu'il est valable. */
+.fin {
+  position: fixed;
+  inset: 0;
+  z-index: 10001; /* au-dessus des jeux du labyrinthe (10000) */
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: color-mix(in srgb, var(--noel-ciel-haut) 92%, transparent);
+  color: var(--noel-neige);
+  font-family: var(--font-body);
+  text-align: center;
+  overflow-y: auto;
+  animation: apparait 0.8s ease-out both;
+}
+.finContenu { max-width: 32rem; }
+.fin h1 {
+  margin: 0 0 14px;
+  font-size: clamp(30px, 8vw, 52px);
+  line-height: 1.1;
+  font-weight: 700;
+  color: var(--noel-dore-clair);
+  outline: none;
+}
+.fin p { margin: 0 0 28px; font-size: clamp(18px, 4.6vw, 22px); line-height: 1.5; }
+.fin img { border-radius: 12px; }
+
+.cadeau {
+  margin-top: 32px;
+  padding: 22px 20px;
+  border: 1px solid color-mix(in srgb, var(--noel-dore) 55%, transparent);
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--noel-ciel-bas) 45%, transparent);
+}
+.cadeau h2 {
+  margin: 0 0 8px;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--noel-dore-clair);
+}
+.fin .cadeau p { margin: 0 0 18px; font-size: 16px; }
+.liens { display: flex; flex-direction: column; gap: 10px; }
+.lienPrincipal, .lien {
+  display: block;
+  padding: 13px 16px;
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.35;
+  text-decoration: none;
+}
+.lienPrincipal { background: var(--noel-dore); color: var(--noel-ciel-haut); }
+.lien { border: 1px solid var(--noel-dore); color: var(--noel-dore-clair); }
+.lienPrincipal:focus-visible, .lien:focus-visible {
+  outline: 3px solid var(--noel-neige);
+  outline-offset: 3px;
+}
+
+/* Indice de la porte dorée, en bas de l'écran pendant le jeu. */
+.indice {
+  position: fixed;
+  left: 50%;
+  bottom: max(44px, calc(env(safe-area-inset-bottom) + 20px));
+  z-index: 9999; /* sous les jeux (10000) et l'écran final */
+  transform: translateX(-50%);
+  margin: 0;
+  max-width: calc(100vw - 32px);
+  font-family: var(--font-body);
+  font-size: 17px;
+  font-weight: 600;
+  text-align: center;
+  color: var(--noel-ciel-haut);
+  pointer-events: none;
+}
+.indice a { color: inherit; font-weight: 700; pointer-events: auto; }
+.indice:not(:empty) {
+  padding: 12px 18px;
+  border-radius: 16px;
+  max-width: min(34rem, calc(100vw - 32px));
+  background: var(--noel-dore-clair);
+  animation: apparait 0.5s ease-out both;
+}
+
+@keyframes apparait { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .fin, .indice:not(:empty) { animation: none; } }
+
+/* Bouton de la bande son : en haut à droite, discret, au-dessus du jeu. */
+.son {
+  position: fixed;
+  top: max(14px, env(safe-area-inset-top));
+  right: 14px;
+  z-index: 9999;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid color-mix(in srgb, var(--noel-dore) 60%, transparent);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--noel-ciel-haut) 70%, transparent);
+  color: var(--noel-dore-clair);
+  cursor: pointer;
+}
+.son[aria-pressed='false'] { color: var(--noel-neige); opacity: 0.75; }
+.son:focus-visible { outline: 3px solid var(--noel-neige); outline-offset: 3px; }
+
+/* Mention d'auteur : l'œuvre de Clément Ougier (labyrinthe/LICENCE.md). */
+.copyright {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: max(8px, env(safe-area-inset-bottom));
+  z-index: 9998;
+  margin: 0;
+  padding: 0 12px;
+  font-family: var(--font-body);
+  font-size: 11px;
+  line-height: 1.4;
+  text-align: center;
+  color: color-mix(in srgb, var(--noel-neige) 70%, transparent);
+  text-shadow: 0 1px 3px var(--noel-ciel-haut);
+  pointer-events: none;
+}
+.fin .copyrightFin { margin: 28px 0 0; font-size: 13px; opacity: 0.75; }
+
+/* Portes vers la collecte Ulule (joueurs venus par un lien personnel). */
+.collecte {
+  margin: 28px 16px 0;
+  max-width: 30rem;
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.5;
+  text-align: center;
+  color: var(--noel-neige);
+}
+.collecte a { color: var(--noel-dore-clair); font-weight: 700; }
+.collecte a:focus-visible, .indice a:focus-visible { outline: 3px solid var(--noel-neige); outline-offset: 3px; }
+
+.abandon {
+  position: fixed;
+  top: max(14px, env(safe-area-inset-top));
+  left: 14px;
+  z-index: 9999;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid color-mix(in srgb, var(--noel-dore) 60%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--noel-ciel-haut) 70%, transparent);
+  color: var(--noel-dore-clair);
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.abandon:focus-visible { outline: 3px solid var(--noel-neige); outline-offset: 3px; }
+.fin .abandonTitre {
+  margin: 0 0 14px;
+  font-size: clamp(26px, 7vw, 40px);
+  line-height: 1.15;
+  color: var(--noel-dore-clair);
+}
+/* « Reprendre le jeu » : un bouton qui a l'allure du lien secondaire. */
+button.lien { width: 100%; background: transparent; font-family: inherit; cursor: pointer; }
+
+.invitations { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; text-align: left; }
+.invitations li { display: grid; gap: 6px; }
+.invitations label { font-size: 14px; font-weight: 700; color: var(--noel-dore-clair); }
+.invitations input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border: 1px solid color-mix(in srgb, var(--noel-dore) 55%, transparent);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--noel-ciel-haut) 60%, transparent);
+  color: var(--noel-neige);
+  font-size: 14px;
+}
+.invitations input:focus-visible { outline: 3px solid var(--noel-neige); outline-offset: 2px; }
+/* L'écran d'abandon passe devant tout, interstitiel compris, sans transparence. */
+.abandonEcran { z-index: 10003; background: var(--noel-ciel-haut); }

@@ -71,6 +71,7 @@ export const TOPICS: Topic[] = [
       '• Sonnet 5 / Opus 5 : scènes des forfaits payants.\n' +
       '• Gemini 2.5 Flash Image : retouche photo et vignettes.\n' +
       '• Fiche express (build hackathon seulement, derrière un drapeau) : Firebase AI Logic — modèle embarqué d’abord (Chrome sur le site, Apple Foundation Models sur iPhone, après lecture de la photo par Vision), Gemini 3.5 Flash-Lite dans le cloud ensuite.\n' +
+      '• Torix Voix (back-office, propriétaire seul) : Google Cloud Text-to-Speech, voix Standard seulement, en MP3 — la voix parle, le chant se fait ensuite dans Ableton.\n' +
       'Ni Midjourney ni DALL·E.',
   },
   {
@@ -150,15 +151,27 @@ export const TOPICS: Topic[] = [
   },
   {
     id: 'quotas',
-    keywords: ['quota', 'limite', 'gratuit', 'premium', 'forfait', 'abonnement', 'combien d analyses', 'offre'],
+    keywords: ['quota', 'limite', 'gratuit', 'premium', 'forfait', 'abonnement', 'combien d analyses', 'offre', 'coupon', 'code promo', 'noel24', 'reduction'],
     register: 'fait',
-    source: 'web/lib/offers.ts · strategie/offres.md · strategie/paiements-stripe.md · Notion « Page Tarifs — textes V4 » · app_settings',
+    source: 'web/lib/offers.ts · web/lib/promoNoel.ts · strategie/offres.md · strategie/paiements-stripe.md · Notion « Page Tarifs — textes V4 » · app_settings',
     answer:
       'Grille V4 du 19/10/2026, abonnements remplacés par la grille de lancement du 08/11/2026 (fixée jusqu’au passage à l’échelle) : Free (20 actions IA par mois, puis achat de crédits), crédits (50 à 2,99 €, 150 à 6,99 €, 500 à 19,99 €, sans expiration), Premium (15 €/mois ou 150 €/an HT, soit 18 € / 180 € TTC), Pro (50 €/mois ou 500 €/an HT, soit 60 € / 600 € TTC), l’annuel à « deux mois offerts » ; TVA 20 % depuis le 08/11/2026 (EI assujettie, BILLING_VAT_MODE), comprise dans les packs de crédits, Business sur devis (facture mensuelle, base de 39 € par siège/mois, pas de paiement en ligne). Stripe (mode test) porte la nouvelle grille ; les prix des stores restent à aligner.\n' +
       'Pro = Premium avec des quotas plus élevés. Premium, Pro et crédits s’achètent dans l’app (Pro à partir de la version qui le propose) ; sur le site, paiement pas encore ouvert (Stripe en mode test). Un Pro sur facture, posé dans le back-office, n’est jamais modifié par les stores.\n' +
       'Quotas mensuels décidés le 19/10 : Free 20 unités IA, Premium 150 unités et 50 retouches photo, Pro 600 unités et 100 retouches. Ils se règlent dans le back-office, onglet Quotas (la valeur en base fait foi).\n' +
       'Les analyses sont pondérées par leur coût : une scène Sonnet (Premium) pèse 4 unités, une scène Opus (Pro) 13.\n' +
-      'Paiement sur le site par Stripe, prêt en mode test seulement (pas encore en prod) : packs de crédits sur la page Crédits, crédités par le webhook dans le même journal que l’app ; abonnements Premium et Pro (mensuel, annuel ; identifiants de prix dans STRIPE_PRICE_*) par le tunnel Tarifs → compte → Stripe Checkout, activés par le webhook seul (profiles.plan_source = web ; RevenueCat ne touche pas un abonné du site), gérés dans le portail client Stripe ; Business facturé par siège, sur facture à 30 jours (virement ou SEPA), Pro pour les membres sans toucher aux Premium.',
+      'Paiement sur le site par Stripe, prêt en mode test seulement (pas encore en prod) : packs de crédits sur la page Crédits, crédités par le webhook dans le même journal que l’app ; abonnements Premium et Pro (mensuel, annuel ; identifiants de prix dans STRIPE_PRICE_*) par le tunnel Tarifs → compte → Stripe Checkout, activés par le webhook seul (profiles.plan_source = web ; RevenueCat ne touche pas un abonné du site), gérés dans le portail client Stripe ; Business facturé par siège, sur facture à 30 jours (virement ou SEPA), Pro pour les membres sans toucher aux Premium.\n' +
+      'Coupon de Noël 2026 (décidé le 06/12/2026) : code NOEL24, −24 % sur Premium mensuel ou annuel, sur la première échéance seulement (13,68 € le premier mois, 136,80 € la première année, TTC), utilisable jusqu’au 31/01/2027 inclus, sur le site seulement (Stripe), pas dans les stores. Offert à la sortie du labyrinthe Torix 360° ; coupon et code créés dans Stripe par scripts/stripe-setup.mjs.',
+  },
+  {
+    id: 'etudiants',
+    keywords: ['etudiant', 'etudiants', 'promotion', 'tp', 'dut', 'dijon', 'ecole', 'enseignant', 'antoine', 'groupe de td'],
+    register: 'fait',
+    source: 'supabase/drafts/espace_etudiant.sql · supabase/drafts/espace_etudiant_responsables.sql · web/lib/students.ts · web/lib/studentsAccess.ts · web/pages/etudiants/atelier.tsx',
+    answer:
+      'Espace étudiant (brouillon du 01/12/2026, à appliquer avec l’accord du fondateur) : un TP pour une promotion, entrée par code sur tiroir.app/etudiants, compte créé avec la seule adresse e-mail, sans paiement. Fermé par défaut (app_settings.student_space_enabled).\n' +
+      'Quota par promotion, jamais pris sur le quota du plan ni sur les crédits : par défaut 8 analyses et 3 estimations de valeur par étudiant (quotas réduits de 3/4 le 01/12/2026, faute de budget ; 0,38 € au plus par étudiant), plafond global de 60 € de coût estimé (1 c par unité d’analyse, 10 c par estimation, volontairement haut ; 200 € avant le 01/12/2026), 200 étudiants au plus. Retouche photo et vignettes générées exclues. Quota atteint : l’IA s’arrête, rien n’est facturé.\n' +
+      'Bac à sable : ni partage, ni vente, ni enchère, ni messagerie, ni e-mail de relance pour un compte étudiant. À la date de fin, l’accès se ferme aussitôt ; la nuit suivante, comptes, objets et photos sont supprimés, les retours au questionnaire restent sans lien avec l’adresse. Tableau de bord : backoffice.tiroir.app/admin/etudiants.\n' +
+      'Responsables de promotion (enseignants, ex. Antoine Pernet à Dijon) : ajoutés par adresse e-mail par un admin, sans être admins. Ils ne voient que leurs promotions, créent un groupe par TD avec son propre code (quota et plafond partagés par la promotion), activent ou désactivent les codes (un code de groupe désactivé coupe l’entrée et l’IA de ce groupe), avancent la date de fin. Quotas, plafond, interrupteur et purge restent aux admins. Aucun nom ni adresse d’étudiant dans le tableau de bord.',
   },
   {
     id: 'commandements',

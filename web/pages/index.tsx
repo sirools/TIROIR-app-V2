@@ -7,6 +7,7 @@ import Hero from '../components/home/Hero'
 import PhotoSimple from '../components/home/PhotoSimple'
 import ForPros from '../components/home/ForPros'
 import ForEveryone from '../components/home/ForEveryone'
+import Family from '../components/home/Family'
 import Value from '../components/home/Value'
 import PricingFaq from '../components/home/PricingFaq'
 import FinalCta from '../components/home/FinalCta'
@@ -41,6 +42,7 @@ export default function Landing() {
           <PhotoSimple />
           <ForPros />
           <ForEveryone />
+          <Family />
           <Value />
           <PricingFaq />
           <FinalCta />
