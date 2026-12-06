@@ -29,6 +29,8 @@ const nextConfig = {
       // L'export Lottie de la page de Noël, s'il est déposé : la page
       // vérifie sa présence côté serveur (components/noel/SceneNoel.tsx).
       '/merci-noel': ['./public/lottie/merci-noel.json'],
+      // Le labyrinthe Torix 360° : ses fichiers vivent hors de public/ (accès par clé).
+      '/api/labyrinthe/[fichier]': ['./labyrinthe/fichiers/**/*', './labyrinthe/jeu/main.css'],
     },
   },
 

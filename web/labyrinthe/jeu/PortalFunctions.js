@@ -3,11 +3,14 @@
 import * as THREE from 'three';
 import { getAvailablePortals } from './portalManager';
 import { getRandomPositionOnSphere } from './helpers';
+import { config } from './config.js';
 
 // Fonction pour supprimer les anciens portails
 function removePortals(scene) {
     if (scene && scene.children) {
-        scene.children.forEach(function (child) {
+        // Site de Tiroir (correctif) : parcourir une copie. Retirer pendant le
+        // parcours sautait un portail sur deux, qui restait visible et cliquable.
+        scene.children.slice().forEach(function (child) {
             if (child.name && child.name.startsWith('portal_')) {
                 scene.remove(child); // Enlever les objets qui sont des portails
                 console.log(`Portail ${child.name} retiré de la scène.`);
@@ -36,6 +39,10 @@ function addStylizedPortals(scene, interactiveAssets, handlePortalClick, current
     // Supprimer les anciens portails avant d'ajouter les nouveaux
     console.log("Avant de supprimer les portails, scène :", scene);
     removePortals(scene);
+    // Site de Tiroir (correctif) : oublier aussi les portails retirés. Restés
+    // dans la liste, invisibles mais touchables, ils téléportaient ailleurs
+    // que vers les mondes prévus par la matrice des portails.
+    interactiveAssets.length = 0;
 
     // Récupérer les portails disponibles pour le monde actuel
     const availablePortals = getAvailablePortals(currentIndex);
@@ -51,12 +58,12 @@ function addStylizedPortals(scene, interactiveAssets, handlePortalClick, current
 
     // Définir les textures pour les portails
     const textures = [
-        new THREE.TextureLoader().load('./assets/images/blue-texture.png'),
-        new THREE.TextureLoader().load('./assets/images/green-texture.png'),
-        new THREE.TextureLoader().load('./assets/images/yellow-texture.png'),
-        new THREE.TextureLoader().load('./assets/images/pink-texture.png'),
-        new THREE.TextureLoader().load('./assets/images/orange-texture.png'),
-        new THREE.TextureLoader().load('./assets/images/purple-texture.png')
+        new THREE.TextureLoader().load(config.base + 'blue-texture.png'),
+        new THREE.TextureLoader().load(config.base + 'green-texture.png'),
+        new THREE.TextureLoader().load(config.base + 'yellow-texture.png'),
+        new THREE.TextureLoader().load(config.base + 'pink-texture.png'),
+        new THREE.TextureLoader().load(config.base + 'orange-texture.png'),
+        new THREE.TextureLoader().load(config.base + 'purple-texture.png')
     ];
 
     // Création des portails sélectionnés

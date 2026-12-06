@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import TWEEN from '@tweenjs/tween.js';
 
-import '../styles/main.css'; // Assure-toi que ce chemin est correct
+// Site de Tiroir : la feuille de style est servie par la page (route protégée).
+import { config } from './config.js';
 
 import { InteractionManager } from './interactionManager.js';
 import { SphereManager } from './sphereManager.js';
@@ -19,18 +20,18 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 console.log('Code exécuté');
 
 // Constantes de l'environnement
-const isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
-const isProd = !isLocal;
-const basePath = isProd ? '/TORIX360/dist/assets/images/' : './assets/images/';
+// Site de Tiroir : les images viennent de la route protégée (config.js).
+const basePath = config.base;
+const sortie = function () { if (typeof config.onSortie === 'function') config.onSortie(); };
 let interactiveAssets = []; // Tableau des assets interactifs
 
 const texturePaths = [
-    `${basePath}artwork1.jpg`,
-    `${basePath}artwork2.jpg`,
-    `${basePath}artwork3.jpg`,
-    `${basePath}artwork4.jpg`,
-    `${basePath}artwork5.jpg`,
-    `${basePath}artwork-final-V1.jpg`
+    `${basePath}artwork1-${config.taille}.webp`,
+    `${basePath}artwork2-${config.taille}.webp`,
+    `${basePath}artwork3-${config.taille}.webp`,
+    `${basePath}artwork4-${config.taille}.webp`,
+    `${basePath}artwork5-${config.taille}.webp`,
+    `${basePath}artwork-final-V1-${config.taille}.webp`
 ];
 
 console.log("Texte des textures:", texturePaths);
@@ -68,13 +69,14 @@ window.addEventListener('mousemove', function(event) {
 });
 window.addEventListener('click', handleMouseClick);
 
-// Ajouter un gestionnaire pour le tap sur mobile
-window.addEventListener('touchstart', handleTouchStart);
-
-function handleTouchStart(event) {
-    event.preventDefault();
-    handleMouseClick(event); // Utiliser la même fonction pour gérer le clic ou le tap
-}
+// Site de Tiroir : sur téléphone, le tap passe par le clic du navigateur.
+// L'ancien touchstart (preventDefault sur toute la fenêtre) bloquait le bouton
+// « Explorer » et visait la dernière position de la souris. On place le
+// pointeur là où le doigt touche le canvas, puis le clic fait le reste.
+renderer.domElement.addEventListener('pointerdown', function(event) {
+    mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
+    mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
+});
 
 // Fonction pour adapter la taille du canvas lors du redimensionnement de la fenêtre
 window.addEventListener('resize', function() {
@@ -152,7 +154,7 @@ function handlePortalClick(index) {
     // le Grippe-sou (monde du défi) et le canon à confettis du nouvel an (dernier monde).
     const gameStarted =
         maybeStartGrippeSou(currentIndex, { imagePath: `${basePath}grippe-sou.jpg` }) ||
-        maybeStartCanon(currentIndex);
+        maybeStartCanon(currentIndex, { onDone: sortie });
     if (!gameStarted) {
         showInterstitial(currentIndex);
     }
@@ -221,5 +223,5 @@ if (jeuDemande === 'grippe-sou') {
     startGrippeSou({ imagePath: `${basePath}grippe-sou.jpg` });
 } else if (jeuDemande === 'canon') {
     hideInterstitial();
-    startCanon();
+    startCanon({ onDone: sortie });
 }

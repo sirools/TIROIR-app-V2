@@ -13,16 +13,9 @@ class SphereManager {
     }
 
     createSpheres() {
-        // Charger les textures avant de les utiliser
-        const texture1 = new THREE.TextureLoader().load('./assets/images/artwork1.jpg');
-        const texture2 = new THREE.TextureLoader().load('./assets/images/artwork2.jpg');
-        const texture3 = new THREE.TextureLoader().load('./assets/images/artwork3.jpg');
-        const texture4 = new THREE.TextureLoader().load('./assets/images/artwork4.jpg');
-        const texture5 = new THREE.TextureLoader().load('./assets/images/artwork5.jpg');
-        const texture6 = new THREE.TextureLoader().load('./assets/images/artwork-final-V1.jpg');
-
-        // Tableau des textures
-        const newTextures = [texture1, texture2, texture3, texture4, texture5, texture6];
+        // Site de Tiroir : les panoramas déjà chargés par main.js (mêmes six
+        // images, dans le même ordre), au lieu de les télécharger une seconde fois.
+        const newTextures = this.textures;
         this.spheres = newTextures.map((texture, index) => {
             const material = new THREE.MeshBasicMaterial({
                 map: texture,
