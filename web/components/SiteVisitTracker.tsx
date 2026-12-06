@@ -3,6 +3,7 @@ import { useRouter } from 'next/router'
 import { supabase } from '../lib/supabase'
 import { acquisitionFrom, FIRST_TOUCH_KEY, parseAcquisition, type Acquisition } from '../lib/attribution'
 import { accountLocale } from '../lib/accountLocale'
+import { clickPath, trackedPath } from '../lib/siteEvents'
 
 const VISITOR_STORAGE_KEY = 'tiroir_visitor_id'
 
@@ -67,11 +68,28 @@ async function attachSignupInfo(pageLocale: string | undefined) {
 // la même visite était comptée deux fois.
 let lastTracked: string | null = null
 
-function trackPageview(path: string) {
+function trackPageview(rawPath: string) {
+  // Sans les paramètres privés (prénom d'un lien…) : ils ne quittent pas le navigateur.
+  const path = trackedPath(rawPath)
   if (path.startsWith('/admin') || path.startsWith('/api')) return
   if (path === lastTracked) return
   lastTracked = path
+  send(path)
+}
 
+/**
+ * Clic sur un bouton suivi, envoyé à la même mesure que les pages vues
+ * (`/merci-noel?clic=copier-lien`, lib/siteEvents.ts). Rien de personnel.
+ */
+export function trackClick(page: string, name: string) {
+  try {
+    send(clickPath(page, name))
+  } catch {
+    // La mesure ne doit jamais gêner le clic.
+  }
+}
+
+function send(path: string) {
   const payload = JSON.stringify({
     path,
     referrer: document.referrer || null,

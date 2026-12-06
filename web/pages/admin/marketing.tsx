@@ -9,6 +9,7 @@ import { requireMarketingPage } from '../../lib/adminAuth'
 import { adminSupabase } from '../../lib/supabase'
 import { campaignRows, parseAcquisition, signupsBySource, type CampaignRow, type SourceRow } from '../../lib/attribution'
 import { adminNavFor, type AdminNav } from '../../lib/adminNav'
+import { CLICK_PATH_LIKE } from '../../lib/siteEvents'
 
 type Props = {
   generatedAt: string
@@ -155,7 +156,7 @@ export const getServerSideProps: GetServerSideProps<Props & { adminNav: AdminNav
   const loadViews = async () => {
     const rows: { source: string | null; path: string | null; visitor_id: string | null; ip_hash: string | null }[] = []
     for (let from = 0; from < 200_000; from += 1000) {
-      const { data, error } = await admin.from('site_pageviews').select('source, path, visitor_id, ip_hash')
+      const { data, error } = await admin.from('site_pageviews').select('source, path, visitor_id, ip_hash').not('path', 'like', CLICK_PATH_LIKE)
         .gte('created_at', since30d.toISOString()).order('created_at', { ascending: false }).range(from, from + 999)
       if (error || !data?.length) break
       rows.push(...data)

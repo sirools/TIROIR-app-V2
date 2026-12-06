@@ -22,8 +22,9 @@ const SECTIONS = ['share', 'account', 'about', 'legal']
 // students = espace étudiant (web/locales/students/index.ts : français seul).
 // usages = pages d'entrée par cible, /pour/<cible> (web/locales/usages/index.ts),
 // dans les quatre langues du site : à part pour ne pas alourdir les autres pages.
-export const OPTIONAL_SECTIONS = ['billing', 'students', 'usages']
-const SECTION_TYPES = { share: 'ShareCopy', account: 'AccountCopy', about: 'AboutCopy', legal: 'LegalCopy', billing: 'BillingCopy', students: 'StudentsCopy', usages: 'UsagesCopy' }
+// noel = remerciement de Noël, /merci-noel (web/locales/noel/index.ts : français seul).
+export const OPTIONAL_SECTIONS = ['billing', 'students', 'usages', 'noel']
+const SECTION_TYPES = { share: 'ShareCopy', account: 'AccountCopy', about: 'AboutCopy', legal: 'LegalCopy', billing: 'BillingCopy', students: 'StudentsCopy', usages: 'UsagesCopy', noel: 'NoelCopy' }
 
 export function loadI18n(root) {
   const dir = join(root, 'design/i18n')

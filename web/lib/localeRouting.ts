@@ -47,6 +47,17 @@ export const OWNER_PREFIXES: readonly string[] = ['/mes-collections/', '/ventes/
  */
 export const USAGES_PREFIX = `${USAGES_PATH}/`
 
+/**
+ * Pages en français seulement, quelle que soit la langue de l'adresse :
+ * /en/merci-noel (et /de, /es) renvoie vers /merci-noel, requête comprise.
+ */
+export const FRENCH_ONLY_PATHS: readonly string[] = ['/merci-noel']
+
+/** Page française seulement demandée dans une autre langue ? */
+export function frenchOnlyRedirect(locale: string | undefined, pathname: string): boolean {
+  return !!locale && locale !== 'fr' && FRENCH_ONLY_PATHS.includes(pathname)
+}
+
 /** La page existe-t-elle dans cette langue ? */
 export function isTranslated(locale: Locale, pathname: string): boolean {
   const path = pathname || '/'

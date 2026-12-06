@@ -13,6 +13,7 @@ import { AI_COST_ALERT_SHARE, creditPriceHtEur, type AiEconomics } from '../lib/
 import { loadAiEconomics } from '../lib/aiEconomicsLoad'
 import { VAT_RATE } from '../lib/offers'
 import { isRestTime } from '../components/torix/commandments'
+import { CLICK_PATH_LIKE } from '../lib/siteEvents'
 
 interface AppSettings {
   free_ai_quota_monthly: number
@@ -2537,10 +2538,10 @@ export const getServerSideProps: GetServerSideProps = async (ctx) => {
     { data: aiSpendRaw },
     { data: emailReportRaw },
   ] = await Promise.all([
-    admin.from('site_pageviews').select('*', { count: 'exact', head: true }).gte('created_at', since24h),
-    admin.from('site_pageviews').select('*', { count: 'exact', head: true }).gte('created_at', since7d),
-    admin.from('site_pageviews').select('*', { count: 'exact', head: true }).gte('created_at', since30d),
-    admin.from('site_pageviews').select('visitor_id, ip_hash').gte('created_at', since30d),
+    admin.from('site_pageviews').select('*', { count: 'exact', head: true }).not('path', 'like', CLICK_PATH_LIKE).gte('created_at', since24h),
+    admin.from('site_pageviews').select('*', { count: 'exact', head: true }).not('path', 'like', CLICK_PATH_LIKE).gte('created_at', since7d),
+    admin.from('site_pageviews').select('*', { count: 'exact', head: true }).not('path', 'like', CLICK_PATH_LIKE).gte('created_at', since30d),
+    admin.from('site_pageviews').select('visitor_id, ip_hash').not('path', 'like', CLICK_PATH_LIKE).gte('created_at', since30d),
     admin.from('profiles').select('*', { count: 'exact', head: true }),
     admin.from('profiles').select('*', { count: 'exact', head: true }).gte('created_at', since30d),
     admin.from('objects').select('user_id'),

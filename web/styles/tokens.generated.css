@@ -15,6 +15,12 @@
   --error-light: #FDECEA;
   --border: #E8E2DA;
   --border-light: #F0EBE3;
+  --nuit: #0A1630;
+  --nuit-2: #1C3763;
+  --nuit-3: #0E1F3D;
+  --neige: #F3F6FB;
+  --neige-2: #B4C3DB;
+  --or: #F6C25B;
   --font-body: 'Inter', system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
   --radius: 16px;
   --shadow: 0 6px 20px rgba(0,0,0,0.06);

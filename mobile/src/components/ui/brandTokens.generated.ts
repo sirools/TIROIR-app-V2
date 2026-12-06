@@ -31,6 +31,18 @@ export const Brand = {
     border: '#E8E2DA',
     /** Séparateurs discrets */
     borderLight: '#F0EBE3',
+    /** Nuit d'hiver : fond de la page de Noël (/merci-noel), haut du ciel */
+    nuit: '#0A1630',
+    /** Nuit d'hiver : bas du ciel, sapins lointains (page de Noël) */
+    nuit2: '#1C3763',
+    /** Nuit d'hiver : silhouettes du premier plan, sapins, main, téléphone (page de Noël) */
+    nuit3: '#0E1F3D',
+    /** Blanc de neige : texte et flocons sur la nuit (page de Noël) */
+    neige: '#F3F6FB',
+    /** Neige à l'heure bleue : texte secondaire et sol enneigé (page de Noël) */
+    neige2: '#B4C3DB',
+    /** Doré de la magie : la seule couleur chaude de la scène de Noël */
+    or: '#F6C25B',
   },
   /** Texte courant et titres */
   fontBody: "'Inter', system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif",

@@ -2,7 +2,7 @@
 // (voir lib/backofficeRouting.ts). Sans BACKOFFICE_HOST, ne fait rien.
 import { NextResponse, type NextRequest } from 'next/server'
 import { routeFor } from './lib/backofficeRouting'
-import { asLocale, isRecipientPage, recipientLocale, retiredLocaleRedirect, untranslatedRedirect } from './lib/localeRouting'
+import { asLocale, frenchOnlyRedirect, isRecipientPage, recipientLocale, retiredLocaleRedirect, untranslatedRedirect } from './lib/localeRouting'
 
 export function middleware(req: NextRequest) {
   const route = routeFor(
@@ -40,6 +40,13 @@ export function middleware(req: NextRequest) {
       url.pathname = retired.slice(3) || '/'
       return NextResponse.redirect(url, 308)
     }
+  }
+
+  // Pages en français seulement (/merci-noel) : vers le français, requête comprise.
+  if (route.action === 'next' && frenchOnlyRedirect(req.nextUrl.locale, req.nextUrl.pathname)) {
+    const url = req.nextUrl.clone()
+    url.locale = 'fr'
+    return NextResponse.redirect(url, 307)
   }
 
   // Allemand, espagnol : seules les pages traduites sont servies.

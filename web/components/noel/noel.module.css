@@ -1,0 +1,352 @@
+/*
+ * Page de remerciement de Noël (/merci-noel) et sa scène.
+ * Couleurs : uniquement les jetons (design/tokens.json) — la nuit d'hiver
+ * (nuit, nuit-2, nuit-3), la neige (neige, neige-2) et une seule couleur
+ * chaude dans la scène, le doré (or). Boutons : ceux de la landing.
+ *
+ * Animation : seulement transform, opacity et stroke-dashoffset, et
+ * seulement quand <html> porte `noel-anim` (voir SceneNoel.tsx). Sans
+ * cette classe, tout est dans l'état final.
+ */
+
+.page {
+  min-height: 100vh;
+  background: var(--nuit);
+  color: var(--neige);
+  overflow-x: hidden;
+}
+
+/* ── Barre du haut : le logo, rien d'autre ─────────────────────────── */
+.top {
+  display: flex;
+  justify-content: center;
+  padding: 14px 16px 6px;
+}
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--neige);
+  font-weight: 800;
+  font-size: 17px;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  border-radius: 10px;
+}
+.logo img { display: block; border-radius: 8px; }
+.logo:focus-visible { outline: 3px solid var(--or); outline-offset: 4px; }
+
+/* ── Scène ─────────────────────────────────────────────────────────── */
+.scene {
+  position: relative;
+  width: min(100%, 68vh);
+  width: min(100%, 68svh);
+  aspect-ratio: 1080 / 1350;
+  margin: 0 auto;
+}
+.stage { position: absolute; inset: 0; overflow: hidden; }
+/* Le bas de la scène se fond dans la nuit de la page. */
+.stage::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 10%;
+  background: linear-gradient(to bottom, transparent, var(--nuit));
+  pointer-events: none;
+}
+.fg { position: absolute; inset: 0; }
+.svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.svgLandscape { display: none; }
+
+@media (orientation: landscape) and (min-width: 700px) {
+  .scene {
+    width: min(100%, 1440px, 150vh);
+    width: min(100%, 1440px, 150svh);
+    aspect-ratio: 16 / 9;
+  }
+  .svgPortrait { display: none; }
+  .svgLandscape { display: block; }
+  /* Les côtés aussi, quand la scène ne prend pas toute la largeur. */
+  .stage {
+    -webkit-mask-image: linear-gradient(90deg, transparent, black 4%, black 96%, transparent);
+    mask-image: linear-gradient(90deg, transparent, black 4%, black 96%, transparent);
+  }
+}
+
+/* Dégradés : couleurs des jetons, posées en CSS. */
+.stopNuit { stop-color: var(--nuit); }
+.stopNuit2 { stop-color: var(--nuit-2); }
+.stopNeige { stop-color: var(--neige); }
+.stopNeige2 { stop-color: var(--neige-2); }
+.stopOr { stop-color: var(--or); }
+
+.star { fill: var(--neige); opacity: 0.75; }
+.far { fill: var(--nuit-3); opacity: 0.6; }
+.tree { fill: var(--nuit-3); }
+.treeSnow { fill: var(--neige); opacity: 0.85; }
+.bulb { fill: var(--neige); }
+.topStar { fill: var(--or); }
+.num {
+  fill: var(--or);
+  stroke: var(--nuit);
+  stroke-width: 7px;
+  paint-order: stroke;
+  font-family: var(--font-body);
+  font-weight: 800;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.trail { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.trailGlow { stroke: var(--or); stroke-width: 22px; opacity: 0.06; }
+.trailLine { stroke: var(--or); stroke-width: 4px; opacity: 0.2; }
+.trailHead { stroke: var(--neige); stroke-width: 7px; opacity: 0; stroke-dasharray: 0.045 2; }
+
+.spark { opacity: 0.85; transform-box: fill-box; transform-origin: center; }
+.phoneBody { fill: var(--nuit-3); stroke: var(--neige-2); stroke-opacity: 0.45; stroke-width: 3px; }
+.phoneScreenOff { fill: var(--nuit); }
+.viewfinder { fill: none; stroke: var(--nuit); stroke-width: 6px; stroke-linecap: round; opacity: 0.55; }
+.hand { fill: var(--nuit-2); stroke: var(--nuit-3); stroke-width: 2px; }
+.sleeve { fill: var(--nuit-3); }
+
+/* Neige : des colonnes qui descendent, un flocon en haut de chacune. */
+.snow { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.flakeCol {
+  position: absolute;
+  left: var(--x);
+  top: 0;
+  height: 100%;
+  width: 0;
+  transform: translateY(var(--y));
+}
+.flake {
+  position: absolute;
+  top: -8px;
+  left: 0;
+  display: block;
+  border-radius: 50%;
+  background: var(--neige);
+}
+
+/* ── Titre, posé au-dessus de la forêt ─────────────────────────────── */
+.overlay {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 5%;
+  padding: 0 6%;
+  text-align: center;
+  pointer-events: none;
+  transition: opacity 0.9s ease, transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.scene[data-title='off'] .overlay { opacity: 0; transform: translateY(12px); }
+.eyebrow {
+  margin: 0 0 10px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--neige-2);
+}
+.title {
+  margin: 0;
+  font-size: clamp(34px, 10vw, 60px);
+  line-height: 1.06;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--neige);
+  overflow-wrap: anywhere;
+}
+@media (max-width: 400px) {
+  .eyebrow { font-size: 12px; letter-spacing: 0.04em; }
+}
+@media (orientation: landscape) and (min-width: 700px) {
+  .overlay { top: 8%; }
+  .title { font-size: clamp(40px, 5vw, 76px); }
+}
+
+.replay {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--neige-2);
+  border-radius: 999px;
+  background: var(--nuit-3);
+  color: var(--neige);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.replay:hover { background: var(--nuit-2); }
+.replay:focus-visible { outline: 3px solid var(--or); outline-offset: 3px; }
+
+.lottie { position: absolute; inset: 0; }
+.lottie svg { display: block; width: 100% !important; height: 100% !important; }
+/* Lottie : il remplace le premier plan ; le ciel et la neige restent. */
+.scene[data-mode='lottie'] .fgOnly { display: none; }
+
+/* ── Contenu ───────────────────────────────────────────────────────── */
+.content {
+  max-width: 620px;
+  margin: 0 auto;
+  padding: 28px 20px 8px;
+}
+.subtitle {
+  margin: 0 0 16px;
+  font-size: clamp(22px, 5.6vw, 28px);
+  line-height: 1.25;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: var(--neige);
+}
+.message { margin: 0 0 14px; font-size: 17px; line-height: 1.6; color: var(--neige); }
+.reward { margin: 0 0 28px; font-size: 15px; line-height: 1.55; color: var(--neige-2); }
+
+.share {
+  margin: 0 0 28px;
+  padding: 22px 20px;
+  border-radius: var(--radius);
+  background: var(--nuit-2);
+  border: 1px solid var(--nuit-3);
+}
+.shareTitle { margin: 0 0 8px; font-size: 21px; line-height: 1.25; font-weight: 800; color: var(--neige); }
+.shareText { margin: 0 0 18px; font-size: 16px; line-height: 1.55; color: var(--neige-2); }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; }
+
+/* Bouton principal : celui de la landing (orange, texte blanc). En 19 px
+   gras, le texte blanc sur l'orange passe le contraste AA (grand texte). */
+.cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 12px 22px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--orange);
+  color: var(--white);
+  font: inherit;
+  font-size: 19px;
+  font-weight: 800;
+  text-decoration: none;
+  box-shadow: var(--shadow);
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.cta:hover { background: var(--orange-700); }
+.ctaGhost {
+  composes: cta;
+  background: transparent;
+  color: var(--neige);
+  border: 1px solid var(--neige-2);
+  box-shadow: none;
+}
+.ctaGhost:hover { background: var(--nuit-3); }
+.cta:focus-visible, .ctaGhost:focus-visible { outline: 3px solid var(--or); outline-offset: 3px; }
+@media (max-width: 480px) {
+  .actions > * { flex: 1 1 100%; }
+}
+.manual { margin: 12px 0 0; font-size: 15px; color: var(--neige); overflow-wrap: anywhere; user-select: all; }
+
+.ended { margin: 0 0 28px; font-size: 18px; line-height: 1.55; font-weight: 700; color: var(--neige); }
+.signature { margin: 0; font-size: 16px; font-style: italic; color: var(--neige-2); }
+
+.footer {
+  max-width: 620px;
+  margin: 0 auto;
+  padding: 28px 20px 40px;
+  font-size: 15px;
+  color: var(--neige-2);
+}
+.footer a { color: var(--neige); font-weight: 700; text-underline-offset: 3px; }
+.footer a:focus-visible { outline: 3px solid var(--or); outline-offset: 3px; border-radius: 4px; }
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ── Déroulé (seulement avec html.noel-anim) ───────────────────────── */
+/* 1. Le calme : la neige tombe, le téléphone est éteint. */
+:global(html.noel-anim) .flakeCol { animation: noelFall var(--fall) linear var(--delay) infinite; }
+:global(html.noel-anim) .flake { animation: noelSway var(--sway) ease-in-out infinite alternate; }
+:global(html.noel-anim) .star { animation: noelStar 3.4s ease-in-out var(--tw) infinite alternate; }
+
+/* 2. L'étincelle : l'écran s'allume, une lueur dorée en sort. */
+:global(html.noel-anim) .screen { animation: noelIn 0.6s ease-out 1s both; }
+:global(html.noel-anim) .spark {
+  animation: noelSpark 0.9s ease-out 1.1s both, noelPulse 3.2s ease-in-out 6.6s infinite alternate;
+}
+
+/* 3. Le comptage : la traînée file de sapin en sapin ; chacun s'allume
+      (--d : passage de la lumière) et reçoit son chiffre. */
+:global(html.noel-anim) .trailLine {
+  stroke-dasharray: 1 1;
+  animation: noelDraw 3.4s linear 1.8s both, noelTrailRest 1.2s ease 5.3s both;
+}
+:global(html.noel-anim) .trailGlow {
+  stroke-dasharray: 1 1;
+  animation: noelDraw 3.4s linear 1.8s both, noelGlowRest 1.2s ease 5.3s both;
+}
+:global(html.noel-anim) .trailHead { animation: noelHead 3.4s linear 1.8s both; }
+:global(html.noel-anim) .lit {
+  animation: noelIn 0.55s ease-out var(--d) both, noelTwinkle 2.6s ease-in-out var(--tw) infinite alternate;
+}
+:global(html.noel-anim) .num { animation: noelPop 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) var(--d) both; }
+
+/* 4. Le merci : le titre, quand le dernier sapin est allumé. */
+:global(html.noel-anim) .overlay { animation: noelTitle 0.9s cubic-bezier(0.22, 1, 0.36, 1) 5.5s both; }
+
+/* Lottie attendu : la scène CSS et le titre restent cachés le temps du
+   chargement, 6 s au plus, puis s'affichent d'eux-mêmes. */
+:global(html.noel-wait) .fg,
+:global(html.noel-wait) .overlay { animation: noelIn 0.6s ease 6s both; }
+
+@keyframes noelIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes noelFall { from { transform: translateY(-4%); } to { transform: translateY(104%); } }
+@keyframes noelSway { from { transform: translateX(0); } to { transform: translateX(var(--dx)); } }
+@keyframes noelStar { from { opacity: 0.8; } to { opacity: 0.3; } }
+@keyframes noelSpark {
+  from { opacity: 0; transform: scale(0.3); }
+  to { opacity: 0.85; transform: scale(1); }
+}
+@keyframes noelPulse { from { opacity: 0.85; transform: scale(1); } to { opacity: 0.6; transform: scale(0.92); } }
+@keyframes noelDraw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes noelTrailRest { from { opacity: 1; } to { opacity: 0.2; } }
+@keyframes noelGlowRest { from { opacity: 0.35; } to { opacity: 0.06; } }
+@keyframes noelHead {
+  0% { stroke-dashoffset: 0.045; opacity: 1; }
+  96% { opacity: 1; }
+  100% { stroke-dashoffset: -0.97; opacity: 0; }
+}
+@keyframes noelTwinkle { from { opacity: 1; } to { opacity: 0.78; } }
+@keyframes noelPop {
+  from { opacity: 0; transform: translateY(10px) scale(0.5); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes noelTitle {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Mouvement réduit : rien ne bouge, tout est dans l'état final. */
+@media (prefers-reduced-motion: reduce) {
+  .scene *,
+  .scene { animation: none !important; transition: none !important; }
+}
