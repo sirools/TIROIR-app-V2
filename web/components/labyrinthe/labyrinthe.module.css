@@ -62,7 +62,7 @@
 .indice {
   position: fixed;
   left: 50%;
-  bottom: max(24px, env(safe-area-inset-bottom));
+  bottom: max(44px, calc(env(safe-area-inset-bottom) + 20px));
   z-index: 9999; /* sous les jeux (10000) et l'écran final */
   transform: translateX(-50%);
   margin: 0;
@@ -76,10 +76,50 @@
 }
 .indice:not(:empty) {
   padding: 12px 18px;
-  border-radius: 999px;
+  border-radius: 16px;
+  max-width: min(34rem, calc(100vw - 32px));
   background: var(--noel-dore-clair);
   animation: apparait 0.5s ease-out both;
 }
 
 @keyframes apparait { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .fin, .indice:not(:empty) { animation: none; } }
+
+/* Bouton de la bande son : en haut à droite, discret, au-dessus du jeu. */
+.son {
+  position: fixed;
+  top: max(14px, env(safe-area-inset-top));
+  right: 14px;
+  z-index: 9999;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid color-mix(in srgb, var(--noel-dore) 60%, transparent);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--noel-ciel-haut) 70%, transparent);
+  color: var(--noel-dore-clair);
+  cursor: pointer;
+}
+.son[aria-pressed='false'] { color: var(--noel-neige); opacity: 0.75; }
+.son:focus-visible { outline: 3px solid var(--noel-neige); outline-offset: 3px; }
+
+/* Mention d'auteur : l'œuvre de Clément Ougier (labyrinthe/LICENCE.md). */
+.copyright {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: max(8px, env(safe-area-inset-bottom));
+  z-index: 9998;
+  margin: 0;
+  padding: 0 12px;
+  font-family: var(--font-body);
+  font-size: 11px;
+  line-height: 1.4;
+  text-align: center;
+  color: color-mix(in srgb, var(--noel-neige) 70%, transparent);
+  text-shadow: 0 1px 3px var(--noel-ciel-haut);
+  pointer-events: none;
+}
+.fin .copyrightFin { margin: 28px 0 0; font-size: 13px; opacity: 0.75; }

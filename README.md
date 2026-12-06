@@ -8,7 +8,7 @@ AI-written card, then organise, search and share your collections.
 - `supabase/` — database migrations and Edge Functions
 - `design/` — design tokens and translations (single source of truth)
 
-Licence: [MIT](LICENSE).
+Licence: [MIT](LICENSE), sauf le Labyrinthe Torix 360° (`web/labyrinthe/`), œuvre de Clément Ougier, tous droits réservés ([LICENCE](web/labyrinthe/LICENCE.md)).
 
 ## Hackathon — #BuildHybridAI 2026
 

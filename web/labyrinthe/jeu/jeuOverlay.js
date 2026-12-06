@@ -1,3 +1,4 @@
+// Labyrinthe Torix 360° — © 2025–2026 Clément Ougier. Tous droits réservés (voir web/labyrinthe/LICENCE.md).
 // jeuOverlay.js
 // Petite boîte à outils commune aux jeux du labyrinthe (Grippe-sou, canon à confettis) :
 // un panneau par-dessus la scène, un message, des boutons. Rien d'autre.

@@ -1,3 +1,4 @@
+// Labyrinthe Torix 360° — © 2025–2026 Clément Ougier. Tous droits réservés (voir web/labyrinthe/LICENCE.md).
 // grippeSou.js
 // Rencontre avec le Grippe-sou : il dort sur sa fortune.
 // Le joueur lui prend des pièces pendant qu'il dort, puis s'en sert pour le rendormir.

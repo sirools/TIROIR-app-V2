@@ -1,3 +1,4 @@
+// Labyrinthe Torix 360° — © 2025–2026 Clément Ougier. Tous droits réservés (voir web/labyrinthe/LICENCE.md).
 // Site de Tiroir (ajout du 06/12/2026, demandé par Clément) : la porte de
 // sortie. Après le canon à confettis, le joueur reste dans le dernier monde
 // et peut s'y promener ; une porte dorée s'y ouvre, et la toucher mène à

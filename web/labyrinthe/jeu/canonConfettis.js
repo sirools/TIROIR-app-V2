@@ -1,3 +1,4 @@
+// Labyrinthe Torix 360° — © 2025–2026 Clément Ougier. Tous droits réservés (voir web/labyrinthe/LICENCE.md).
 // canonConfettis.js
 // Le soir du nouvel an, au bout du labyrinthe : San Boku garde le canon à confettis.
 // Le joueur doit l'acheter, le fabriquer, le décorer, puis l'ouvrir pile à minuit.

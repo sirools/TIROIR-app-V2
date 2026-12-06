@@ -31,6 +31,12 @@
   "labyrinthe": {
     "$comment": "tiroir.app/labyrinthe : la porte dorée qui s’ouvre après le canon, puis l’écran final. Il clôt le parcours sans nouvelle contribution ; jusqu’au 31/01/2027, il offre le code de Noël sur Premium (décision du 06/12/2026, lib/promoNoel.ts). Tutoiement pour le jeu ; l’offre Premium reste impersonnelle.",
     "doorHint": "Une porte dorée s’est ouverte dans ce monde. Cherche-la.",
+    "$doorClosed": "Énigme PROVISOIRE (décembre 2026) : la porte reste close quand le joueur n’est pas venu par la bonne suite de fioles. Elle doit faire deviner COMBINAISON (web/labyrinthe/jeu/chemin.js) : aujourd’hui jaune (soleil), rose (aube), orange (couchant), violette (nuit). À réécrire avec la combinaison de Clément.",
+    "doorClosed": "La porte dorée reste close. Elle ne s’ouvre qu’à qui vient du soleil, traverse l’aube puis le couchant, et entre enfin dans la nuit.",
+    "soundOn": "Couper la musique",
+    "soundOff": "Mettre la musique",
+    "$copyright": "Mention d’auteur, visible en bas de l’écran du jeu et sur l’écran final.",
+    "copyright": "© 2025–2026 Clément Ougier · Labyrinthe Torix 360°, œuvre originale. Tous droits réservés.",
     "metaTitle": "Labyrinthe Torix 360°",
     "endTitle": "Tu as trouvé la sortie.",
     "endText": "Merci d’avoir fait ce chemin avec Tiroir.",
