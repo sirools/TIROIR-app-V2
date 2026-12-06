@@ -156,15 +156,16 @@
   pointer-events: none;
 }
 .repereTexte { font-variant-numeric: tabular-nums; }
-.reperePoints { display: inline-flex; gap: 5px; }
-.reperePoints span {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  border: 1px solid var(--noel-dore-clair);
-  box-sizing: border-box;
+/* Fil d'Ariane : les dernières fioles traversées, de la plus ancienne à la plus récente,
+   chacune à la couleur de sa fiole (labyrinthe/jeu/fioles.js). */
+.fil {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding-left: 10px;
+  border-left: 1px solid color-mix(in srgb, var(--noel-dore) 60%, transparent);
 }
-.reperePoints .repereIci { background: var(--noel-dore-clair); }
+.fil span { width: 12px; height: 12px; border-radius: 50%; }
 @media (max-width: 640px) {
   .repere { top: calc(max(14px, env(safe-area-inset-top)) + 54px); min-height: 36px; font-size: 13px; }
 }

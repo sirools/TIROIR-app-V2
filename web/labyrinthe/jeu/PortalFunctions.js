@@ -26,6 +26,10 @@ function removePortals(scene) {
 // Fonction pour repositionner les portails sur la sphère
 function repositionPortals(interactiveAssets) {
     interactiveAssets.forEach(function (asset) {
+        // Site de Tiroir (correctif) : la porte dorée ne bouge pas. Déplacée
+        // comme une fiole, son cadre et son battant partaient chacun de leur
+        // côté, sans plus faire face au joueur : on ne la trouvait plus.
+        if (asset.object.name && asset.object.name.startsWith('portal_sortie')) return;
         // Site de Tiroir : même place que les fioles (voir addStylizedPortals).
         const newPosition = placeFiole(440); // Obtenez une nouvelle position aléatoire sur la sphère
         asset.object.position.copy(newPosition); // Déplace le portail

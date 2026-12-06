@@ -38,6 +38,8 @@
     "endBackToSite": "Revenir au site Tiroir",
     "$worldOf": "Repère affiché pendant le jeu : le monde où se trouve le joueur, sur les six. {n} : numéro du monde ; {total} : nombre de mondes.",
     "worldOf": "Monde {n} sur {total}",
+    "$trail": "Fil d’Ariane à côté du repère : les quatre dernières fioles traversées, en pastilles de couleur. Texte lu par les lecteurs d’écran. {liste} : les couleurs, dans l’ordre.",
+    "trail": "Dernières fioles traversées : {liste}",
     "soundOn": "Couper la musique",
     "soundOff": "Mettre la musique",
     "$copyright": "Mention d’auteur, visible en bas de l’écran du jeu et sur l’écran final.",

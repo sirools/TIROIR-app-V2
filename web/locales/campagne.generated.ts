@@ -30,6 +30,7 @@ export const CAMPAGNE_TEXTS = {
     "backToSite": "Site Tiroir",
     "endBackToSite": "Revenir au site Tiroir",
     "worldOf": "Monde {n} sur {total}",
+    "trail": "Dernières fioles traversées : {liste}",
     "soundOn": "Couper la musique",
     "soundOff": "Mettre la musique",
     "copyright": "© 2025–2026 Clément Ougier · Labyrinthe Torix 360°, œuvre originale. Tous droits réservés.",
