@@ -20,6 +20,10 @@
 //
 // La liste doit rester celle de web/lib/stripeConfig.ts (grille OFFERS_V4) :
 // le test web/__tests__/stripeBilling.test.ts les compare.
+//
+// Crée aussi les coupons des offres limitées (PROMOS), avec leur code
+// client. Un coupon Stripe ne se modifie pas : s'il existe, il est vérifié,
+// jamais recréé.
 
 export const PRODUCTS = [
   { lookupKey: 'tiroir_web_credits_50', name: 'Tiroir — 50 crédits IA', amount: 299 },
@@ -40,6 +44,21 @@ export const PRODUCTS = [
 export const TAX_RATES = [
   { key: 'vat_fr_20_exclusive', env: 'STRIPE_TAX_RATE_ID', inclusive: false },
   { key: 'vat_fr_20_inclusive', env: 'STRIPE_TAX_RATE_INCLUSIVE_ID', inclusive: true },
+]
+
+// Offres limitées : un coupon (réduction, durée, produit visé, date limite)
+// et le code que tape ou reçoit le client. Valeurs reprises de
+// web/lib/promoNoel.ts (comparées par web/__tests__/promoNoel.test.ts).
+export const PROMOS = [
+  {
+    couponId: 'tiroir_noel_2026_premium',
+    code: 'NOEL24',
+    name: 'Noël 2026 — Premium −24 %',
+    percentOff: 24,
+    duration: 'once',          // première échéance : 1er mois ou 1re année
+    product: 'premium',        // Premium mensuel et annuel (même produit)
+    until: '2027-02-01T00:00:00+01:00',
+  },
 ]
 
 const API_VERSION = '2024-06-20'
@@ -132,6 +151,28 @@ async function main() {
       ...(p.recurring ? { recurring: { interval: p.recurring } } : {}),
     })
     console.log(`+ ${p.lookupKey} → ${price.id} (${p.amount / 100} €)`)
+  }
+
+  for (const promo of PROMOS) {
+    const product = productOf.get(promo.product)
+    if (!product) { console.log(`⚠ coupon ${promo.couponId} : produit ${promo.product} introuvable, rien créé`); continue }
+    const until = Math.floor(Date.parse(promo.until) / 1000)
+    let coupon = await stripe(key, 'GET', `/v1/coupons/${promo.couponId}`, { 'expand[0]': 'applies_to' }).catch(() => null)
+    if (coupon) {
+      const ok = coupon.percent_off === promo.percentOff && coupon.duration === promo.duration
+        && coupon.redeem_by === until && (coupon.applies_to?.products ?? []).includes(product)
+      console.log(`${ok ? '✓' : '⚠ réglages différents de la grille :'} coupon ${promo.couponId} (−${coupon.percent_off} %, ${coupon.duration})`)
+    } else {
+      coupon = await stripe(key, 'POST', '/v1/coupons', {
+        id: promo.couponId, name: promo.name, percent_off: promo.percentOff, duration: promo.duration,
+        redeem_by: until, applies_to: { products: [product] },
+      })
+      console.log(`+ coupon ${promo.couponId} (−${promo.percentOff} %, ${promo.duration}, jusqu'au ${promo.until})`)
+    }
+    const codes = await stripe(key, 'GET', '/v1/promotion_codes', { code: promo.code, limit: 1 })
+    if (codes.data[0]) { console.log(`✓ code ${promo.code} → ${codes.data[0].id}${codes.data[0].active ? '' : ' (inactif)'}`); continue }
+    const created = await stripe(key, 'POST', '/v1/promotion_codes', { coupon: promo.couponId, code: promo.code, expires_at: until })
+    console.log(`+ code ${promo.code} → ${created.id}`)
   }
 }
 

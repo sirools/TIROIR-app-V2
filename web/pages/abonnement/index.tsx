@@ -21,18 +21,26 @@ import { stripeEnv, subscriptionPlanFor, type BillingPeriod, type PlanTier } fro
 import { offerFromQuery, subscribePath } from '../../lib/subscribeFlow'
 import { fill, formatEur } from '../../locales'
 import { displayVatRate, withVat } from '../../lib/offers'
+import { discounted, promoFor } from '../../lib/promoNoel'
 import { useBillingCopy } from '../../locales/billing'
 
 type Gate = 'OK' | 'WEB' | 'OTHER' | 'CLOSED'
-type Props = { tier: PlanTier; period: BillingPeriod; email: string; gate: Gate }
+type Props = { tier: PlanTier; period: BillingPeriod; email: string; gate: Gate; code: string | null }
 
-export default function Abonnement({ tier, period, email, gate }: Props) {
+export default function Abonnement({ tier, period, email, gate, code: codeInitial }: Props) {
   const { t: { subscribe: t }, locale } = useBillingCopy()
   const plan = subscriptionPlanFor(tier, period)!
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  // Montant TTC débité (TVA 20 % si assujetti).
-  const price = formatEur(withVat(plan.amount / 100, displayVatRate()), locale)
+  // Code promo (?code=NOEL24) : retiré si Stripe le refuse.
+  const [code, setCode] = useState(codeInitial)
+  const promo = promoFor(code, tier)
+  // Montant TTC débité (TVA 20 % si assujetti), réduit sur la première échéance.
+  const full = withVat(plan.amount / 100, displayVatRate())
+  const price = formatEur(discounted(full, promo), locale)
+  const promoDate = promo
+    ? new Intl.DateTimeFormat(locale === 'fr' ? 'fr-FR' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Paris' }).format(promo.until - 1)
+    : ''
 
   async function go(path: '/api/stripe/subscription' | '/api/stripe/portal') {
     setBusy(true); setError(null)
@@ -40,10 +48,11 @@ export default function Abonnement({ tier, period, email, gate }: Props) {
       const res = await fetch(path, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ tier, period, locale }),
+        body: JSON.stringify({ tier, period, locale, ...(promo ? { code: promo.code } : {}) }),
       })
       const json = await res.json().catch(() => ({}))
       if (res.ok && json.url) { window.location.href = json.url; return }
+      if (json.error === 'PROMO') { setCode(null); setError(t.promoInvalid); setBusy(false); return }
       setError(json.error === 'ALREADY_SUBSCRIBED' ? t.already : json.error === 'PAID_ELSEWHERE' ? t.elsewhere : t.error)
     } catch {
       setError(t.error)
@@ -60,11 +69,17 @@ export default function Abonnement({ tier, period, email, gate }: Props) {
           <div style={s.main}>
             <h1 className="h2" style={{ marginBottom: 8 }}>{t.title}</h1>
             <p style={s.muted}>
-              {fill(t.signedInAs, { email })} · <a href={`${localePrefix(locale)}/login?next=${encodeURIComponent(subscribePath(tier, period))}`} style={s.link}>{t.switchAccount}</a>
+              {fill(t.signedInAs, { email })} · <a href={`${localePrefix(locale)}/login?next=${encodeURIComponent(subscribePath(tier, period, promo?.code))}`} style={s.link}>{t.switchAccount}</a>
             </p>
 
             {gate === 'OK' && (
               <>
+                {promo && (
+                  <p role="status" style={s.note}>
+                    {fill(t.promoApplied, { code: promo.code, percent: promo.percentOff, date: promoDate })}{' '}
+                    {fill(t.promoThen, { price: formatEur(full, locale) })}
+                  </p>
+                )}
                 <button type="button" disabled={busy} onClick={() => go('/api/stripe/subscription')} style={{ ...s.btn, opacity: busy ? 0.7 : 1 }}>
                   {busy ? t.redirecting : fill(t.pay, { price })}
                 </button>
@@ -100,7 +115,7 @@ export const getServerSideProps: GetServerSideProps<Props> = async ctx => {
   const { data: { user } } = await serverSupabase(ctx).auth.getUser()
   if (!user) {
     // L'inscription (ou la connexion) ramène ici, offre comprise.
-    const next = subscribePath(offer.tier, offer.period)
+    const next = subscribePath(offer.tier, offer.period, promoFor(ctx.query.code, offer.tier)?.code)
     return { redirect: { destination: `${prefix}/inscription?next=${encodeURIComponent(next)}`, permanent: false } }
   }
 
@@ -110,7 +125,8 @@ export const getServerSideProps: GetServerSideProps<Props> = async ctx => {
     // Base pas encore migrée (stripe_subscriptions.sql) : paiement fermé.
     gate = error ? 'CLOSED' : data === 'WEB' || data === 'OTHER' ? data : 'OK'
   }
-  return { props: { tier: offer.tier, period: offer.period, email: user.email ?? '', gate } }
+  const code = promoFor(ctx.query.code, offer.tier)?.code ?? null
+  return { props: { tier: offer.tier, period: offer.period, email: user.email ?? '', gate, code } }
 }
 
 const s: Record<string, React.CSSProperties> = {

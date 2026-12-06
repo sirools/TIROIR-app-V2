@@ -19,6 +19,7 @@ import { adminSupabase } from '../../../lib/supabase'
 import { asLocale, localePrefix } from '../../../lib/localeRouting'
 import { checkoutReturnPaths } from '../../../lib/subscribeFlow'
 import { CONSENT_TEXT_VERSION, consentParams } from '../../../lib/checkoutConsent'
+import { promoFor } from '../../../lib/promoNoel'
 
 type Admin = ReturnType<typeof adminSupabase>
 
@@ -87,6 +88,10 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   if (gate === 'WEB') return res.status(409).json({ error: 'ALREADY_SUBSCRIBED' })
   if (gate === 'OTHER') return res.status(409).json({ error: 'PAID_ELSEWHERE' })
 
+  // Code promo (lib/promoNoel.ts) : hors offre ou expiré, refusé avant Stripe.
+  const promo = req.body?.code ? promoFor(req.body.code, plan.tier) : null
+  if (req.body?.code && !promo) return res.status(409).json({ error: 'PROMO' })
+
   const locale = asLocale(req.body?.locale)
   const { success, cancel } = checkoutReturnPaths(plan.tier, plan.period)
   const base = `${siteUrl()}${localePrefix(locale)}`
@@ -95,6 +100,15 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     const stripe = stripeClient(env)
     const customer = await customerFor(db, stripe, env, user)
     const tax = stripeTaxRates().exclusive
+    // Le code client Stripe (créé par scripts/stripe-setup.mjs) applique le
+    // coupon ; Stripe vérifie encore lui-même produit, date et validité.
+    let discounts: { promotion_code: string }[] | undefined
+    if (promo) {
+      const found = await stripe<{ data: { id: string }[] }>('GET', '/v1/promotion_codes', { code: promo.code, active: true, limit: 1 })
+      const id = found.data[0]?.id
+      if (!id) return res.status(409).json({ error: 'PROMO' })
+      discounts = [{ promotion_code: id }]
+    }
     const session = await stripe<{ url: string }>('POST', '/v1/checkout/sessions', {
       mode: 'subscription',
       // Tiroir vend en son nom (EI, franchise de TVA, factures à son nom) :
@@ -105,11 +119,12 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       client_reference_id: user.id,
       // Prix HT + TVA 20 % (assujetti) : HT, TVA et TTC au Checkout et sur la facture.
       line_items: [{ price: envPriceId(plan) ?? await priceIdFor(stripe, plan.lookupKey), quantity: 1, ...(tax ? { tax_rates: [tax] } : {}) }],
+      ...(discounts ? { discounts } : {}),
       // Adresse de facturation obligatoire, n° de TVA facultatif (clients pros).
       billing_address_collection: 'required',
       tax_id_collection: { enabled: true },
       customer_update: { address: 'auto', name: 'auto' },
-      metadata: { kind: 'subscription', user_id: user.id, plan: plan.key, consent_version: CONSENT_TEXT_VERSION },
+      metadata: { kind: 'subscription', user_id: user.id, plan: plan.key, consent_version: CONSENT_TEXT_VERSION, ...(promo ? { promo: promo.code } : {}) },
       // Recopiées sur l'abonnement : le webhook retrouve le compte même
       // sans la session (renouvellement, changement dans le portail).
       subscription_data: { metadata: { kind: 'individual', user_id: user.id, plan: plan.key } },

@@ -68,7 +68,17 @@ describe('labyrinthe : la page et ses fichiers', () => {
 
   test('bonne clé : la page, et le cookie limité aux fichiers du jeu', async () => {
     const { ctx: c, res } = ctx(CLE)
-    expect(await getServerSideProps(c)).toEqual({ props: {} })
+    const r = await getServerSideProps(c) as { props: { offre: { texte: string; liens: { href: string; label: string }[] } | null } }
+    // Jusqu'au 31/01/2027 : le cadeau de Noël, sinon rien.
+    if (Date.now() < Date.parse('2027-02-01T00:00:00+01:00')) {
+      expect(r.props.offre?.texte).toContain('NOEL24')
+      expect(r.props.offre?.liens.map(l => l.href)).toEqual([
+        '/abonnement?offre=premium&periode=annuel&code=NOEL24',
+        '/abonnement?offre=premium&periode=mensuel&code=NOEL24',
+      ])
+    } else {
+      expect(r.props.offre).toBeNull()
+    }
     const cookie = res.entetes['set-cookie']
     expect(cookie).toContain(`${LABYRINTHE_COOKIE}=${labyrintheCookieValue(CLE)}`)
     expect(cookie).toContain('Path=/api/labyrinthe')
@@ -109,13 +119,22 @@ describe('labyrinthe : caché', () => {
     expect(read('public/sitemap.xml')).not.toContain('labyrinthe')
   })
 
-  test('l’écran final : la sortie, sans contribution ni inscription', () => {
+  test('l’écran final : la sortie, puis le cadeau Premium, jamais une nouvelle contribution', () => {
     const t = CAMPAGNE_TEXTS.labyrinthe
     expect(t.endTitle).toBe('Tu as trouvé la sortie.')
     expect(t.endText).toBe('Merci d’avoir fait ce chemin avec Tiroir.')
     const page = read('pages/labyrinthe.tsx')
     const ecran = page.slice(page.indexOf('{sorti && ('), page.indexOf('</>', page.indexOf('{sorti && (')))
     expect(ecran).toContain('t.endTitle')
-    expect(ecran).not.toMatch(/<a[\s>]|<button|href|signup|inscri|ulule|contribu/i)
+    expect(ecran).toContain('offre.liens')
+    expect(ecran).not.toMatch(/ulule|contribu|cagnotte/i)
+  })
+
+  test('la porte dorée : après le canon, dans le dernier monde', () => {
+    const main = read('labyrinthe/jeu/main.js')
+    expect(main).toContain('maybeStartCanon(currentIndex, { onDone: ouvrirPorte })')
+    expect(main).toContain('addPorteSortie(scene, interactiveAssets, sortie)')
+    expect(main).not.toContain('onDone: sortie')
+    expect(CAMPAGNE_TEXTS.labyrinthe.doorHint).toContain('porte dorée')
   })
 })

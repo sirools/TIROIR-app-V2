@@ -25,8 +25,13 @@ export const CAMPAGNE_TEXTS = {
     "sceneLabel": "Une pépinière de sapins sous la neige, à l’heure bleue. Une main tient un téléphone. De son écran s’échappe une traînée de lumière dorée qui passe de sapin en sapin, du plus proche au plus lointain. Chaque sapin touché s’illumine et porte un petit chiffre lumineux, de 1 à {total}, comme si la magie les comptait un à un."
   },
   "labyrinthe": {
+    "doorHint": "Une porte dorée s’est ouverte dans ce monde. Cherche-la.",
     "metaTitle": "Labyrinthe Torix 360°",
     "endTitle": "Tu as trouvé la sortie.",
-    "endText": "Merci d’avoir fait ce chemin avec Tiroir."
+    "endText": "Merci d’avoir fait ce chemin avec Tiroir.",
+    "offerTitle": "Un cadeau de Noël",
+    "offerText": "−{percent} % sur Tiroir Premium, sur la première échéance. Code {code}, valable jusqu’au {date}.",
+    "offerYearly": "Premium à l’année : {price} la première année au lieu de {full}",
+    "offerMonthly": "Premium au mois : {price} le premier mois au lieu de {full}"
   }
 } as const
