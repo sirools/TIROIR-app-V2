@@ -43,6 +43,7 @@ export function addPorteSortie(scene, interactiveAssets, onClick) {
     );
     [anneau, porte].forEach(function (objet, i) {
         objet.name = i === 1 ? 'portal_sortie' : 'portal_sortie_anneau';
+        objet.renderOrder = 90 + i; // après les panoramas transparents, comme les fioles (fioles.js)
         objet.position.copy(position);
         if (i === 1) objet.position.add(versCentre); // devant le cadre
         objet.lookAt(0, objet.position.y, 0);       // debout, face au centre
