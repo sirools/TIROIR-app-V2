@@ -97,7 +97,7 @@ export default function Abonnement({ tier, period, email, gate, code: codeInitia
             {gate === 'CLOSED' && <p role="status" style={s.note}>{t.closed}</p>}
             {error && <p role="alert" style={s.error}>{error}</p>}
           </div>
-          <OfferRecap plan={plan} />
+          <OfferRecap plan={plan} code={promo?.code} />
         </div>
       </main>
       <FooterTiroirWeb />

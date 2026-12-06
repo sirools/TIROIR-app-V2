@@ -4,6 +4,7 @@
 //   /abonnement?offre=premium&periode=annuel
 // Module sans dépendance, testable.
 import { periodsFor, subscriptionPlanFor, type BillingPeriod, type PlanTier, type SubscriptionPlan } from './stripeConfig'
+import { promoFor } from './promoNoel'
 
 const PERIOD_PARAM: Record<BillingPeriod, string> = { monthly: 'mensuel', yearly: 'annuel' }
 
@@ -44,10 +45,15 @@ export function checkoutReturnPaths(tier: PlanTier, period: BillingPeriod): { su
   }
 }
 
-/** Offre portée par un retour après connexion (?next=/abonnement?offre=…), ou null. */
-export function offerFromNext(next: string | null | undefined) {
+/**
+ * Offre portée par un retour après connexion (?next=/abonnement?offre=…),
+ * code promo compris s'il vaut pour cette offre, ou null.
+ */
+export function offerFromNext(next: string | null | undefined, now = Date.now()) {
   if (!next) return null
   const [path, query = ''] = next.split('#')[0].split('?')
   if (path !== '/abonnement') return null
-  return offerFromQuery(Object.fromEntries(new URLSearchParams(query)))
+  const params = Object.fromEntries(new URLSearchParams(query))
+  const offer = offerFromQuery(params)
+  return offer ? { ...offer, code: promoFor(params.code, offer.tier, now)?.code ?? null } : null
 }

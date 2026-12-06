@@ -204,7 +204,7 @@ export default function Inscription() {
             <a href={`${prefix}/cgu`} style={s.cguLink}>{t.common.termsLink}</a>{t.common.termsAfter}
           </p>
         </div>
-        {offer && <OfferRecap plan={offer.plan} changeHref={`${prefix}/pricing#formules`} />}
+        {offer && <OfferRecap plan={offer.plan} code={offer.code} changeHref={`${prefix}/pricing#formules`} />}
       </main>
     </>
   )
