@@ -15,6 +15,12 @@ export const config = {
     onMonde: null,
     // Raccourcis de test ?jeu=canon / ?jeu=grippe-sou : hors production.
     raccourcis: false,
+    // Progression gardée d'une visite précédente (progression.js), ou null :
+    // le joueur reprend dans ce monde, avec ses fioles, sa bourse et son canon.
+    reprise: null,
+    // Appelé avec la progression à garder : à chaque monde, à la fin d'un jeu,
+    // et quand la page se ferme.
+    onProgression: null,
     // Appelé quand le joueur touche la porte dorée : il sort du labyrinthe.
     onSortie: null
 };

@@ -41,6 +41,9 @@ interface Props {
   raccourcis: boolean
 }
 
+/** Les six mondes du labyrinthe (labyrinthe/jeu/progression.js). */
+const MONDES = 6
+
 /** Œuvre de Clément Ougier : tous droits réservés (labyrinthe/LICENCE.md). */
 const AUTEUR = 'Clément Ougier'
 
@@ -83,12 +86,18 @@ export default function Labyrinthe({ offre, invitations, collecte, pistes, racco
     let annule = false
     const lancer = async () => {
       const { configure } = await import('../labyrinthe/jeu/config.js')
+      const { charger, cleDe, enregistrer } = await import('../labyrinthe/jeu/progression.js')
       if (annule) return
+      // La progression est gardée dans ce navigateur : le joueur reprend où il était.
+      const cle = cleDe(new URLSearchParams(window.location.search).get('j'))
+      const reprise = charger(window.localStorage, cle)
       const petit = Math.min(window.screen.width, window.screen.height) < 768
       configure({
         base: BASE,
         taille: petit ? '2048' : '4096',
         raccourcis,
+        reprise,
+        onProgression: (etat: object) => { enregistrer(window.localStorage, cle, etat) },
         onPorte: () => setIndice('ouverte'),
         onPorteClose: () => setIndice('close'),
         onMonde: (i: number) => { setMonde(i); jouer.current(pisteDuMonde(i)) },
@@ -223,6 +232,30 @@ export default function Labyrinthe({ offre, invitations, collecte, pistes, racco
         </button>
       )}
 
+      {/* Retour vers le site : toujours à portée pendant le jeu, à gauche du bouton du son. */}
+      {!sorti && (
+        <a
+          href="/"
+          className={`${p.retour}${son.disponible ? ` ${p.retourAvecSon}` : ''}`}
+          onClick={e => { e.stopPropagation(); trackClick('/labyrinthe', 'retour-site') }}
+        >
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M15 5l-7 7 7 7" />
+          </svg>
+          {t.backToSite}
+        </a>
+      )}
+
+      {/* Repère : dans quel monde on se trouve, sur les six. */}
+      {!sorti && (
+        <p className={p.repere}>
+          <span className={p.repereTexte}>{fill(t.worldOf, { n: String(monde + 1), total: String(MONDES) })}</span>
+          <span className={p.reperePoints} aria-hidden="true">
+            {Array.from({ length: MONDES }, (_, i) => <span key={i} className={i === monde ? p.repereIci : undefined} />)}
+          </span>
+        </p>
+      )}
+
       {!sorti && <p className={p.copyright}>{t.copyright}</p>}
 
       {sorti && (
@@ -273,6 +306,9 @@ export default function Labyrinthe({ offre, invitations, collecte, pistes, racco
                 </ul>
               </section>
             )}
+            <div className={`${p.liens} ${p.retourFin}`}>
+              <a href="/" className={p.lien} onClick={() => trackClick('/labyrinthe', 'retour-site-fin')}>{t.endBackToSite}</a>
+            </div>
             <p className={p.copyrightFin}>{t.copyright}</p>
           </div>
         </div>
