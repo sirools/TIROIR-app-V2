@@ -32,6 +32,7 @@ const ICONS: Record<Usage, [LucideIcon, LucideIcon, LucideIcon]> = {
   decoratrice: [Camera, Search, Lamp],
   agriculteur: [Camera, Tag, FolderOpen],
   ecole: [Camera, Tag, Share2],
+  designeuse: [Camera, Search, Tag],
 }
 
 /**

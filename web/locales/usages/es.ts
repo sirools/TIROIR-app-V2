@@ -309,6 +309,31 @@ const usagesEs: UsagesCopy = {
         },
       ],
     },
+    designeuse: {
+      nom: 'Diseñadora',
+      pour: 'Para diseñadoras y creadoras',
+      meta: {
+        title: 'Tiroir para diseñadoras — ¿Qué tenías en stock?',
+        description: 'Haz fotos de tus creaciones. Yo las ordeno, las cuento y recuerdo todo lo que tienes en stock. Gratis, sin tarjeta.',
+      },
+      titre: '¿Qué tenías en stock?',
+      texte: 'Haz fotos de tus creaciones. Yo las ordeno, las cuento y recuerdo todo lo que tienes en stock.',
+      alt: 'Una diseñadora fotografía un jarrón impreso en 3D sobre el mostrador de su tienda-taller.',
+      pictos: [
+        {
+          verbe: 'Inventariar',
+          ligne: 'una foto y queda ordenado',
+        },
+        {
+          verbe: 'Encontrar',
+          ligne: 'sabes qué está en la tienda o en el taller',
+        },
+        {
+          verbe: 'Vender',
+          ligne: 'anotas lo que se ha vendido y a qué precio',
+        },
+      ],
+    },
   },
 }
 

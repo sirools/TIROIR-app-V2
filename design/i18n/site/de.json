@@ -1847,6 +1847,31 @@
             "ligne": "du weißt, welches Spiel ausgeliehen ist, und bei wem"
           }
         ]
+      },
+      "designeuse": {
+        "nom": "Designerin",
+        "pour": "Für Designerinnen und Kreative",
+        "meta": {
+          "title": "Tiroir für Designerinnen — Was hast du noch mal auf Lager?",
+          "description": "Fotografiere deine Stücke. Ich räume sie ein, zähle sie und merke mir alles, was du auf Lager hast. Kostenlos, ohne Kreditkarte."
+        },
+        "titre": "Was hast du noch mal auf Lager?",
+        "texte": "Fotografiere deine Stücke. Ich räume sie ein, zähle sie und merke mir alles, was du auf Lager hast.",
+        "alt": "Eine Designerin fotografiert eine 3D-gedruckte Vase auf dem Tresen ihres Ladenateliers.",
+        "pictos": [
+          {
+            "verbe": "Erfassen",
+            "ligne": "ein Foto, und es ist eingeräumt"
+          },
+          {
+            "verbe": "Finden",
+            "ligne": "du weißt, was im Laden oder im Atelier ist"
+          },
+          {
+            "verbe": "Verkaufen",
+            "ligne": "du notierst, was weg ist, und zu welchem Preis"
+          }
+        ]
       }
     }
   }

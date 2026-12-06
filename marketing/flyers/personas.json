@@ -1,5 +1,5 @@
 {
-  "$comment": "Textes des flyers par usage (série de décembre 2026). Une entrée = un flyer. « statut » : « validé » (mot pour mot, brief du fondateur) ou « à valider » (proposition). Le titre se coupe au « | ». « url » : page d’entrée de la cible sur le site (tiroir.app/pour/<cible>), « {slug} » est remplacé. Modifier ici, puis : python3 marketing/flyers/build.py && node marketing/flyers/render.mjs",
+  "$comment": "Textes des flyers par usage (série de décembre 2026). Une entrée = un flyer. « statut » : « validé » (mot pour mot, brief du fondateur) ou « à valider » (proposition). Le titre se coupe au « | ». « url » : page d’entrée de la cible sur le site (tiroir.app/pour/<cible>), « {slug} » est remplacé ; un flyer peut donner sa propre « url » (le flyer généraliste mène à la page d’accueil). Modifier ici, puis : python3 marketing/flyers/build.py && node marketing/flyers/render.mjs",
   "url": "https://tiroir.app/pour/{slug}",
   "utm": { "sourcePrefix": "flyer-", "medium": "print", "campaign": "flyers-2026-12" },
   "signatureDefaut": "Inventorie ton stock, réinvente ta façon de travailler.",
@@ -121,6 +121,29 @@
         { "icone": "photo", "verbe": "Inventorier", "ligne": "une photo, et c’est rangé" },
         { "icone": "etiquette", "verbe": "Compter", "ligne": "tu vois ce qu’il reste avant de commander" },
         { "icone": "partage", "verbe": "Prêter", "ligne": "tu sais quel jeu est parti, et chez qui" }
+      ]
+    },
+    {
+      "n": 12, "slug": "designeuse", "persona": "Designeuse", "statut": "à valider (persona ajouté)",
+      "titre": "Tu as quoi|en stock, déjà ?",
+      "texte": "Prends tes créations en photo. Je les range, je les compte, et je garde en mémoire tout ce que tu as en stock.",
+      "signature": "Inventorie tes créations, réinvente ta façon de travailler.",
+      "pictos": [
+        { "icone": "photo", "verbe": "Inventorier", "ligne": "une photo, et c’est rangé" },
+        { "icone": "loupe", "verbe": "Retrouver", "ligne": "tu sais ce qui est en boutique ou à l’atelier" },
+        { "icone": "etiquette", "verbe": "Vendre", "ligne": "tu notes ce qui est parti, et à quel prix" }
+      ]
+    },
+    {
+      "n": 13, "slug": "grand-public", "persona": "Grand public", "statut": "à valider (flyer généraliste)",
+      "url": "https://tiroir.app/",
+      "titre": "Tu sais tout ce|que tu as chez toi ?",
+      "texte": "Prends tes affaires en photo. Je les range, je les retrouve pour toi, et tu sais toujours ce que tu as.",
+      "signature": "Inventorie tout ce que tu as, en photo.",
+      "pictos": [
+        { "icone": "photo", "verbe": "Inventorier", "ligne": "une photo, et c’est rangé" },
+        { "icone": "loupe", "verbe": "Retrouver", "ligne": "tu sais où est chaque objet" },
+        { "icone": "partage", "verbe": "Prêter", "ligne": "tu sais ce que tu as prêté, et à qui" }
       ]
     }
   ]
