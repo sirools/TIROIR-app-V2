@@ -36,6 +36,18 @@ export const CAMPAGNE_TEXTS = {
     "offerTitle": "Un cadeau de Noël",
     "offerText": "−{percent} % sur Tiroir Premium, sur la première échéance. Code {code}, valable jusqu’au {date}.",
     "offerYearly": "Premium à l’année : {price} la première année au lieu de {full}",
-    "offerMonthly": "Premium au mois : {price} le premier mois au lieu de {full}"
+    "offerMonthly": "Premium au mois : {price} le premier mois au lieu de {full}",
+    "collecteInterstitial": "La collecte Ulule de Tiroir est ouverte jusqu’au {date}.",
+    "collecteLink": "Soutenir Tiroir sur Ulule",
+    "doorClosedCollecte": "Ou sortir par la cagnotte",
+    "giveUp": "J’abandonne",
+    "giveUpTitle": "Une autre porte",
+    "giveUpText": "Le labyrinthe garde sa sortie pour qui la cherche encore. Mais tu peux le quitter par la porte de la cagnotte : la collecte Ulule de Tiroir est ouverte jusqu’au {date}.",
+    "giveUpBack": "Reprendre le jeu",
+    "inviteTitle": "De quoi parrainer",
+    "inviteText": "Ton cadeau : trois entrées à offrir. Chaque lien ouvre le labyrinthe à une personne de ton choix, avec un cadeau de Noël au bout.",
+    "inviteLabel": "Entrée {n}",
+    "inviteCopy": "Copier le lien",
+    "inviteCopied": "Lien copié"
   }
 } as const
