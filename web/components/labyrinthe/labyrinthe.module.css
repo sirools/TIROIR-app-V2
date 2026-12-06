@@ -106,6 +106,31 @@
 .son[aria-pressed='false'] { color: var(--noel-neige); opacity: 0.75; }
 .son:focus-visible { outline: 3px solid var(--noel-neige); outline-offset: 3px; }
 
+/* Retour vers le site Tiroir : en haut à droite, à gauche du bouton du son. */
+.retour {
+  position: fixed;
+  top: max(14px, env(safe-area-inset-top));
+  right: 14px;
+  z-index: 9999;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  box-sizing: border-box;
+  padding: 0 16px 0 12px;
+  border: 1px solid color-mix(in srgb, var(--noel-dore) 60%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--noel-ciel-haut) 70%, transparent);
+  color: var(--noel-dore-clair);
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.retourAvecSon { right: 68px; }
+.retour:focus-visible { outline: 3px solid var(--noel-neige); outline-offset: 3px; }
+.retourFin { margin-top: 28px; }
+
 /* Mention d'auteur : l'œuvre de Clément Ougier (labyrinthe/LICENCE.md). */
 .copyright {
   position: fixed;

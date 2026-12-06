@@ -223,6 +223,20 @@ export default function Labyrinthe({ offre, invitations, collecte, pistes, racco
         </button>
       )}
 
+      {/* Retour vers le site : toujours à portée pendant le jeu, à gauche du bouton du son. */}
+      {!sorti && (
+        <a
+          href="/"
+          className={`${p.retour}${son.disponible ? ` ${p.retourAvecSon}` : ''}`}
+          onClick={e => { e.stopPropagation(); trackClick('/labyrinthe', 'retour-site') }}
+        >
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M15 5l-7 7 7 7" />
+          </svg>
+          {t.backToSite}
+        </a>
+      )}
+
       {!sorti && <p className={p.copyright}>{t.copyright}</p>}
 
       {sorti && (
@@ -273,6 +287,9 @@ export default function Labyrinthe({ offre, invitations, collecte, pistes, racco
                 </ul>
               </section>
             )}
+            <div className={`${p.liens} ${p.retourFin}`}>
+              <a href="/" className={p.lien} onClick={() => trackClick('/labyrinthe', 'retour-site-fin')}>{t.endBackToSite}</a>
+            </div>
             <p className={p.copyrightFin}>{t.copyright}</p>
           </div>
         </div>
