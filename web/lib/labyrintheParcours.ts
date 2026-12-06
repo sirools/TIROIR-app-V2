@@ -1,5 +1,5 @@
 // Parcours d'un joueur du labyrinthe (table labyrinthe_parcours, migration
-// 20261206180000) et sa situation d'abonné. Serveur seulement.
+// 20261206155251) et sa situation d'abonné. Serveur seulement.
 //
 // Rien ici ne doit empêcher de jouer : sans la table, sans clé de service
 // ou en cas d'erreur, le joueur entre, et rien n'est noté.
