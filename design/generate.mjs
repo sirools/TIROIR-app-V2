@@ -36,6 +36,11 @@ function css() {
     `  --radius: ${px(tokens.radius.default)};`,
     `  --shadow: ${tokens.shadow.default.value};`,
     `  --max: ${px(tokens.layout.max)};`,
+    // Page de Noël : site seulement (ni l'app ni les e-mails ne les lisent).
+    ...Object.entries(tokens.colorNoel ?? {}).filter(([n]) => !n.startsWith('$')).map(([n, v]) => {
+      if (!HEX.test(v)) throw new Error(`Couleur de Noël « ${n} » invalide : ${v}`)
+      return `  --noel-${n}: ${v};`
+    }),
   ]
   return `/* ${HEADER} */\n:root {\n${lines.join('\n')}\n}\n`
 }

@@ -1,0 +1,32 @@
+// Généré par design/generate.mjs depuis design/i18n/campagne/fr.json — ne pas modifier à la main.
+export const CAMPAGNE_TEXTS = {
+  "merciNoel": {
+    "metaTitle": "Merci, de la part de Tiroir",
+    "metaDescription": "Cette année, chaque sapin compte. Chaque soutien aussi.",
+    "ogAlt": "Une pépinière de sapins sous la neige, illuminés un à un par la lumière dorée d’un téléphone.",
+    "eyebrow": "Campagne Ulule · jusqu’au 21 décembre",
+    "eyebrowEnded": "Campagne Ulule · décembre 2026",
+    "titleWithName": "Merci, {prenom}.",
+    "title": "Merci.",
+    "subtitle": "Cette année, chaque sapin compte. Chaque soutien aussi.",
+    "message": "Tu viens de contribuer à la cagnotte de Tiroir. Merci de me faire confiance. Grâce à toi, Tiroir grandit : une photo, et chacun sait ce qu’il possède, du sapin dans le champ à l’objet au fond du tiroir.",
+    "reward": "Ta contrepartie t’attend : le labyrinthe Torix 360°. Trouve la sortie, et la boucle est bouclée.",
+    "rewardButton": "Entrer dans le labyrinthe",
+    "shareTitle": "Allume un sapin de plus",
+    "shareText": "La cagnotte reste ouverte jusqu’au 21 décembre. Envoie-la à une personne qui aime les belles idées.",
+    "copyButton": "Copier le lien de la cagnotte",
+    "copied": "Lien copié",
+    "copyFailed": "Copie impossible ici. Le lien :",
+    "viewButton": "Voir la cagnotte",
+    "ended": "La campagne est terminée. Merci à toutes celles et ceux qui l’ont portée.",
+    "replay": "Rejouer",
+    "signature": "Clément, fondateur de Tiroir",
+    "footerQuestion": "Une question ?",
+    "sceneLabel": "Une pépinière de sapins sous la neige, à l’heure bleue. Une main tient un téléphone. De son écran s’échappe une traînée de lumière dorée qui passe de sapin en sapin, du plus proche au plus lointain. Chaque sapin touché s’illumine et porte un petit chiffre lumineux, de 1 à {total}, comme si la magie les comptait un à un."
+  },
+  "labyrinthe": {
+    "metaTitle": "Labyrinthe Torix 360°",
+    "endTitle": "Tu as trouvé la sortie.",
+    "endText": "Merci d’avoir fait ce chemin avec Tiroir."
+  }
+} as const

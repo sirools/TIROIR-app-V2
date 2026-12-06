@@ -190,7 +190,20 @@ export function i18nOutputs(root) {
   out.push(['web/locales/languages.generated.ts', languages])
   out.push(['supabase/functions/_shared/languages.generated.ts', languages])
   out.push(...emailOutputs(root, header))
+  out.push(...campaignOutputs(root, header))
   return out
+}
+
+// ── Pages de campagne (français seulement) ────────────────────────
+// tiroir.app/merci-noel et l'écran final du labyrinthe : servies en
+// français dans toutes les langues du site, comme les e-mails Ulule.
+function campaignOutputs(root, header) {
+  const { load } = loadI18n(root)
+  const fr = load('campagne', 'fr')
+  if (!fr) return []
+  return [['web/locales/campagne.generated.ts', `// ${header('campagne/fr.json')}
+export const CAMPAGNE_TEXTS = ${JSON.stringify(stripNotes(fr), null, 2)} as const
+`]]
 }
 
 // ── E-mails ───────────────────────────────────────────────────────

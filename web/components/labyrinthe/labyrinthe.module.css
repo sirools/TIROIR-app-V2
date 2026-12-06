@@ -1,0 +1,28 @@
+/* Écran final du labyrinthe Torix 360° : il clôt le parcours du
+   contributeur, aux couleurs de la page de Noël (design/tokens.json). */
+.fin {
+  position: fixed;
+  inset: 0;
+  z-index: 10001; /* au-dessus des jeux du labyrinthe (10000) */
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: color-mix(in srgb, var(--noel-ciel-haut) 92%, transparent);
+  color: var(--noel-neige);
+  font-family: var(--font-body);
+  text-align: center;
+  animation: apparait 0.8s ease-out both;
+}
+.finContenu { max-width: 32rem; }
+.fin h1 {
+  margin: 0 0 14px;
+  font-size: clamp(30px, 8vw, 52px);
+  line-height: 1.1;
+  font-weight: 700;
+  color: var(--noel-dore-clair);
+  outline: none;
+}
+.fin p { margin: 0 0 28px; font-size: clamp(18px, 4.6vw, 22px); line-height: 1.5; }
+.fin img { border-radius: 12px; }
+@keyframes apparait { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .fin { animation: none; } }
