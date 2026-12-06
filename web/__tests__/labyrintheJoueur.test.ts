@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { LABYRINTHE_COOKIE, labyrintheCookieValue } from '../lib/labyrintheCle'
 import { invitationsDe, jetonDe, JOUEUR_COOKIE, joueurDuJeton } from '../lib/labyrintheJoueur'
 import { CROWDFUNDING } from '../lib/crowdfunding'
+import { invitationLabyrinthe, LABYRINTHE_JEU_FIN } from '../lib/labyrintheInvitation'
 
 // La page importe la mesure du site (client Supabase) : inutile ici.
 vi.mock('../components/SiteVisitTracker', () => ({ trackClick: () => {} }))
@@ -13,6 +14,7 @@ const base = {
   parcours: new Map<string, Record<string, unknown>>(),
   gate: 'OK' as string,
   panne: false,
+  contributeur: false,
 }
 vi.mock('../lib/supabase', () => ({
   adminSupabase: () => {
@@ -20,7 +22,10 @@ vi.mock('../lib/supabase', () => ({
     return {
       storage: { from: () => ({ list: async () => ({ data: [], error: null }) }) },
       rpc: async () => ({ data: base.gate, error: null }),
-      from: () => ({
+      auth: { admin: { getUserById: async () => ({ data: { user: { email: 'Marie@Exemple.fr' } }, error: null }) } },
+      from: (table: string) => table === 'contributions' ? {
+        select: () => ({ eq: () => ({ eq: async (_: string, email: string) => ({ count: base.contributeur && email === 'marie@exemple.fr' ? 1 : 0, error: null }) }) }),
+      } : ({
         select: () => ({ eq: (_: string, sujet: string) => ({ maybeSingle: async () => ({ data: base.parcours.get(sujet) ?? null, error: null }) }) }),
         upsert: async (ligne: { sujet: string }) => { if (!base.parcours.has(ligne.sujet)) base.parcours.set(ligne.sujet, { ...ligne }); return { error: null } },
         update: (valeurs: Record<string, unknown>) => ({
@@ -32,7 +37,7 @@ vi.mock('../lib/supabase', () => ({
             },
           }),
         }),
-      }),
+      }) as never,
     }
   },
 }))
@@ -54,7 +59,7 @@ function entrer(query: Record<string, string>) {
 let avant: string | undefined
 beforeEach(() => {
   avant = process.env.LABYRINTHE_CLE; process.env.LABYRINTHE_CLE = CLE
-  base.parcours.clear(); base.gate = 'OK'; base.panne = false
+  base.parcours.clear(); base.gate = 'OK'; base.panne = false; base.contributeur = false
   vi.useFakeTimers({ now: OUVERTE, toFake: ['Date'] })
 })
 afterEach(() => {
@@ -157,6 +162,15 @@ describe('labyrinthe : la récompense et les portes vers Ulule', () => {
     expect(p.invitations).toEqual([])
   })
 
+  test('inscrit qui a déjà soutenu la collecte : pas de porte vers Ulule, mais son cadeau', async () => {
+    base.contributeur = true
+    const p = (await entrer({ j: jeton() })).r.props as unknown as { offre: unknown; collecte: null }
+    expect(p.collecte).toBeNull()
+    expect(p.offre).toBeTruthy()
+    // Un invité n'est pas le contributeur : il garde les portes.
+    expect((await entrer({ j: jetonDe(`i:${COMPTE}:1`, CLE)! })).r.props).toMatchObject({ collecte: { fin: '21 décembre' } })
+  })
+
   test('collecte fermée : plus aucune porte vers Ulule', async () => {
     expect(FERMEE).toBeGreaterThan(Date.parse(CROWDFUNDING.endDate))
     vi.setSystemTime(FERMEE)
@@ -202,5 +216,30 @@ describe('labyrinthe : noter la sortie ou l’abandon', () => {
   test('contributeur : accepté, rien n’est noté', async () => {
     expect(await noter('sortie', { [LABYRINTHE_COOKIE]: labyrintheCookieValue(CLE)! })).toBe(204)
     expect(base.parcours.size).toBe(0)
+  })
+})
+
+describe('labyrinthe : l’invitation sur l’accueil', () => {
+  test('le lien du compte connecté, jusqu’à Noël', () => {
+    const lien = invitationLabyrinthe(COMPTE)!
+    expect(lien.startsWith('/labyrinthe?j=')).toBe(true)
+    expect(joueurDuJeton(lien.split('j=')[1], CLE)).toMatchObject({ genre: 'inscrit', compte: COMPTE })
+    expect(lien).not.toContain(CLE)
+    expect(invitationLabyrinthe(COMPTE, Date.parse('2026-12-25T23:59:00+01:00'))).toBe(lien)
+    expect(invitationLabyrinthe(COMPTE, Date.parse(LABYRINTHE_JEU_FIN))).toBeNull()
+  })
+
+  test('sans clé du labyrinthe : pas d’invitation', () => {
+    delete process.env.LABYRINTHE_CLE
+    expect(invitationLabyrinthe(COMPTE)).toBeNull()
+  })
+
+  test('l’accueil la calcule côté serveur et ne l’affiche que s’il y a un lien', () => {
+    const page = readFileSync(path.join(__dirname, '..', 'pages', 'accueil.tsx'), 'utf8')
+    expect(page).toContain('labyrinthe: invitationLabyrinthe(owner.userId)')
+    expect(page).toContain('{labyrinthe && <InvitationLabyrinthe lien={labyrinthe} />}')
+    // Le composant ne signe rien lui-même : il ne connaît pas la clé.
+    const composant = readFileSync(path.join(__dirname, '..', 'components', 'labyrinthe', 'InvitationLabyrinthe.tsx'), 'utf8')
+    expect(composant).not.toMatch(/labyrintheJoueur|LABYRINTHE_CLE/)
   })
 })

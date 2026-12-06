@@ -19,6 +19,8 @@ import {
   loadCollections, loadDashboard, loadProfile, requireOwner, type CollectionCard, type ShareSummary,
 } from '../lib/inventoryServer'
 import PersonaSelect from '../components/account/PersonaSelect'
+import InvitationLabyrinthe from '../components/labyrinthe/InvitationLabyrinthe'
+import { invitationLabyrinthe } from '../lib/labyrintheInvitation'
 import { isPersona } from '../lib/personas'
 import { fill, intlLocale, useCopy } from '../locales'
 
@@ -32,6 +34,8 @@ type Props = {
   collections: CollectionCard[]
   collectionCount: number
   shares: ShareSummary[]
+  /** Lien personnel vers le labyrinthe Torix 360°, jusqu'à Noël (lib/labyrintheInvitation.ts). */
+  labyrinthe: string | null
 }
 
 export async function getServerSideProps(ctx: GetServerSidePropsContext) {
@@ -50,13 +54,14 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
       userId: owner.userId, name: profile.name, persona: profile.persona,
       cards: cardsFor({ plan: owner.plan, profile: profile.persona }), stats: dashboard.stats,
       collections: latest, collectionCount: collections.length, shares: dashboard.shares,
+      labyrinthe: invitationLabyrinthe(owner.userId),
     },
   }
 }
 
 const LATER_KEY = 'tiroir.persona.later'
 
-export default function HomePage({ userId, name, persona, cards, stats, collections, collectionCount, shares: initialShares }: Props) {
+export default function HomePage({ userId, name, persona, cards, stats, collections, collectionCount, shares: initialShares, labyrinthe }: Props) {
   const router = useRouter()
   const { t: { inventory: ti }, locale } = useCopy()
   const t = ti.home
@@ -124,6 +129,8 @@ export default function HomePage({ userId, name, persona, cards, stats, collecti
         <main className="main">
           <h1 className="page-title">{name ? fill(t.hello, { name }) : t.helloNoName}</h1>
           <p className="intro">{t.intro}</p>
+
+          {labyrinthe && <InvitationLabyrinthe lien={labyrinthe} />}
 
           {!persona && asking && (
             <div className="ask">

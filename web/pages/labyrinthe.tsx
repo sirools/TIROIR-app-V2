@@ -4,7 +4,7 @@ import Head from 'next/head'
 import { trackClick } from '../components/SiteVisitTracker'
 import { LABYRINTHE_COOKIE, labyrintheCookieValue, labyrintheKeyOk } from '../lib/labyrintheCle'
 import { invitationsDe, jetonDe, JOUEUR_COOKIE, joueurDuJeton } from '../lib/labyrintheJoueur'
-import { dejaAbonne, ouvrirParcours } from '../lib/labyrintheParcours'
+import { dejaAbonne, dejaContributeur, ouvrirParcours } from '../lib/labyrintheParcours'
 import { CROWDFUNDING, crowdfundingLink, crowdfundingLive } from '../lib/crowdfunding'
 import { CAMPAGNE_TEXTS } from '../locales/campagne.generated'
 import { fill, formatEur } from '../locales'
@@ -327,7 +327,9 @@ export const getServerSideProps: GetServerSideProps<Props> = async ({ query, res
     props: {
       offre: abonne ? null : offreNoel(),
       invitations: abonne && joueur ? invitationsDe(joueur.compte).map(chemin => `${siteUrl()}${chemin}`) : [],
-      collecte: joueur && crowdfundingLive() ? { fin: finCollecte } : null,
+      // Pas de porte vers la collecte pour qui l'a déjà soutenue (contributeur inscrit).
+      collecte: joueur && crowdfundingLive() && !(joueur.genre === 'inscrit' && await dejaContributeur(joueur.compte))
+        ? { fin: finCollecte } : null,
       pistes: await pistesDeposees(),
       raccourcis: process.env.VERCEL_ENV !== 'production',
     },

@@ -530,6 +530,13 @@ const fr = {
       salesOne: '{n} objet en vente',
       salesOther: '{n} objets en vente',
       seeSales: 'Voir mes ventes',
+      labyrinthe: {
+        // Invitation au labyrinthe Torix 360° sur l’accueil de l’espace connecté (décembre 2026) : chaque compte y trouve son lien personnel, sans e-mail. Tutoiement. Disparaît après Noël (web/lib/labyrintheInvitation.ts).
+        title: 'Un labyrinthe t’attend',
+        text: 'Pour Noël, j’ai caché un cadeau au bout d’un labyrinthe : six mondes, des fioles de couleur à suivre, une porte dorée à ouvrir. Cette entrée est la tienne, jusqu’à Noël.',
+        cta: 'Entrer dans le labyrinthe',
+        close: 'Masquer l’invitation',
+      },
     },
     sales: {
       metaTitle: 'Ventes — Tiroir',

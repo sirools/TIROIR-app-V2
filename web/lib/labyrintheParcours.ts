@@ -42,3 +42,22 @@ export async function dejaAbonne(compte: string): Promise<boolean> {
     return false
   }
 }
+
+/**
+ * Vrai si le compte a déjà soutenu Tiroir sur Ulule (contribution payée à
+ * la même adresse) : le labyrinthe ne lui montre pas les portes vers la
+ * collecte. Dans le doute : non.
+ */
+export async function dejaContributeur(compte: string): Promise<boolean> {
+  try {
+    const db = adminSupabase()
+    const { data } = await db.auth.admin.getUserById(compte)
+    const email = data?.user?.email?.trim().toLowerCase()
+    if (!email) return false
+    const { count } = await db.from('contributions')
+      .select('id', { count: 'exact', head: true }).eq('is_paid', true).eq('contributor_email', email)
+    return (count ?? 0) > 0
+  } catch {
+    return false
+  }
+}
