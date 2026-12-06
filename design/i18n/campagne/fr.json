@@ -1,0 +1,37 @@
+{
+  "$comment": "Pages de campagne en français seulement (le site les sert sans traduction) : tiroir.app/merci-noel et la fin du labyrinthe Torix 360°. Au tutoiement (contributeurs de la collecte Ulule). Devient web/locales/campagne.generated.ts.",
+  "merciNoel": {
+    "$comment": "tiroir.app/merci-noel : la page de remerciement envoyée par Clément à chaque contributeur. Textes du brief du 6 déc. 2026, à garder tels quels.",
+    "metaTitle": "Merci, de la part de Tiroir",
+    "metaDescription": "Cette année, chaque sapin compte. Chaque soutien aussi.",
+    "ogAlt": "Une pépinière de sapins sous la neige, illuminés un à un par la lumière dorée d’un téléphone.",
+    "eyebrow": "Campagne Ulule · jusqu’au 21 décembre",
+    "eyebrowEnded": "Campagne Ulule · décembre 2026",
+    "$titleWithName": "{prenom} : le prénom du lien (?prenom=), nettoyé.",
+    "titleWithName": "Merci, {prenom}.",
+    "title": "Merci.",
+    "subtitle": "Cette année, chaque sapin compte. Chaque soutien aussi.",
+    "message": "Tu viens de contribuer à la cagnotte de Tiroir. Merci de me faire confiance. Grâce à toi, Tiroir grandit : une photo, et chacun sait ce qu’il possède, du sapin dans le champ à l’objet au fond du tiroir.",
+    "reward": "Ta contrepartie t’attend : le labyrinthe Torix 360°. Trouve la sortie, et la boucle est bouclée.",
+    "rewardButton": "Entrer dans le labyrinthe",
+    "shareTitle": "Allume un sapin de plus",
+    "shareText": "La cagnotte reste ouverte jusqu’au 21 décembre. Envoie-la à une personne qui aime les belles idées.",
+    "copyButton": "Copier le lien de la cagnotte",
+    "copied": "Lien copié",
+    "$copyFailed": "Le presse-papiers est refusé (navigateur ancien, page non sécurisée) : le lien s’affiche pour être copié à la main.",
+    "copyFailed": "Copie impossible ici. Le lien :",
+    "viewButton": "Voir la cagnotte",
+    "ended": "La campagne est terminée. Merci à toutes celles et ceux qui l’ont portée.",
+    "replay": "Rejouer",
+    "signature": "Clément, fondateur de Tiroir",
+    "footerQuestion": "Une question ?",
+    "$sceneLabel": "Description textuelle de la scène animée, lue par les lecteurs d’écran.",
+    "sceneLabel": "Une pépinière de sapins sous la neige, à l’heure bleue. Une main tient un téléphone. De son écran s’échappe une traînée de lumière dorée qui passe de sapin en sapin, du plus proche au plus lointain. Chaque sapin touché s’illumine et porte un petit chiffre lumineux, de 1 à {total}, comme si la magie les comptait un à un."
+  },
+  "labyrinthe": {
+    "$comment": "tiroir.app/labyrinthe : l’écran final, à la sortie du labyrinthe. Il clôt le parcours du contributeur : ni nouvelle contribution, ni inscription.",
+    "metaTitle": "Labyrinthe Torix 360°",
+    "endTitle": "Tu as trouvé la sortie.",
+    "endText": "Merci d’avoir fait ce chemin avec Tiroir."
+  }
+}

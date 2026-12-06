@@ -39,6 +39,7 @@ de langue, tout Tiroir suit (sa langue est aussi gardée dans son compte,
 | `site/<langue>.json` | textes du site (`{variable}`) ; `share`, `account`, `about`, `legal` deviennent des fichiers à part | `web/locales/<langue>.ts` et `web/locales/<section>/<langue>.ts` (types `Copy`, `ShareCopy`…) |
 | `system/<langue>.json` | textes système de l'app (demandes d'accès caméra et photothèque) | `mobile/locales/<langue>.json`, déclarés dans `mobile/app.json` |
 | `email/<langue>.json` | e-mails : `share` (partage) et `presentation` (J+3, HTML + version texte) ; une langue partielle hérite de sa langue mère | `supabase/functions/_shared/emailCopy.generated.ts`, `_shared/emailPresentation.ts` (avec le gabarit `marketing/emails/gabarits/presentation.html`), aperçu `marketing/emails/presentation.html` |
+| `campagne/fr.json` | pages de campagne en français seulement : `merciNoel` (tiroir.app/merci-noel), `labyrinthe` (écran final du labyrinthe Torix 360°) | `web/locales/campagne.generated.ts` |
 
 Les clés qui commencent par `$` sont des notes pour les humains :
 `$comment` décrit l'objet, `$clé` décrit la clé qui la suit. Elles

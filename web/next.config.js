@@ -26,6 +26,9 @@ const nextConfig = {
       '/api/shares/[token]/export.pdf': ['./node_modules/pdfkit/js/data/**/*'],
       // Le savoir de Clément, lu par Torix côté serveur seulement.
       '/api/torix/ask': ['./components/torix/savoir.md'],
+      // L'export Lottie de la page de Noël, s'il est déposé : la page
+      // vérifie sa présence côté serveur (components/noel/SceneNoel.tsx).
+      '/merci-noel': ['./public/lottie/merci-noel.json'],
     },
   },
 
