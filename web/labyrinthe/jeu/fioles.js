@@ -16,6 +16,7 @@ export const NOMS = ['bleue', 'verte', 'jaune', 'rose', 'orange', 'violette'];
 
 const BLANC = new THREE.Color(0xffffff);
 const BOUCHON = 0xf2dfb6;
+const ORDRE = 100; // après les panoramas (renderOrder 0), voir creerFiole
 const vivantes = new Set();
 let textureAura = null;
 
@@ -79,6 +80,18 @@ export function creerFiole(index, carte) {
     const etincelles = new THREE.Points(geo, new THREE.PointsMaterial(Object.assign({ map: texture(), size: 5, sizeAttenuation: true }, lueur(clair, 0.9))));
     etincelles.rotation.x = 0.35;
 
+    // Toujours dessinées APRÈS les panoramas. Ceux-ci sont des sphères
+    // transparentes centrées au milieu du monde, et les objets transparents
+    // se dessinent du plus lointain au plus proche : sans cet ordre, une
+    // fiole plus loin de la caméra que le centre passait avant le panorama,
+    // qui la recouvrait (elle n'écrit pas la profondeur). Elle disparaissait
+    // donc selon l'angle de vue.
+    halo.renderOrder = ORDRE;
+    panse.renderOrder = ORDRE + 1;
+    col.renderOrder = ORDRE + 1;
+    coeur.renderOrder = ORDRE + 2;
+    bouchon.renderOrder = ORDRE + 2;
+    etincelles.renderOrder = ORDRE + 3;
     panse.add(halo, coeur, col, bouchon, etincelles);
     // Plus grandes que les anciennes boules : on les voit rayonner de loin.
     panse.scale.setScalar(1.5);

@@ -58,6 +58,19 @@ describe('labyrinthe : le chemin de fioles', () => {
   })
 })
 
+describe('labyrinthe : les fioles restent visibles', () => {
+  test('dessinées après les panoramas transparents, quel que soit l’angle de vue', () => {
+    const fioles = read('labyrinthe/jeu/fioles.js')
+    // Les panoramas : sphères transparentes au centre, renderOrder 0.
+    expect(read('labyrinthe/jeu/sphereManager.js')).toContain('transparent: true')
+    for (const partie of ['halo', 'panse', 'col', 'coeur', 'bouchon', 'etincelles']) {
+      expect(fioles).toMatch(new RegExp(`${partie}\\.renderOrder = ORDRE`))
+    }
+    expect(Number(/const ORDRE = (\d+)/.exec(fioles)?.[1])).toBeGreaterThan(0)
+    expect(read('labyrinthe/jeu/porteSortie.js')).toContain('objet.renderOrder = 90 + i')
+  })
+})
+
 describe('labyrinthe : la bande son', () => {
   test('pistes reconnues : six mondes et la fin, m4a d’abord', () => {
     expect(pistesDe(['monde-1.mp3', 'monde-1.m4a', 'fin.mp3', 'monde-7.m4a', 'notes.txt', '.emptyFolderPlaceholder']))
