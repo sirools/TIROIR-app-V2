@@ -522,6 +522,12 @@ const es: Copy = {
       salesOne: '{n} objeto en venta',
       salesOther: '{n} objetos en venta',
       seeSales: 'Ver mis ventas',
+      labyrinthe: {
+        title: 'Un laberinto te espera',
+        text: 'Por Navidad, he escondido un regalo al final de un laberinto: seis mundos, frascos de colores que seguir y una puerta dorada que abrir. Esta entrada es tuya, hasta Navidad. El juego está en francés.',
+        cta: 'Entrar en el laberinto',
+        close: 'Ocultar la invitación',
+      },
     },
     sales: {
       metaTitle: 'Ventas — Tiroir',

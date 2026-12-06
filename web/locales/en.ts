@@ -521,6 +521,12 @@ const en: Copy = {
       salesOne: '{n} item for sale',
       salesOther: '{n} items for sale',
       seeSales: 'See my sales',
+      labyrinthe: {
+        title: 'A maze is waiting for you',
+        text: 'For Christmas, I hid a gift at the end of a maze: six worlds, coloured vials to follow, a golden door to open. This entrance is yours, until Christmas. The game is in French.',
+        cta: 'Enter the maze',
+        close: 'Hide the invitation',
+      },
     },
     sales: {
       metaTitle: 'Sales — Tiroir',
