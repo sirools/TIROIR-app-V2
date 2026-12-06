@@ -43,6 +43,8 @@ interface Props {
 
 /** Les six mondes du labyrinthe (labyrinthe/jeu/progression.js). */
 const MONDES = 6
+/** Nombre de fioles gardées dans le fil d'Ariane. */
+const FIL = 4
 
 /** Œuvre de Clément Ougier : tous droits réservés (labyrinthe/LICENCE.md). */
 const AUTEUR = 'Clément Ougier'
@@ -69,6 +71,9 @@ export default function Labyrinthe({ offre, invitations, collecte, pistes, racco
   const [monde, setMonde] = useState(0)
   const [abandon, setAbandon] = useState(false)
   const [copie, setCopie] = useState<number | null>(null)
+  /** Fil d'Ariane : les dernières fioles traversées (leur monde), et leurs couleurs (labyrinthe/jeu/fioles.js). */
+  const [fil, setFil] = useState<number[]>([])
+  const [fioles, setFioles] = useState<{ couleurs: number[]; noms: string[] }>({ couleurs: [], noms: [] })
   const titre = useRef<HTMLHeadingElement>(null)
   /** La cagnotte, avec la porte d'où part le clic (lue dans l'export Ulule). */
   const cagnotte = (porte: string) => crowdfundingLink(`labyrinthe-${porte}`)
@@ -91,13 +96,20 @@ export default function Labyrinthe({ offre, invitations, collecte, pistes, racco
       // La progression est gardée dans ce navigateur : le joueur reprend où il était.
       const cle = cleDe(new URLSearchParams(window.location.search).get('j'))
       const reprise = charger(window.localStorage, cle)
+      const { COULEURS, NOMS } = await import('../labyrinthe/jeu/fioles.js')
+      if (annule) return
+      setFioles({ couleurs: COULEURS, noms: NOMS })
+      setFil(reprise ? reprise.passages.slice(-FIL) : [])
       const petit = Math.min(window.screen.width, window.screen.height) < 768
       configure({
         base: BASE,
         taille: petit ? '2048' : '4096',
         raccourcis,
         reprise,
-        onProgression: (etat: object) => { enregistrer(window.localStorage, cle, etat) },
+        onProgression: (etat: { passages: number[] }) => {
+          enregistrer(window.localStorage, cle, etat)
+          setFil(etat.passages.slice(-FIL))
+        },
         onPorte: () => setIndice('ouverte'),
         onPorteClose: () => setIndice('close'),
         onMonde: (i: number) => { setMonde(i); jouer.current(pisteDuMonde(i)) },
@@ -250,9 +262,17 @@ export default function Labyrinthe({ offre, invitations, collecte, pistes, racco
       {!sorti && (
         <p className={p.repere}>
           <span className={p.repereTexte}>{fill(t.worldOf, { n: String(monde + 1), total: String(MONDES) })}</span>
-          <span className={p.reperePoints} aria-hidden="true">
-            {Array.from({ length: MONDES }, (_, i) => <span key={i} className={i === monde ? p.repereIci : undefined} />)}
-          </span>
+          {fil.length > 0 && (
+            <span
+              className={p.fil}
+              role="img"
+              aria-label={fill(t.trail, { liste: fil.map(i => fioles.noms[i]).join(', ') })}
+            >
+              {fil.map((i, k) => (
+                <span key={k} style={{ background: `#${(fioles.couleurs[i] ?? 0xffffff).toString(16).padStart(6, '0')}` }} />
+              ))}
+            </span>
+          )}
         </p>
       )}
 
