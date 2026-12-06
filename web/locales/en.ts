@@ -169,7 +169,7 @@ const en: Copy = {
         },
         {
           title: 'Your data stays yours',
-          text: 'No ads, nothing sold on, nothing used to train models. Delete your account and everything goes, instantly.',
+          text: 'No ads, nothing sold on, nothing used to train models. Delete your account whenever you like: your inventory, photos and documents are erased straight away.',
         },
         {
           title: 'Read-only sharing',

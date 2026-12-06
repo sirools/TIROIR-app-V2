@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { LegalSection } from '../../layout/LegalPage'
-import { CONTACT_EMAIL, SUPPORT_EMAIL } from '../contacts'
+import { CONTACT_EMAIL } from '../contacts'
 
 // Conditions Générales d'Utilisation — traduction espagnole (la version
 // française fait foi).
@@ -36,7 +36,7 @@ export default function EsBody() {
           credenciales y de toda actividad realizada desde su cuenta.
         </p>
         <p>
-          El Servicio está destinado a personas de al menos 13 años. Al crear una cuenta, usted
+          El Servicio está destinado a personas de al menos 15 años. Al crear una cuenta, usted
           declara cumplir este requisito de edad.
         </p>
       </LegalSection>
@@ -138,9 +138,10 @@ export default function EsBody() {
 
       <LegalSection title="10. Resolución">
         <p>
-          Puede eliminar su cuenta en cualquier momento desde la aplicación o contactándonos en{' '}
-          <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>. La eliminación de la cuenta conlleva
-          el borrado de sus datos de conformidad con nuestra{' '}
+          Puede eliminar su cuenta en cualquier momento desde la aplicación móvil (Ajustes › Eliminar mi cuenta)
+          o escribiéndonos a{' '}
+          <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>. Su cuenta y sus datos se borran
+          entonces, como se describe en nuestra{' '}
           <Link href="/privacy" legacyBehavior passHref><a>política de privacidad</a></Link>.
         </p>
         <p>

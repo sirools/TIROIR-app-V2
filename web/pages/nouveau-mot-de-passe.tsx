@@ -11,8 +11,9 @@ import { supabase } from '../lib/supabase'
 import { authErrorFromUrl, authErrorKey, type AccountErrorKey } from '../lib/authErrors'
 import { localePrefix } from '../lib/localeRouting'
 import { fill, useCopy } from '../locales'
+import { MIN_PASSWORD_LENGTH } from '../lib/password'
+import PasswordStrength from '../components/account/PasswordStrength'
 
-const MIN_PASSWORD_LENGTH = 8
 
 type Phase = 'opening' | 'ready' | 'invalid' | 'done'
 
@@ -127,6 +128,7 @@ export default function NouveauMotDePasse() {
                   style={s.input}
                   placeholder={fill(t.reset.passwordPlaceholder, { min: MIN_PASSWORD_LENGTH })}
                 />
+                <PasswordStrength password={password} />
                 <label style={s.label}>{t.reset.confirm}</label>
                 <input
                   type="password"

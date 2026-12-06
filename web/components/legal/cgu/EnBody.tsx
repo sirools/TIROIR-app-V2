@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { LegalSection } from '../../layout/LegalPage'
-import { CONTACT_EMAIL, SUPPORT_EMAIL } from '../contacts'
+import { CONTACT_EMAIL } from '../contacts'
 
 // Conditions Générales d'Utilisation — traduction anglaise (la version
 // française fait foi).
@@ -36,7 +36,7 @@ export default function EnBody() {
           and for all activity carried out from your account.
         </p>
         <p>
-          The Service is intended for people aged at least 13. By creating an account, you declare
+          The Service is intended for people aged at least 15. By creating an account, you declare
           that you meet this age requirement.
         </p>
       </LegalSection>
@@ -133,9 +133,10 @@ export default function EnBody() {
 
       <LegalSection title="10. Termination">
         <p>
-          You may delete your account at any time from the app or by contacting us at{' '}
-          <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>. Deleting your account results in the
-          erasure of your data in accordance with our{' '}
+          You may delete your account at any time from the mobile app (Settings › Delete my account)
+          or by writing to us at{' '}
+          <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>. Your account and your data are then
+          erased, as described in our{' '}
           <Link href="/privacy" legacyBehavior passHref><a>privacy policy</a></Link>.
         </p>
         <p>

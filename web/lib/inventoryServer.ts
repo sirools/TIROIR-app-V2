@@ -9,7 +9,7 @@ import { adminSupabase, serverSupabase } from './supabase'
 import { asLocale, localePrefix } from './localeRouting'
 import { canPrepareListing } from './listing'
 import { NO_COLLECTION, type CollectionRow, type ObjectRow } from './inventory'
-import { isPersona } from './personas'
+import { isOfferedPersona } from './personas'
 import { computeStats, effectivePlan, type Plan, type StatRow, type Stats } from './dashboard'
 
 export type Owner = {
@@ -36,7 +36,7 @@ export async function requireOwner(ctx: GetServerSidePropsContext): Promise<
       userId: user.id, admin,
       canList: canPrepareListing(profile?.plan, profile?.pro_expires_at),
       plan: effectivePlan(profile?.plan, profile?.pro_expires_at),
-      signupPersona: isPersona(user.user_metadata?.persona) ? user.user_metadata.persona : null,
+      signupPersona: isOfferedPersona(user.user_metadata?.persona) ? user.user_metadata.persona : null,
     },
   }
 }

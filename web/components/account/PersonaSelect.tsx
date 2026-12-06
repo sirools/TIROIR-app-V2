@@ -1,10 +1,10 @@
 // Le choix du profil (web/lib/personas.ts), rangé par familles : à
 // l'inscription, sur l'accueil tant qu'il n'est pas fait, et dans
-// « Profil ». Un profil de santé affiche le contact de l'offre Business :
-// aucun inventaire lié à des patients n'a sa place dans Tiroir aujourd'hui.
+// « Profil ». Les profils de santé ne sont plus proposés ; un compte qui en
+// avait choisi un le garde et voit le contact de l'offre Business.
 import type { CSSProperties } from 'react'
 import { CONTACT_EMAIL } from '../legal/contacts'
-import { needsBusinessContact, PERSONA_FAMILIES } from '../../lib/personas'
+import { needsBusinessContact, offeredFamilies } from '../../lib/personas'
 import { useCopy } from '../../locales'
 
 type Props = {
@@ -22,7 +22,7 @@ export default function PersonaSelect({ id, value, onChange, style, className }:
     <>
       <select id={id} value={value} onChange={e => onChange(e.target.value)} style={style} className={className}>
         <option value="">{t.placeholder}</option>
-        {PERSONA_FAMILIES.map(family => (
+        {offeredFamilies(value).map(family => (
           family.personas.length === 1 ? (
             <option key={family.key} value={family.personas[0]}>{t.names[family.personas[0]]}</option>
           ) : (

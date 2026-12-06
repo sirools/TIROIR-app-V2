@@ -361,6 +361,13 @@
       "email": "Email",
       "emailPlaceholder": "example@gmail.com",
       "password": "Password",
+      "passwordStrengthLabel": "Password strength",
+      "passwordStrength": {
+        "tooShort": "Too short: {count} of {min} characters",
+        "weak": "Weak: easy to guess",
+        "fair": "Fair",
+        "strong": "Strong"
+      },
       "termsBefore": "By continuing, you accept the",
       "termsLink": "Terms of Use",
       "termsAfter": ".",
@@ -381,12 +388,16 @@
       "metaDescription": "Create your free Tiroir account and catalogue your things.",
       "title": "Create an account",
       "subtitle": "Free, no card needed. Start cataloguing your things in seconds.",
-      "passwordHint": "At least 6 characters.",
+      "passwordHint": "At least 12 characters. A phrase of a few words makes a great password.",
       "logMeIn": "Sign me in →",
       "sentBefore": "Almost done: open the email sent to ",
       "sentAfter": " and tap the link. You’ll go straight back to the share to make your suggestion.",
       "submitting": "Creating…",
       "submit": "Create my account",
+      "consentBefore": "By continuing, you confirm you are at least 15, accept the",
+      "consentMiddle": "and have read the",
+      "privacyLink": "privacy policy",
+      "consentAfter": ".",
       "haveAccount": "Already have an account?",
       "login": "Sign in"
     },
@@ -618,7 +629,7 @@
       "passwordTooShort": "The password must be at least {min} characters long.",
       "passwordMismatch": "The two passwords don’t match.",
       "linkingDisabled": "Account linking must first be enabled in Supabase (Authentication → “Allow manual linking”).",
-      "identityTaken": "This account is already attached to another Tiroir account. Sign in with it, delete that second account or write to support@tiroir.app.",
+      "identityTaken": "This account is already attached to another Tiroir account. Sign in with it, delete that second account or write to hello@tiroir.app.",
       "lastIdentity": "You can’t unlink your last sign-in method: add another one first."
     },
     "campaign": {
@@ -879,7 +890,7 @@
         },
         {
           "title": "Your data stays yours",
-          "text": "No ads, nothing sold on, nothing used to train models. Delete your account and everything goes, instantly."
+          "text": "No ads, nothing sold on, nothing used to train models. Delete your account whenever you like: your inventory, photos and documents are erased straight away."
         },
         {
           "title": "Read-only sharing",

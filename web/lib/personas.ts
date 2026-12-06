@@ -3,10 +3,11 @@
 // sert qu'à choisir les cartes du tableau de bord (lib/dashboard.ts) ; il
 // est gardé dans profiles.persona et se change dans « Profil ».
 //
-// Santé : le profil se choisit, mais il renvoie vers un contact pour
-// l'offre Business sur mesure. Un inventaire lié à des patients relève des
-// données de santé (hébergement certifié HDS) : rien de tel n'est stocké
-// dans Tiroir aujourd'hui.
+// Santé : plus proposé à l'inscription ni ailleurs (chantier RGPD, déc.
+// 2026). Un inventaire lié à des patients relève des données de santé
+// (hébergement certifié HDS), que Tiroir n'offre pas. La famille reste
+// dans la liste pour les comptes qui l'avaient déjà choisie : ils la
+// voient encore dans « Profil », avec le contact de l'offre Business.
 
 export const PERSONA_FAMILIES = [
   { key: 'home', personas: ['particulier', 'collectionneur', 'famille'] },
@@ -30,3 +31,16 @@ export function familyOf(persona: string | null | undefined): PersonaFamily | nu
 
 /** Profils de santé : un contact pour l'offre Business, pas d'inventaire lié à des patients. */
 export const needsBusinessContact = (persona: string | null | undefined) => familyOf(persona) === 'health'
+
+/** Familles hors offre publique : affichées seulement si le profil en vient déjà. */
+const HIDDEN_FAMILIES: readonly PersonaFamily[] = ['health']
+
+/** Familles proposées dans le choix du profil (inscription, accueil, « Profil »). */
+export function offeredFamilies(current: string | null | undefined) {
+  const own = familyOf(current)
+  return PERSONA_FAMILIES.filter(f => !HIDDEN_FAMILIES.includes(f.key) || f.key === own)
+}
+
+/** Profil qu'une nouvelle inscription peut enregistrer. */
+export const isOfferedPersona = (v: unknown): v is Persona =>
+  isPersona(v) && !HIDDEN_FAMILIES.includes(familyOf(v) as PersonaFamily)

@@ -1,5 +1,5 @@
 import { LegalSection } from '../../layout/LegalPage'
-import { PRIVACY_EMAIL as CONTACT_EMAIL } from '../contacts'
+import { CONTACT_EMAIL } from '../contacts'
 
 // Politique de confidentialité — traduction anglaise (la version française fait foi).
 export default function EnBody() {
@@ -38,8 +38,9 @@ export default function EnBody() {
       </LegalSection>
 
       <LegalSection title="5. Data retention">
-        <p>Your data is kept for as long as your account is active. You can request the complete deletion of your account and all your data by contacting us by email.</p>
-        <p>Expired share links are automatically deleted after 90 days.</p>
+        <p>Your data is kept for as long as your account is active.</p>
+        <p>You can delete your account at any time from the mobile app (Settings › Delete my account), or by writing to us at <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>. Your account, objects, photos, documents, collections and share links are then erased from our database immediately. Payment records are kept by our payment provider for as long as the law requires.</p>
+        <p>A share link stops working as soon as you turn it off, or on its expiry date if you chose one.</p>
       </LegalSection>
 
       <LegalSection title="6. Your rights (GDPR)">
@@ -69,7 +70,7 @@ export default function EnBody() {
       </LegalSection>
 
       <LegalSection title="9. Minors">
-        <p>TiROiR is not intended for people under 13. We do not knowingly collect personal data about children.</p>
+        <p>TiROiR is not intended for people under 15. We do not knowingly collect personal data about children.</p>
       </LegalSection>
 
       <LegalSection title="10. Changes">

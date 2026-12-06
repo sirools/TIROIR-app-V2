@@ -361,6 +361,13 @@
       "email": "E-Mail",
       "emailPlaceholder": "beispiel@gmail.com",
       "password": "Passwort",
+      "passwordStrengthLabel": "Passwortstärke",
+      "passwordStrength": {
+        "tooShort": "Zu kurz: {count} von {min} Zeichen",
+        "weak": "Schwach: leicht zu erraten",
+        "fair": "Mittel",
+        "strong": "Stark"
+      },
       "termsBefore": "Wenn du fortfährst, akzeptierst du die",
       "termsLink": "Allgemeinen Nutzungsbedingungen",
       "termsAfter": ".",
@@ -381,12 +388,16 @@
       "metaDescription": "Erstelle kostenlos dein Tiroir-Konto und katalogisiere deine Sachen.",
       "title": "Konto erstellen",
       "subtitle": "Kostenlos, ohne Kreditkarte. Beginne in wenigen Sekunden, deine Sachen zu katalogisieren.",
-      "passwordHint": "Mindestens 6 Zeichen.",
+      "passwordHint": "Mindestens 12 Zeichen. Ein Satz aus ein paar Wörtern ist ein sehr gutes Passwort.",
       "logMeIn": "Mich anmelden →",
       "sentBefore": "Fast geschafft: Öffne die E-Mail an ",
       "sentAfter": " und tippe auf den Link. Du kommst direkt zur Freigabe zurück, um deinen Vorschlag zu machen.",
       "submitting": "Wird erstellt…",
       "submit": "Mein Konto erstellen",
+      "consentBefore": "Wenn du fortfährst, bestätigst du, mindestens 15 Jahre alt zu sein, akzeptierst die",
+      "consentMiddle": "und hast die",
+      "privacyLink": "Datenschutzerklärung",
+      "consentAfter": " gelesen.",
       "haveAccount": "Schon ein Konto?",
       "login": "Anmelden"
     },
@@ -618,7 +629,7 @@
       "passwordTooShort": "Das Passwort muss mindestens {min} Zeichen lang sein.",
       "passwordMismatch": "Die beiden Passwörter stimmen nicht überein.",
       "linkingDisabled": "Die Kontoverknüpfung muss zuerst in Supabase aktiviert werden (Authentication → „Allow manual linking“).",
-      "identityTaken": "Dieses Konto ist bereits mit einem anderen Tiroir-Konto verbunden. Melde dich damit an, lösche dieses zweite Konto oder schreib an support@tiroir.app.",
+      "identityTaken": "Dieses Konto ist bereits mit einem anderen Tiroir-Konto verbunden. Melde dich damit an, lösche dieses zweite Konto oder schreib an hello@tiroir.app.",
       "lastIdentity": "Deine letzte Anmeldemethode kann nicht entfernt werden: Füge zuerst eine andere hinzu."
     },
     "campaign": {
@@ -879,7 +890,7 @@
         },
         {
           "title": "Deine Daten gehören dir",
-          "text": "Keine Werbung, kein Weiterverkauf, kein Training von Modellen. Wer sein Konto löscht, löscht alles – sofort."
+          "text": "Keine Werbung, kein Weiterverkauf, kein Training von Modellen. Du kannst dein Konto jederzeit löschen: Inventar, Fotos und Dokumente werden sofort gelöscht."
         },
         {
           "title": "Teilen nur zum Ansehen",

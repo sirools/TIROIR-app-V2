@@ -1,5 +1,5 @@
 import { LegalSection } from '../../layout/LegalPage'
-import { PRIVACY_EMAIL as CONTACT_EMAIL } from '../contacts'
+import { CONTACT_EMAIL } from '../contacts'
 
 // Politique de confidentialité — texte français, version qui fait foi.
 export default function FrBody() {
@@ -38,8 +38,9 @@ export default function FrBody() {
       </LegalSection>
 
       <LegalSection title="5. Conservation des données">
-        <p>Vos données sont conservées aussi longtemps que votre compte est actif. Vous pouvez demander la suppression complète de votre compte et de toutes vos données en nous contactant par e-mail.</p>
-        <p>Les liens de partage expirés sont automatiquement supprimés après 90 jours.</p>
+        <p>Vos données sont conservées aussi longtemps que votre compte est actif.</p>
+        <p>Vous pouvez supprimer votre compte à tout moment depuis l&apos;application mobile (Réglages › Supprimer mon compte), ou en nous écrivant à <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>. Votre compte, vos objets, photos, documents, collections et liens de partage sont alors effacés immédiatement de notre base. Les justificatifs de paiement sont conservés par notre prestataire de paiement le temps imposé par la loi.</p>
+        <p>Un lien de partage cesse de fonctionner dès que vous le désactivez, ou à sa date d&apos;expiration si vous en avez choisi une.</p>
       </LegalSection>
 
       <LegalSection title="6. Vos droits (RGPD)">
@@ -69,7 +70,7 @@ export default function FrBody() {
       </LegalSection>
 
       <LegalSection title="9. Mineurs">
-        <p>TiROiR n'est pas destiné aux personnes de moins de 13 ans. Nous ne collectons pas sciemment de données personnelles concernant des enfants.</p>
+        <p>TiROiR n'est pas destiné aux personnes de moins de 15 ans. Nous ne collectons pas sciemment de données personnelles concernant des enfants.</p>
       </LegalSection>
 
       <LegalSection title="10. Modifications">

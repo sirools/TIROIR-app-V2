@@ -15,6 +15,8 @@ import { providerRows, type IdentityLike, type Provider } from '../lib/identitie
 import { authErrorKey, linkErrorKey, type AccountErrorKey } from '../lib/authErrors'
 import { asLocale, localePrefix } from '../lib/localeRouting'
 import { fill, formatEur, intlLocale, useCopy } from '../locales'
+import { MIN_PASSWORD_LENGTH } from '../lib/password'
+import PasswordStrength from '../components/account/PasswordStrength'
 import { useBillingCopy } from '../locales/billing'
 import { tierName } from '../components/billing/OfferRecap'
 import { stripeEnv } from '../lib/stripeConfig'
@@ -28,7 +30,6 @@ type Subscription = SubscriptionState & {
 }
 type InvoiceLine = { id: string; number: string | null; date: string; total: number; currency: string; paid: boolean; url: string | null; pdf: string | null }
 
-const MIN_PASSWORD_LENGTH = 8
 
 export default function MonCompte({ subscription }: { subscription: Subscription | null }) {
   const { t: { account: t }, locale } = useCopy()
@@ -218,6 +219,7 @@ export default function MonCompte({ subscription }: { subscription: Subscription
                 style={s.input}
                 placeholder={fill(t.myAccount.passwordPlaceholder, { min: MIN_PASSWORD_LENGTH })}
               />
+              <PasswordStrength password={password} />
               <label style={s.label}>{t.myAccount.confirm}</label>
               <input
                 type="password"
