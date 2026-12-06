@@ -185,7 +185,8 @@ export async function paidSession(stripe: StripeCall, s: Record<string, unknown>
     const intent = await stripe('GET', `/v1/payment_intents/${pi}`)
     chargeId = str(intent.latest_charge) ?? str(obj(intent.latest_charge).id)
   } catch { /* la charge sera relue au transfert */ }
-  const ship = obj(s.shipping_details)
+  // Ancienne place (API ≤ 2025-02) ou nouvelle (collected_information), selon la version du webhook.
+  const ship = Object.keys(obj(s.shipping_details)).length ? obj(s.shipping_details) : obj(obj(s.collected_information).shipping_details)
   const address = Object.keys(obj(ship.address)).length ? { name: str(ship.name), ...obj(ship.address) } : null
   return {
     orderId, sessionId: String(s.id), paymentIntent: pi, chargeId,

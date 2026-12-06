@@ -120,3 +120,16 @@ describe('webhook du Market', () => {
     expect((await call(event(), sign(event()))).status).toBe(503)
   })
 })
+
+describe('adresse de livraison selon la version d’API', async () => {
+  const { paidSession } = await import('../lib/market/stripe')
+  const stripe = (async () => ({ latest_charge: 'ch_1' })) as never
+  const base = { id: 'cs_1', payment_intent: 'pi_1', payment_status: 'paid', amount_total: 1000, metadata: { kind: 'market_order', order_id: 'o1' } }
+  const address = { line1: '1 rue', city: 'Dijon', postal_code: '21000', country: 'FR' }
+  test('ancienne place : shipping_details', async () => {
+    expect((await paidSession(stripe, { ...base, shipping_details: { name: 'A', address } }))?.shippingAddress).toMatchObject({ name: 'A', city: 'Dijon' })
+  })
+  test('nouvelle place : collected_information.shipping_details', async () => {
+    expect((await paidSession(stripe, { ...base, collected_information: { shipping_details: { name: 'B', address } } }))?.shippingAddress).toMatchObject({ name: 'B', city: 'Dijon' })
+  })
+})
