@@ -222,7 +222,7 @@ async function issueInvoices(d: EngineDeps, order: OrderRecord, a: OrderAmounts)
       const customer = await d.store.customerOf(p.userId, order.stripe_mode)
       if (!customer) throw new Error('client Stripe absent')
       const inv = await commissionInvoice(d.stripe, {
-        orderId: order.id, party: p.party, customer, htCents: p.ht, taxRateId: d.taxRateId,
+        orderId: order.id, party: p.party, customer, htCents: p.ht, taxRateId: d.cfg.vatBps > 0 ? d.taxRateId : null, // franchise : pas de TVA sur la facture
         description: `${p.label} — vente ${order.id.slice(0, 8)}`,
       })
       await d.store.saveInvoice(order.id, p.party, inv)

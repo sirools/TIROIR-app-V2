@@ -264,6 +264,21 @@ describe('remboursement', () => {
   })
 })
 
+describe('factures de commission', () => {
+  test('TVA facturée : taux 20 % sur chaque facture', async () => {
+    const { d, s } = setup(paidOrder({ status: 'recu' }))
+    await releaseFunds(d, (await d.store.getOrder(order().id))!, 'buyer')
+    for (const c of s.real('/v1/invoiceitems')) expect(c.params.tax_rates).toEqual(['txr_20'])
+  })
+  test('franchise de TVA : aucune TVA sur la facture, même si un taux est configuré', async () => {
+    const { d, s } = setup(paidOrder({ status: 'recu' }))
+    const franchise = { ...d, cfg: marketConfig({}) }
+    await releaseFunds(franchise, (await d.store.getOrder(order().id))!, 'buyer')
+    expect(s.real('/v1/invoiceitems').length).toBeGreaterThan(0)
+    for (const c of s.real('/v1/invoiceitems')) expect(c.params.tax_rates).toBeUndefined()
+  })
+})
+
 describe('paiement non reçu', () => {
   test('délai de 48 h passé : commande expirée, acheteur prévenu', async () => {
     const { d, get, mem, at } = setup(order())
