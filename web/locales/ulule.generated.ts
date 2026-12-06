@@ -99,5 +99,24 @@ export const ULULE_EMAIL_TEXTS = {
       "Si tu as la moindre question, réponds simplement à ce message : c’est moi qui lis."
     ],
     "signature": "Clément"
+  },
+  "labyrinthe": {
+    "subject": "Un labyrinthe t’attend, avec un cadeau au bout",
+    "greeting": "Bonjour {prenom},",
+    "greetingAnonymous": "Bonjour,",
+    "body": [
+      "Pour Noël, j’ai caché un cadeau au bout d’un labyrinthe. C’est un jeu en ligne que j’ai créé, le Labyrinthe Torix 360° : six mondes à traverser, des fioles de couleur à suivre, et une porte dorée à ouvrir.",
+      "Ton entrée personnelle : {lien}",
+      "La porte ne s’ouvre qu’à qui trouve la bonne suite de couleurs. Derrière, ton cadeau de Noël : une réduction sur Tiroir Premium, ou des entrées à offrir à tes proches.",
+      "Tu peux jouer jusqu’à Noël, autant de fois que tu veux. Ce lien est le tien : il n’ouvre le labyrinthe qu’à toi.",
+      "{collecte}"
+    ],
+    "collecte": "Et si tu ne trouves pas la sortie, le labyrinthe a une autre porte : elle mène à la collecte Ulule de Tiroir, ouverte jusqu’au {fin}.",
+    "linkLabel": "Entrer dans le labyrinthe",
+    "closing": [
+      "Bonne chance, et joyeux Noël."
+    ],
+    "signature": "Clément",
+    "footer": "Tu reçois ce message parce que tu as un compte sur tiroir.app. Tu ne veux plus recevoir ces messages ? {desinscription}"
   }
 } as const
