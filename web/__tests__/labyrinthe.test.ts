@@ -81,7 +81,8 @@ describe('labyrinthe : la page et ses fichiers', () => {
     } else {
       expect(r.props.offre).toBeNull()
     }
-    const cookie = res.entetes['set-cookie']
+    // Deux cookies : celui des fichiers du jeu, puis celui du joueur (effacé pour un contributeur).
+    const cookie = (res.entetes['set-cookie'] as unknown as string[])[0]
     expect(cookie).toContain(`${LABYRINTHE_COOKIE}=${labyrintheCookieValue(CLE)}`)
     expect(cookie).toContain('Path=/api/labyrinthe')
     expect(cookie).toContain('HttpOnly')

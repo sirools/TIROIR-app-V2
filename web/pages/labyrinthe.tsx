@@ -3,10 +3,13 @@ import type { GetServerSideProps } from 'next'
 import Head from 'next/head'
 import { trackClick } from '../components/SiteVisitTracker'
 import { LABYRINTHE_COOKIE, labyrintheCookieValue, labyrintheKeyOk } from '../lib/labyrintheCle'
+import { invitationsDe, jetonDe, JOUEUR_COOKIE, joueurDuJeton } from '../lib/labyrintheJoueur'
+import { dejaAbonne, ouvrirParcours } from '../lib/labyrintheParcours'
+import { CROWDFUNDING, crowdfundingLink, crowdfundingLive } from '../lib/crowdfunding'
 import { CAMPAGNE_TEXTS } from '../locales/campagne.generated'
 import { fill, formatEur } from '../locales'
 import { displayVatRate, withVat } from '../lib/offers'
-import { subscriptionPlanFor } from '../lib/stripeConfig'
+import { siteUrl, subscriptionPlanFor } from '../lib/stripeConfig'
 import { subscribePath } from '../lib/subscribeFlow'
 import { discounted, PROMO_NOEL, promoFor } from '../lib/promoNoel'
 import { pistesDeposees, type Pistes } from '../lib/labyrintheSon'
@@ -25,6 +28,13 @@ interface Offre {
 
 interface Props {
   offre: Offre | null
+  /** Entrées à offrir : la récompense de l'inscrit qui paie déjà Tiroir (lib/labyrintheJoueur.ts). */
+  invitations: string[]
+  /**
+   * Portes vers la collecte Ulule, avec son dernier jour : seulement pour un
+   * joueur venu par un lien personnel, tant que la collecte est ouverte.
+   */
+  collecte: { fin: string } | null
   /** Bande son déposée dans le bucket privé (lib/labyrintheSon.ts). */
   pistes: Pistes
   /** Raccourcis de test ?jeu=… : jamais en production (ils sautent la combinaison). */
@@ -50,10 +60,21 @@ const AUTEUR = 'Clément Ougier'
  * Ougier, tous droits réservés : ils ne relèvent pas de la licence MIT du
  * dépôt (labyrinthe/LICENCE.md).
  */
-export default function Labyrinthe({ offre, pistes, raccourcis }: Props) {
+export default function Labyrinthe({ offre, invitations, collecte, pistes, raccourcis }: Props) {
   const [sorti, setSorti] = useState(false)
   const [indice, setIndice] = useState<'ouverte' | 'close' | null>(null)
+  const [monde, setMonde] = useState(0)
+  const [abandon, setAbandon] = useState(false)
+  const [copie, setCopie] = useState<number | null>(null)
   const titre = useRef<HTMLHeadingElement>(null)
+  /** La cagnotte, avec la porte d'où part le clic (lue dans l'export Ulule). */
+  const cagnotte = (porte: string) => crowdfundingLink(`labyrinthe-${porte}`)
+  /** Sortie ou abandon du joueur (accès personnel) : noté côté serveur, sans bloquer. */
+  const noter = (quoi: 'sortie' | 'abandon') => {
+    void fetch(`${BASE}parcours`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ quoi }), keepalive: true,
+    }).catch(() => {})
+  }
   const son = useBandeSon(pistes)
   const jouer = useRef(son.jouer)
   jouer.current = son.jouer
@@ -70,9 +91,10 @@ export default function Labyrinthe({ offre, pistes, raccourcis }: Props) {
         raccourcis,
         onPorte: () => setIndice('ouverte'),
         onPorteClose: () => setIndice('close'),
-        onMonde: (i: number) => jouer.current(pisteDuMonde(i)),
+        onMonde: (i: number) => { setMonde(i); jouer.current(pisteDuMonde(i)) },
         onSortie: () => {
           trackClick('/labyrinthe', 'sortie')
+          noter('sortie')
           jouer.current('fin')
           setSorti(true)
         },
@@ -123,12 +145,65 @@ export default function Labyrinthe({ offre, pistes, raccourcis }: Props) {
           <p id="interstitial-subtitle"></p>
           <p id="interstitial-click">Cliquez pour continuer</p>
           <button id="interstitial-close">Explorer</button>
+          {collecte && (
+            <p className={p.collecte}>
+              {fill(t.collecteInterstitial, { date: collecte.fin })}{' '}
+              <a
+                href={cagnotte(`monde-${monde + 1}`)}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={e => { e.stopPropagation(); trackClick('/labyrinthe', 'ulule-monde') }}
+              >
+                {t.collecteLink}
+              </a>
+            </p>
+          )}
         </div>
       </div>
 
       <p className={p.indice} role="status" aria-live="polite">
         {indice && !sorti ? (indice === 'ouverte' ? t.doorHint : t.doorClosed) : ''}
+        {indice === 'close' && !sorti && collecte && (
+          <>
+            {' '}
+            <a
+              href={cagnotte('porte-close')}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={e => { e.stopPropagation(); trackClick('/labyrinthe', 'ulule-porte-close') }}
+            >
+              {t.doorClosedCollecte}
+            </a>
+          </>
+        )}
       </p>
+
+      {collecte && !sorti && (
+        <button type="button" className={p.abandon} onClick={e => { e.stopPropagation(); setAbandon(true) }}>
+          {t.giveUp}
+        </button>
+      )}
+
+      {abandon && collecte && !sorti && (
+        <div className={`${p.fin} ${p.abandonEcran}`} role="dialog" aria-modal="true" aria-labelledby="labyrinthe-abandon" onClick={e => e.stopPropagation()}>
+          <div className={p.finContenu}>
+            <h2 id="labyrinthe-abandon" className={p.abandonTitre}>{t.giveUpTitle}</h2>
+            <p>{fill(t.giveUpText, { date: collecte.fin })}</p>
+            <div className={p.liens}>
+              <a
+                href={cagnotte('abandon')}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={p.lienPrincipal}
+                onClick={() => { trackClick('/labyrinthe', 'ulule-abandon'); noter('abandon') }}
+              >
+                {t.collecteLink}
+              </a>
+              <button type="button" className={p.lien} autoFocus onClick={() => setAbandon(false)}>{t.giveUpBack}</button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {son.disponible && (
         <button
@@ -174,6 +249,30 @@ export default function Labyrinthe({ offre, pistes, raccourcis }: Props) {
                 </div>
               </section>
             )}
+            {invitations.length > 0 && (
+              <section className={p.cadeau} aria-labelledby="labyrinthe-parrainage">
+                <h2 id="labyrinthe-parrainage">{t.inviteTitle}</h2>
+                <p>{t.inviteText}</p>
+                <ul className={p.invitations}>
+                  {invitations.map((lien, i) => (
+                    <li key={lien}>
+                      <label htmlFor={`labyrinthe-entree-${i}`}>{fill(t.inviteLabel, { n: String(i + 1) })}</label>
+                      <input id={`labyrinthe-entree-${i}`} readOnly value={lien} onFocus={e => e.currentTarget.select()} />
+                      <button
+                        type="button"
+                        className={p.lien}
+                        onClick={() => {
+                          void navigator.clipboard?.writeText(lien).then(() => setCopie(i)).catch(() => {})
+                          trackClick('/labyrinthe', 'invitation-copiee')
+                        }}
+                      >
+                        <span aria-live="polite">{copie === i ? t.inviteCopied : t.inviteCopy}</span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
             <p className={p.copyrightFin}>{t.copyright}</p>
           </div>
         </div>
@@ -206,16 +305,29 @@ function offreNoel(now = Date.now()): Offre | null {
 export const getServerSideProps: GetServerSideProps<Props> = async ({ query, res }) => {
   res.setHeader('X-Robots-Tag', 'noindex, nofollow')
   res.setHeader('Cache-Control', 'private, no-store')
-  // Sans clé valide : la même réponse qu'une adresse qui n'existe pas.
-  if (!labyrintheKeyOk(query.cle)) return { notFound: true }
+  // Deux façons d'entrer : le lien personnel d'un joueur (?j=, inscrit ou
+  // invité) ou la clé partagée des contributeurs Ulule (?cle=). Sinon, ou
+  // si le lien a été coupé : la même réponse qu'une adresse qui n'existe pas.
+  const joueur = joueurDuJeton(query.j)
+  if (!joueur && !labyrintheKeyOk(query.cle)) return { notFound: true }
+  if (joueur && (await ouvrirParcours(joueur)).revoque) return { notFound: true }
   const secure = process.env.NODE_ENV === 'production' ? '; Secure' : ''
-  res.setHeader(
-    'Set-Cookie',
-    `${LABYRINTHE_COOKIE}=${labyrintheCookieValue()}; Path=/api/labyrinthe; Max-Age=2592000; HttpOnly; SameSite=Lax${secure}`,
-  )
+  const cookie = (nom: string, valeur: string | null) =>
+    `${nom}=${valeur ?? ''}; Path=/api/labyrinthe; Max-Age=${valeur ? 2592000 : 0}; HttpOnly; SameSite=Lax${secure}`
+  res.setHeader('Set-Cookie', [
+    cookie(LABYRINTHE_COOKIE, labyrintheCookieValue()),
+    // Le joueur, pour noter sa sortie ou son abandon ; effacé pour un contributeur.
+    cookie(JOUEUR_COOKIE, joueur ? jetonDe(joueur.sujet) : null),
+  ])
+  // L'inscrit qui paie déjà Tiroir n'a que faire du code : il reçoit des entrées à offrir.
+  const abonne = joueur?.genre === 'inscrit' && await dejaAbonne(joueur.compte)
+  const finCollecte = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', timeZone: 'Europe/Paris' })
+    .format(new Date(CROWDFUNDING.endDate))
   return {
     props: {
-      offre: offreNoel(),
+      offre: abonne ? null : offreNoel(),
+      invitations: abonne && joueur ? invitationsDe(joueur.compte).map(chemin => `${siteUrl()}${chemin}`) : [],
+      collecte: joueur && crowdfundingLive() ? { fin: finCollecte } : null,
       pistes: await pistesDeposees(),
       raccourcis: process.env.VERCEL_ENV !== 'production',
     },
