@@ -9,11 +9,11 @@ import { InteractionManager } from './interactionManager.js';
 import { SphereManager } from './sphereManager.js';
 import { addStylizedPortals } from './PortalFunctions.js';
 import { showInterstitial, hideInterstitial } from './interstitialComponent.js';
-import { maybeStartGrippeSou, startGrippeSou } from './grippeSou.js';
-import { maybeStartCanon, startCanon, isNewYearCelebrated, CANON_WORLD_INDEX } from './canonConfettis.js';
+import { maybeStartGrippeSou, startGrippeSou, isGrippeSouAsleep, getPurse, reprendreGrippeSou } from './grippeSou.js';
+import { maybeStartCanon, startCanon, isNewYearCelebrated, reprendreCanon, CANON_WORLD_INDEX } from './canonConfettis.js';
 import { addPorteSortie } from './porteSortie.js';
 import { animerFioles } from './fioles.js';
-import { noterPassage, cheminTrouve, COMBINAISON } from './chemin.js';
+import { noterPassage, cheminTrouve, passagesNotes, reprendrePassages, COMBINAISON } from './chemin.js';
 import { loadTexture } from './assetLoader.js';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
@@ -32,7 +32,26 @@ const sortie = function () { if (typeof config.onSortie === 'function') config.o
 // Décembre 2026 : elle ne s'ouvre qu'au joueur venu par la bonne
 // combinaison de fioles (chemin.js) ; sinon elle reste close, et une énigme
 // le dit.
+// Site de Tiroir : le joueur qui revient reprend là où il était (progression.js).
+const reprise = config.reprise;
+const depart = reprise ? reprise.monde : 0;
+if (reprise) {
+    reprendrePassages(reprise.passages);
+    if (reprise.grippeSou) reprendreGrippeSou(reprise.grippeSou.bourse);
+    if (reprise.canon) reprendreCanon();
+}
+// Ce qu'il faut garder pour son retour : confié à la page, qui le range.
+const sauver = function () {
+    if (typeof config.onProgression !== 'function') return;
+    config.onProgression({
+        monde: currentIndex,
+        passages: passagesNotes(),
+        grippeSou: isGrippeSouAsleep() ? { bourse: getPurse() } : null,
+        canon: isNewYearCelebrated()
+    });
+};
 const ouvrirPorte = function () {
+    sauver();
     if (cheminTrouve()) {
         addPorteSortie(scene, interactiveAssets, sortie);
         if (typeof config.onPorte === 'function') config.onPorte();
@@ -118,7 +137,7 @@ composer.addPass(brightnessContrastPass);
 
 // Raycaster & mouse interaction
 let sphereManager;
-let currentIndex = 0; // Initialisation de l'index du monde actuel
+let currentIndex = depart; // Index du monde actuel (0, ou le monde de la reprise)
 
 function initialize() {
     loadTextures(texturePaths)
@@ -148,15 +167,23 @@ function loadTextures(paths) {
 function initializeSpheres(loadedTextures) {
     const sphereManager = new SphereManager(scene, loadedTextures, renderer);
     sphereManager.createSpheres();
+    // Site de Tiroir : à la reprise, c'est le monde retrouvé qui est visible.
+    if (depart !== 0) {
+        sphereManager.updateSphereOpacity(0, 0);
+        sphereManager.updateSphereOpacity(depart, 1);
+        sphereManager.currentIndex = depart;
+    }
     if (typeof currentIndex === 'undefined') {
         console.error('currentIndex is undefined');
     } else {
         addStylizedPortals(scene, interactiveAssets, handlePortalClick, currentIndex);
+        // Site de Tiroir : de retour dans le dernier monde après le canon, la porte y est toujours.
+        if (reprise && depart === CANON_WORLD_INDEX && isNewYearCelebrated()) ouvrirPorte();
     }
     return sphereManager;
 }
 
-let currentWorldIndex = 0; // Indice du monde actuel, à ajuster lors des transitions
+let currentWorldIndex = depart; // Indice du monde au départ (0, ou le monde de la reprise)
 
 function handlePortalClick(index) {
     console.log(`Portail ${index} cliqué. Téléportation...`);
@@ -174,7 +201,7 @@ function handlePortalClick(index) {
     // Deux mondes ont leur jeu, qui remplace l'interstitiel tant qu'il n'est pas terminé :
     // le Grippe-sou (monde du défi) et le canon à confettis du nouvel an (dernier monde).
     const gameStarted =
-        maybeStartGrippeSou(currentIndex, { imagePath: `${basePath}grippe-sou.jpg` }) ||
+        maybeStartGrippeSou(currentIndex, { imagePath: `${basePath}grippe-sou.jpg`, onWin: sauver }) ||
         maybeStartCanon(currentIndex, { onDone: ouvrirPorte });
     if (!gameStarted) {
         showInterstitial(currentIndex);
@@ -186,10 +213,17 @@ function handlePortalClick(index) {
     if (currentIndex === CANON_WORLD_INDEX && isNewYearCelebrated()) {
         ouvrirPorte();
     }
+    sauver();
 }
 
 // Lors de l'initialisation, tu peux afficher l'interstitiel du premier monde
-showInterstitial(currentWorldIndex);
+// Site de Tiroir : à la reprise dans un monde dont le jeu n'est pas fini, c'est le jeu qui attend.
+const jeuAuDepart = !!reprise && (
+    maybeStartGrippeSou(depart, { imagePath: `${basePath}grippe-sou.jpg`, onWin: sauver }) ||
+    maybeStartCanon(depart, { onDone: ouvrirPorte }));
+if (!jeuAuDepart) showInterstitial(currentWorldIndex);
+// La progression est aussi gardée quand la page se ferme (lien « Site Tiroir », onglet fermé).
+window.addEventListener('pagehide', sauver);
 if (typeof config.onMonde === 'function') config.onMonde(currentWorldIndex);
 document.getElementById("interstitial-close").addEventListener("click", function() {
     hideInterstitial(); // Masquer l'interstitiel quand le bouton est cliqué

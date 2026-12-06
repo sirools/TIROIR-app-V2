@@ -41,6 +41,9 @@ interface Props {
   raccourcis: boolean
 }
 
+/** Les six mondes du labyrinthe (labyrinthe/jeu/progression.js). */
+const MONDES = 6
+
 /** Œuvre de Clément Ougier : tous droits réservés (labyrinthe/LICENCE.md). */
 const AUTEUR = 'Clément Ougier'
 
@@ -83,12 +86,18 @@ export default function Labyrinthe({ offre, invitations, collecte, pistes, racco
     let annule = false
     const lancer = async () => {
       const { configure } = await import('../labyrinthe/jeu/config.js')
+      const { charger, cleDe, enregistrer } = await import('../labyrinthe/jeu/progression.js')
       if (annule) return
+      // La progression est gardée dans ce navigateur : le joueur reprend où il était.
+      const cle = cleDe(new URLSearchParams(window.location.search).get('j'))
+      const reprise = charger(window.localStorage, cle)
       const petit = Math.min(window.screen.width, window.screen.height) < 768
       configure({
         base: BASE,
         taille: petit ? '2048' : '4096',
         raccourcis,
+        reprise,
+        onProgression: (etat: object) => { enregistrer(window.localStorage, cle, etat) },
         onPorte: () => setIndice('ouverte'),
         onPorteClose: () => setIndice('close'),
         onMonde: (i: number) => { setMonde(i); jouer.current(pisteDuMonde(i)) },
@@ -235,6 +244,16 @@ export default function Labyrinthe({ offre, invitations, collecte, pistes, racco
           </svg>
           {t.backToSite}
         </a>
+      )}
+
+      {/* Repère : dans quel monde on se trouve, sur les six. */}
+      {!sorti && (
+        <p className={p.repere}>
+          <span className={p.repereTexte}>{fill(t.worldOf, { n: String(monde + 1), total: String(MONDES) })}</span>
+          <span className={p.reperePoints} aria-hidden="true">
+            {Array.from({ length: MONDES }, (_, i) => <span key={i} className={i === monde ? p.repereIci : undefined} />)}
+          </span>
+        </p>
       )}
 
       {!sorti && <p className={p.copyright}>{t.copyright}</p>}

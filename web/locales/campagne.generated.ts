@@ -29,6 +29,7 @@ export const CAMPAGNE_TEXTS = {
     "doorClosed": "La porte dorée reste close. Elle ne s’ouvre qu’à qui vient du soleil, traverse l’aube puis le couchant, et entre enfin dans la nuit.",
     "backToSite": "Site Tiroir",
     "endBackToSite": "Revenir au site Tiroir",
+    "worldOf": "Monde {n} sur {total}",
     "soundOn": "Couper la musique",
     "soundOff": "Mettre la musique",
     "copyright": "© 2025–2026 Clément Ougier · Labyrinthe Torix 360°, œuvre originale. Tous droits réservés.",

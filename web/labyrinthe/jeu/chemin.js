@@ -20,6 +20,17 @@ export function noterPassage(index) {
     if (passages.length > 32) passages.shift();
 }
 
+/** Les fioles traversées jusqu'ici (une copie), pour la progression gardée. */
+export function passagesNotes() {
+    return passages.slice();
+}
+
+/** Au retour du joueur : les fioles qu'il avait déjà traversées (progression.js). */
+export function reprendrePassages(suite) {
+    passages.length = 0;
+    (suite || []).forEach(noterPassage);
+}
+
 /** Vrai si les dernières fioles traversées forment la combinaison. */
 export function cheminTrouve(suite) {
     const vus = suite || passages;

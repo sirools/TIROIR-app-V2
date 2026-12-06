@@ -131,6 +131,44 @@
 .retour:focus-visible { outline: 3px solid var(--noel-neige); outline-offset: 3px; }
 .retourFin { margin-top: 28px; }
 
+/* Repère du monde où l'on se trouve : en haut, au centre ; sous les boutons sur téléphone. */
+.repere {
+  position: fixed;
+  top: max(14px, env(safe-area-inset-top));
+  left: 50%;
+  z-index: 9999;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0 16px;
+  border: 1px solid color-mix(in srgb, var(--noel-dore) 60%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--noel-ciel-haut) 70%, transparent);
+  color: var(--noel-dore-clair);
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.repereTexte { font-variant-numeric: tabular-nums; }
+.reperePoints { display: inline-flex; gap: 5px; }
+.reperePoints span {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 1px solid var(--noel-dore-clair);
+  box-sizing: border-box;
+}
+.reperePoints .repereIci { background: var(--noel-dore-clair); }
+@media (max-width: 640px) {
+  .repere { top: calc(max(14px, env(safe-area-inset-top)) + 54px); min-height: 36px; font-size: 13px; }
+}
+
 /* Mention d'auteur : l'œuvre de Clément Ougier (labyrinthe/LICENCE.md). */
 .copyright {
   position: fixed;

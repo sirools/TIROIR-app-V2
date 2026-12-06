@@ -36,6 +36,8 @@
     "$backToSite": "Retour vers le site tiroir.app depuis le labyrinthe (décision du 06/12/2026) : un lien discret en haut de l’écran pendant le jeu, et un lien sur l’écran final.",
     "backToSite": "Site Tiroir",
     "endBackToSite": "Revenir au site Tiroir",
+    "$worldOf": "Repère affiché pendant le jeu : le monde où se trouve le joueur, sur les six. {n} : numéro du monde ; {total} : nombre de mondes.",
+    "worldOf": "Monde {n} sur {total}",
     "soundOn": "Couper la musique",
     "soundOff": "Mettre la musique",
     "$copyright": "Mention d’auteur, visible en bas de l’écran du jeu et sur l’écran final.",

@@ -116,6 +116,8 @@ let asleepAgain = false;
 let purse = 0;
 
 export function isGrippeSouAsleep() { return asleepAgain; }
+// Site de Tiroir : au retour du joueur, le Grippe-sou dort déjà et la bourse est celle qu'il avait (progression.js).
+export function reprendreGrippeSou(bourse) { asleepAgain = true; purse = bourse; }
 export function getPurse() { return purse; }
 export function spendFromPurse(amount) {
     const spent = Math.min(amount, purse);

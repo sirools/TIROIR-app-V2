@@ -90,6 +90,8 @@ export function openCanon(state) {
 let celebrated = false;
 
 export function isNewYearCelebrated() { return celebrated; }
+// Site de Tiroir : au retour du joueur, le canon a déjà été ouvert (progression.js).
+export function reprendreCanon() { celebrated = true; }
 
 // À appeler quand le joueur entre dans un monde. Renvoie true si la soirée démarre.
 export function maybeStartCanon(worldIndex, options) {
