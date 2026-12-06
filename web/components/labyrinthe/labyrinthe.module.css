@@ -1,5 +1,6 @@
 /* Écran final du labyrinthe Torix 360° : il clôt le parcours du
-   contributeur, aux couleurs de la page de Noël (design/tokens.json). */
+   contributeur, aux couleurs de la page de Noël (design/tokens.json),
+   avec le cadeau de Noël (lib/promoNoel.ts) tant qu'il est valable. */
 .fin {
   position: fixed;
   inset: 0;
@@ -11,6 +12,7 @@
   color: var(--noel-neige);
   font-family: var(--font-body);
   text-align: center;
+  overflow-y: auto;
   animation: apparait 0.8s ease-out both;
 }
 .finContenu { max-width: 32rem; }
@@ -24,5 +26,60 @@
 }
 .fin p { margin: 0 0 28px; font-size: clamp(18px, 4.6vw, 22px); line-height: 1.5; }
 .fin img { border-radius: 12px; }
+
+.cadeau {
+  margin-top: 32px;
+  padding: 22px 20px;
+  border: 1px solid color-mix(in srgb, var(--noel-dore) 55%, transparent);
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--noel-ciel-bas) 45%, transparent);
+}
+.cadeau h2 {
+  margin: 0 0 8px;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--noel-dore-clair);
+}
+.fin .cadeau p { margin: 0 0 18px; font-size: 16px; }
+.liens { display: flex; flex-direction: column; gap: 10px; }
+.lienPrincipal, .lien {
+  display: block;
+  padding: 13px 16px;
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.35;
+  text-decoration: none;
+}
+.lienPrincipal { background: var(--noel-dore); color: var(--noel-ciel-haut); }
+.lien { border: 1px solid var(--noel-dore); color: var(--noel-dore-clair); }
+.lienPrincipal:focus-visible, .lien:focus-visible {
+  outline: 3px solid var(--noel-neige);
+  outline-offset: 3px;
+}
+
+/* Indice de la porte dorée, en bas de l'écran pendant le jeu. */
+.indice {
+  position: fixed;
+  left: 50%;
+  bottom: max(24px, env(safe-area-inset-bottom));
+  z-index: 9999; /* sous les jeux (10000) et l'écran final */
+  transform: translateX(-50%);
+  margin: 0;
+  max-width: calc(100vw - 32px);
+  font-family: var(--font-body);
+  font-size: 17px;
+  font-weight: 600;
+  text-align: center;
+  color: var(--noel-ciel-haut);
+  pointer-events: none;
+}
+.indice:not(:empty) {
+  padding: 12px 18px;
+  border-radius: 999px;
+  background: var(--noel-dore-clair);
+  animation: apparait 0.5s ease-out both;
+}
+
 @keyframes apparait { from { opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .fin { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .fin, .indice:not(:empty) { animation: none; } }

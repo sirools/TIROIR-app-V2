@@ -25,9 +25,14 @@ function offerQuery(tier: PlanTier, period: BillingPeriod): string {
   return `offre=${tier}&periode=${PERIOD_PARAM[period]}`
 }
 
-/** Étape 2 du tunnel : récapitulatif, puis paiement. */
-export function subscribePath(tier: PlanTier, period: BillingPeriod): string {
-  return `/abonnement?${offerQuery(tier, period)}`
+/**
+ * Étape 2 du tunnel : récapitulatif, puis paiement. Un code promo
+ * (?code=NOEL24, lib/promoNoel.ts) suit l'offre jusqu'au paiement,
+ * inscription comprise.
+ */
+export function subscribePath(tier: PlanTier, period: BillingPeriod, code?: string | null): string {
+  const promo = code && /^[A-Z0-9]{3,20}$/.test(code) ? `&code=${code}` : ''
+  return `/abonnement?${offerQuery(tier, period)}${promo}`
 }
 
 /** Retours de Stripe Checkout (chemins sans préfixe de langue). */

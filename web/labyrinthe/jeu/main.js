@@ -9,7 +9,8 @@ import { SphereManager } from './sphereManager.js';
 import { addStylizedPortals } from './PortalFunctions.js';
 import { showInterstitial, hideInterstitial } from './interstitialComponent.js';
 import { maybeStartGrippeSou, startGrippeSou } from './grippeSou.js';
-import { maybeStartCanon, startCanon } from './canonConfettis.js';
+import { maybeStartCanon, startCanon, isNewYearCelebrated, CANON_WORLD_INDEX } from './canonConfettis.js';
+import { addPorteSortie } from './porteSortie.js';
 import { loadTexture } from './assetLoader.js';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
@@ -23,6 +24,12 @@ console.log('Code exécuté');
 // Site de Tiroir : les images viennent de la route protégée (config.js).
 const basePath = config.base;
 const sortie = function () { if (typeof config.onSortie === 'function') config.onSortie(); };
+// Site de Tiroir : après le canon, « Continuer » laisse le joueur dans le
+// dernier monde, où une porte dorée s'ouvre ; c'est elle, la sortie.
+const ouvrirPorte = function () {
+    addPorteSortie(scene, interactiveAssets, sortie);
+    if (typeof config.onPorte === 'function') config.onPorte();
+};
 let interactiveAssets = []; // Tableau des assets interactifs
 
 const texturePaths = [
@@ -154,13 +161,17 @@ function handlePortalClick(index) {
     // le Grippe-sou (monde du défi) et le canon à confettis du nouvel an (dernier monde).
     const gameStarted =
         maybeStartGrippeSou(currentIndex, { imagePath: `${basePath}grippe-sou.jpg` }) ||
-        maybeStartCanon(currentIndex, { onDone: sortie });
+        maybeStartCanon(currentIndex, { onDone: ouvrirPorte });
     if (!gameStarted) {
         showInterstitial(currentIndex);
     }
 
     // Appeler addStylizedPortals avec le bon index pour le monde actuel
     addStylizedPortals(scene, interactiveAssets, handlePortalClick, currentIndex);
+    // Site de Tiroir : de retour dans le dernier monde, la porte y est toujours.
+    if (currentIndex === CANON_WORLD_INDEX && isNewYearCelebrated()) {
+        addPorteSortie(scene, interactiveAssets, sortie);
+    }
 }
 
 // Lors de l'initialisation, tu peux afficher l'interstitiel du premier monde
@@ -223,5 +234,5 @@ if (jeuDemande === 'grippe-sou') {
     startGrippeSou({ imagePath: `${basePath}grippe-sou.jpg` });
 } else if (jeuDemande === 'canon') {
     hideInterstitial();
-    startCanon({ onDone: sortie });
+    startCanon({ onDone: ouvrirPorte });
 }
