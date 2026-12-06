@@ -1,9 +1,11 @@
+// Labyrinthe Torix 360° — © 2025–2026 Clément Ougier. Tous droits réservés (voir web/labyrinthe/LICENCE.md).
 //PortalFunctions.js
 
 import * as THREE from 'three';
 import { getAvailablePortals } from './portalManager';
 import { getRandomPositionOnSphere } from './helpers';
 import { config } from './config.js';
+import { creerFiole, survolerFiole, placeFiole } from './fioles.js';
 
 // Fonction pour supprimer les anciens portails
 function removePortals(scene) {
@@ -24,7 +26,8 @@ function removePortals(scene) {
 // Fonction pour repositionner les portails sur la sphère
 function repositionPortals(interactiveAssets) {
     interactiveAssets.forEach(function (asset) {
-        const newPosition = getRandomPositionOnSphere(500); // Obtenez une nouvelle position aléatoire sur la sphère
+        // Site de Tiroir : même place que les fioles (voir addStylizedPortals).
+        const newPosition = placeFiole(440); // Obtenez une nouvelle position aléatoire sur la sphère
         asset.object.position.copy(newPosition); // Déplace le portail
         console.log(`Portail déplacé vers la nouvelle position : ${newPosition}`);
     });
@@ -77,30 +80,17 @@ function addStylizedPortals(scene, interactiveAssets, handlePortalClick, current
 
         // Log de la texture utilisée
         console.log(`Création du portail ${portalIndex} avec la texture: ${selectedTexture.image ? selectedTexture.image.src : 'aucune'}`);
-        const radius = 20;
-        const portalGeometry = new THREE.SphereGeometry(radius, 32, 32);
-        const portalMaterial = new THREE.MeshBasicMaterial({
-            map: selectedTexture,
-            transparent: true,
-            opacity: 1
-        });
-        const portal = new THREE.Mesh(portalGeometry, portalMaterial);
-        const position = getRandomPositionOnSphere(500);
-        portal.position.set(position.x, position.y, position.z);
+        // Site de Tiroir (décembre 2026) : une fiole lumineuse remplace la
+        // boule d'origine ; sa texture reste sur le verre. Un peu en avant de
+        // la paroi du monde (440 au lieu de 500), pour qu'elle y flotte entière.
+        const portal = creerFiole(portalIndex, selectedTexture);
+        portal.position.copy(placeFiole(440));
         portal.name = `portal_${portalIndex}`;
         scene.add(portal);
-        const portalLight = new THREE.PointLight(0x00ff00, 1, 100);
-        portalLight.position.set(position.x, position.y, position.z);
-        scene.add(portalLight);
 
         portal.onHover = function (isHovered) {
-            if (isHovered) {
-                document.body.style.cursor = 'pointer';
-                portal.material.color.set(0xff0000);
-            } else {
-                document.body.style.cursor = 'auto';
-                portal.material.color.set(0xffffff);
-            }
+            if (isHovered) document.body.style.cursor = 'pointer';
+            survolerFiole(portal, isHovered);
         };
 
         portal.onClick = function () {

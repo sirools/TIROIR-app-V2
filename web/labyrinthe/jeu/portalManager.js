@@ -1,3 +1,4 @@
+// Labyrinthe Torix 360° — © 2025–2026 Clément Ougier. Tous droits réservés (voir web/labyrinthe/LICENCE.md).
 // La matrice des portails qui détermine les connexions entre les mondes
 const portalMatrix = {
     0: [1, 2], // Monde 0 peut aller vers les mondes 1 et 2

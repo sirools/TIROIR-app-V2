@@ -4,6 +4,8 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { LABYRINTHE_COOKIE, labyrintheCookieOk, labyrintheCookieValue } from '../lib/labyrintheCle'
 // La page importe la mesure du site (client Supabase) : inutile ici.
 vi.mock('../components/SiteVisitTracker', () => ({ trackClick: () => {} }))
+// La bande son (Supabase Storage) : aucune piste déposée.
+vi.mock('../lib/supabase', () => ({ adminSupabase: () => ({ storage: { from: () => ({ list: async () => ({ data: [], error: null }) }) } }) }))
 
 import handler from '../pages/api/labyrinthe/[fichier]'
 import { getServerSideProps } from '../pages/labyrinthe'

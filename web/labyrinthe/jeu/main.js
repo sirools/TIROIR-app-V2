@@ -1,3 +1,4 @@
+// Labyrinthe Torix 360° — © 2025–2026 Clément Ougier. Tous droits réservés (voir web/labyrinthe/LICENCE.md).
 import * as THREE from 'three';
 import TWEEN from '@tweenjs/tween.js';
 
@@ -11,6 +12,8 @@ import { showInterstitial, hideInterstitial } from './interstitialComponent.js';
 import { maybeStartGrippeSou, startGrippeSou } from './grippeSou.js';
 import { maybeStartCanon, startCanon, isNewYearCelebrated, CANON_WORLD_INDEX } from './canonConfettis.js';
 import { addPorteSortie } from './porteSortie.js';
+import { animerFioles } from './fioles.js';
+import { noterPassage, cheminTrouve, COMBINAISON } from './chemin.js';
 import { loadTexture } from './assetLoader.js';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
@@ -26,9 +29,16 @@ const basePath = config.base;
 const sortie = function () { if (typeof config.onSortie === 'function') config.onSortie(); };
 // Site de Tiroir : après le canon, « Continuer » laisse le joueur dans le
 // dernier monde, où une porte dorée s'ouvre ; c'est elle, la sortie.
+// Décembre 2026 : elle ne s'ouvre qu'au joueur venu par la bonne
+// combinaison de fioles (chemin.js) ; sinon elle reste close, et une énigme
+// le dit.
 const ouvrirPorte = function () {
-    addPorteSortie(scene, interactiveAssets, sortie);
-    if (typeof config.onPorte === 'function') config.onPorte();
+    if (cheminTrouve()) {
+        addPorteSortie(scene, interactiveAssets, sortie);
+        if (typeof config.onPorte === 'function') config.onPorte();
+    } else if (typeof config.onPorteClose === 'function') {
+        config.onPorteClose();
+    }
 };
 let interactiveAssets = []; // Tableau des assets interactifs
 
@@ -153,6 +163,10 @@ function handlePortalClick(index) {
 
     // Mettre à jour l'index du monde actuel
     currentIndex = index;
+    // Site de Tiroir : la fiole traversée compte pour la combinaison, et la
+    // bande son passe à la piste de ce monde.
+    noterPassage(index);
+    if (typeof config.onMonde === 'function') config.onMonde(index);
 
     // Transition vers la nouvelle sphère
     sphereManager.navigateToSphere(index, 1000); // Navigation avec un délai de 1000 ms
@@ -170,12 +184,13 @@ function handlePortalClick(index) {
     addStylizedPortals(scene, interactiveAssets, handlePortalClick, currentIndex);
     // Site de Tiroir : de retour dans le dernier monde, la porte y est toujours.
     if (currentIndex === CANON_WORLD_INDEX && isNewYearCelebrated()) {
-        addPorteSortie(scene, interactiveAssets, sortie);
+        ouvrirPorte();
     }
 }
 
 // Lors de l'initialisation, tu peux afficher l'interstitiel du premier monde
 showInterstitial(currentWorldIndex);
+if (typeof config.onMonde === 'function') config.onMonde(currentWorldIndex);
 document.getElementById("interstitial-close").addEventListener("click", function() {
     hideInterstitial(); // Masquer l'interstitiel quand le bouton est cliqué
 });
@@ -192,6 +207,7 @@ function animate(interactionManager) {
 
     controls.update();
     interactionManager.update();
+    animerFioles(performance.now() / 1000);
     TWEEN.update();
     raycaster.setFromCamera(mouse, camera);
     const intersects = raycaster.intersectObjects(interactiveAssets.map(function(asset) {
@@ -203,6 +219,8 @@ function animate(interactionManager) {
         });
         asset.onHover(isHovered);
     });
+    // Site de Tiroir : la main au-dessus d'une fiole ou de la porte, sinon la flèche.
+    document.body.style.cursor = intersects.length > 0 ? 'pointer' : 'auto';
     composer.render();
     isAnimating = false; // L'animation est terminée
 }
@@ -216,9 +234,12 @@ function handleMouseClick() {
     if (intersects.length > 0) {
         const clickedObject = intersects[0].object;
         console.log('Objet cliqué :', clickedObject);
-        const interactiveAsset = interactiveAssets.find(function(asset) {
-            return asset.object === clickedObject;
-        });
+        // Site de Tiroir : un clic sur l'aura, le cœur ou le col d'une fiole
+        // compte pour la fiole (on remonte jusqu'à l'objet interactif).
+        let interactiveAsset = null;
+        for (let o = clickedObject; o && !interactiveAsset; o = o.parent) {
+            interactiveAsset = interactiveAssets.find(function(asset) { return asset.object === o; }) || null;
+        }
         if (interactiveAsset) {
             console.log('Asset interactif cliqué :', interactiveAsset);
             interactiveAsset.onClick();
@@ -228,11 +249,18 @@ function handleMouseClick() {
 initialize();
 
 // Raccourcis de test : http://localhost:8080/?jeu=grippe-sou ou ?jeu=canon ouvre directement un jeu.
-const jeuDemande = new URLSearchParams(window.location.search).get('jeu');
+// Site de Tiroir : hors production seulement (config.raccourcis), sinon ils
+// sauteraient la combinaison.
+const jeuDemande = config.raccourcis ? new URLSearchParams(window.location.search).get('jeu') : null;
 if (jeuDemande === 'grippe-sou') {
     hideInterstitial();
     startGrippeSou({ imagePath: `${basePath}grippe-sou.jpg` });
 } else if (jeuDemande === 'canon') {
+    hideInterstitial();
+    startCanon({ onDone: ouvrirPorte });
+} else if (jeuDemande === 'canon-chemin') {
+    // Comme si le joueur venait de traverser la bonne combinaison.
+    COMBINAISON.forEach(noterPassage);
     hideInterstitial();
     startCanon({ onDone: ouvrirPorte });
 }
