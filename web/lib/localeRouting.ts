@@ -22,6 +22,9 @@ export const TRANSLATED_PATHS: readonly string[] = [
   '/login', '/inscription', '/mot-de-passe-oublie', '/nouveau-mot-de-passe',
   '/email-confirme', '/bienvenue', '/merci', '/desinscription',
   '/mon-compte', '/profil', '/mes-partages',
+  // « Mon abonnement » d'un abonné ; le tunnel de paiement, lui, renvoie
+  // vers l'anglais depuis la page (pages/abonnement/index.tsx).
+  '/abonnement',
   // Inventaire du propriétaire connecté (inventory, dans web/locales)
   '/mes-collections', '/accueil', '/ventes', '/messages',
   // À propos et pages juridiques (web/locales/about, web/locales/legal)
