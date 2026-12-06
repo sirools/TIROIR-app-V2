@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, test, vi } from 'vitest'
 import { discounted, PROMO_NOEL, promoFor } from '../lib/promoNoel'
-import { subscribePath } from '../lib/subscribeFlow'
+import { offerFromNext, subscribePath } from '../lib/subscribeFlow'
 
 // Paiement : compte connecté, base et Stripe simulés (aucun appel réseau).
 const appels: { method: string; path: string; params: Record<string, unknown> }[] = []
@@ -67,6 +67,11 @@ describe('coupon de Noël NOEL24', () => {
     expect(subscribePath('premium', 'yearly', 'NOEL24')).toBe('/abonnement?offre=premium&periode=annuel&code=NOEL24')
     expect(subscribePath('premium', 'monthly')).toBe('/abonnement?offre=premium&periode=mensuel')
     expect(subscribePath('premium', 'monthly', '"><script>')).toBe('/abonnement?offre=premium&periode=mensuel')
+
+    // Récapitulatif de l'inscription et de la connexion : le code est lu dans ?next=.
+    expect(offerFromNext('/abonnement?offre=premium&periode=annuel&code=NOEL24', NOEL)?.code).toBe('NOEL24')
+    expect(offerFromNext('/abonnement?offre=pro&periode=mensuel&code=NOEL24', NOEL)?.code).toBeNull()
+    expect(offerFromNext('/abonnement?offre=premium&periode=annuel', NOEL)?.code).toBeNull()
   })
 
   test('le script Stripe crée le même coupon', async () => {
