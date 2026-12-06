@@ -18,7 +18,7 @@ const noelFr = {
   title: 'Merci.',
   subtitle: 'Cette année, chaque sapin compte. Chaque soutien aussi.',
   message: 'Tu viens de contribuer à la cagnotte de Tiroir. Merci de me faire confiance. Grâce à toi, Tiroir grandit : une photo, et chacun sait ce qu’il possède, du sapin dans le champ à l’objet au fond du tiroir.',
-  // À valider par Clément avant la mise en ligne.
+  // Validée par Clément le 6 décembre 2026.
   reward: 'Si tu as choisi une contrepartie, elle arrive par e-mail en décembre.',
   share: {
     title: 'Allume un sapin de plus',
