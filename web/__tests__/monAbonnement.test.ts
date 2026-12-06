@@ -71,7 +71,7 @@ describe('page', () => {
     expect(view).toMatch(/\/api\/stripe\/portal/)
   })
   test('le lien « Abonnement » du menu mène à /abonnement, servi dans les quatre langues', () => {
-    expect(read('components/layout/HeaderApp.tsx')).toMatch(/href="\/abonnement"/)
+    expect(read('components/layout/AccountMenu.tsx')).toMatch(/href="\/abonnement"/)
     for (const locale of ['fr', 'en', 'es', 'de'] as const) expect(isTranslated(locale, '/abonnement')).toBe(true)
   })
   test('textes dans les quatre langues, mêmes clés et mêmes marqueurs', () => {
