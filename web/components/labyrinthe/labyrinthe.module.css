@@ -187,6 +187,9 @@
   text-shadow: 0 1px 3px var(--noel-ciel-haut);
   pointer-events: none;
 }
+@media (max-width: 640px) {
+  .copyrightSon { display: none; }
+}
 .fin .copyrightFin { margin: 28px 0 0; font-size: 13px; opacity: 0.75; }
 
 /* Portes vers la collecte Ulule (joueurs venus par un lien personnel). */

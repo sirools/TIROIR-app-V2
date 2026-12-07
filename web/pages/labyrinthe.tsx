@@ -146,7 +146,7 @@ export default function Labyrinthe({ offre, invitations, collecte, pistes, racco
         <title>{t.metaTitle}</title>
         <meta name="robots" content="noindex, nofollow" />
         <meta name="author" content={AUTEUR} />
-        <meta name="copyright" content={t.copyright} />
+        <meta name="copyright" content={son.disponible ? `${t.copyright} ${t.copyrightSound}` : t.copyright} />
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
         <link rel="stylesheet" href={`${BASE}main.css`} />
       </Head>
@@ -276,7 +276,13 @@ export default function Labyrinthe({ offre, invitations, collecte, pistes, racco
         </p>
       )}
 
-      {!sorti && <p className={p.copyright}>{t.copyright}</p>}
+      {!sorti && (
+        <p className={p.copyright}>
+          {t.copyright}
+          {/* La bande son est signée dès qu'elle joue (elle est déposée) ; sur téléphone, la mention attend l'écran final. */}
+          {son.disponible && <span className={p.copyrightSon}> {t.copyrightSound}</span>}
+        </p>
+      )}
 
       {sorti && (
         <div className={p.fin} role="dialog" aria-modal="true" aria-labelledby="labyrinthe-fin">
@@ -329,7 +335,7 @@ export default function Labyrinthe({ offre, invitations, collecte, pistes, racco
             <div className={`${p.liens} ${p.retourFin}`}>
               <a href="/" className={p.lien} onClick={() => trackClick('/labyrinthe', 'retour-site-fin')}>{t.endBackToSite}</a>
             </div>
-            <p className={p.copyrightFin}>{t.copyright}</p>
+            <p className={p.copyrightFin}>{t.copyright}{son.disponible && <> {t.copyrightSound}</>}</p>
           </div>
         </div>
       )}
