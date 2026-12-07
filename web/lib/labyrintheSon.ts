@@ -5,13 +5,21 @@
 // bande-son/ (migration 20261206150000) : jamais dans le dépôt, jamais à une
 // adresse publique. Un morceau par monde, plus celui de la sortie, en fondu
 // enchaîné (components/labyrinthe/useBandeSon.ts).
+//
+// Depuis le 07/12/2026 (décision de Clément) : une seule production, « La
+// Clé », de l'album Torix, tourne en fond tout au long de l'expérience, quel
+// que soit le monde. Déposée sous le nom la-cle.mp3 (ou .m4a), elle remplace
+// les pistes des mondes et, sans piste « fin », accompagne aussi la sortie.
 import { adminSupabase } from './supabase'
 
 export const SON_BUCKET = 'labyrinthe'
 export const SON_DOSSIER = 'bande-son'
 
-/** Nom d'une piste : monde-1 … monde-6, ou fin ; en .m4a ou .mp3. */
-export const PISTE = /^(monde-[1-6]|fin)\.(m4a|mp3)$/
+/** La piste de fond, jouée dans tous les mondes : « La Clé ». */
+export const FOND = 'la-cle'
+
+/** Nom d'une piste : monde-1 … monde-6, fin, ou la piste de fond ; en .m4a ou .mp3. */
+export const PISTE = /^(monde-[1-6]|fin|la-cle)\.(m4a|mp3)$/
 
 /** Piste → nom de fichier, pour le navigateur : { 'monde-1': 'monde-1.m4a', fin: 'fin.mp3' }. */
 export type Pistes = Record<string, string>

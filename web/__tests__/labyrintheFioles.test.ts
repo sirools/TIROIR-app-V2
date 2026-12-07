@@ -3,6 +3,7 @@ import path from 'node:path'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { LABYRINTHE_COOKIE, labyrintheCookieValue } from '../lib/labyrintheCle'
 import { pistesDe, PISTE } from '../lib/labyrintheSon'
+import { bornesBoucle, pisteAJouer, pisteDuMonde } from '../components/labyrinthe/bandeSon'
 import { CAMPAGNE_TEXTS } from '../locales/campagne.generated'
 
 // Supabase Storage simulé : aucune piste réelle n'est lue.
@@ -76,6 +77,28 @@ describe('labyrinthe : la bande son', () => {
     expect(pistesDe(['monde-1.mp3', 'monde-1.m4a', 'fin.mp3', 'monde-7.m4a', 'notes.txt', '.emptyFolderPlaceholder']))
       .toEqual({ 'monde-1': 'monde-1.m4a', fin: 'fin.mp3' })
     for (const bad of ['monde-0.m4a', '../fin.m4a', 'fin.wav', 'monde-1.m4a.exe']) expect(PISTE.test(bad)).toBe(false)
+  })
+
+  test('« La Clé » : une seule piste de fond, pour tous les mondes', () => {
+    expect(pistesDe(['la-cle.mp3', 'LA_CLE.mp3', 'la-cle.wav'])).toEqual({ 'la-cle': 'la-cle.mp3' })
+    const pistes = { 'la-cle': 'la-cle.mp3', 'monde-2': 'monde-2.m4a' }
+    for (let i = 0; i < 6; i++) expect(pisteAJouer(pistes, pisteDuMonde(i))).toBe('la-cle')
+    // La sortie garde sa piste si elle est déposée ; sinon, « La Clé » continue.
+    expect(pisteAJouer(pistes, 'fin')).toBe('la-cle')
+    expect(pisteAJouer({ ...pistes, fin: 'fin.m4a' }, 'fin')).toBe('fin')
+    // Sans « La Clé » : une piste par monde, comme avant.
+    expect(pisteAJouer({ 'monde-2': 'monde-2.m4a' }, 'monde-2')).toBe('monde-2')
+  })
+
+  test('la boucle est taillée au plus près du son : ni blanc au début, ni blanc à la fin', () => {
+    const f = 1000
+    const canal = new Float32Array(10 * f)        // 10 s
+    canal.fill(0.5, 50, 10 * f - 30)              // 50 ms de blanc devant, 30 ms derrière
+    expect(bornesBoucle([canal], f)).toEqual({ debut: 0.05, fin: 9.97 })
+    // Un vrai silence musical (plus long qu'un blanc d'encodage) n'est pas rogné.
+    const lent = new Float32Array(10 * f)
+    lent.fill(0.5, 2 * f, 7 * f)
+    expect(bornesBoucle([lent], f)).toEqual({ debut: 0, fin: 10 })
   })
 
   let avant: string | undefined
