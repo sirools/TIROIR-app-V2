@@ -9,6 +9,8 @@
 -- Pistes attendues, dans le dossier bande-son/ :
 --   monde-1.m4a … monde-6.m4a (une par monde), fin.m4a (la sortie).
 --   .mp3 accepté aussi. Une piste absente : ce monde reste silencieux.
+--   Depuis le 07/12/2026 : la-cle.mp3 (ou .m4a), « La Clé », tourne en fond
+--   dans tous les mondes à la place des pistes monde-N.
 --
 -- Aucune politique RLS : ni les visiteurs ni les comptes n'y lisent.
 INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
