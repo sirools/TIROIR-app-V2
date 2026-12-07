@@ -44,6 +44,8 @@
     "soundOff": "Mettre la musique",
     "$copyright": "Mention d’auteur, visible en bas de l’écran du jeu et sur l’écran final.",
     "copyright": "© 2025–2026 Clément Ougier · Labyrinthe Torix 360°, œuvre originale. Tous droits réservés.",
+    "$copyrightSound": "Mention de la bande son, ajoutée à la mention d’auteur quand la musique est en place (demande de Clément, 07/12/2026).",
+    "copyrightSound": "Bande son originale : « La Clé », composée par Clément Ougier.",
     "metaTitle": "Labyrinthe Torix 360°",
     "endTitle": "Tu as trouvé la sortie.",
     "endText": "Merci d’avoir fait ce chemin avec Tiroir.",

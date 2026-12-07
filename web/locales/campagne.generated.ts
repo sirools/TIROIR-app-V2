@@ -34,6 +34,7 @@ export const CAMPAGNE_TEXTS = {
     "soundOn": "Couper la musique",
     "soundOff": "Mettre la musique",
     "copyright": "© 2025–2026 Clément Ougier · Labyrinthe Torix 360°, œuvre originale. Tous droits réservés.",
+    "copyrightSound": "Bande son originale : « La Clé », composée par Clément Ougier.",
     "metaTitle": "Labyrinthe Torix 360°",
     "endTitle": "Tu as trouvé la sortie.",
     "endText": "Merci d’avoir fait ce chemin avec Tiroir.",

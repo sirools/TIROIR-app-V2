@@ -12,7 +12,8 @@ intellectuelle, art. L111-1 et suivants) :
   `web/components/labyrinthe/`, `web/lib/labyrinthe*.ts` et
   `web/pages/api/labyrinthe/`) ;
 - ses images, panoramas et textures (`web/labyrinthe/fichiers/`) ;
-- sa bande son originale, composée par l'auteur, qui n'est pas dans ce dépôt.
+- sa bande son originale, « La Clé », composée par l'auteur, qui n'est pas
+  dans ce dépôt.
 
 ## Ce dossier n'est pas sous licence MIT
 
