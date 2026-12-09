@@ -24,6 +24,7 @@ const nextConfig = {
   experimental: {
     outputFileTracingIncludes: {
       '/api/shares/[token]/export.pdf': ['./node_modules/pdfkit/js/data/**/*'],
+      '/api/assureurs/exemple.pdf': ['./node_modules/pdfkit/js/data/**/*'],
       // Le savoir de Clément, lu par Torix côté serveur seulement.
       '/api/torix/ask': ['./components/torix/savoir.md'],
       // L'export Lottie de la page de Noël, s'il est déposé : la page

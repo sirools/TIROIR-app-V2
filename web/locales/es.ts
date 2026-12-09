@@ -15,6 +15,7 @@ const es: Copy = {
   legal,
   layout: {
     pricing: 'Precios',
+    insurers: 'Aseguradoras',
     download: 'Descargar la app',
     myProfile: 'Mi perfil',
     myAccount: 'Mi cuenta',

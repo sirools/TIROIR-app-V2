@@ -4,6 +4,7 @@ import { appStoreUrlFor, playStoreUrlFor } from '../../lib/appLinks'
 import { LOCALES, isTranslated } from '../../lib/localeRouting'
 import { LOCALE_NAMES, useCopy } from '../../locales'
 import { FOUNDER, CONTACT_EMAIL, agendaHref } from '../../lib/founderLinks'
+import { INSURERS_PATH } from '../../lib/insurers'
 
 function LinkedInIcon({ size = 18 }: { size?: number }) {
   return (
@@ -71,6 +72,9 @@ export default function FooterTiroirWeb() {
             <h3>{t.product}</h3>
             <Link href="/pricing" legacyBehavior passHref>
               <a>{t.pricing}</a>
+            </Link>
+            <Link href={INSURERS_PATH} legacyBehavior passHref>
+              <a>{t.insurers}</a>
             </Link>
             <Link href="/inscription" legacyBehavior passHref>
               <a>{t.signUp}</a>
