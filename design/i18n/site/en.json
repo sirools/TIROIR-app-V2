@@ -2168,7 +2168,7 @@
       "invalide": "Please check the highlighted fields.",
       "requis": "Required field",
       "emailInvalide": "Invalid email address",
-      "mention": "The information you enter is used only to answer your demo request. It is sent by email to the Tiroir team ({email}), is not stored in our database, and is kept for no more than three years after our last exchange. You can ask for it to be corrected or erased at any time at {email}.",
+      "mention": "The information you enter is used only to answer your demo request. It is sent by email to the Tiroir team ({email}), is not stored in our database, and is kept for no more than three years after our last exchange. You can ask for it to be corrected or erased at any time at {privacy}.",
       "confidentialite": "Privacy policy"
     }
   }

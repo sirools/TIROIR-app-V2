@@ -156,7 +156,7 @@ const assureursDe: AssureursCopy = {
     invalide: 'Bitte prüfen Sie die markierten Felder.',
     requis: 'Pflichtfeld',
     emailInvalide: 'Ungültige E-Mail-Adresse',
-    mention: 'Ihre Angaben dienen ausschließlich der Beantwortung Ihrer Demo-Anfrage. Sie werden per E-Mail an das Tiroir-Team ({email}) übermittelt, nicht in unserer Datenbank gespeichert und höchstens drei Jahre nach unserem letzten Austausch aufbewahrt. Sie können jederzeit unter {email} ihre Berichtigung oder Löschung verlangen.',
+    mention: 'Ihre Angaben dienen ausschließlich der Beantwortung Ihrer Demo-Anfrage. Sie werden per E-Mail an das Tiroir-Team ({email}) übermittelt, nicht in unserer Datenbank gespeichert und höchstens drei Jahre nach unserem letzten Austausch aufbewahrt. Sie können jederzeit unter {privacy} ihre Berichtigung oder Löschung verlangen.',
     confidentialite: 'Datenschutzerklärung',
   },
 }

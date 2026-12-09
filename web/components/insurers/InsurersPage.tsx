@@ -12,6 +12,7 @@ import {
   DEMO_FIELDS, DEMO_TO, INSURED_RANGES, INSURERS_PATH, SAMPLE_MACHINES, SAMPLE_PDF_PATH,
   parseDemoRequest, sampleTotal, type DemoErrors, type DemoField,
 } from '../../lib/insurers'
+import { PRIVACY_EMAIL } from '../legal/contacts'
 import h from '../home/home.module.css'
 import s from './insurers.module.css'
 
@@ -351,7 +352,7 @@ function DemoForm({ t, locale }: { t: AssureursCopy; locale: Locale }) {
       </button>
 
       <p className={s.notice}>
-        {fill(d.mention, { email: DEMO_TO })}{' '}
+        {fill(d.mention, { email: DEMO_TO, privacy: PRIVACY_EMAIL })}{' '}
         <Link href="/privacy">{d.confidentialite}</Link>
       </p>
     </form>

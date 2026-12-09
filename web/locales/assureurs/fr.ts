@@ -156,7 +156,7 @@ const assureursFr = {
     invalide: 'Vérifiez les champs signalés.',
     requis: 'Champ obligatoire',
     emailInvalide: 'Adresse e-mail invalide',
-    mention: 'Les informations saisies servent uniquement à répondre à votre demande de démo. Elles sont transmises par e-mail à l’équipe Tiroir ({email}), ne sont pas enregistrées dans notre base de données et sont conservées au plus trois ans après notre dernier échange. Vous pouvez demander leur rectification ou leur effacement à tout moment à {email}.',
+    mention: 'Les informations saisies servent uniquement à répondre à votre demande de démo. Elles sont transmises par e-mail à l’équipe Tiroir ({email}), ne sont pas enregistrées dans notre base de données et sont conservées au plus trois ans après notre dernier échange. Vous pouvez demander leur rectification ou leur effacement à tout moment à {privacy}.',
     confidentialite: 'Politique de confidentialité',
   },
 }
