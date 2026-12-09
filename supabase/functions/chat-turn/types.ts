@@ -40,6 +40,8 @@ export interface ChatTurnErrorResponse {
   error: string
   /** Code machine pour le client */
   code: ChatTurnErrorCode
+  /** CONTENT_BLOCKED : catégorie à afficher, ou null (non affichée). */
+  moderation?: { category: string | null }
 }
 
 export type ChatTurnErrorCode =
@@ -54,6 +56,8 @@ export type ChatTurnErrorCode =
   // Espace étudiant (_shared/aiSpend.ts, refusal)
   | 'STUDENT_QUOTA_EXCEEDED'
   | 'STUDENT_SPACE_CLOSED'
+  // Modération : une photo ne peut pas entrer dans Tiroir (_shared/moderation.ts)
+  | 'CONTENT_BLOCKED'
   | 'INTERNAL_ERROR'
 
 // ── Données proposées par l'IA ───────────────────────────────────
@@ -94,6 +98,8 @@ export interface AiDraftImageRow {
   size_bytes: number | null
   position: number
   created_at: string
+  zoom_path?: string | null
+  moderation_status?: string
 }
 
 // ── Claude API ───────────────────────────────────────────────────

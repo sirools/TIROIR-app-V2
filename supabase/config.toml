@@ -18,3 +18,9 @@ verify_jwt = false
 # par secret partage, long et aleatoire (_shared/webhookAuth.ts).
 [functions.revenuecat-webhook]
 verify_jwt = false
+
+# La base appelle cette fonction (déclencheur pg_net), pas un utilisateur.
+# L'authentification se fait par secret partagé (MODERATION_WEBHOOK_SECRET),
+# lu dans le coffre de la base (vault, moderation_webhook_secret).
+[functions.moderate-image]
+verify_jwt = false

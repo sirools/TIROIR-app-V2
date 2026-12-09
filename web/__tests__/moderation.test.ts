@@ -39,8 +39,8 @@ describe('filtre : du verdict à la décision', () => {
     expect(d.openCase).toBe('alerte')
   })
 
-  test('soupçon de contenu pédocriminel : mise sous scellé, compte gelé, alerte, aucune contestation', () => {
-    const d = decide({ kind: 'flagged', categories: ['child_safety'] })
+  test('soupçon de contenu pédocriminel, procédure validée : mise sous scellé, compte gelé, alerte, aucune contestation', () => {
+    const d = decide({ kind: 'flagged', categories: ['child_safety'] }, { childSafetyEnabled: true })
     expect(d).toEqual({
       status: 'legal_hold',
       categories: ['child_safety'],
@@ -51,11 +51,26 @@ describe('filtre : du verdict à la décision', () => {
     })
   })
 
+  test('soupçon de contenu pédocriminel, avant validation de l’avocat : bloquée quand même, alerte, aucune contestation, pas de gel', () => {
+    const d = decide({ kind: 'flagged', categories: ['child_safety'] })
+    expect(d).toEqual({
+      status: 'blocked',
+      categories: ['child_safety'],
+      alertAdmin: true,
+      freezeAccount: false,
+      contestable: false,
+      openCase: 'child_safety',
+    })
+  })
+
   test('la règle « contenus pédocriminels » passe avant toutes les autres', () => {
-    const d = decide({ kind: 'flagged', categories: ['nudity', 'child_safety', 'weapons'] })
+    const d = decide({ kind: 'flagged', categories: ['nudity', 'child_safety', 'weapons'] }, { childSafetyEnabled: true })
     expect(d.status).toBe('legal_hold')
     expect(d.categories).toEqual(['child_safety'])
     expect(d.freezeAccount).toBe(true)
+    const sansValidation = decide({ kind: 'flagged', categories: ['nudity', 'child_safety', 'weapons'] })
+    expect(sansValidation.categories).toEqual(['child_safety'])
+    expect(sansValidation.contestable).toBe(false)
   })
 
   test('aucune autre catégorie ne gèle le compte', () => {

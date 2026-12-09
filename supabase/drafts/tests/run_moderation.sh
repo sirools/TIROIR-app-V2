@@ -16,3 +16,7 @@ psql "$DB" -q -v ON_ERROR_STOP=1 -f "$HERE/stub_moderation.sql" >/dev/null 2>&1
 psql "$DB" -q -v ON_ERROR_STOP=1 -f "$MIG/20261209120000_moderation_modele.sql" >/dev/null 2>&1
 psql "$DB" -q -v modfile="$MIG/20261209120000_moderation_modele.sql" -f "$HERE/moderation_modele.test.sql" 2>/dev/null | tee /dev/stderr | tail -3 | grep -qE "^ +0$"
 echo "✓ moderation_modele : tous les tests passent"
+psql "$DB" -q -v ON_ERROR_STOP=1 -f "$HERE/stub_moderation_filtre.sql" >/dev/null 2>&1
+psql "$DB" -q -v ON_ERROR_STOP=1 -f "$MIG/20261209140000_moderation_filtre.sql" >/dev/null 2>&1
+psql "$DB" -q -v filtrefile="$MIG/20261209140000_moderation_filtre.sql" -f "$HERE/moderation_filtre.test.sql" 2>/dev/null | tee /dev/stderr | tail -3 | grep -qE "^ +0$"
+echo "✓ moderation_filtre : tous les tests passent"

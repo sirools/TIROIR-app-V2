@@ -10,7 +10,8 @@
 //   1. Authentification JWT (anon key côté client)
 //   2. Validation du draft (statut 'uploading', appartenance user)
 //   3. Récupération des images depuis Supabase Storage
-//   4. Appel Claude Vision (claude-haiku-4-5-20251001)
+//   4. Appel Claude Vision (claude-haiku-4-5-20251001), et en parallèle
+//      la modération de chaque photo (_shared/moderationApply.ts)
 //   5. Mise à jour du draft : status='pending', proposed_data rempli
 //   6. Retour de proposed_data + assistant_message
 //
@@ -21,7 +22,10 @@
 // ================================================================
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
-import { refusal, spendAi } from '../_shared/aiSpend.ts'
+import { refundAi, refusal, spendAi } from '../_shared/aiSpend.ts'
+import { loadModerationConfig } from '../_shared/moderation.ts'
+import { applyDecision, callModerationModel, resendAlerter, type ModerationCall } from '../_shared/moderationApply.ts'
+import { MODERATION_MODEL } from '../_shared/moderationModel.ts'
 import { callClaude, ClaudeError, extractTextFromResponse, CLAUDE_MODEL } from './claude.ts'
 import { logAiUsage } from '../_shared/aiUsage.ts'
 import { buildSystemPrompt, buildUserMessage, parseClaudeResponse, DEFAULT_AI_LOCALE } from './prompt.ts'
@@ -60,6 +64,38 @@ function errorResponse(
 ): Response {
   const body: ChatTurnErrorResponse = { ok: false, error: message, code }
   return jsonResponse(body, status)
+}
+
+// ── Modération ───────────────────────────────────────────────────
+// Message de repli, lu tel quel par les versions de l'app qui ne
+// connaissent pas encore le code CONTENT_BLOCKED. Les versions à jour
+// affichent leurs propres textes (design/i18n/app, clés moderation.*).
+
+const BLOCKED_MESSAGE: Record<string, string> = {
+  fr: 'Cette photo ne peut pas être ajoutée à Tiroir.',
+  en: 'This photo can’t be added to Tiroir.',
+  es: 'Esta foto no se puede añadir a Tiroir.',
+  de: 'Dieses Foto kann nicht zu Tiroir hinzugefügt werden.',
+  pt: 'Esta foto não pode ser adicionada ao Tiroir.',
+}
+
+const BLOCKING_STATUSES = new Set(['blocked', 'in_review', 'legal_hold'])
+
+/** La catégorie montrée à l'utilisateur : jamais pour un soupçon de contenu pédocriminel. */
+function shownCategory(categories: readonly string[]): string | null {
+  const c = categories[0]
+  return !c || c === 'child_safety' ? null : c
+}
+
+function blockedResponse(locale: string, category: string | null): Response {
+  const lang = locale.slice(0, 2)
+  const body: ChatTurnErrorResponse = {
+    ok: false,
+    error: BLOCKED_MESSAGE[lang] ?? BLOCKED_MESSAGE.fr,
+    code: 'CONTENT_BLOCKED',
+    moderation: { category },
+  }
+  return jsonResponse(body, 422)
 }
 
 // ── Validation du body ───────────────────────────────────────────
@@ -207,6 +243,19 @@ Deno.serve(async (req: Request): Promise<Response> => {
     return errorResponse('DRAFT_WRONG_STATUS', 'Ce draft a expiré', 410)
   }
 
+  // ── Modération : photo déjà bloquée (nouvel essai) ────────────
+  // Rien n'est dépensé pour une photo déjà refusée.
+  const { data: alreadyBlocked } = await adminClient
+    .from('ai_draft_images')
+    .select('moderation_categories')
+    .eq('draft_id', draft_id)
+    .eq('user_id', user.id)
+    .in('moderation_status', [...BLOCKING_STATUSES])
+    .limit(1)
+  if (alreadyBlocked && alreadyBlocked.length > 0) {
+    return blockedResponse(locale, shownCategory(alreadyBlocked[0].moderation_categories ?? []))
+  }
+
   // ── Vérification quota IA ─────────────────────────────────────
   // Le quota du mois d'abord, puis les crédits achetés (_shared/aiSpend.ts).
   const { spend, error: spendError } = await spendAi(userClient, 'chat_turn')
@@ -223,7 +272,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
   // ── Récupération des images du draft ──────────────────────────
   const { data: draftImages, error: imagesError } = await adminClient
     .from('ai_draft_images')
-    .select('id, draft_id, user_id, storage_path, mime_type, size_bytes, position, created_at')
+    .select('id, draft_id, user_id, storage_path, zoom_path, mime_type, size_bytes, position, created_at, moderation_status')
     .eq('draft_id', draft_id)
     .eq('user_id', user.id)
     .order('position', { ascending: true })
@@ -280,6 +329,55 @@ Deno.serve(async (req: Request): Promise<Response> => {
     )
   }
 
+  // ── Modération, en parallèle de l'analyse ─────────────────────
+  // Chaque photo est vérifiée pendant que Claude rédige la fiche : le
+  // temps ajouté est l'écart entre les deux appels, pas leur somme. Une
+  // photo déjà vérifiée « ok » (nouvel essai) n'est pas renvoyée.
+  const moderationConfig = loadModerationConfig(Deno.env.toObject())
+  const moderationPromise: Promise<Array<{ img: AiDraftImageRow; call: ModerationCall | null }>> = Promise.all(
+    imagesWithData.map(async (img) => ({
+      img,
+      call: img.moderation_status === 'ok'
+        ? null
+        : await callModerationModel({ base64: img.base64Data, mimeType: img.mime_type }, anthropicApiKey),
+    })),
+  )
+
+  // Applique les verdicts (statut, journal, quarantaine, alertes) une seule
+  // fois, et dit si une photo est bloquée.
+  const userId = user.id
+  let settled: Promise<{ category: string | null } | null> | null = null
+  const settleModeration = () => {
+    settled ??= (async () => {
+      const results = await moderationPromise
+      const deps = {
+        admin: adminClient,
+        config: moderationConfig,
+        sendAlert: resendAlerter(Deno.env.get('RESEND_API_KEY'), moderationConfig.alertEmail),
+      }
+      let blocked: { category: string | null } | null = null
+      for (const { img, call } of results) {
+        if (!call) continue
+        if (call.usage.input_tokens) {
+          logAiUsage(adminClient, {
+            userId,
+            feature: 'moderation',
+            model: MODERATION_MODEL,
+            usage: call.usage,
+            durationMs: call.durationMs,
+            meta: { draft_id, table: 'ai_draft_images', verdict: call.verdict.kind },
+          })
+        }
+        const r = await applyDecision(deps, 'ai_draft_images', img, call.verdict)
+        if (r.decision.status === 'blocked' || r.decision.status === 'legal_hold') {
+          blocked ??= { category: shownCategory(r.decision.categories) }
+        }
+      }
+      return blocked
+    })()
+    return settled
+  }
+
   // ── Appel Claude Vision ───────────────────────────────────────
   const userMessage = buildUserMessage(imagesWithData, user_message, locale)
 
@@ -318,6 +416,13 @@ Deno.serve(async (req: Request): Promise<Response> => {
 
     proposedData = parseClaudeResponse(rawText)
   } catch (err) {
+    // La vérification se termine quand même : une photo interdite est
+    // bloquée même si la fiche n'a pas pu être rédigée.
+    const blocked = await settleModeration()
+    if (blocked) {
+      await refundAi({ service: adminClient, user: userClient }, spend)
+      return blockedResponse(locale, blocked.category)
+    }
     if (err instanceof ClaudeError) {
       console.error(`[chat-turn] ClaudeError: ${err.message} (status: ${err.statusCode})`)
       return errorResponse(
@@ -328,6 +433,16 @@ Deno.serve(async (req: Request): Promise<Response> => {
     }
     console.error(`[chat-turn] Erreur inattendue Claude: ${String(err)}`)
     return errorResponse('CLAUDE_ERROR', 'Erreur lors de l\'analyse IA', 502)
+  }
+
+  // ── Verdict de la modération ──────────────────────────────────
+  // Une seule photo interdite suffit : la fiche n'est pas proposée, la
+  // dépense est rendue, et l'app affiche le message de blocage.
+  const blocked = await settleModeration()
+  if (blocked) {
+    await refundAi({ service: adminClient, user: userClient }, spend)
+    console.log(`[chat-turn] Draft ${draft_id} bloqué par la modération`)
+    return blockedResponse(locale, blocked.category)
   }
 
   // ── Mise à jour du draft en base ──────────────────────────────

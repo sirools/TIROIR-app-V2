@@ -12,6 +12,7 @@ import {
 import { useAuth } from '@/features/auth/AuthContext'
 import { type PhotoSource, queueZoomCopy, zoomPathFor } from '@/services/zoomCopy'
 import { BUY_CREDITS_ROUTE, isCreditsRefusal } from '@/lib/buyCredits'
+import { ContentBlockedError } from '@/lib/functionError'
 
 type Phase = 'uploading' | 'analyzing' | 'error'
 
@@ -48,6 +49,9 @@ export default function UploadingScreen() {
   const [error, setError] = useState<string | null>(null)
   // Refus « quota atteint, crédits insuffisants » : l'écran propose un pack.
   const [outOfCredits, setOutOfCredits] = useState(false)
+  // Photo refusée par la modération : `undefined` = pas de blocage ;
+  // une chaîne = catégorie à nommer ; null = blocage sans catégorie montrée.
+  const [blocked, setBlocked] = useState<string | null | undefined>(undefined)
   const [images, setImages] = useState<PickedImage[]>([])
   const [uploadedCount, setUploadedCount] = useState(0)
   const [showManualNav, setShowManualNav] = useState(false)
@@ -165,6 +169,7 @@ export default function UploadingScreen() {
       console.error('[Upload]', err)
       setError(err instanceof Error ? err.message : t('uploading.genericError'))
       setOutOfCredits(isCreditsRefusal(err))
+      setBlocked(err instanceof ContentBlockedError ? err.category : undefined)
       setPhase('error')
     }
   }
@@ -191,6 +196,7 @@ export default function UploadingScreen() {
       console.error('[Reanalyze]', err)
       setError(err instanceof Error ? err.message : t('uploading.genericError'))
       setOutOfCredits(isCreditsRefusal(err))
+      setBlocked(err instanceof ContentBlockedError ? err.category : undefined)
       setPhase('error')
     }
   }
@@ -277,10 +283,29 @@ export default function UploadingScreen() {
     setUploadedCount(0)
     setError(null)
     setOutOfCredits(false)
+    setBlocked(undefined)
     setStepStatuses({ upload: 'active', identify: 'pending', attrs: 'pending', sheet: 'pending' })
     processedDraftId.current = null
     await supabase.rpc('reject_draft', { p_draft_id: draftId })
     router.back()
+  }
+
+  if (phase === 'error' && blocked !== undefined) {
+    // Message sobre : ce qui s'est passé, la catégorie, et une autre photo.
+    // (Contestation et page des règles : briques suivantes de la modération.)
+    const known = ['nudity', 'weapons', 'drugs', 'violent_extremism']
+    const body = blocked && known.includes(blocked)
+      ? t('moderation.blockedBody', { category: t(`moderation.category.${blocked}`) })
+      : t('moderation.blockedBodyGeneric')
+    return (
+      <Screen>
+        <View style={styles.errorContainer}>
+          <Text style={styles.errorTitle}>{t('moderation.blockedTitle')}</Text>
+          <Text style={styles.errorText}>{body}</Text>
+          <Button label={t('moderation.retake')} onPress={handleRetry} style={styles.retryBtn} />
+        </View>
+      </Screen>
+    )
   }
 
   if (phase === 'error') {

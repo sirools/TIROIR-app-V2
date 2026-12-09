@@ -326,6 +326,18 @@
     "changeDestination": "Change",
     "chooseDestination": "Choose a collection"
   },
+  "moderation": {
+    "blockedTitle": "This photo can't be added to Tiroir",
+    "blockedBody": "Torix checks every photo before putting it in your drawer. This one shows content that isn't allowed in Tiroir: {{category}}.",
+    "blockedBodyGeneric": "Torix checks every photo before putting it in your drawer. This one can't go in.",
+    "retake": "Take another photo",
+    "category": {
+      "nudity": "nudity or sexual content",
+      "weapons": "firearm, replica or ammunition",
+      "drugs": "drugs",
+      "violent_extremism": "extreme violence or terrorist propaganda"
+    }
+  },
   "capture": {
     "permissionDeniedTitle": "Permission denied",
     "permissionLibrary": "Allow access to your photo library in Settings.",
