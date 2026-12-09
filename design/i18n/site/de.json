@@ -1863,5 +1863,115 @@
         ]
       }
     }
+  },
+  "assureursCompte": {
+    "lienCompte": {
+      "titre": "Mit deiner Versicherung teilen",
+      "texte": "Wähle, was deine Versicherung von deinem Inventar sehen darf, und sieh jeden ihrer Zugriffe.",
+      "cta": "Verwalten"
+    },
+    "meta": {
+      "title": "Mit deiner Versicherung teilen – Tiroir"
+    },
+    "titre": "Mit deiner Versicherung teilen",
+    "intro": "Teile dein Inventar mit deiner Versicherung, damit ein Schaden schneller reguliert wird. Du wählst, was du teilst, und entziehst den Zugriff, wann du willst.",
+    "retour": "Mein Konto",
+    "vide": "Du teilst noch nichts mit einer Versicherung.",
+    "ajouter": "Mit einer Versicherung teilen",
+    "aucunPartenaire": "Noch keine Partnerversicherung.",
+    "carte": {
+      "depuis": "Geteilt seit {date}",
+      "contrat": "Vertrag Nr. {ref}",
+      "collections": "Geteilte Sammlungen",
+      "sansCollection": "Gegenstände ohne Sammlung",
+      "prixAchat": "Kaufpreise geteilt",
+      "aucuneCollection": "Keine geteilte Sammlung",
+      "modifier": "Ändern",
+      "couper": "Zugriff entziehen",
+      "journal": "Zugriffsprotokoll",
+      "rapports": "Schadensberichte"
+    },
+    "form": {
+      "titreNouveau": "Mit einer Versicherung teilen",
+      "titreModifier": "Freigabe für {insurer} ändern",
+      "assureur": "Versicherung",
+      "choisir": "Auswählen…",
+      "contrat": "Vertragsnummer",
+      "facultatif": "optional",
+      "nom": "Name für die Versicherung",
+      "nomAide": "Der Name auf deinem Vertrag, damit dich deine Versicherung erkennt.",
+      "collections": "Was du teilst",
+      "collectionsAide": "Hake die Sammlungen einzeln an.",
+      "sansCollection": "Gegenstände ohne Sammlung",
+      "prixAchat": "Auch Kaufpreise teilen",
+      "aucuneCollection": "Du hast noch keine Sammlung.",
+      "recapTitre": "Was {insurer} sehen wird",
+      "recap": [
+        "Für jeden geteilten Gegenstand: Name, Kategorie, Zustand, geschätzter Wert, Fotos, Anhänge und das Datum der Erfassung in Tiroir; und sein Kaufpreis, nur wenn du das Kästchen angehakt hast.",
+        "Den Namen und die Vertragsnummer von oben.",
+        "{insurer} kann aus diesen Gegenständen einen Schadensbericht erstellen, ohne dein Inventar je zu ändern.",
+        "Jeder Zugriff wird in deinem Protokoll auf dieser Seite festgehalten.",
+        "Du kannst den Zugriff jederzeit mit sofortiger Wirkung entziehen."
+      ],
+      "accord": "Ich bin einverstanden, diese Daten mit {insurer} zu teilen.",
+      "valider": "Teilen",
+      "enregistrer": "Speichern",
+      "annuler": "Abbrechen",
+      "elargissement": "Du teilst mehr als vorher: Deine Zustimmung wird erneut eingeholt."
+    },
+    "couper": {
+      "question": "{insurer} kann dann nichts mehr lesen, auch keine bereits erstellten Schadensberichte. Zugriff entziehen?",
+      "oui": "Zugriff entziehen",
+      "fait": "Zugriff entzogen. {insurer} sieht nichts mehr."
+    },
+    "journal": {
+      "vide": "Noch kein Zugriff.",
+      "list_policyholders": "hat dich in seiner Liste der Versicherten gesehen",
+      "read_inventory": "hat dein Inventar angesehen ({n} Gegenstände)",
+      "create_claim": "hat einen Schadensbericht erstellt ({n} Gegenstände)",
+      "read_claim": "hat einen Schadensbericht angesehen",
+      "read_claim_pdf": "hat einen Schadensbericht heruntergeladen",
+      "refuse": "abgelehnt, der Zugriff war entzogen",
+      "plus": "Mehr anzeigen"
+    },
+    "rapports": {
+      "vide": "Kein Schadensbericht.",
+      "ligne": "{type} vom {date} · {n} Gegenstände",
+      "pdf": "PDF",
+      "types": {
+        "fire": "Brand",
+        "water": "Wasserschaden",
+        "theft": "Diebstahl",
+        "other": "Schaden"
+      }
+    },
+    "erreurs": {
+      "generique": "Das hat nicht geklappt. Versuch es gleich noch einmal.",
+      "assureurRequis": "Wähle eine Versicherung.",
+      "nomRequis": "Gib den Namen für die Versicherung an.",
+      "collectionsRequises": "Wähle mindestens eine Sammlung.",
+      "accordRequis": "Hake das Kästchen an, um zuzustimmen.",
+      "dejaPartage": "Du teilst bereits mit dieser Versicherung: Ändere die bestehende Freigabe."
+    },
+    "emails": {
+      "rapport": {
+        "subject": "{insurer} hat einen Schadensbericht erstellt",
+        "lines": [
+          "{insurer} hat aus deinem Tiroir-Inventar einen Schadensbericht erstellt: {type} vom {date}, {n} Gegenstände.",
+          "Du findest ihn mit seinem PDF in deinem Konto.",
+          "Warst du das nicht? Du kannst {insurer} den Zugriff jederzeit auf derselben Seite entziehen."
+        ],
+        "cta": "Bericht ansehen"
+      },
+      "coupure": {
+        "subject": "Du hast {insurer} den Zugriff entzogen",
+        "lines": [
+          "{insurer} sieht nichts mehr von deinem Inventar, auch nicht die bereits erstellten Schadensberichte.",
+          "Was vorher heruntergeladen wurde, bleibt dort und unterliegt dessen eigener Datenschutzerklärung."
+        ],
+        "cta": "Meine Freigaben ansehen"
+      },
+      "signature": "Das Tiroir-Team"
+    }
   }
 }

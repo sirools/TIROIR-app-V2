@@ -6,6 +6,10 @@
     {
       "path": "/api/cron/etudiants",
       "schedule": "17 3 * * *"
+    },
+    {
+      "path": "/api/cron/assureurs",
+      "schedule": "41 3 * * *"
     }
   ]
 }
