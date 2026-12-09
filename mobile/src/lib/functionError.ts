@@ -14,6 +14,19 @@ export class FunctionError extends Error {
   }
 }
 
+/**
+ * Photo refusée par la modération (code CONTENT_BLOCKED de chat-turn,
+ * supabase/functions/_shared/moderation.ts). `category` est la catégorie à
+ * montrer (nudity, weapons, drugs, violent_extremism), ou null quand le
+ * serveur n'en donne pas.
+ */
+export class ContentBlockedError extends FunctionError {
+  constructor(message: string, readonly category: string | null) {
+    super(message, 'CONTENT_BLOCKED')
+    this.name = 'ContentBlockedError'
+  }
+}
+
 /** Erreur lisible (message et code) d'un appel `functions.invoke` en échec. */
 export async function functionError(fnError: unknown): Promise<FunctionError> {
   const context = (fnError as { context?: { json?: () => Promise<unknown> } })?.context

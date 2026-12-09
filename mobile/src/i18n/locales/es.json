@@ -326,6 +326,18 @@
     "changeDestination": "Cambiar",
     "chooseDestination": "Elegir una colección"
   },
+  "moderation": {
+    "blockedTitle": "Esta foto no se puede añadir a Tiroir",
+    "blockedBody": "Torix revisa cada foto antes de guardarla en tu cajón. Esta muestra un contenido que no tiene cabida en Tiroir: {{category}}.",
+    "blockedBodyGeneric": "Torix revisa cada foto antes de guardarla en tu cajón. Esta no puede entrar.",
+    "retake": "Hacer otra foto",
+    "category": {
+      "nudity": "desnudez o contenido sexual",
+      "weapons": "arma de fuego, réplica o munición",
+      "drugs": "drogas",
+      "violent_extremism": "violencia extrema o apología del terrorismo"
+    }
+  },
   "capture": {
     "permissionDeniedTitle": "Permiso denegado",
     "permissionLibrary": "Permite el acceso a tu galería en los ajustes.",

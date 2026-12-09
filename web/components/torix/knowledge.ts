@@ -61,12 +61,13 @@ export const TOPICS: Topic[] = [
   },
   {
     id: 'ia',
-    keywords: ['quelles ia', 'quels modeles', 'quel modele', 'modele', 'fournisseur', 'claude', 'gemini', 'anthropic', 'google', 'haiku', 'sonnet', 'opus', 'ia de tiroir', 'intelligences artificielles', 'midjourney', 'dall e'],
+    keywords: ['quelles ia', 'quels modeles', 'quel modele', 'modele', 'fournisseur', 'claude', 'gemini', 'anthropic', 'google', 'haiku', 'sonnet', 'opus', 'ia de tiroir', 'intelligences artificielles', 'midjourney', 'dall e', 'moderation', 'verifie les photos'],
     register: 'fait',
     source: 'supabase/functions',
     answer:
       'Deux fournisseurs : Anthropic (Claude) pour le texte et la vision, Google (Gemini) pour les images.\n' +
       '• Haiku 4.5 : analyse de scène, fiches, brouillons, assistant.\n' +
+      '• Haiku 5.5 : vérification de chaque photo avant qu’elle entre dans un tiroir (modération), en même temps que la fiche.\n' +
       '• Sonnet 4.6 + recherche web : estimation de valeur.\n' +
       '• Sonnet 5 / Opus 5 : scènes des forfaits payants.\n' +
       '• Gemini 2.5 Flash Image : retouche photo et vignettes.\n' +

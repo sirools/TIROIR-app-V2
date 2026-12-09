@@ -22,6 +22,9 @@
 export const PRICING: Record<string, { input: number; output: number }> = {
   'claude-haiku-4-5': { input: 1.0, output: 5.0 },
   'claude-haiku-4-5-20251001': { input: 1.0, output: 5.0 },
+  // Modération des photos (_shared/moderationModel.ts), au 2026-12-09,
+  // pour une requête de moins de 100 000 tokens (une photo : ~2 000).
+  'claude-haiku-5-5': { input: 0.10, output: 0.50 },
   'claude-sonnet-5': { input: 3.0, output: 15.0 },
   'claude-sonnet-4-6': { input: 3.0, output: 15.0 },
   'claude-opus-5': { input: 5.0, output: 25.0 },

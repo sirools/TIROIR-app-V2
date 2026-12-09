@@ -2,7 +2,7 @@ import { supabase } from '@/lib/supabase'
 import { DraftProposedData } from '@/types/database'
 import { AssistantService } from './types'
 import i18n, { SUPPORTED_LANGUAGES, DEFAULT_LANGUAGE, type AppLanguage } from '@/i18n'
-import { FunctionError } from '@/lib/functionError'
+import { ContentBlockedError, FunctionError } from '@/lib/functionError'
 
 /**
  * Langue active de l'app à transmettre à l'IA pour qu'elle rédige la fiche
@@ -31,6 +31,8 @@ interface ChatTurnResponse {
   error?: string
   /** Motif d'un refus (QUOTA_EXCEEDED…), à côté du message. */
   code?: string
+  /** CONTENT_BLOCKED : catégorie à montrer, ou null. */
+  moderation?: { category: string | null }
 }
 
 export class SupabaseAssistantService implements AssistantService {
@@ -110,6 +112,8 @@ export class SupabaseAssistantService implements AssistantService {
       // Quota et crédits épuisés : le message du serveur se suffit, et le
       // code permet à l'écran de proposer un pack (lib/buyCredits.ts).
       if (payload.code === 'QUOTA_EXCEEDED') throw new FunctionError(message, payload.code)
+      // Photo refusée par la modération : l'écran affiche son propre message.
+      if (payload.code === 'CONTENT_BLOCKED') throw new ContentBlockedError(message, payload.moderation?.category ?? null)
       throw new FunctionError(`Analyse IA échouée : ${message}`, payload.code ?? null)
     }
 

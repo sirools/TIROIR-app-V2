@@ -63,8 +63,14 @@ export interface Decision {
  * Verdict du service → décision. La règle « contenus pédocriminels » passe
  * avant toutes les autres : si elle est détectée, les autres catégories
  * n'y changent rien.
+ *
+ * Tant que l'avocat n'a pas validé la procédure (childSafetyEnabled faux),
+ * un soupçon de contenu pédocriminel est bloqué, sans contestation possible,
+ * avec une alerte et un dossier dans la file — mais le compte n'est pas
+ * gelé et la photo n'entre pas dans l'état « en attente de décision
+ * légale ». Le blocage, lui, ne dépend d'aucun réglage.
  */
-export function decide(verdict: Verdict): Decision {
+export function decide(verdict: Verdict, opts: { childSafetyEnabled?: boolean } = {}): Decision {
   switch (verdict.kind) {
     case 'clear':
       return { status: 'ok', categories: [], alertAdmin: false, freezeAccount: false, contestable: false, openCase: null }
@@ -77,7 +83,9 @@ export function decide(verdict: Verdict): Decision {
       const categories = MODERATION_CATEGORIES.filter((c) => verdict.categories.includes(c))
       if (categories.length === 0) return decide({ kind: 'clear' })
       if (categories.includes('child_safety')) {
-        return { status: 'legal_hold', categories: ['child_safety'], alertAdmin: true, freezeAccount: true, contestable: false, openCase: 'child_safety' }
+        return opts.childSafetyEnabled
+          ? { status: 'legal_hold', categories: ['child_safety'], alertAdmin: true, freezeAccount: true, contestable: false, openCase: 'child_safety' }
+          : { status: 'blocked', categories: ['child_safety'], alertAdmin: true, freezeAccount: false, contestable: false, openCase: 'child_safety' }
       }
       const alertAdmin = categories.some((c) => CATEGORY_RULES[c].alertAdmin)
       return {
