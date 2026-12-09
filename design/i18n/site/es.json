@@ -1863,5 +1863,115 @@
         ]
       }
     }
+  },
+  "assureursCompte": {
+    "lienCompte": {
+      "titre": "Compartir con tu aseguradora",
+      "texte": "Elige qué puede ver tu aseguradora de tu inventario y consulta cada uno de sus accesos.",
+      "cta": "Gestionar"
+    },
+    "meta": {
+      "title": "Compartir con tu aseguradora — Tiroir"
+    },
+    "titre": "Compartir con tu aseguradora",
+    "intro": "Comparte tu inventario con tu aseguradora para que un siniestro se resuelva más rápido. Tú eliges qué compartes y retiras el acceso cuando quieras.",
+    "retour": "Mi cuenta",
+    "vide": "Por ahora no compartes nada con ninguna aseguradora.",
+    "ajouter": "Compartir con una aseguradora",
+    "aucunPartenaire": "Todavía no hay aseguradoras asociadas.",
+    "carte": {
+      "depuis": "Compartido desde el {date}",
+      "contrat": "Póliza n.º {ref}",
+      "collections": "Colecciones compartidas",
+      "sansCollection": "Objetos sin colección",
+      "prixAchat": "Precios de compra compartidos",
+      "aucuneCollection": "Ninguna colección compartida",
+      "modifier": "Modificar",
+      "couper": "Retirar el acceso",
+      "journal": "Registro de accesos",
+      "rapports": "Informes de siniestro"
+    },
+    "form": {
+      "titreNouveau": "Compartir con una aseguradora",
+      "titreModifier": "Modificar lo que compartes con {insurer}",
+      "assureur": "Aseguradora",
+      "choisir": "Elegir…",
+      "contrat": "N.º de póliza",
+      "facultatif": "opcional",
+      "nom": "Nombre que verá la aseguradora",
+      "nomAide": "El que figura en tu póliza, para que tu aseguradora te reconozca.",
+      "collections": "Lo que compartes",
+      "collectionsAide": "Marca las colecciones, una por una.",
+      "sansCollection": "Objetos sin colección",
+      "prixAchat": "Compartir también los precios de compra",
+      "aucuneCollection": "Todavía no tienes ninguna colección.",
+      "recapTitre": "Lo que verá {insurer}",
+      "recap": [
+        "Para cada objeto compartido: su nombre, categoría, estado, valor estimado, fotos, archivos adjuntos y la fecha en que se registró en Tiroir; y su precio de compra, solo si marcaste la casilla.",
+        "El nombre y el n.º de póliza indicados arriba.",
+        "{insurer} podrá crear un informe de siniestro a partir de estos objetos, sin modificar nunca tu inventario.",
+        "Cada consulta queda anotada en tu registro, en esta página.",
+        "Puedes retirar el acceso en cualquier momento, con efecto inmediato."
+      ],
+      "accord": "Acepto compartir estos datos con {insurer}.",
+      "valider": "Compartir",
+      "enregistrer": "Guardar",
+      "annuler": "Cancelar",
+      "elargissement": "Compartes más que antes: se te vuelve a pedir tu consentimiento."
+    },
+    "couper": {
+      "question": "{insurer} ya no podrá leer nada, ni siquiera los informes de siniestro ya creados. ¿Retirar el acceso?",
+      "oui": "Retirar el acceso",
+      "fait": "Acceso retirado. {insurer} ya no ve nada."
+    },
+    "journal": {
+      "vide": "Ningún acceso por ahora.",
+      "list_policyholders": "te vio en su lista de asegurados",
+      "read_inventory": "consultó tu inventario ({n} objetos)",
+      "create_claim": "creó un informe de siniestro ({n} objetos)",
+      "read_claim": "consultó un informe de siniestro",
+      "read_claim_pdf": "descargó un informe de siniestro",
+      "refuse": "rechazado, el acceso estaba retirado",
+      "plus": "Ver más"
+    },
+    "rapports": {
+      "vide": "Ningún informe de siniestro.",
+      "ligne": "{type} del {date} · {n} objetos",
+      "pdf": "PDF",
+      "types": {
+        "fire": "Incendio",
+        "water": "Daños por agua",
+        "theft": "Robo",
+        "other": "Siniestro"
+      }
+    },
+    "erreurs": {
+      "generique": "No ha funcionado. Vuelve a intentarlo en un momento.",
+      "assureurRequis": "Elige una aseguradora.",
+      "nomRequis": "Indica el nombre que verá la aseguradora.",
+      "collectionsRequises": "Elige al menos una colección.",
+      "accordRequis": "Marca la casilla para dar tu consentimiento.",
+      "dejaPartage": "Ya compartes con esta aseguradora: modifica lo que compartes."
+    },
+    "emails": {
+      "rapport": {
+        "subject": "{insurer} creó un informe de siniestro",
+        "lines": [
+          "{insurer} creó un informe de siniestro a partir de tu inventario de Tiroir: {type} del {date}, {n} objetos.",
+          "Lo encontrarás, con su PDF, en tu cuenta.",
+          "¿No eres tú? Puedes retirar el acceso de {insurer} en cualquier momento, desde la misma página."
+        ],
+        "cta": "Ver el informe"
+      },
+      "coupure": {
+        "subject": "Has retirado el acceso de {insurer}",
+        "lines": [
+          "{insurer} ya no ve nada de tu inventario, ni los informes de siniestro ya creados.",
+          "Lo que haya descargado antes queda en su poder, sujeto a su propia política de privacidad."
+        ],
+        "cta": "Ver lo que comparto"
+      },
+      "signature": "El equipo de Tiroir"
+    }
   }
 }

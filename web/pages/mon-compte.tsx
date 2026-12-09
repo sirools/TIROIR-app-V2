@@ -16,6 +16,7 @@ import { authErrorKey, linkErrorKey, type AccountErrorKey } from '../lib/authErr
 import { asLocale, localePrefix } from '../lib/localeRouting'
 import { fill, formatEur, intlLocale, useCopy } from '../locales'
 import { useBillingCopy } from '../locales/billing'
+import { useAssureursCompteCopy } from '../locales/assureursCompte'
 import { tierName } from '../components/billing/OfferRecap'
 import { stripeEnv } from '../lib/stripeConfig'
 import { PROFILE_COLUMNS, subscriptionFromProfile, type ProfileRow, type SubscriptionState } from '../lib/subscriptionState'
@@ -34,6 +35,7 @@ export default function MonCompte({ subscription }: { subscription: Subscription
   const { t: { account: t }, locale } = useCopy()
   // Préfixe de langue des liens <a> et des retours Supabase (« » en français).
   const prefix = localePrefix(locale)
+  const { t: insurersCopy } = useAssureursCompteCopy()
   // Libellés des moyens de connexion (Google et Apple sont des marques).
   const providerLabel: Record<Provider, string> = { email: t.myAccount.providerEmail, google: 'Google', apple: 'Apple' }
   const [email, setEmail] = useState('')
@@ -189,6 +191,13 @@ export default function MonCompte({ subscription }: { subscription: Subscription
           </div>
 
           {/* ── Mot de passe ── */}
+          {/* ── Partage avec un assureur (/mon-compte/assureurs) ── */}
+          <div className="card" style={s.card}>
+            <h2 style={s.cardTitle}>{insurersCopy.lienCompte.titre}</h2>
+            <p style={s.cardText}>{insurersCopy.lienCompte.texte}</p>
+            <a href={`${prefix}/mon-compte/assureurs`} style={s.link}>{insurersCopy.lienCompte.cta}</a>
+          </div>
+
           {/* ── Crédits IA et équipe Business (pages /credits et /equipe) ── */}
           <div className="card" style={s.card}>
             <h2 style={s.cardTitle}>{t.myAccount.billingTitle}</h2>

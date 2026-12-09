@@ -1,0 +1,100 @@
+/*
+ * Partage avec un assureur, côté assuré (/mon-compte/assureurs). Mobile
+ * d'abord. Couleurs : uniquement les jetons (design/tokens.json).
+ */
+.page { background: var(--white); color: var(--ink); color-scheme: light; }
+.wrap { max-width: 720px; margin: 0 auto; padding: 0 20px; }
+.back { display: inline-block; margin-bottom: 16px; color: var(--muted); font-size: 14px; text-decoration: none; }
+.back:hover { color: var(--ink); }
+.title { margin: 0 0 8px; font-size: clamp(26px, 6vw, 34px); font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; }
+.intro { margin: 0 0 28px; font-size: 16px; line-height: 1.55; color: var(--muted); }
+.muted { margin: 0; font-size: 14px; color: var(--muted); }
+.empty { margin: 0 0 20px; padding: 20px; border-radius: var(--radius); background: var(--beige-2); color: var(--muted); }
+.notice { margin: 0 0 20px; padding: 12px 16px; border-radius: 12px; background: var(--beige); font-weight: 600; }
+.error { margin: 12px 0 0; padding: 10px 14px; border-radius: 10px; background: var(--error-light); color: var(--error); font-size: 14px; }
+
+.card {
+  display: grid;
+  gap: 14px;
+  margin: 0 0 20px;
+  padding: 20px;
+  border-radius: var(--radius);
+  background: var(--white);
+  border: 1px solid var(--border-light);
+  box-shadow: var(--shadow);
+}
+.cardHead { display: grid; gap: 12px; }
+.cardTitle { margin: 0 0 4px; font-size: 20px; font-weight: 800; }
+.sub { margin: 6px 0 0; font-size: 13px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+
+.primary, .ghost, .danger, .dangerSolid {
+  min-height: 44px;
+  padding: 10px 18px;
+  border-radius: 12px;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.primary { border: 0; background: var(--orange); color: var(--white); }
+.primary:hover { background: var(--orange-700); }
+.primary:disabled, .dangerSolid:disabled { opacity: 0.6; cursor: progress; }
+.ghost { border: 1px solid var(--border); background: var(--white); color: var(--ink); }
+.ghost:hover { border-color: var(--ink); }
+.danger { border: 1px solid var(--error); background: var(--white); color: var(--error); }
+.dangerSolid { border: 0; background: var(--error); color: var(--white); }
+.primary:focus-visible, .ghost:focus-visible, .danger:focus-visible, .dangerSolid:focus-visible, .linkButton:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.confirm { display: grid; gap: 12px; padding: 14px 16px; border-radius: 12px; background: var(--error-light); }
+.confirm p { margin: 0; font-weight: 600; }
+
+.tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.tags li { padding: 4px 10px; border-radius: 999px; background: var(--beige); font-size: 14px; font-weight: 600; }
+.tags li.muted { background: transparent; padding: 0; font-weight: 400; }
+
+.list { display: grid; margin: 0; padding: 0; list-style: none; }
+.list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 0;
+  border-top: 1px solid var(--border-light);
+  font-size: 14px;
+  line-height: 1.45;
+}
+.time { color: var(--muted); margin-right: 4px; white-space: nowrap; }
+.link { color: var(--ink); font-weight: 700; }
+.linkButton { justify-self: start; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; font-size: 14px; font-weight: 700; text-decoration: underline; cursor: pointer; }
+
+.field { display: grid; gap: 6px; }
+.field label, .fieldset legend { padding: 0; font-size: 14px; font-weight: 700; }
+.field input, .field select {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--white);
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+}
+.field input:focus-visible, .field select:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
+.help { font-size: 13px; color: var(--muted); margin: 0; }
+.fieldset { display: grid; gap: 8px; margin: 0; padding: 0; border: 0; }
+.check { display: flex; align-items: flex-start; gap: 10px; font-size: 15px; line-height: 1.4; cursor: pointer; }
+.check input { appearance: auto; -webkit-appearance: checkbox; width: 18px; height: 18px; margin: 1px 0 0; padding: 0; accent-color: var(--orange); flex: none; opacity: 1; position: static; }
+.option { margin-top: 6px; padding-top: 10px; border-top: 1px solid var(--border-light); }
+
+.recap { display: grid; gap: 10px; padding: 16px; border-radius: 12px; background: var(--beige-2); border: 1px solid var(--border); }
+.recap p { margin: 0; font-weight: 600; }
+.recap ul { margin: 0; padding-left: 20px; display: grid; gap: 6px; font-size: 14px; line-height: 1.5; }
+
+@media (min-width: 700px) {
+  .card { padding: 24px 28px; }
+  .cardHead { grid-template-columns: 1fr auto; align-items: start; }
+}

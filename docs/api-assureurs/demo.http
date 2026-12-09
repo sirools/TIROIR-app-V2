@@ -1,0 +1,50 @@
+### Démo de l'API assureurs (pré-prod)
+#
+# 1. node scripts/insurers-demo.mjs  (affiche la clé de test et l'identifiant
+#    d'assuré du compte « atelier »)
+# 2. Remplir les deux variables ci-dessous, puis jouer les requêtes dans
+#    l'ordre (extension REST Client de VS Code, ou IntelliJ HTTP Client).
+# 3. Pour finir, se connecter au compte de démo, page /mon-compte/assureurs,
+#    « Couper l'accès » : les requêtes repassent en 403 consent_revoked.
+
+@base = https://tiroir-preprod.vercel.app/api/insurers/v1
+@key = tir_test_…
+@policyholder = …
+
+### Assurés qui partagent leur inventaire
+GET {{base}}/policyholders
+Authorization: Bearer {{key}}
+
+### Inventaire partagé (les six machines fictives)
+GET {{base}}/policyholders/{{policyholder}}/inventory
+Authorization: Bearer {{key}}
+
+### Rapport « incendie » sur toute la collection partagée
+# @name claim
+POST {{base}}/policyholders/{{policyholder}}/claims
+Authorization: Bearer {{key}}
+Content-Type: application/json
+Idempotency-Key: demo-incendie-1
+
+{
+  "loss_date": "2026-12-01",
+  "loss_type": "fire",
+  "insurer_ref": "SIN-DEMO-0001",
+  "collection_id": "<collection Atelier : shared_collections[0].id dans la liste>"
+}
+
+### Le rapport en JSON
+GET {{base}}/claims/{{claim.response.body.id}}
+Authorization: Bearer {{key}}
+
+### Le rapport en PDF
+GET {{base}}/claims/{{claim.response.body.id}}.pdf
+Authorization: Bearer {{key}}
+
+### Clé invalide : 401
+GET {{base}}/policyholders
+Authorization: Bearer tir_test_aaaaaaaa_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+
+### Après « Couper l'accès » dans le compte de démo : 403 consent_revoked
+GET {{base}}/policyholders/{{policyholder}}/inventory
+Authorization: Bearer {{key}}

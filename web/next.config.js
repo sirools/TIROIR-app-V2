@@ -24,6 +24,9 @@ const nextConfig = {
   experimental: {
     outputFileTracingIncludes: {
       '/api/shares/[token]/export.pdf': ['./node_modules/pdfkit/js/data/**/*'],
+      // API assureurs : PDF des rapports de sinistre (assureur et assuré).
+      '/api/insurers/v1/[...path]': ['./node_modules/pdfkit/js/data/**/*'],
+      '/api/mon-compte/assureurs/claims/[claimId]': ['./node_modules/pdfkit/js/data/**/*'],
       // Le savoir de Clément, lu par Torix côté serveur seulement.
       '/api/torix/ask': ['./components/torix/savoir.md'],
       // L'export Lottie de la page de Noël, s'il est déposé : la page

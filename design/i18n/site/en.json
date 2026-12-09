@@ -2011,5 +2011,115 @@
         ]
       }
     }
+  },
+  "assureursCompte": {
+    "lienCompte": {
+      "titre": "Sharing with your insurer",
+      "texte": "Choose what your insurer can see of your inventory, and see each of its accesses.",
+      "cta": "Manage"
+    },
+    "meta": {
+      "title": "Sharing with your insurer — Tiroir"
+    },
+    "titre": "Sharing with your insurer",
+    "intro": "Share your inventory with your insurer so a claim gets settled faster. You choose what you share, and you cut off access whenever you like.",
+    "retour": "My account",
+    "vide": "You are not sharing anything with an insurer yet.",
+    "ajouter": "Share with an insurer",
+    "aucunPartenaire": "No partner insurer yet.",
+    "carte": {
+      "depuis": "Shared since {date}",
+      "contrat": "Policy no. {ref}",
+      "collections": "Shared collections",
+      "sansCollection": "Items without a collection",
+      "prixAchat": "Purchase prices shared",
+      "aucuneCollection": "No shared collection",
+      "modifier": "Edit",
+      "couper": "Cut off access",
+      "journal": "Access log",
+      "rapports": "Claim reports"
+    },
+    "form": {
+      "titreNouveau": "Share with an insurer",
+      "titreModifier": "Edit sharing with {insurer}",
+      "assureur": "Insurer",
+      "choisir": "Choose…",
+      "contrat": "Policy number",
+      "facultatif": "optional",
+      "nom": "Name given to the insurer",
+      "nomAide": "The one on your policy, so your insurer recognises you.",
+      "collections": "What you share",
+      "collectionsAide": "Tick the collections, one by one.",
+      "sansCollection": "Items without a collection",
+      "prixAchat": "Also share purchase prices",
+      "aucuneCollection": "You don’t have any collection yet.",
+      "recapTitre": "What {insurer} will see",
+      "recap": [
+        "For each shared item: its name, category, condition, estimated value, photos, attachments and the date it was recorded in Tiroir; and its purchase price, only if you ticked the box.",
+        "The name and policy number entered above.",
+        "{insurer} will be able to create a claim report from these items, without ever changing your inventory.",
+        "Every access is recorded in your log, on this page.",
+        "You can cut off access at any time, with immediate effect."
+      ],
+      "accord": "I agree to share this data with {insurer}.",
+      "valider": "Share",
+      "enregistrer": "Save",
+      "annuler": "Cancel",
+      "elargissement": "You are sharing more than before: your consent is asked again."
+    },
+    "couper": {
+      "question": "{insurer} will no longer be able to read anything, including claim reports already created. Cut off access?",
+      "oui": "Cut off access",
+      "fait": "Access cut off. {insurer} no longer sees anything."
+    },
+    "journal": {
+      "vide": "No access yet.",
+      "list_policyholders": "saw you in its list of policyholders",
+      "read_inventory": "viewed your inventory ({n} items)",
+      "create_claim": "created a claim report ({n} items)",
+      "read_claim": "viewed a claim report",
+      "read_claim_pdf": "downloaded a claim report",
+      "refuse": "refused, access was cut off",
+      "plus": "Show more"
+    },
+    "rapports": {
+      "vide": "No claim report.",
+      "ligne": "{type} on {date} · {n} items",
+      "pdf": "PDF",
+      "types": {
+        "fire": "Fire",
+        "water": "Water damage",
+        "theft": "Theft",
+        "other": "Loss"
+      }
+    },
+    "erreurs": {
+      "generique": "That didn’t work. Try again in a moment.",
+      "assureurRequis": "Choose an insurer.",
+      "nomRequis": "Enter the name given to the insurer.",
+      "collectionsRequises": "Choose at least one collection.",
+      "accordRequis": "Tick the box to give your consent.",
+      "dejaPartage": "You already share with this insurer: edit the existing sharing."
+    },
+    "emails": {
+      "rapport": {
+        "subject": "{insurer} created a claim report",
+        "lines": [
+          "{insurer} created a claim report from your Tiroir inventory: {type} on {date}, {n} items.",
+          "You’ll find it, with its PDF, in your account.",
+          "Not you? You can cut off {insurer}’s access at any time, from the same page."
+        ],
+        "cta": "See the report"
+      },
+      "coupure": {
+        "subject": "You cut off {insurer}’s access",
+        "lines": [
+          "{insurer} no longer sees anything from your inventory, nor the claim reports already created.",
+          "Anything it downloaded before stays with it, under its own privacy policy."
+        ],
+        "cta": "See my sharing"
+      },
+      "signature": "The Tiroir team"
+    }
   }
 }

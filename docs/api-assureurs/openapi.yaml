@@ -1,0 +1,520 @@
+openapi: 3.1.0
+info:
+  title: Tiroir — Insurer API
+  version: 1.0.0
+  summary: Read the inventory a policyholder chose to share with you, and turn it into a claim report.
+  description: |
+    The Tiroir insurer API gives a partner insurer read access to the inventory
+    of the policyholders who **explicitly** shared it with that insurer, from
+    their Tiroir account, collection by collection.
+
+    - **No consent, no data.** A policyholder appears in `GET /policyholders`
+      only while their consent is active. They can withdraw it at any time;
+      it takes effect on your next request (`403 consent_revoked`), including
+      for claim reports already created.
+    - **Every access is logged** and shown to the policyholder in their
+      account (list, inventory read, claim created, claim read).
+    - **Read only.** The API never changes the policyholder's inventory.
+      A claim report is a frozen copy of the selected items at creation time.
+    - **Estimates are an order of magnitude, not an expert appraisal.**
+      Every inventory and claim response carries this disclaimer.
+
+    ## Authentication
+
+    One API key per insurer, created by Tiroir and sent to you once, through a
+    secure channel. Send it as a bearer token:
+
+        Authorization: Bearer tir_live_ab12cd34_…
+
+    Keys starting with `tir_test_` belong to a test insurer: they only see
+    Tiroir's demonstration accounts. Every key problem (missing, malformed,
+    unknown, revoked, suspended insurer) returns the same `401 invalid_api_key`.
+
+    ## Limits
+
+    Each key has a per-minute request limit (60 by default). Over it, the API
+    answers `429 rate_limited` with a `Retry-After` header (seconds).
+
+    ## Photos and attachments
+
+    Photo and attachment URLs are signed and expire after **15 minutes**
+    (`expires_at`). Download what you need to keep, or read the resource again
+    to get fresh URLs.
+
+    ## Money
+
+    Amounts are numbers in the item's currency (ISO 4217 code). Totals are
+    given per currency, never converted. `estimated_value.source` says whether
+    the value is the policyholder's own (`owner`) or Tiroir's estimate
+    (`tiroir`); both raw values are also given.
+  contact:
+    name: Tiroir
+    url: https://tiroir.app/assureurs
+servers:
+  - url: https://tiroir.app/api/insurers/v1
+    description: Production
+security:
+  - apiKey: []
+tags:
+  - name: Policyholders
+  - name: Claims
+paths:
+  /policyholders:
+    get:
+      tags: [Policyholders]
+      operationId: listPolicyholders
+      summary: Policyholders who currently share their inventory with you
+      description: |
+        Ordered by consent date. Each policyholder listed sees, in their
+        access log, that you listed them.
+      parameters:
+        - $ref: '#/components/parameters/limit'
+        - $ref: '#/components/parameters/cursor'
+      responses:
+        '200':
+          description: One page of policyholders.
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, next_cursor]
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/Policyholder' }
+                  next_cursor: { $ref: '#/components/schemas/NextCursor' }
+              example:
+                data:
+                  - id: 5f0c3a8e-2b1d-4c6e-9a7f-0d1e2f3a4b5c
+                    display_name: Atelier Martin
+                    policy_ref: MRP-778812
+                    consent_granted_at: '2026-12-09T09:12:00Z'
+                    shared_collections: [{ id: 0b9e5d2c-1a3b-4c5d-8e9f-a0b1c2d3e4f5, name: Atelier }]
+                    includes_unfiled_objects: false
+                    shares_purchase_prices: true
+                    object_count: 6
+                next_cursor: null
+        '400': { $ref: '#/components/responses/InvalidRequest' }
+        '401': { $ref: '#/components/responses/InvalidApiKey' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+
+  /policyholders/{policyholderId}/inventory:
+    get:
+      tags: [Policyholders]
+      operationId: readInventory
+      summary: Items the policyholder shares with you
+      description: |
+        Only items in the collections the policyholder chose (and items
+        without a collection, if they ticked that option). Items marked sold
+        or given away are never returned. Purchase prices are returned only
+        if the policyholder accepted it (`shares_purchase_prices`).
+      parameters:
+        - $ref: '#/components/parameters/policyholderId'
+        - $ref: '#/components/parameters/limit'
+        - $ref: '#/components/parameters/cursor'
+        - name: collection_id
+          in: query
+          description: Only the items of this shared collection.
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: One page of items.
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, next_cursor, disclaimer]
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/InventoryItem' }
+                  next_cursor: { $ref: '#/components/schemas/NextCursor' }
+                  disclaimer: { $ref: '#/components/schemas/Disclaimer' }
+        '400': { $ref: '#/components/responses/InvalidRequest' }
+        '401': { $ref: '#/components/responses/InvalidApiKey' }
+        '403': { $ref: '#/components/responses/ConsentRevoked' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+
+  /policyholders/{policyholderId}/claims:
+    post:
+      tags: [Claims]
+      operationId: createClaim
+      summary: Create a claim report from shared items
+      description: |
+        Give either `object_ids` (1 to 500 items) or `collection_id` (every
+        shared item of that collection). If any item is outside what the
+        policyholder shares with you, nothing is created and the response
+        lists the refused ids (`422 objects_out_of_scope`).
+
+        The report is a frozen copy: later changes to the inventory don't
+        alter it. The policyholder is notified by e-mail and can download
+        the report from their account.
+
+        Send an `Idempotency-Key` header to retry safely: the same key
+        returns the report already created (`200`) instead of a duplicate.
+      parameters:
+        - $ref: '#/components/parameters/policyholderId'
+        - name: Idempotency-Key
+          in: header
+          schema: { type: string, maxLength: 120 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ClaimInput' }
+            example:
+              loss_date: '2026-12-01'
+              loss_type: fire
+              insurer_ref: SIN-2026-0042
+              collection_id: 0b9e5d2c-1a3b-4c5d-8e9f-a0b1c2d3e4f5
+      responses:
+        '201':
+          description: Claim report created.
+          headers:
+            Location:
+              description: URL of the report.
+              schema: { type: string }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Claim' }
+        '200':
+          description: Report already created with this `Idempotency-Key`.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Claim' }
+        '400': { $ref: '#/components/responses/InvalidRequest' }
+        '401': { $ref: '#/components/responses/InvalidApiKey' }
+        '403': { $ref: '#/components/responses/ConsentRevoked' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422':
+          description: Some items are not shared with you. Nothing was created.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [error]
+                properties:
+                  error:
+                    allOf:
+                      - $ref: '#/components/schemas/ErrorBody'
+                      - type: object
+                        properties:
+                          object_ids:
+                            type: array
+                            items: { type: string, format: uuid }
+                          collection_id: { type: string, format: uuid }
+              example:
+                error:
+                  code: objects_out_of_scope
+                  message: Some objects are not shared with this insurer.
+                  object_ids: [9c1d2e3f-4a5b-4c6d-8e7f-90a1b2c3d4e5]
+        '429': { $ref: '#/components/responses/RateLimited' }
+
+  /claims/{claimId}:
+    get:
+      tags: [Claims]
+      operationId: readClaim
+      summary: A claim report, as JSON
+      description: Readable only while the policyholder's consent is active.
+      parameters:
+        - $ref: '#/components/parameters/claimId'
+      responses:
+        '200':
+          description: The report.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Claim' }
+        '401': { $ref: '#/components/responses/InvalidApiKey' }
+        '403': { $ref: '#/components/responses/ConsentRevoked' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+
+  /claims/{claimId}.pdf:
+    get:
+      tags: [Claims]
+      operationId: readClaimPdf
+      summary: A claim report, as PDF (French)
+      description: |
+        A4, one line per item with its cover photo, value, condition and the
+        date it was recorded in Tiroir, totals per currency, and the
+        disclaimer at the top and bottom. Readable only while the
+        policyholder's consent is active.
+      parameters:
+        - $ref: '#/components/parameters/claimId'
+      responses:
+        '200':
+          description: The PDF.
+          content:
+            application/pdf:
+              schema: { type: string, format: binary }
+        '401': { $ref: '#/components/responses/InvalidApiKey' }
+        '403': { $ref: '#/components/responses/ConsentRevoked' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+
+components:
+  securitySchemes:
+    apiKey:
+      type: http
+      scheme: bearer
+      bearerFormat: tir_live_<prefix>_<secret>
+
+  parameters:
+    policyholderId:
+      name: policyholderId
+      in: path
+      required: true
+      description: The `id` from `GET /policyholders`. It identifies this policyholder for you only.
+      schema: { type: string, format: uuid }
+    claimId:
+      name: claimId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    limit:
+      name: limit
+      in: query
+      schema: { type: integer, minimum: 1, maximum: 100, default: 50 }
+    cursor:
+      name: cursor
+      in: query
+      description: The `next_cursor` of the previous page.
+      schema: { type: string }
+
+  headers:
+    NoStore:
+      schema: { type: string, const: no-store }
+
+  schemas:
+    NextCursor:
+      type: [string, 'null']
+      description: Pass it as `cursor` to get the next page; `null` on the last page.
+
+    Disclaimer:
+      type: string
+      const: Les valeurs estimées sont un ordre de grandeur, pas une expertise.
+      description: Estimated values are an order of magnitude, not an expert appraisal.
+
+    Collection:
+      type: object
+      required: [id, name]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+
+    Policyholder:
+      type: object
+      required: [id, display_name, policy_ref, consent_granted_at, shared_collections, includes_unfiled_objects, shares_purchase_prices, object_count]
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Identifies this policyholder for you only (not their Tiroir account id).
+        display_name:
+          type: string
+          description: The name the policyholder gave for you, as on their policy.
+        policy_ref:
+          type: [string, 'null']
+          description: Policy number, if the policyholder gave it.
+        consent_granted_at: { type: string, format: date-time }
+        shared_collections:
+          type: array
+          items: { $ref: '#/components/schemas/Collection' }
+        includes_unfiled_objects:
+          type: boolean
+          description: Items without a collection are shared too.
+        shares_purchase_prices: { type: boolean }
+        object_count:
+          type: integer
+          description: Shared items, excluding those sold or given away.
+
+    EstimatedValue:
+      type: [object, 'null']
+      required: [amount, total, currency, source, owner_value, tiroir_estimate, estimated_at]
+      properties:
+        amount:
+          type: number
+          description: Unit value retained — the policyholder's own if set, else Tiroir's estimate.
+        total:
+          type: number
+          description: amount × quantity.
+        currency: { type: string, description: ISO 4217 code, e.g. EUR. }
+        source: { type: string, enum: [owner, tiroir] }
+        owner_value: { type: [number, 'null'] }
+        tiroir_estimate: { type: [number, 'null'] }
+        estimated_at: { type: [string, 'null'], format: date-time }
+
+    Purchase:
+      type: [object, 'null']
+      description: Only when the policyholder shares purchase prices.
+      required: [price, currency, date]
+      properties:
+        price: { type: [number, 'null'] }
+        currency: { type: string }
+        date: { type: [string, 'null'], format: date }
+
+    Photo:
+      type: object
+      required: [url, is_cover, expires_at]
+      properties:
+        url: { type: string, format: uri }
+        is_cover: { type: boolean }
+        expires_at: { type: string, format: date-time }
+
+    Attachment:
+      type: object
+      required: [name, type, url, expires_at]
+      properties:
+        name: { type: string }
+        type: { type: string, enum: [facture, notice, assurance, autre], description: 'invoice, manual, insurance document, other' }
+        url: { type: string, format: uri }
+        expires_at: { type: string, format: date-time }
+
+    Item:
+      type: object
+      required: [name, category, condition, status, quantity, estimated_value, purchase, photos, attachments, collection, recorded_at]
+      properties:
+        name: { type: string }
+        category: { type: [string, 'null'] }
+        condition: { type: [string, 'null'] }
+        status:
+          type: string
+          enum: [owned, stored, loaned, lost]
+          description: owned, stored, lent to someone, lost.
+        quantity: { type: integer, minimum: 1 }
+        estimated_value: { $ref: '#/components/schemas/EstimatedValue' }
+        purchase: { $ref: '#/components/schemas/Purchase' }
+        photos:
+          type: array
+          description: Cover photo first.
+          items: { $ref: '#/components/schemas/Photo' }
+        attachments:
+          type: array
+          items: { $ref: '#/components/schemas/Attachment' }
+        collection:
+          oneOf:
+            - $ref: '#/components/schemas/Collection'
+            - type: 'null'
+        recorded_at:
+          type: string
+          format: date-time
+          description: When the item was added to the Tiroir inventory.
+
+    InventoryItem:
+      allOf:
+        - type: object
+          required: [id]
+          properties:
+            id: { type: string, format: uuid }
+        - $ref: '#/components/schemas/Item'
+
+    ClaimInput:
+      type: object
+      required: [loss_date, loss_type]
+      properties:
+        loss_date: { type: string, format: date, description: Not in the future. }
+        loss_type: { type: string, enum: [fire, water, theft, other] }
+        object_ids:
+          type: array
+          minItems: 1
+          maxItems: 500
+          items: { type: string, format: uuid }
+        collection_id: { type: string, format: uuid }
+        insurer_ref: { type: string, maxLength: 80, description: Your claim file number. }
+        loss_note: { type: string, maxLength: 2000 }
+      oneOf:
+        - required: [object_ids]
+        - required: [collection_id]
+
+    Claim:
+      type: object
+      required: [id, policyholder_id, insurer_ref, loss_date, loss_type, loss_note, created_at, items, total_estimated_value, disclaimer]
+      properties:
+        id: { type: string, format: uuid }
+        policyholder_id: { type: string, format: uuid }
+        insurer_ref: { type: [string, 'null'] }
+        loss_date: { type: string, format: date }
+        loss_type: { type: string, enum: [fire, water, theft, other] }
+        loss_note: { type: [string, 'null'] }
+        created_at: { type: string, format: date-time }
+        items:
+          type: array
+          items:
+            allOf:
+              - type: object
+                required: [object_id]
+                properties:
+                  object_id:
+                    type: [string, 'null']
+                    format: uuid
+                    description: null if the policyholder has since deleted the item; the frozen copy remains.
+              - $ref: '#/components/schemas/Item'
+        total_estimated_value:
+          type: array
+          description: One total per currency, never converted.
+          items:
+            type: object
+            required: [amount, currency]
+            properties:
+              amount: { type: number }
+              currency: { type: string }
+        disclaimer: { $ref: '#/components/schemas/Disclaimer' }
+
+    ErrorBody:
+      type: object
+      required: [code, message]
+      properties:
+        code:
+          type: string
+          enum: [invalid_request, invalid_api_key, consent_revoked, not_found, objects_out_of_scope, rate_limited, method_not_allowed, internal_error]
+        message: { type: string }
+        details:
+          type: array
+          items: { type: string }
+
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error: { $ref: '#/components/schemas/ErrorBody' }
+
+  responses:
+    InvalidRequest:
+      description: Invalid parameter or body (`invalid_request`, with `details`).
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    InvalidApiKey:
+      description: Missing or invalid API key (`invalid_api_key`). Same answer for every key problem.
+      headers:
+        WWW-Authenticate:
+          schema: { type: string, const: Bearer }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    ConsentRevoked:
+      description: The policyholder withdrew their consent (`consent_revoked`).
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    NotFound:
+      description: |
+        Unknown, or not yours (`not_found`): a policyholder who never shared
+        with you, another insurer's claim, a collection not shared with you.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    RateLimited:
+      description: Too many requests for this key this minute (`rate_limited`).
+      headers:
+        Retry-After:
+          description: Seconds to wait.
+          schema: { type: integer }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
