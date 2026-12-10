@@ -10,9 +10,8 @@ const TITLE = 'Torix — cours et workshops d’UX design'
 const DESCRIPTION =
   "Cours d'UX design, workshops en espaces de coworking et missions de design produit, par Clément Ougier, fondateur de Tiroir."
 
-// Adresse de contact affichée sur la page. Vide : le bouton de contact
-// n'apparaît pas. À remplir avant la mise en ligne.
-const CONTACT_EMAIL = ''
+// Adresse de contact des demandes de devis. Vide : le bouton n'apparaît pas.
+const CONTACT_EMAIL = 'clement.ougier@gmail.com'
 
 type Offer = { title: string; text: string; format: string }
 
@@ -99,7 +98,7 @@ export default function Home() {
           <h2>Parlons de votre projet</h2>
           <p>Toutes les prestations sont sur devis, puis facturées.</p>
           {CONTACT_EMAIL && (
-            <a className="button" href={`mailto:${CONTACT_EMAIL}`}>Demander un devis</a>
+            <a className="button" href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent('Demande de devis')}`}>Demander un devis</a>
           )}
         </section>
 
