@@ -19,15 +19,23 @@ npm run dev
 
 Puis http://localhost:3100.
 
-## Mise en ligne sur Vercel
+## Sur Vercel
 
-1. Vercel → **Add New… → Project** → importer le dépôt `sirools/TIROIR-app-V2`.
-2. **Root Directory** : `torix-site`. Framework : Next.js (détecté seul).
-   Aucune variable d'environnement.
-3. **Deploy**. Le site répond d'abord sur une adresse en `.vercel.app`.
-4. Dans le projet → **Settings → Domains** → ajouter `torixai.app` et
-   `www.torixai.app` (rediriger `www` vers `torixai.app`). Vercel affiche
-   les enregistrements DNS à créer.
+Projet `torix-site` (équipe « Clément Ougier's projects »), créé le
+10/12/2026, avec `torixai.app` et `www.torixai.app`. Adresse Vercel :
+https://torix-site-tawny.vercel.app. `vercel.json` force le framework
+Next.js (sans lui, le projet créé en ligne de commande servait des 404).
+
+Le projet n'est pas relié à GitHub : il se déploie depuis ce dossier.
+
+```bash
+cd torix-site
+npx vercel deploy --prod
+```
+
+Pour des déploiements automatiques à chaque fusion : Vercel → projet →
+**Settings → Git** → relier `sirools/TIROIR-app-V2`, avec **Root
+Directory** `torix-site`.
 
 Le domaine en `.app` n'ouvre qu'en HTTPS (règle imposée à tout le `.app`) :
 le site ne répond qu'une fois le certificat de Vercel posé.
@@ -36,14 +44,14 @@ le site ne répond qu'une fois le certificat de Vercel posé.
 
 Dans IONOS → **Domaines & SSL** → `torixai.app` → **DNS** :
 
-1. Supprimer les enregistrements **A** et **AAAA** existants sur `@`
-   (la page de parking IONOS), sinon ils entrent en conflit.
-2. Ajouter l'enregistrement **A** sur `@` avec l'adresse IP donnée par
-   Vercel.
-3. Ajouter un **CNAME** sur `www` avec la cible donnée par Vercel.
+1. Supprimer l'enregistrement **A** `217.160.0.125` et l'enregistrement
+   **AAAA** `2001:8d8:100f:f000::200` sur `@` (la page de parking IONOS),
+   sinon ils entrent en conflit.
+2. Ajouter un **A** sur `@` → `76.76.21.21`.
+3. Ajouter un **A** sur `www` → `76.76.21.21`.
 4. Attendre que Vercel passe le domaine en « Valid Configuration »
    (quelques minutes à quelques heures). Le certificat HTTPS est fait par
    Vercel, gratuitement.
 
-Recopier les valeurs exactes affichées par Vercel plutôt que des valeurs
-trouvées ailleurs : elles peuvent changer d'un projet à l'autre.
+Valeurs données par Vercel le 10/12/2026 (`vercel domains inspect
+torixai.app` pour les revoir).
