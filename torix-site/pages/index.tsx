@@ -6,6 +6,7 @@
 import Head from 'next/head'
 import TorixOrb from '../components/TorixOrb'
 
+const SITE_URL = 'https://torixai.app'
 const TITLE = 'Torix — cours et workshops d’UX design'
 const DESCRIPTION =
   "Cours d'UX design, workshops en espaces de coworking et missions de design produit, par Clément Ougier, fondateur de Tiroir."
@@ -48,6 +49,8 @@ export default function Home() {
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta property="og:title" content={TITLE} />
         <meta property="og:description" content={DESCRIPTION} />
+        <meta property="og:url" content={SITE_URL} />
+        <link rel="canonical" href={SITE_URL} />
       </Head>
 
       <main>

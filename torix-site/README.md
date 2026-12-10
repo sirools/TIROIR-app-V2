@@ -1,7 +1,7 @@
 # Site public de Torix
 
-Vitrine de Torix : Next.js (Pages Router), comme `web/`, hébergée sur
-Vercel. Le domaine reste chez IONOS (1&1) : IONOS ne sert qu'à faire
+Vitrine de Torix, **https://torixai.app** : Next.js (Pages Router), comme
+`web/`, hébergée sur Vercel. Le domaine reste chez IONOS (1&1) : IONOS ne sert qu'à faire
 pointer le nom vers Vercel, il n'héberge rien.
 
 **Rien du savoir de Torix ici.** Les fiches (`knowledge.ts`,
@@ -25,12 +25,16 @@ Puis http://localhost:3100.
 2. **Root Directory** : `torix-site`. Framework : Next.js (détecté seul).
    Aucune variable d'environnement.
 3. **Deploy**. Le site répond d'abord sur une adresse en `.vercel.app`.
-4. Dans le projet → **Settings → Domains** → ajouter le domaine de Torix
-   et sa version `www`. Vercel affiche les enregistrements DNS à créer.
+4. Dans le projet → **Settings → Domains** → ajouter `torixai.app` et
+   `www.torixai.app` (rediriger `www` vers `torixai.app`). Vercel affiche
+   les enregistrements DNS à créer.
+
+Le domaine en `.app` n'ouvre qu'en HTTPS (règle imposée à tout le `.app`) :
+le site ne répond qu'une fois le certificat de Vercel posé.
 
 ## Brancher le domaine chez IONOS
 
-Dans IONOS → **Domaines & SSL** → le domaine → **DNS** :
+Dans IONOS → **Domaines & SSL** → `torixai.app` → **DNS** :
 
 1. Supprimer les enregistrements **A** et **AAAA** existants sur `@`
    (la page de parking IONOS), sinon ils entrent en conflit.
