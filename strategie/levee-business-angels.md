@@ -150,3 +150,8 @@ mieux que du volume.
 6. [ ] Se renseigner sur le prêt d'honneur Initiative France et la
        Bourse French Tech.
 7. [ ] Mettre à jour la slide Traction du deck avec le §1.
+
+## 5. Dossier de candidature
+
+Textes prêts pour Paris Business Angels et BFC Angels :
+`strategie/candidature-business-angels.md`.
