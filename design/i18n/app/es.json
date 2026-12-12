@@ -324,7 +324,8 @@
     "destinationSet": "Colección: {{name}}",
     "destinationNone": "Sin colección",
     "changeDestination": "Cambiar",
-    "chooseDestination": "Elegir una colección"
+    "chooseDestination": "Elegir una colección",
+    "abandon": "Abandonar"
   },
   "capture": {
     "permissionDeniedTitle": "Permiso denegado",
@@ -359,7 +360,12 @@
     "groupMultiple": "Varios objetos",
     "objectQuotaTitle": "Límite de objetos alcanzado",
     "objectQuotaBody": "Tu cajón gratuito está lleno. La suscripción elimina el límite y conserva todo lo que ya has guardado.",
-    "objectQuotaUpgrade": "Ver planes"
+    "objectQuotaUpgrade": "Ver planes",
+    "destinationIn": "Guardado en «{{name}}»",
+    "destinationInUnnamed": "Guardado en la colección abierta",
+    "destinationChange": "Cambiar",
+    "destinationChangeA11y": "Elegir otra colección para este objeto",
+    "removePhoto": "Quitar la foto {{n}}"
   },
   "status": {
     "owned": "En posesión",
@@ -660,7 +666,18 @@
         "rose": "Rosa",
         "peach": "Melocotón",
         "ink": "Tinta"
-      }
+      },
+      "uploading": "Enviando la foto…",
+      "uploaded": "Foto añadida",
+      "uploadFailed": "No se ha podido enviar la foto.",
+      "uploadOffline": "Sin conexión: no se ha podido enviar la foto.",
+      "uploadTooLarge": "La foto pesa demasiado para enviarla.",
+      "retry": "Reintentar",
+      "dropPending": "Descartar esta foto",
+      "rotateError": "No se ha podido guardar el giro.",
+      "setCover": "Elegir como foto principal",
+      "add": "Añadir una foto",
+      "studio": "Estudio de fotos"
     },
     "value": {
       "sectionTitle": "Rendimiento",
@@ -784,7 +801,10 @@
     "summaryDeleteTitle": "¿Eliminar la descripción?",
     "summaryDeleteBody": "El texto se borrará. El resto de la ficha no se ve afectado.",
     "collectionMoved": "Objeto movido a {{name}}",
-    "collectionRemoved": "Objeto retirado de su colección"
+    "collectionRemoved": "Objeto retirado de su colección",
+    "photoRotate": "Girar",
+    "photoRotateHint": "Gira la foto un cuarto de vuelta a la derecha",
+    "photoOpen": "Foto {{n}} de {{total}}, abrir a pantalla completa"
   },
   "objectEdit": {
     "title": "Editar",

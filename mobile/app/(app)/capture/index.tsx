@@ -50,10 +50,27 @@ export default function CaptureScreen() {
    * `collectionId` : destination imposée, l'objet créé y atterrit sans que
    * l'utilisateur ait à la re-choisir en fin de parcours.
    */
-  const { intent, collectionId } = useLocalSearchParams<{
+  const { intent, collectionId: routeCollectionId } = useLocalSearchParams<{
     intent?: 'camera' | 'library' | 'batch'
     collectionId?: string
   }>()
+  /**
+   * Destination retenue : celle de l'écran d'où l'on vient (collection, ou
+   * objet rangé dans une collection), sauf si l'utilisateur a touché
+   * « Changer » — on repose alors la question en fin de parcours.
+   */
+  const [destinationDropped, setDestinationDropped] = useState(false)
+  const collectionId = destinationDropped ? undefined : routeCollectionId || undefined
+  const [destinationName, setDestinationName] = useState<string | null>(null)
+  useEffect(() => {
+    setDestinationDropped(false)
+    setDestinationName(null)
+    if (!routeCollectionId) return
+    let cancelled = false
+    supabase.from('collections').select('name').eq('id', routeCollectionId).single()
+      .then(({ data }) => { if (!cancelled) setDestinationName(data?.name ?? null) })
+    return () => { cancelled = true }
+  }, [routeCollectionId])
   const [images, setImages] = useState<PickedImage[]>([])
   const [loading, setLoading] = useState(false)
   const [loadingManual, setLoadingManual] = useState(false)
@@ -399,15 +416,47 @@ export default function CaptureScreen() {
           </TouchableOpacity>
         </View>
 
+        {/* Collection où l'objet sera rangé, déduite de l'écran d'origine. */}
+        {collectionId && (
+          <View style={styles.destination} accessibilityRole="summary">
+            <Text style={styles.destinationText} numberOfLines={1}>
+              {destinationName
+                ? t('capture.destinationIn', { name: destinationName })
+                : t('capture.destinationInUnnamed')}
+            </Text>
+            <TouchableOpacity
+              onPress={() => setDestinationDropped(true)}
+              accessibilityRole="button"
+              accessibilityLabel={t('capture.destinationChangeA11y')}
+              hitSlop={8}
+            >
+              <Text style={styles.destinationChange}>{t('capture.destinationChange')}</Text>
+            </TouchableOpacity>
+          </View>
+        )}
+
         {/* Grille de thumbnails */}
         {hasImages && (
           <View style={styles.thumbGrid}>
             {images.map((img, i) => (
               <View key={i} style={styles.thumb}>
                 <Image source={{ uri: img.uri }} style={styles.thumbImg} resizeMode="cover" />
-                <TouchableOpacity onPress={() => removeImage(i)} style={styles.thumbRemove} hitSlop={8}>
-                  <Text style={styles.thumbRemoveText}>×</Text>
-                </TouchableOpacity>
+                {/* Saisie sans IA : l'envoi part d'ici, la photo reste visible pendant. */}
+                {loadingManual ? (
+                  <View style={styles.thumbVeil} accessible accessibilityLabel={t('object.photo.uploading')}>
+                    <ActivityIndicator color="white" />
+                  </View>
+                ) : (
+                  <TouchableOpacity
+                    onPress={() => removeImage(i)}
+                    style={styles.thumbRemove}
+                    hitSlop={8}
+                    accessibilityRole="button"
+                    accessibilityLabel={t('capture.removePhoto', { n: i + 1 })}
+                  >
+                    <Text style={styles.thumbRemoveText}>×</Text>
+                  </TouchableOpacity>
+                )}
               </View>
             ))}
             {canAddMore && (
@@ -438,7 +487,7 @@ export default function CaptureScreen() {
                 title={t('express.entryTitle')}
                 subtitle={t('express.entrySub')}
                 enabled
-                onPress={() => router.push('/capture/express')}
+                onPress={() => router.push({ pathname: '/capture/express', params: collectionId ? { collectionId } : {} })}
               />
             )}
 
@@ -464,7 +513,7 @@ export default function CaptureScreen() {
                 title={t('scene.entryTitle')}
                 subtitle={t('scene.entrySub')}
                 enabled
-                onPress={() => router.push('/capture/scene')}
+                onPress={() => router.push({ pathname: '/capture/scene', params: collectionId ? { collectionId } : {} })}
               />
             )}
           </>
@@ -580,6 +629,30 @@ function BatchEntry({
 // ── Styles ─────────────────────────────────────────────────────────────────────
 
 const styles = StyleSheet.create({
+  thumbVeil: {
+    ...StyleSheet.absoluteFill,
+    backgroundColor: 'rgba(0,0,0,0.4)',
+    alignItems: 'center', justifyContent: 'center',
+  },
+  destination: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.sm,
+    paddingVertical: Spacing.sm,
+    paddingHorizontal: Spacing.md,
+    borderRadius: Radius.md,
+    backgroundColor: Colors.accentLight,
+  },
+  destinationText: {
+    fontSize: Typography.sm,
+    flex: 1,
+    color: Colors.textPrimary,
+  },
+  destinationChange: {
+    fontSize: Typography.sm,
+    color: Colors.accent,
+    fontWeight: Typography.semibold,
+  },
   scroll: {
     padding: Spacing.lg,
     paddingBottom: Spacing.xxl,

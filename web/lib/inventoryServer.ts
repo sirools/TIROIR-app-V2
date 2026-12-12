@@ -11,6 +11,7 @@ import { canPrepareListing } from './listing'
 import { NO_COLLECTION, type CollectionRow, type ObjectRow } from './inventory'
 import { isPersona } from './personas'
 import { computeStats, effectivePlan, type Plan, type StatRow, type Stats } from './dashboard'
+import { photoRotation } from './photoRotation'
 
 export type Owner = {
   userId: string
@@ -95,7 +96,8 @@ export async function loadCollections({ admin, userId }: Owner): Promise<{ colle
   }
 }
 
-export type ObjectCard = ObjectRow & { thumb: string | null }
+/** thumbRot : rotation d'affichage de la vignette (object_images.rotation). */
+export type ObjectCard = ObjectRow & { thumb: string | null; thumbRot: number }
 export type GroupRow = { id: string; name: string }
 export type CollectionView = {
   /** null : la pseudo-collection des objets sans collection. */
@@ -131,16 +133,25 @@ export async function loadCollection({ admin, userId }: Owner, id: string): Prom
 
   // Vignette : la photo de couverture de chaque objet, comme dans l'app.
   const coverByObject = new Map<string, string>()
+  const rotByObject = new Map<string, number>()
   for (let i = 0; i < rows.length; i += 200) {
     const { data } = await admin.from('object_images')
-      .select('object_id, storage_path')
+      // « * » : la colonne rotation peut manquer tant que la migration n'est pas passée.
+      .select('*')
       .in('object_id', rows.slice(i, i + 200).map(o => o.id))
       .eq('user_id', userId)
       .eq('is_cover', true)
-    for (const img of data ?? []) coverByObject.set(img.object_id, img.storage_path)
+    for (const img of data ?? []) {
+      coverByObject.set(img.object_id, img.storage_path)
+      rotByObject.set(img.object_id, photoRotation(img.rotation))
+    }
   }
   const signed = await signAll(admin, Array.from(coverByObject.values()))
-  const objects = rows.map(o => ({ ...o, thumb: signed.get(coverByObject.get(o.id) ?? '') ?? null }))
+  const objects = rows.map(o => ({
+    ...o,
+    thumb: signed.get(coverByObject.get(o.id) ?? '') ?? null,
+    thumbRot: rotByObject.get(o.id) ?? 0,
+  }))
   return { collection, objects, groups }
 }
 
@@ -155,7 +166,8 @@ export type ObjectDetail = ObjectRow & {
   listed_at: string | null
   sold_at: string | null
   sold_price: number | null
-  photos: { src: string; full: string }[]
+  /** rot : rotation d'affichage choisie dans l'app (0, 90, 180, 270). */
+  photos: { src: string; full: string; rot: number }[]
 }
 
 /** La fiche d'un objet du compte, ou null. */
@@ -167,11 +179,12 @@ export async function loadObject({ admin, userId }: Owner, id: string): Promise<
       .eq('id', id).eq('user_id', userId).maybeSingle(),
     // À part : colonnes de la migration 20261113063854.
     admin.from('objects').select('listed_at, sold_at, sold_price').eq('id', id).eq('user_id', userId).maybeSingle(),
-    admin.from('object_images').select('storage_path, zoom_path').eq('object_id', id).eq('user_id', userId).order('position'),
+    // « * » : la colonne rotation peut manquer tant que la migration n'est pas passée.
+    admin.from('object_images').select('*').eq('object_id', id).eq('user_id', userId).order('position'),
   ])
   if (!row) return null
   const { value_sources, ...object } = row as unknown as ObjectDetail & { value_sources: Record<string, unknown> | null }
-  const imgs = (images ?? []) as { storage_path: string; zoom_path: string | null }[]
+  const imgs = (images ?? []) as { storage_path: string; zoom_path: string | null; rotation?: number | null }[]
   const [signed, { data: collection }] = await Promise.all([
     signAll(admin, imgs.flatMap(i => [i.storage_path, i.zoom_path ?? ''])),
     object.collection_id
@@ -188,7 +201,7 @@ export async function loadObject({ admin, userId }: Owner, id: string): Promise<
     sold_price: sale?.sold_price ?? null,
     photos: imgs.flatMap(i => {
       const src = signed.get(i.storage_path)
-      return src ? [{ src, full: (i.zoom_path && signed.get(i.zoom_path)) || src }] : []
+      return src ? [{ src, full: (i.zoom_path && signed.get(i.zoom_path)) || src, rot: photoRotation(i.rotation) }] : []
     }),
   }
 }
@@ -206,6 +219,7 @@ export type SaleRow = {
   sold_price: number | null
   sold_at: string | null
   thumb: string | null
+  thumbRot: number
 }
 
 /** Les objets du compte en vente ou vendus, les plus récents d'abord (onglet Ventes). */
@@ -218,16 +232,24 @@ export async function loadSales({ admin, userId }: Owner): Promise<SaleRow[]> {
     .limit(500)
   const rows = (data ?? []) as unknown as (Omit<SaleRow, 'thumb'> & { updated_at: string })[]
   const coverByObject = new Map<string, string>()
+  const rotByObject = new Map<string, number>()
   for (let i = 0; i < rows.length; i += 200) {
     const { data: imgs } = await admin.from('object_images')
-      .select('object_id, storage_path')
+      .select('*')
       .in('object_id', rows.slice(i, i + 200).map(o => o.id))
       .eq('user_id', userId)
       .eq('is_cover', true)
-    for (const img of imgs ?? []) coverByObject.set(img.object_id, img.storage_path)
+    for (const img of imgs ?? []) {
+      coverByObject.set(img.object_id, img.storage_path)
+      rotByObject.set(img.object_id, photoRotation(img.rotation))
+    }
   }
   const signed = await signAll(admin, Array.from(coverByObject.values()))
-  return rows.map(({ updated_at: _u, ...o }) => ({ ...o, thumb: signed.get(coverByObject.get(o.id) ?? '') ?? null }))
+  return rows.map(({ updated_at: _u, ...o }) => ({
+    ...o,
+    thumb: signed.get(coverByObject.get(o.id) ?? '') ?? null,
+    thumbRot: rotByObject.get(o.id) ?? 0,
+  }))
 }
 
 /**

@@ -173,8 +173,16 @@ export interface ObjectImage {
    * fausse. Elle doit donc rester identifiable partout où elle s'affiche.
    */
   is_illustration: boolean
+  /**
+   * Quart de tour horaire appliqué à l'affichage (0, 90, 180, 270), choisi
+   * depuis la vue détail. Le fichier reste l'original. Absent tant que la
+   * migration n'est pas passée : lire avec `photoRotation()`.
+   */
+  rotation?: PhotoRotation | null
   created_at: string
 }
+
+export type PhotoRotation = 0 | 90 | 180 | 270
 
 export interface AiDraft {
   id: string

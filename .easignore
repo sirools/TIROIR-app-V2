@@ -1,0 +1,39 @@
+# Archive envoyée à EAS Build : l'app seule (mobile/), rien d'autre.
+#
+# EAS part de la racine du dépôt git ; ce fichier y remplace .gitignore
+# pour le build. Sans lui, tout le dépôt partait, avec les dossiers locaux
+# (node_modules du site et de la v4, rendus marketing, .ipa…) : 6,6 Go,
+# refusé au-delà de 2 Go. mobile/ ne dépend d'aucun fichier hors de son
+# dossier.
+
+# Tout ce qui est à la racine, sauf mobile/
+/*
+!/mobile
+
+# Dans mobile/ : ce que EAS reconstruit lui-même
+/mobile/node_modules/
+/mobile/ios/
+/mobile/android/
+/mobile/.expo/
+/mobile/dist/
+/mobile/build/
+/mobile/web-build/
+/mobile/expo-env.d.ts
+/mobile/.metro-health-check*
+
+# Secrets et signatures : jamais dans l'archive (EAS a les siens)
+**/.env
+**/.env.*
+**/*.jks
+**/*.p8
+**/*.p12
+**/*.key
+**/*.mobileprovision
+/mobile/google-service-account.json
+
+# Gros fichiers locaux
+**/*.ipa
+**/*.apk
+**/*.aab
+**/*.log
+**/.DS_Store

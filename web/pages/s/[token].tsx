@@ -24,6 +24,7 @@ import {
 import { localePrefix, type Locale } from '../../lib/localeRouting'
 import { fill, intlLocale, useCopy } from '../../locales'
 import type { ShareCopy } from '../../locales/share/fr'
+import { photoRotation, rotAttr } from '../../lib/photoRotation'
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -34,6 +35,8 @@ interface SharedObject {
   status: string | null
   location_note: string | null
   cover_url: string | null
+  /** Rotation d'affichage choisie dans l'app (0, 90, 180, 270). */
+  cover_rot: number
   attributes: Record<string, string | number | boolean | null> | null
   market_value: number | null
   user_value: number | null
@@ -214,12 +217,17 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
   // Covers
   const { data: imgData } = await supabase
     .from('object_images')
-    .select('object_id, storage_path')
+    // « * » : la colonne rotation peut manquer tant que la migration n'est pas passée.
+    .select('*')
     .in('object_id', ids)
     .eq('is_cover', true)
 
   const coverPaths: Record<string, string> = {}
-  if (imgData) for (const img of imgData) coverPaths[img.object_id] = img.storage_path
+  const coverRots: Record<string, number> = {}
+  if (imgData) for (const img of imgData) {
+    coverPaths[img.object_id] = img.storage_path
+    coverRots[img.object_id] = photoRotation(img.rotation)
+  }
 
   const paths = Object.values(coverPaths)
   const coverUrls: Record<string, string> = {}
@@ -263,6 +271,7 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
     ...o,
     insured: fields.insurance ? Boolean(o.insured || insuredIds.has(o.id)) : null,
     cover_url: coverUrls[o.id] ?? null,
+    cover_rot: coverRots[o.id] ?? 0,
   }))
 
   // Qui regarde : getUser() vérifie le jeton auprès de Supabase, une session
@@ -724,7 +733,7 @@ export default function ShareV2Page({ token, title, objects, allowDownload, fiel
                     >
                       <div className="card-cover">
                         {obj.cover_url
-                          ? <img src={obj.cover_url} alt={obj.title} className="cover-img" />
+                          ? <img src={obj.cover_url} alt={obj.title} className="cover-img" {...rotAttr(obj.cover_rot)} />
                           : <div className="cover-placeholder">📦</div>
                         }
                         {/* Même pastille que dans l'app : un lot partagé ne
@@ -819,7 +828,7 @@ export default function ShareV2Page({ token, title, objects, allowDownload, fiel
                           )}
                           <td className="td-cover">
                             {obj.cover_url
-                              ? <img src={obj.cover_url} alt={obj.title} className="row-thumb" />
+                              ? <span className="row-thumb-box"><img src={obj.cover_url} alt={obj.title} className="row-thumb" {...rotAttr(obj.cover_rot)} /></span>
                               : <div className="row-thumb-placeholder">📦</div>
                             }
                           </td>
@@ -1108,7 +1117,8 @@ export default function ShareV2Page({ token, title, objects, allowDownload, fiel
         .table tbody tr:hover { background: #FBF9F6; }
         .table tbody tr:last-child td { border-bottom: 0; }
         .td-cover { width: 64px; }
-        .row-thumb { width: 44px; height: 44px; border-radius: 8px; object-fit: cover; display: block; }
+        .row-thumb-box { display: block; width: 44px; height: 44px; border-radius: 8px; overflow: hidden; }
+        .row-thumb { width: 44px; height: 44px; object-fit: cover; display: block; }
         .row-thumb-placeholder {
           width: 44px; height: 44px; border-radius: 8px; background: var(--border-light);
           display: grid; place-items: center; font-size: 18px;
