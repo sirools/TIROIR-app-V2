@@ -41,6 +41,7 @@ payante (Premium, Pro, Business) ? Oui → vous. Non → tu.
 | `about` | tu |
 | `messages` (messagerie privée : contacter le vendeur, boîte de réception, fil, e-mails) | tu |
 | Pages juridiques (`components/legal/`) | vous, documents contractuels qui couvrent aussi les formules payantes |
+| `assureurs` (page « Tiroir pour les assureurs », /assureurs, offre B2B sur devis) | vous (brief du fondateur, 09/12/2026) |
 
 Cas tranchés par le fondateur (2026-11-08) :
 
