@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { Camera, Clapperboard, CookingPot, FolderOpen, Gift, Lamp, type LucideIcon, Search, Share2, ShieldCheck, Shirt, Tag, Wrench } from 'lucide-react'
 import HeaderTiroirWeb from '../layout/HeaderTiroirWeb'
 import FooterTiroirWeb from '../layout/FooterTiroirWeb'
+import UluleBandeau from '../UluleBandeau'
 import PhotoSimple from '../home/PhotoSimple'
 import PricingFaq from '../home/PricingFaq'
 import FinalCta from '../home/FinalCta'
@@ -37,7 +38,9 @@ const ICONS: Record<Usage, [LucideIcon, LucideIcon, LucideIcon]> = {
 /**
  * Page d'entrée d'une cible (campagne Instagram), en marque blanche : son
  * image, sa question, ses mots, puis les blocs communs de la page
- * d'accueil. Pas de cagnotte, pas d'autres publics.
+ * d'accueil. Pas d'autres publics. La collecte Ulule n'y paraît que dans le
+ * bandeau du haut, le temps de la campagne (accord du fondateur, 12/12/2026) ;
+ * les textes de la page n'en parlent pas.
  */
 export default function UsagePage({ cible }: { cible: Usage }) {
   const { t, locale } = useUsagesCopy()
@@ -61,6 +64,7 @@ export default function UsagePage({ cible }: { cible: Usage }) {
         <meta property="og:image:alt" content={c.alt} />
       </Head>
 
+      <UluleBandeau medium={`bandeau-${cible}`} />
       <HeaderTiroirWeb />
 
       <div ref={root} className={h.page} data-motion={motion}>
