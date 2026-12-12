@@ -1,4 +1,6 @@
 import { describe, expect, test } from 'vitest'
+import { readFileSync } from 'node:fs'
+import path from 'node:path'
 import { CROWDFUNDING, crowdfundingLink, crowdfundingLive } from '../lib/crowdfunding'
 import { TOPICS } from '../components/torix/knowledge'
 import { FALLBACK_PAGE_URL } from '../lib/ululeProgress'
@@ -31,6 +33,13 @@ describe('collecte Ulule : une seule config', () => {
     expect(fiche.answer).toContain(CROWDFUNDING.url)
     expect(fiche.answer).toContain('21 décembre 2026')
     expect(fiche.answer).toMatch(/4\s000 €/)
+  })
+
+  test('le bandeau est en haut de l’accueil et de la page À propos, chacun avec son suivi', () => {
+    const page = (f: string) => readFileSync(path.join(__dirname, '..', f), 'utf8')
+    for (const [file, medium] of [['pages/index.tsx', 'bandeau-accueil'], ['pages/about.tsx', 'bandeau-about']]) {
+      expect(page(file)).toMatch(new RegExp(`<UluleBandeau medium="${medium}" />\\s*<HeaderTiroirWeb />`))
+    }
   })
 
   test('le toast existe dans les quatre langues du site, sans mention interdite', () => {
