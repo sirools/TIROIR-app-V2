@@ -9,6 +9,11 @@ pointer le nom vers Vercel, il n'héberge rien.
 serveur sur tiroir.app. Ce site ne reprend que l'orbe (`components/`,
 copie de `web/components/torix/TorixOrb.tsx`, `palette.ts`, `heading.ts`).
 
+## Langues
+
+Français sur `/`, anglais sur `/en`. Tous les textes sont dans
+`components/copy.ts` ; la page est la même (`components/Vitrine.tsx`).
+
 ## En local
 
 ```bash
