@@ -24,7 +24,7 @@ describe('pages d’entrée par cible (/pour/<cible>)', () => {
     }
   })
 
-  test('règles du fondateur : jamais l’IA ni Torix, pas de cagnotte', () => {
+  test('règles du fondateur : jamais l’IA ni Torix, pas de cagnotte dans les textes', () => {
     const banned = /\b(IA|AI|KI|Torix|Ulule)\b|intelligen|cagnotte|crowdfunding|Crowdfunding/
     for (const l of LOCALES) {
       for (const s of texts(USAGES_COPY[l])) expect(s, `${l} : ${s}`).not.toMatch(banned)
@@ -35,8 +35,9 @@ describe('pages d’entrée par cible (/pour/<cible>)', () => {
     for (const u of USAGES) expect(existsSync(web('public/usages', `${u}.jpg`)), u).toBe(true)
   })
 
-  test('la page ne reprend ni la cagnotte ni les blocs des autres publics', () => {
+  test('la page n’annonce la collecte que par le bandeau, sans les blocs des autres publics', () => {
     const src = readFileSync(web('components/usages/UsagePage.tsx'), 'utf8')
+    expect(src).toContain('<UluleBandeau medium={`bandeau-${cible}`} />')
     for (const block of ['UluleInvite', 'ForPros', 'ForEveryone', 'Family', 'Value']) {
       expect(src).not.toMatch(new RegExp(`import .*\\b${block}\\b`))
     }

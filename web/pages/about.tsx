@@ -4,6 +4,7 @@
 import Head from 'next/head'
 import HeaderTiroirWeb from '../components/layout/HeaderTiroirWeb'
 import FooterTiroirWeb from '../components/layout/FooterTiroirWeb'
+import UluleBandeau from '../components/UluleBandeau'
 import { localeLinks } from '../components/layout/LocaleLinks'
 import { FOUNDER, CONTACT_EMAIL, agendaHref, hasAgenda } from '../lib/founderLinks'
 import { fill, useCopy } from '../locales'
@@ -27,6 +28,7 @@ export default function About() {
         {localeLinks(locale, '/about')}
       </Head>
 
+      <UluleBandeau medium="bandeau-about" />
       <HeaderTiroirWeb />
 
       <main>
