@@ -1,0 +1,62 @@
+# Site public de Torix
+
+Vitrine de Torix, **https://torixai.app** : Next.js (Pages Router), comme
+`web/`, hébergée sur Vercel. Le domaine reste chez IONOS (1&1) : IONOS ne sert qu'à faire
+pointer le nom vers Vercel, il n'héberge rien.
+
+**Rien du savoir de Torix ici.** Les fiches (`knowledge.ts`,
+`directions.ts`, `memory.ts`, `ownership.ts`, `savoir.md`) restent côté
+serveur sur tiroir.app. Ce site ne reprend que l'orbe (`components/`,
+copie de `web/components/torix/TorixOrb.tsx`, `palette.ts`, `heading.ts`).
+
+## Langues
+
+Français sur `/`, anglais sur `/en`. Tous les textes sont dans
+`components/copy.ts` ; la page est la même (`components/Vitrine.tsx`).
+
+## En local
+
+```bash
+cd torix-site
+npm install
+npm run dev
+```
+
+Puis http://localhost:3100.
+
+## Sur Vercel
+
+Projet `torix-site` (équipe « Clément Ougier's projects »), créé le
+10/12/2026, avec `torixai.app` et `www.torixai.app`. Adresse Vercel :
+https://torix-site-tawny.vercel.app. `vercel.json` force le framework
+Next.js (sans lui, le projet créé en ligne de commande servait des 404).
+
+Le projet n'est pas relié à GitHub : il se déploie depuis ce dossier.
+
+```bash
+cd torix-site
+npx vercel deploy --prod
+```
+
+Pour des déploiements automatiques à chaque fusion : Vercel → projet →
+**Settings → Git** → relier `sirools/TIROIR-app-V2`, avec **Root
+Directory** `torix-site`.
+
+Le domaine en `.app` n'ouvre qu'en HTTPS (règle imposée à tout le `.app`) :
+le site ne répond qu'une fois le certificat de Vercel posé.
+
+## Brancher le domaine chez IONOS
+
+Dans IONOS → **Domaines & SSL** → `torixai.app` → **DNS** :
+
+1. Supprimer l'enregistrement **A** `217.160.0.125` et l'enregistrement
+   **AAAA** `2001:8d8:100f:f000::200` sur `@` (la page de parking IONOS),
+   sinon ils entrent en conflit.
+2. Ajouter un **A** sur `@` → `76.76.21.21`.
+3. Ajouter un **A** sur `www` → `76.76.21.21`.
+4. Attendre que Vercel passe le domaine en « Valid Configuration »
+   (quelques minutes à quelques heures). Le certificat HTTPS est fait par
+   Vercel, gratuitement.
+
+Valeurs données par Vercel le 10/12/2026 (`vercel domains inspect
+torixai.app` pour les revoir).
