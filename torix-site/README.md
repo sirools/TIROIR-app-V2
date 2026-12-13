@@ -14,6 +14,18 @@ copie de `web/components/torix/TorixOrb.tsx`, `palette.ts`, `heading.ts`).
 Français sur `/`, anglais sur `/en`. Tous les textes sont dans
 `components/copy.ts` ; la page est la même (`components/Vitrine.tsx`).
 
+## La page
+
+Refaite le 13/12/2026 d'après la maquette Framer du fondateur, dans le même
+ordre : promesse, vision, écosystème, programmes, résidence, abonnements,
+Lab, invitation, formulaire.
+
+- `components/Sphere.tsx` : la sphère de l'accueil, en WebGL, sans bibliothèque.
+- `components/JoinForm.tsx` : un seul formulaire pour quatre demandes. Il
+  prépare un e-mail dans la messagerie du visiteur ; le site n'envoie et ne
+  stocke rien.
+- Police Geist (licence OFL), servie par le site. Couleurs dans `pages/_app.tsx`.
+
 ## En local
 
 ```bash
