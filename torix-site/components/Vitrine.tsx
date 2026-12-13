@@ -1,19 +1,32 @@
-// Vitrine publique de Torix, en français (/) et en anglais (/en). Textes :
-// copy.ts. Rien ici ne vient du savoir de Torix (knowledge, directions,
-// memory, ownership, savoir.md) : ces fiches restent côté serveur sur
-// tiroir.app. Seule l'orbe, purement visuelle, est reprise.
+// torixai.app, en français (/) et en anglais (/en). Textes : copy.ts. Rien
+// ici ne vient du savoir de Torix (knowledge, directions, memory, ownership,
+// savoir.md) : ces fiches restent côté serveur sur tiroir.app.
+//
+// Ordre du récit, d'après la maquette Framer du fondateur (13/12/2026) :
+// promesse, vision, écosystème, programmes, résidence, abonnements, Lab,
+// invitation, formulaire.
+import { useState } from 'react'
 import Head from 'next/head'
+import JoinForm, { type Choice } from './JoinForm'
+import Sphere from './Sphere'
 import TorixOrb from './TorixOrb'
-import { COPY, PATHS, SITE_URL, type Lang } from './copy'
-
-// Adresse de contact des demandes de devis. Vide : le bouton n'apparaît pas.
-const CONTACT_EMAIL = 'clement.ougier@gmail.com'
+import { COPY, PATHS, SITE_URL, type Lang, type PathId } from './copy'
+import s from './vitrine.module.css'
 
 const urlFor = (lang: Lang) => SITE_URL + (lang === 'fr' ? '' : PATHS[lang])
+const DAYS = Array.from({ length: 14 }, (_, i) => i)
+// Un rayon par axe du Lab, du cœur vers le bord du cadre (0 à 100).
+const RAYS = [[8, 14], [52, 4], [94, 18], [92, 84], [46, 97], [6, 80]]
 
 export default function Vitrine({ lang }: { lang: Lang }) {
   const t = COPY[lang]
-  const other = t.otherLang
+  const [choice, setChoice] = useState<Choice>({ path: 'attente', about: null })
+  const [ray, setRay] = useState<number | null>(null)
+  /** Lien vers le formulaire, déjà réglé sur la bonne demande. */
+  const to = (path: PathId, about: string | null = null) => ({
+    href: '#participer',
+    onClick: () => setChoice({ path, about }),
+  })
 
   return (
     <>
@@ -31,158 +44,197 @@ export default function Vitrine({ lang }: { lang: Lang }) {
         <link rel="alternate" hrefLang="x-default" href={urlFor('en')} />
       </Head>
 
-      <main>
-        <section className="hero">
-          <p className="langs">
+      <a className={s.skip} href="#contenu">{t.skip}</a>
+
+      <header className={s.header}>
+        <div className={`${s.wrap} ${s.bar}`}>
+          <a className={s.logo} href={PATHS[lang]} aria-label="Torix">torix</a>
+          <nav className={s.nav}>
+            <a href="#vision">{t.nav.vision}</a>
+            <a href="#programmes">{t.nav.programmes}</a>
+            <a href="#lab">{t.nav.lab}</a>
+          </nav>
+          <div className={s.actions}>
             {/* Lien simple : la page se recharge avec la bonne langue dans <html>. */}
-            <a href={PATHS[other.lang]} lang={other.lang} hrefLang={other.lang}>{other.label}</a>
-          </p>
-          <div className="orb-wrap">
-            <TorixOrb />
+            <a href={PATHS[t.other.lang]} lang={t.other.lang} hrefLang={t.other.lang}>{t.other.label}</a>
+            <a {...to('attente')} className={s.waitlist}>{t.nav.waitlist}</a>
           </div>
-          <h1>Torix</h1>
-          <p className="lead">{t.lead}</p>
-          <p className="soon">{t.soon}</p>
-          <p className="intro">{t.intro}</p>
-          <a className="button" href={`#${t.offersId}`}>{t.seeOffers}</a>
+        </div>
+      </header>
+
+      <main id="contenu">
+        <section className={`${s.wrap} ${s.hero}`}>
+          <div className={s.heroGrid}>
+            <div>
+              <p className={s.label}>{t.hero.kicker}</p>
+              <h1 className={s.h1} lang="en">{t.hero.title[0]}<br />{t.hero.title[1]}</h1>
+              <p className={s.lead}>{t.hero.text}</p>
+              <div className={s.ctas}>
+                <a {...to('attente')} className={s.button}>{t.hero.cta}</a>
+                <a href="#vision" className={s.textLink}>{t.hero.more}</a>
+              </div>
+            </div>
+            <div className={s.globe}><Sphere className={s.canvas} /></div>
+          </div>
+          <div className={s.heroFoot}>
+            <p>{t.hero.left}</p>
+            <p>{t.hero.right}</p>
+          </div>
         </section>
 
-        <section id={t.offersId} className="block">
-          <h2>{t.offersTitle}</h2>
-          <div className="cards">
-            {t.offers.map(o => (
-              <article key={o.title} className="card">
-                <h3>{o.title}</h3>
-                <p>{o.text}</p>
-                <p className="format">{o.format}</p>
+        <section id="vision" className={`${s.wrap} ${s.section}`}>
+          <p className={s.labelMuted}>{t.vision.label}</p>
+          <h2 className={s.h2}>{t.vision.title}</h2>
+          <div className={s.split}>
+            <p className={s.claim}>{t.vision.claim}</p>
+            <p className={s.text}>{t.vision.text}</p>
+          </div>
+        </section>
+
+        <section id="ecosysteme" className={`${s.wrap} ${s.section}`}>
+          <p className={s.labelMuted}>{t.ecosystem.label}</p>
+          <h2 className={s.h2}>{t.ecosystem.title}</h2>
+          <p className={s.intro}>{t.ecosystem.text}</p>
+          <div className={s.bento}>
+            {t.ecosystem.items.map(c => (
+              <a key={c.title} {...to('attente', c.title)} className={`${s.card} ${s.cardLink}`}>
+                <p className={s.label}>{c.label}</p>
+                <h3 className={s.h3}>{c.title}</h3>
+                <p className={s.text}>{c.text}</p>
+                <p className={s.cardFoot}><span>{t.ecosystem.status}</span><span className={s.cardCta}>{t.ecosystem.cta}</span></p>
+              </a>
+            ))}
+          </div>
+        </section>
+
+        <section id="programmes" className={`${s.wrap} ${s.section}`}>
+          <p className={s.labelMuted}>{t.programmes.label}</p>
+          <h2 className={s.h2}>{t.programmes.title}</h2>
+          <p className={s.intro}>{t.programmes.text}</p>
+          <div className={s.two}>
+            {t.programmes.items.map(p => (
+              <article key={p.title} className={s.card}>
+                <p className={s.label}>{p.days}</p>
+                <div className={s.days} aria-hidden="true">
+                  {DAYS.map(d => <i key={d} data-on={d < p.sure ? 'sure' : d < p.max ? 'maybe' : undefined} />)}
+                </div>
+                <h3 className={s.h3}>{p.title}</h3>
+                <p className={s.text}>{p.text}</p>
+                <p className={s.price}>{p.price}</p>
               </article>
             ))}
           </div>
+          <p className={s.note}>{t.programmes.note}</p>
+
+          <div className={s.now}>
+            <div className={s.nowHead}>
+              <h3 className={s.h3}>{t.programmes.nowTitle}</h3>
+              <p className={s.text}>{t.programmes.nowText}</p>
+            </div>
+            <ul className={s.nowList}>
+              {t.programmes.nowItems.map(o => (
+                <li key={o.title}>
+                  <h4>{o.title}</h4>
+                  <p className={s.text}>{o.text}</p>
+                  <p className={s.small}>{o.label}</p>
+                  <a {...to('devis', o.title)} className={s.textLink}>{t.programmes.nowCta}<span className={s.srOnly}> : {o.title}</span></a>
+                </li>
+              ))}
+            </ul>
+          </div>
         </section>
 
-        <section className="block">
-          <h2>{t.stepsTitle}</h2>
-          <ol className="steps">
-            {t.steps.map((s, i) => (
-              <li key={s.title}>
-                <span className="num">{i + 1}</span>
-                <div>
-                  <h3>{s.title}</h3>
-                  <p>{s.text}</p>
-                </div>
+        <section id="residence" className={`${s.wrap} ${s.section}`}>
+          <p className={s.label}>{t.residency.label}</p>
+          <h2 className={s.h2}>{t.residency.title}</h2>
+          <div className={s.split}>
+            <div className={s.stack}>
+              {t.residency.paragraphs.map(p => <p key={p} className={s.text}>{p}</p>)}
+              <p className={s.claim}>{t.residency.included}</p>
+              <p className={s.text}>{t.residency.caveat}</p>
+            </div>
+            <div className={`${s.card} ${s.stack}`}>
+              <p className={s.labelMuted}>{t.residency.priceLabel}</p>
+              <p className={s.bigPrice}>{t.residency.price}</p>
+              <p className={s.claim}>{t.residency.session}</p>
+              <p className={s.text}>{t.residency.detail}</p>
+              <p className={s.small}>{t.residency.small}</p>
+              <a {...to('residence')} className={s.button}>{t.residency.cta}</a>
+            </div>
+          </div>
+        </section>
+
+        <section id="abonnements" className={`${s.wrap} ${s.section}`}>
+          <p className={s.labelMuted}>{t.plans.label}</p>
+          <h2 className={s.h2}>{t.plans.title}</h2>
+          <p className={s.intro}>{t.plans.text}</p>
+          <div className={s.three}>
+            {t.plans.items.map(p => (
+              <article key={p.title} className={s.card}>
+                <h3 className={s.h3}>{p.title}</h3>
+                <p className={s.text}>{p.text}</p>
+                <p className={s.cardFoot}>{t.plans.status}</p>
+              </article>
+            ))}
+          </div>
+          <a {...to('attente', 'Torix AI')} className={s.button}>{t.plans.cta}</a>
+        </section>
+
+        <section id="lab" className={`${s.wrap} ${s.section}`}>
+          <div className={s.labGrid}>
+            <div className={s.field3d} aria-hidden="true">
+              <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+                {RAYS.map(([x, y], i) => (
+                  <line key={i} x1="50" y1="50" x2={x} y2={y} data-on={ray === i || undefined} vectorEffect="non-scaling-stroke" />
+                ))}
+              </svg>
+              <TorixOrb />
+            </div>
+            <div>
+              <p className={s.labelMuted}>{t.lab.label}</p>
+              <h2 className={s.h2}>{t.lab.title}</h2>
+              <p className={s.text}>{t.lab.text}</p>
+              <p className={`${s.label} ${s.labStatus}`}>{t.lab.status}</p>
+            </div>
+          </div>
+          <ul className={`${s.three} ${s.concepts}`}>
+            {t.lab.items.map((c, i) => (
+              <li key={c} className={s.card} onPointerEnter={() => setRay(i)} onPointerLeave={() => setRay(null)}>
+                <p className={s.label}>{t.lab.concept}</p>
+                <h3 className={s.h3}>{c}</h3>
               </li>
             ))}
-          </ol>
+          </ul>
+          <a {...to('lab')} className={s.button}>{t.lab.cta}</a>
         </section>
 
-        <section className="block contact">
-          <h2>{t.contactTitle}</h2>
-          <p>{t.contactText}</p>
-          {CONTACT_EMAIL && (
-            <a className="button" href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(t.mailSubject)}`}>{t.contactCta}</a>
-          )}
+        <section className={s.closing}>
+          <div className={s.wrap}>
+            <p className={s.labelMuted}>{t.closing.label}</p>
+            <h2 className={s.h2}>{t.closing.title}</h2>
+            <p className={s.intro}>{t.closing.text}</p>
+            <p>{t.closing.note}</p>
+          </div>
         </section>
 
-        <footer>
-          Clément Ougier, {t.founder} <a href={t.tiroirUrl}>Tiroir</a>.
-        </footer>
+        <section id="participer" className={`${s.wrap} ${s.section}`}>
+          <div className={s.joinGrid}>
+            <div>
+              <p className={s.labelMuted}>{t.join.label}</p>
+              <h2 className={s.h2}>{t.join.title}</h2>
+              <p className={s.text}>{t.join.text}</p>
+            </div>
+            <JoinForm t={t.join} choice={choice} onChoose={path => setChoice({ path, about: null })} />
+          </div>
+        </section>
       </main>
 
-      <style jsx>{`
-        main {
-          position: relative;
-          background: radial-gradient(ellipse at 50% 0%, #0d1730 0%, #05070f 55%);
-          min-height: 100vh;
-        }
-        .langs { position: absolute; top: 16px; right: 16px; z-index: 1; margin: 0; font-size: 14px; }
-        .langs a { display: inline-block; padding: 8px 12px; color: #b9c6e4; text-decoration: underline; text-underline-offset: 3px; }
-        .hero {
-          min-height: 92vh;
-          display: flex;
-          flex-direction: column;
-          align-items: center;
-          justify-content: center;
-          padding: 48px 24px 32px;
-          text-align: center;
-          overflow: hidden;
-        }
-        .orb-wrap { --torix-core: clamp(64px, 14vw, 110px); }
-        h1 {
-          margin: 0;
-          font-size: clamp(44px, 9vw, 76px);
-          font-weight: 600;
-          letter-spacing: 0.02em;
-        }
-        .lead { margin: 10px 0 0; font-size: clamp(18px, 3.4vw, 22px); color: #b9c6e4; }
-        .soon {
-          margin: 18px 0 0;
-          font-size: 12px;
-          letter-spacing: 0.18em;
-          text-transform: uppercase;
-          color: #6f84b8;
-        }
-        .intro {
-          max-width: 560px;
-          margin: 32px 0 0;
-          font-size: 17px;
-          line-height: 1.6;
-          color: #c9d3ea;
-        }
-        .button {
-          display: inline-block;
-          margin-top: 28px;
-          padding: 13px 26px;
-          border-radius: 999px;
-          background: #e9eef9;
-          color: #05070f;
-          font-weight: 600;
-          text-decoration: none;
-          transition: transform 200ms ease, background 200ms ease;
-        }
-        .button:hover { background: #ffffff; transform: translateY(-1px); }
-
-        .block { max-width: 1040px; margin: 0 auto; padding: 56px 24px; }
-        h2 { margin: 0 0 28px; font-size: clamp(26px, 4vw, 34px); font-weight: 600; text-align: center; }
-        h3 { margin: 0 0 8px; font-size: 19px; font-weight: 600; }
-
-        .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; }
-        .card {
-          padding: 26px;
-          border-radius: 18px;
-          background: rgba(255, 255, 255, 0.04);
-          border: 1px solid rgba(150, 190, 255, 0.14);
-        }
-        .card p { margin: 0; line-height: 1.55; color: #c9d3ea; }
-        .card .format { margin-top: 16px; font-size: 14px; color: #8ea3d1; }
-
-        .steps {
-          list-style: none;
-          margin: 0 auto;
-          padding: 0;
-          max-width: 620px;
-          display: grid;
-          gap: 18px;
-        }
-        .steps li { display: flex; gap: 18px; align-items: flex-start; }
-        .num {
-          flex: none;
-          width: 36px;
-          height: 36px;
-          border-radius: 50%;
-          display: grid;
-          place-items: center;
-          font-weight: 600;
-          color: #05070f;
-          background: radial-gradient(circle at 50% 44%, #ffffff 0%, #cfe3ff 100%);
-          box-shadow: 0 0 18px rgba(85, 175, 255, 0.45);
-        }
-        .steps p { margin: 0; color: #c9d3ea; line-height: 1.5; }
-
-        .contact { text-align: center; }
-        .contact p { margin: 0; color: #c9d3ea; }
-
-        footer { padding: 40px 24px 32px; text-align: center; font-size: 13px; color: #5d6b8c; }
-      `}</style>
+      <footer className={s.footer}>
+        <div className={`${s.wrap} ${s.footRow}`}>
+          <p>{t.footer.torix} <a href={t.footer.tiroirUrl}>Tiroir</a>.</p>
+          <p>{t.footer.by}</p>
+        </div>
+      </footer>
     </>
   )
 }

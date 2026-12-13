@@ -5,7 +5,7 @@ export default function Document({ __NEXT_DATA__ }: DocumentProps) {
     <Html lang={__NEXT_DATA__.page === '/en' ? 'en' : 'fr'}>
       <Head>
         <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-        <meta name="theme-color" content="#05070f" />
+        <meta name="theme-color" content="#04060b" />
       </Head>
       <body>
         <Main />
