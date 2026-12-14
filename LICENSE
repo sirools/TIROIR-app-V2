@@ -29,6 +29,6 @@ original soundtrack are an original work by Clément Ougier, all rights
 reserved. They are NOT licensed under the MIT License above. See
 `web/labyrinthe/LICENCE.md`.
 
-Exception: the Torix model (the `torix-site/moteur/` folder) belongs to Clément
-Ougier, all rights reserved. It is NOT licensed under the MIT License above. See
-`torix-site/moteur/LICENCE.md`.
+Torix (the torixai.app website and its model, formerly in `torix-site/`) is no
+longer part of this repository. The Torix model belongs to Clément Ougier, all
+rights reserved, and was never licensed under the MIT License above.
