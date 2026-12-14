@@ -13,6 +13,7 @@ import JoinForm, { type Choice } from './JoinForm'
 import Sphere from './Sphere'
 import TorixOrb from './TorixOrb'
 import { MANIFESTO, MANIFESTO_PATHS } from './manifesto'
+import { TALK, TALK_PATHS } from './talk'
 import { COPY, PATHS, SITE_URL, type Lang, type PathId } from './copy'
 import s from './vitrine.module.css'
 
@@ -60,6 +61,7 @@ export default function Vitrine({ lang }: { lang: Lang }) {
               <p className={s.lead}>{t.hero.text}</p>
               <div className={s.ctas}>
                 <a {...to('attente')} className={s.button}>{t.hero.cta}</a>
+                <a href={TALK_PATHS[lang]} className={s.textLink}>{TALK[lang].nav}</a>
                 <a href="#vision" className={s.textLink}>{t.hero.more}</a>
               </div>
             </div>

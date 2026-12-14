@@ -23,6 +23,13 @@ Lab, invitation, formulaire.
 - `components/Sphere.tsx` : la sphère de l'accueil, en WebGL, sans bibliothèque.
 - `components/Logo.tsx` : le logo Torix de 2023, lettres claires pour le fond
   sombre ; la flamme seule sert d'icône d'onglet (`public/favicon.svg`).
+- `pages/parler.tsx` et `pages/en/talk.tsx` : « Parler à Torix », à l'écrit ou à
+  la voix. Réponses : `pages/api/torix.ts` (Claude Opus 5.5) ; règles de Torix :
+  `lib/torixPrompt.ts`, lu par le serveur seulement. Demande `ANTHROPIC_API_KEY`
+  dans Vercel (Production) ; sans elle, Torix dit qu'il ne répond pas pour le
+  moment. Fixer un plafond de dépense mensuel dans la console Anthropic : les
+  freins du code (20 questions par visiteur en 10 minutes, 1 000 par jour)
+  comptent par instance du serveur, ils ne bornent pas la facture.
 - `pages/manifeste.tsx` et `pages/en/manifesto.tsx` : le manifeste. Texte validé
   par le fondateur, dans `manifesto.ts` : ne pas le modifier sans lui.
 - `pages/appareils.tsx` et `pages/en/devices.tsx` : pour quels téléphones Torix est
