@@ -143,9 +143,9 @@ export const COPY: Record<Lang, Copy> = {
       cta: 'Proposer une collaboration',
     },
     fields: {
-      label: 'Terrains d’application',
+      label: 'Torix Lab / Terrains d’application',
       title: 'Du donjon au dossier d’assurance.',
-      text: 'Trois terrains où l’intelligence de Torix peut servir. Chacun dit où il en est.',
+      text: 'Trois terrains sur lesquels le Lab travaille. Chacun dit où il en est.',
       items: [
         { status: 'Jeux vidéo · Exploration', title: 'Et si le boss du donjon avait du caractère ?', paragraphs: [
           'Dans le Labyrinthe Torix 360°, le gardien s’appelle le Grippe-sou. Il dort sur sa fortune et grogne quand on se sert. On ne le bat pas : on le rendort.',
@@ -285,9 +285,9 @@ export const COPY: Record<Lang, Copy> = {
       cta: 'Suggest a collaboration',
     },
     fields: {
-      label: 'Fields of application',
+      label: 'Torix Lab / Fields of application',
       title: 'From the dungeon to the insurance claim.',
-      text: 'Three fields where the intelligence of Torix can be useful. Each one says where it stands.',
+      text: 'Three fields the Lab is working on. Each one says where it stands.',
       items: [
         { status: 'Video games · Exploration', title: 'What if the dungeon boss had character?', paragraphs: [
           'In the Torix 360° Labyrinth, the guardian is a miser named Grippe-sou. He sleeps on his fortune and grumbles when you help yourself. You don’t beat him: you put him back to sleep.',
