@@ -21,6 +21,8 @@ ordre : promesse, vision, écosystème, programmes, résidence, abonnements,
 Lab, invitation, formulaire.
 
 - `components/Sphere.tsx` : la sphère de l'accueil, en WebGL, sans bibliothèque.
+- `components/Logo.tsx` : le logo Torix de 2023, lettres claires pour le fond
+  sombre ; la flamme seule sert d'icône d'onglet (`public/favicon.svg`).
 - `components/JoinForm.tsx` : un seul formulaire pour quatre demandes. Il
   prépare un e-mail dans la messagerie du visiteur ; le site n'envoie et ne
   stocke rien.

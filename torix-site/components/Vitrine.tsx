@@ -8,6 +8,7 @@
 import { useState } from 'react'
 import Head from 'next/head'
 import JoinForm, { type Choice } from './JoinForm'
+import { LogoFull, LogoInline } from './Logo'
 import Sphere from './Sphere'
 import TorixOrb from './TorixOrb'
 import { COPY, PATHS, SITE_URL, type Lang, type PathId } from './copy'
@@ -48,7 +49,7 @@ export default function Vitrine({ lang }: { lang: Lang }) {
 
       <header className={s.header}>
         <div className={`${s.wrap} ${s.bar}`}>
-          <a className={s.logo} href={PATHS[lang]} aria-label="Torix">torix</a>
+          <a className={s.logo} href={PATHS[lang]} aria-label="Torix"><LogoInline className={s.logoInline} /></a>
           <nav className={s.nav}>
             <a href="#vision">{t.nav.vision}</a>
             <a href="#programmes">{t.nav.programmes}</a>
@@ -231,6 +232,7 @@ export default function Vitrine({ lang }: { lang: Lang }) {
 
       <footer className={s.footer}>
         <div className={`${s.wrap} ${s.footRow}`}>
+          <LogoFull className={s.logoFull} />
           <p>{t.footer.torix} <a href={t.footer.tiroirUrl}>Tiroir</a>.</p>
           <p>{t.footer.by}</p>
         </div>
