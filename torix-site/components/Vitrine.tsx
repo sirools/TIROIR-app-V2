@@ -7,8 +7,9 @@
 // invitation, formulaire.
 import { useState } from 'react'
 import Head from 'next/head'
+import Header from './Header'
 import JoinForm, { type Choice } from './JoinForm'
-import { LogoFull, LogoInline } from './Logo'
+import { LogoFull } from './Logo'
 import Sphere from './Sphere'
 import TorixOrb from './TorixOrb'
 import { COPY, PATHS, SITE_URL, type Lang, type PathId } from './copy'
@@ -47,21 +48,7 @@ export default function Vitrine({ lang }: { lang: Lang }) {
 
       <a className={s.skip} href="#contenu">{t.skip}</a>
 
-      <header className={s.header}>
-        <div className={`${s.wrap} ${s.bar}`}>
-          <a className={s.logo} href={PATHS[lang]} aria-label="Torix"><LogoInline className={s.logoInline} /></a>
-          <nav className={s.nav}>
-            <a href="#vision">{t.nav.vision}</a>
-            <a href="#programmes">{t.nav.programmes}</a>
-            <a href="#lab">{t.nav.lab}</a>
-          </nav>
-          <div className={s.actions}>
-            {/* Lien simple : la page se recharge avec la bonne langue dans <html>. */}
-            <a href={PATHS[t.other.lang]} lang={t.other.lang} hrefLang={t.other.lang}>{t.other.label}</a>
-            <a {...to('attente')} className={s.waitlist}>{t.nav.waitlist}</a>
-          </div>
-        </div>
-      </header>
+      <Header t={t} lang={lang} onWaitlist={to('attente').onClick} />
 
       <main id="contenu">
         <section className={`${s.wrap} ${s.hero}`}>
@@ -209,7 +196,7 @@ export default function Vitrine({ lang }: { lang: Lang }) {
           <a {...to('lab')} className={s.button}>{t.lab.cta}</a>
         </section>
 
-        <section className={s.closing}>
+        <section id="invitation" className={s.closing}>
           <div className={s.wrap}>
             <p className={s.labelMuted}>{t.closing.label}</p>
             <h2 className={s.h2}>{t.closing.title}</h2>
