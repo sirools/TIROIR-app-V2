@@ -53,9 +53,9 @@ export const COPY: Record<Lang, Copy> = {
     skip: 'Aller au contenu',
     nav: { vision: 'La vision', programmes: 'Programmes', lab: 'Le Lab', waitlist: 'Liste d’attente' },
     hero: {
-      kicker: 'L’IA au service des indépendants.',
+      kicker: 'Le web 4.0 au service des indépendants.',
       title: ['Create. Connect.', 'Build tomorrow.'],
-      text: 'Créer, structurer ses compétences, trouver des missions et développer de nouveaux produits. Torix accompagne les indépendants qui construisent demain.',
+      text: 'Torix fait partie du web 4.0, celui à qui l’on parle. Il accompagne les indépendants qui veulent créer, structurer leurs compétences, trouver des missions et développer de nouveaux produits.',
       cta: 'Rejoindre la liste d’attente',
       more: 'Découvrir la vision',
       left: 'Pour les esprits curieux. Et ceux qui font.',
@@ -195,9 +195,9 @@ export const COPY: Record<Lang, Copy> = {
     skip: 'Skip to content',
     nav: { vision: 'Vision', programmes: 'Programs', lab: 'The Lab', waitlist: 'Waitlist' },
     hero: {
-      kicker: 'AI for independents.',
+      kicker: 'Web 4.0 for independents.',
       title: ['Create. Connect.', 'Build tomorrow.'],
-      text: 'Create, map your skills, find client work and develop new products. Torix supports the independents who are building tomorrow.',
+      text: 'Torix is part of Web 4.0, the web you talk to. It supports independents who want to create, map their skills, find client work and develop new products.',
       cta: 'Join the waitlist',
       more: 'Discover the vision',
       left: 'For curious minds. And those who make.',
