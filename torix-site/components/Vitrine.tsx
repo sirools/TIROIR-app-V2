@@ -7,9 +7,9 @@
 // invitation, formulaire.
 import { useState } from 'react'
 import Head from 'next/head'
+import Footer from './Footer'
 import Header from './Header'
 import JoinForm, { type Choice } from './JoinForm'
-import { LogoFull } from './Logo'
 import Sphere from './Sphere'
 import TorixOrb from './TorixOrb'
 import { COPY, PATHS, SITE_URL, type Lang, type PathId } from './copy'
@@ -217,13 +217,7 @@ export default function Vitrine({ lang }: { lang: Lang }) {
         </section>
       </main>
 
-      <footer className={s.footer}>
-        <div className={`${s.wrap} ${s.footRow}`}>
-          <LogoFull className={s.logoFull} />
-          <p>{t.footer.torix} <a href={t.footer.tiroirUrl}>Tiroir</a>.</p>
-          <p>{t.footer.by}</p>
-        </div>
-      </footer>
+      <Footer lang={lang} />
     </>
   )
 }
