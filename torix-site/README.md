@@ -30,6 +30,9 @@ Lab, invitation, formulaire.
   moment. Fixer un plafond de dépense mensuel dans la console Anthropic : les
   freins du code (20 questions par visiteur en 10 minutes, 1 000 par jour)
   comptent par instance du serveur, ils ne bornent pas la facture.
+- `pages/donnees.tsx` et `pages/en/data.tsx` : les données, pour les
+  développeurs. Textes et exemple de fiche dans `data.ts` ; les noms de champs
+  suivent la table `objects`.
 - `pages/manifeste.tsx` et `pages/en/manifesto.tsx` : le manifeste. Texte validé
   par le fondateur, dans `manifesto.ts` : ne pas le modifier sans lui.
 - `pages/appareils.tsx` et `pages/en/devices.tsx` : pour quels téléphones Torix est

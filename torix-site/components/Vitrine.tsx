@@ -14,6 +14,7 @@ import Sphere from './Sphere'
 import TorixOrb from './TorixOrb'
 import { MANIFESTO, MANIFESTO_PATHS } from './manifesto'
 import { TALK, TALK_PATHS } from './talk'
+import { DATA, DATA_PATHS } from './data'
 import { COPY, PATHS, SITE_URL, type Lang, type PathId } from './copy'
 import s from './vitrine.module.css'
 
@@ -82,6 +83,10 @@ export default function Vitrine({ lang }: { lang: Lang }) {
               <p className={s.text}>{t.vision.text}</p>
               <a href={MANIFESTO_PATHS[lang]} className={s.textLink}>{MANIFESTO[lang].read}</a>
             </div>
+          </div>
+          <div className={s.web}>
+            <h3 className={s.h2}>{t.vision.webTitle}</h3>
+            <div>{t.vision.web.map(p => <p key={p}>{p}</p>)}</div>
           </div>
         </section>
 
@@ -189,6 +194,7 @@ export default function Vitrine({ lang }: { lang: Lang }) {
               <h2 className={s.h2}>{t.lab.title}</h2>
               <p className={s.text}>{t.lab.text}</p>
               <p className={`${s.label} ${s.labStatus}`}>{t.lab.status}</p>
+              <a href={DATA_PATHS[lang]} className={s.textLink}>{DATA[lang].link}</a>
             </div>
           </div>
           <ul className={`${s.three} ${s.concepts}`}>
@@ -200,6 +206,23 @@ export default function Vitrine({ lang }: { lang: Lang }) {
             ))}
           </ul>
           <a {...to('lab')} className={s.button}>{t.lab.cta}</a>
+        </section>
+
+        <section id="terrains" className={`${s.wrap} ${s.section}`}>
+          <p className={s.labelMuted}>{t.fields.label}</p>
+          <h2 className={s.h2}>{t.fields.title}</h2>
+          <p className={s.intro}>{t.fields.text}</p>
+          <div className={s.terrains}>
+            {t.fields.items.map(f => (
+              <article key={f.title}>
+                <div>
+                  <h3 className={s.h3}>{f.title}</h3>
+                  <p className={s.small}>{f.status}</p>
+                </div>
+                <div>{f.paragraphs.map(p => <p key={p}>{p}</p>)}</div>
+              </article>
+            ))}
+          </div>
         </section>
 
         <section id="invitation" className={s.closing}>

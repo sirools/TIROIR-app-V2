@@ -76,6 +76,16 @@
 .stack { display: flex; flex-direction: column; align-items: flex-start; gap: 24px; }
 .split > .text { max-width: 36em; }
 
+/* Le web 4.0 et les terrains d'application : titre à gauche, texte à droite. */
+.web { display: grid; grid-template-columns: 1fr 1fr; gap: 24px clamp(32px, 6vw, 96px); align-items: start; margin-top: clamp(64px, 8vw, 112px); }
+.web p, .terrains article > div:last-child p { margin: 0; max-width: 38em; font-size: 18px; line-height: 1.75; color: #ccd4e6; text-wrap: pretty; }
+.web p + p, .terrains article > div:last-child p + p { margin-top: 1.1em; }
+.terrains { margin-top: clamp(36px, 4vw, 56px); }
+.terrains article { display: grid; grid-template-columns: 1fr 1fr; gap: 20px clamp(32px, 6vw, 96px); padding-block: clamp(32px, 3.6vw, 48px); border-top: 1px solid var(--line-up); }
+.terrains article:last-child { padding-bottom: 0; }
+.terrains .h3 { max-width: 18em; }
+.terrains .small { margin-top: 12px; font-size: 15px; color: var(--flame); }
+
 .card { display: flex; flex-direction: column; gap: 22px; padding: clamp(24px, 2.6vw, 38px); border: 1px solid var(--line-up); border-radius: 10px; background: var(--panel); }
 .stack.card { gap: 22px; }
 .cardFoot { display: flex; flex-wrap: wrap; gap: 4px 20px; margin-top: auto; padding-top: 16px; }
@@ -158,6 +168,7 @@
 .footRow a { color: var(--ink); text-underline-offset: 4px; }
 
 @media (max-width: 960px) {
+  .web, .terrains article { grid-template-columns: 1fr; }
   .hero { min-height: 0; }
   .heroGrid, .split, .labGrid, .joinGrid, .now { grid-template-columns: 1fr; }
   .heroGrid { padding-top: 56px; }

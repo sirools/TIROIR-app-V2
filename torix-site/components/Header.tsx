@@ -16,6 +16,7 @@ const SECTIONS: [id: string, entry: Entry][] = [
   ['residence', 'programmes'],
   ['abonnements', 'programmes'],
   ['lab', 'lab'],
+  ['terrains', 'lab'],
   ['invitation', 'participer'],
   ['participer', 'participer'],
 ]

@@ -22,7 +22,7 @@ export type Copy = {
   skip: string
   nav: { vision: string; programmes: string; lab: string; waitlist: string }
   hero: { kicker: string; title: [string, string]; text: string; cta: string; more: string; left: string; right: string }
-  vision: { label: string; title: string; claim: string; text: string }
+  vision: { label: string; title: string; claim: string; text: string; webTitle: string; web: string[] }
   ecosystem: { label: string; title: string; text: string; status: string; cta: string; items: Card[] }
   programmes: {
     label: string; title: string; text: string; items: Programme[]; note: string
@@ -34,6 +34,7 @@ export type Copy = {
   }
   plans: { label: string; title: string; text: string; status: string; items: { title: string; text: string }[]; cta: string }
   lab: { label: string; title: string; text: string; status: string; concept: string; items: string[]; cta: string }
+  fields: { label: string; title: string; text: string; items: { status: string; title: string; paragraphs: string[] }[] }
   closing: { label: string; title: string; text: string; note: string }
   join: {
     label: string; title: string; text: string; legend: string
@@ -52,9 +53,9 @@ export const COPY: Record<Lang, Copy> = {
     skip: 'Aller au contenu',
     nav: { vision: 'La vision', programmes: 'Programmes', lab: 'Le Lab', waitlist: 'Liste d’attente' },
     hero: {
-      kicker: 'L’IA au service des indépendants.',
+      kicker: 'Le web 4.0 au service des indépendants.',
       title: ['Create. Connect.', 'Build tomorrow.'],
-      text: 'Créer, structurer ses compétences, trouver des missions et développer de nouveaux produits. Torix accompagne les indépendants qui construisent demain.',
+      text: 'Torix fait partie du web 4.0, celui à qui l’on parle. Il accompagne les indépendants qui veulent créer, structurer leurs compétences, trouver des missions et développer de nouveaux produits.',
       cta: 'Rejoindre la liste d’attente',
       more: 'Découvrir la vision',
       left: 'Pour les esprits curieux. Et ceux qui font.',
@@ -65,6 +66,11 @@ export const COPY: Record<Lang, Copy> = {
       title: 'Le futur ne se prédit pas. Il se construit ensemble.',
       claim: 'L’IA ouvre des possibles. La créativité leur donne un sens.',
       text: 'Torix accompagne les designers, développeurs et entrepreneurs indépendants. Un écosystème en construction pour relier vos compétences, vos opportunités et vos idées de produits.',
+      webTitle: 'Le web 4.0, celui à qui l’on parle.',
+      web: [
+        'Longtemps, il a fallu apprendre la langue des machines : des menus, des écrans, des mots de passe. Le web 4.0 apprend la nôtre. Il écoute, il répond, et il comprend les objets qui nous entourent.',
+        'Torix est conçu pour ce web-là. Vous lui parlez avec vos mots. Et un jour, un simple téléphone à touches suffira.',
+      ],
     },
     ecosystem: {
       label: 'L’écosystème Torix',
@@ -136,6 +142,25 @@ export const COPY: Record<Lang, Copy> = {
       items: ['Intelligence artificielle spécialisée', 'Product Design', 'Internet des objets', 'Optimisation énergétique', 'Anticipation et planification', 'Prototypage de nouvelles entreprises'],
       cta: 'Proposer une collaboration',
     },
+    fields: {
+      label: 'Terrains d’application',
+      title: 'Du donjon au dossier d’assurance.',
+      text: 'Trois terrains où l’intelligence de Torix peut servir. Chacun dit où il en est.',
+      items: [
+        { status: 'Jeux vidéo · Exploration', title: 'Et si le boss du donjon avait du caractère ?', paragraphs: [
+          'Dans le Labyrinthe Torix 360°, le gardien s’appelle le Grippe-sou. Il dort sur sa fortune et grogne quand on se sert. On ne le bat pas : on le rendort.',
+          'Le Lab explore la suite : des boss imaginés avec l’intelligence artificielle, avec une histoire, des règles et des faiblesses à découvrir.',
+        ] },
+        { status: 'Assurances · En développement', title: 'Relier vos objets à votre assurance.', paragraphs: [
+          'Après un vol ou un dégât des eaux, il faut tout retrouver : la liste, les photos, les valeurs. Torix aide à préparer ce dossier avant d’en avoir besoin.',
+          'Vous choisissez ce que votre assureur peut voir, et vous coupez l’accès quand vous voulez. La décision d’indemniser reste la sienne.',
+        ] },
+        { status: 'Anti-corruption · Piste de recherche', title: 'Une trace plutôt qu’un doute.', paragraphs: [
+          'La corruption et la fraude vivent de ce que personne n’a noté. Une trace claire change la donne : qui a écrit une information, qui l’a validée, qui l’a consultée, et quand.',
+          'Torix explore cette voie. Il n’accuse personne et ne remplace ni une enquête ni un juge : il aide à garder des faits que chacun peut vérifier.',
+        ] },
+      ],
+    },
     closing: {
       label: 'Le prochain chapitre s’écrit à plusieurs.',
       title: 'Et si demain commençait avec vous ?',
@@ -170,9 +195,9 @@ export const COPY: Record<Lang, Copy> = {
     skip: 'Skip to content',
     nav: { vision: 'Vision', programmes: 'Programs', lab: 'The Lab', waitlist: 'Waitlist' },
     hero: {
-      kicker: 'AI for independents.',
+      kicker: 'Web 4.0 for independents.',
       title: ['Create. Connect.', 'Build tomorrow.'],
-      text: 'Create, map your skills, find client work and develop new products. Torix supports the independents who are building tomorrow.',
+      text: 'Torix is part of Web 4.0, the web you talk to. It supports independents who want to create, map their skills, find client work and develop new products.',
       cta: 'Join the waitlist',
       more: 'Discover the vision',
       left: 'For curious minds. And those who make.',
@@ -183,6 +208,11 @@ export const COPY: Record<Lang, Copy> = {
       title: 'The future can’t be predicted. We build it together.',
       claim: 'AI opens up possibilities. Creativity gives them meaning.',
       text: 'Torix supports independent designers, developers and entrepreneurs. An ecosystem in the making, to connect your skills, your opportunities and your product ideas.',
+      webTitle: 'Web 4.0, the web you talk to.',
+      web: [
+        'For a long time, we had to learn the language of machines: menus, screens, passwords. Web 4.0 learns ours. It listens, it answers, and it understands the objects around us.',
+        'Torix is designed for that web. You talk to it in your own words. And one day, a simple phone with keys will be enough.',
+      ],
     },
     ecosystem: {
       label: 'The Torix ecosystem',
@@ -253,6 +283,25 @@ export const COPY: Record<Lang, Copy> = {
       concept: 'Concept',
       items: ['Specialized artificial intelligence', 'Product design', 'Internet of Things', 'Energy optimization', 'Anticipation and planning', 'Prototyping new companies'],
       cta: 'Suggest a collaboration',
+    },
+    fields: {
+      label: 'Fields of application',
+      title: 'From the dungeon to the insurance claim.',
+      text: 'Three fields where the intelligence of Torix can be useful. Each one says where it stands.',
+      items: [
+        { status: 'Video games · Exploration', title: 'What if the dungeon boss had character?', paragraphs: [
+          'In the Torix 360° Labyrinth, the guardian is a miser named Grippe-sou. He sleeps on his fortune and grumbles when you help yourself. You don’t beat him: you put him back to sleep.',
+          'The Lab is exploring what comes next: bosses imagined with artificial intelligence, with a story, rules and weaknesses to discover.',
+        ] },
+        { status: 'Insurance · In development', title: 'Connecting your belongings to your insurance.', paragraphs: [
+          'After a burglary or a flood, everything has to be found again: the list, the photos, the values. Torix helps prepare that file before you need it.',
+          'You choose what your insurer can see, and you cut off access whenever you want. The decision to pay a claim remains theirs.',
+        ] },
+        { status: 'Anti-corruption · Research lead', title: 'A trail rather than a doubt.', paragraphs: [
+          'Corruption and fraud thrive on what nobody wrote down. A clear trail changes that: who wrote a piece of information, who approved it, who looked at it, and when.',
+          'Torix is exploring this path. It accuses no one and replaces neither an investigation nor a judge: it helps keep facts that everyone can check.',
+        ] },
+      ],
     },
     closing: {
       label: 'The next chapter takes more than one author.',
