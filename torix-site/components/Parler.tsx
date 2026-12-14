@@ -1,13 +1,14 @@
 // Page « Parler à Torix » : /parler en français, /en/talk en anglais. La
-// conversation vit dans cet onglet seulement ; /api/torix renvoie la réponse au
-// fil de l'eau. Une question posée à voix haute reçoit une réponse à voix haute.
+// conversation vit dans cet onglet seulement : le modèle (moteur/) y répond
+// lui-même, sans serveur. Une question posée à voix haute reçoit une réponse à voix haute.
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
 import Head from 'next/head'
 import Footer from './Footer'
 import Header from './Header'
 import TorixOrb from './TorixOrb'
 import { COPY, SITE_URL, type Lang } from './copy'
-import { MAX_QUESTION, TALK, TALK_PATHS, type Problem, type TorixEvent, type Turn } from './talk'
+import { MAX_QUESTION, TALK, TALK_PATHS, type Problem, type Turn } from './talk'
+import type { repondre } from '../moteur'
 import { canListen, listenOnce, speak, unlockSpeech } from './voice'
 import v from './vitrine.module.css'
 import s from './parler.module.css'
@@ -19,11 +20,10 @@ export default function Parler({ lang }: { lang: Lang }) {
   const [turns, setTurns] = useState<Turn[]>([])
   const [draft, setDraft] = useState('')
   const [phase, setPhase] = useState<Phase>('idle')
-  const [answer, setAnswer] = useState('')
   const [problem, setProblem] = useState<Problem | null>(null)
-  const [cut, setCut] = useState(false)
   const [mic, setMic] = useState(false)
-  const abort = useRef<AbortController | null>(null)
+  const model = useRef<typeof repondre | null>(null)
+  const latest = useRef(0)
   const hush = useRef<(() => void) | null>(null)
   const end = useRef<HTMLDivElement>(null)
   const field = useRef<HTMLTextAreaElement>(null)
@@ -34,7 +34,9 @@ export default function Parler({ lang }: { lang: Lang }) {
 
   useEffect(() => {
     setMic(canListen())
-    return () => { abort.current?.abort(); hush.current?.() }
+    // Chargé d'avance : ensuite, la page répond même sans connexion.
+    load().catch(() => {})
+    return () => { latest.current = -1; hush.current?.() }
   }, [])
 
   // Le champ grandit avec le texte, jusqu'à la hauteur fixée en CSS.
@@ -49,61 +51,29 @@ export default function Parler({ lang }: { lang: Lang }) {
   useEffect(() => {
     const el = end.current
     if (started && el && el.getBoundingClientRect().top < window.innerHeight + 160) el.scrollIntoView({ block: 'end', behavior: 'instant' })
-  }, [started, answer, problem])
+  }, [started, turns, problem])
 
   const fail = (reason: Problem) => { setProblem(reason); setPhase('idle') }
 
+  async function load() {
+    model.current ??= (await import('../moteur')).repondre
+    return model.current
+  }
+
   async function ask(history: Turn[], aloud: boolean) {
-    const controller = new AbortController()
-    abort.current = controller
+    const id = ++latest.current
     setTurns(history)
-    setAnswer('')
     setProblem(null)
-    setCut(false)
     setPhase('thinking')
-    requestAnimationFrame(() => end.current?.scrollIntoView({ block: 'end', behavior: 'instant' }))
-
-    let text = ''
     try {
-      const res = await fetch('/api/torix', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ turns: history }),
-        signal: controller.signal,
-      })
-      if (!res.ok || !res.body) return fail(res.status === 429 ? 'busy' : res.status === 503 ? 'closed' : 'failed')
-
-      const reader = res.body.pipeThrough(new TextDecoderStream()).getReader()
-      let rest = ''
-      let ending: string | null = null
-      for (;;) {
-        const { done, value } = await reader.read()
-        if (done) break
-        const lines = (rest + value).split('\n')
-        rest = lines.pop() ?? ''
-        for (const line of lines) {
-          const event = JSON.parse(line) as TorixEvent
-          if ('text' in event) text += event.text
-          else ending = event.end
-        }
-        setAnswer(text)
-      }
-      text = text.trim()
-      setAnswer('')
-      if (ending === 'refused') return fail('refused')
-      if (!text || (ending !== 'done' && ending !== 'cut')) return fail('failed')
-      setCut(ending === 'cut')
+      const text = (await load())(history, lang)
+      if (latest.current !== id) return
       setTurns([...history, { role: 'assistant', text }])
       if (!aloud) return setPhase('idle')
       setPhase('speaking')
       hush.current = speak(lang, text, () => { hush.current = null; setPhase('idle') })
     } catch {
-      setAnswer('')
-      if (!controller.signal.aborted) return fail('failed')
-      // Arrêt demandé : on garde ce qui était déjà écrit.
-      if (abort.current !== controller) return
-      if (text.trim()) setTurns([...history, { role: 'assistant', text: text.trim() }])
-      setPhase('idle')
+      if (latest.current === id) fail('failed')
     }
   }
 
@@ -130,17 +100,15 @@ export default function Parler({ lang }: { lang: Lang }) {
   }
 
   function stop() {
-    if (phase === 'thinking') abort.current?.abort()
-    else hush.current?.()
-    if (phase === 'listening') setPhase('idle')
+    latest.current++
+    hush.current?.()
+    setPhase('idle')
   }
 
   function restart() {
-    const current = abort.current
-    abort.current = null
-    current?.abort()
+    latest.current++
     hush.current?.()
-    setTurns([]); setAnswer(''); setProblem(null); setCut(false); setPhase('idle')
+    setTurns([]); setProblem(null); setPhase('idle')
     window.scrollTo({ top: 0, behavior: 'instant' })
   }
 
@@ -149,7 +117,7 @@ export default function Parler({ lang }: { lang: Lang }) {
     if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); submit(draft) }
   }
 
-  const status = phase === 'listening' ? t.listening : phase === 'thinking' && !answer ? t.thinking : ''
+  const status = phase === 'listening' ? t.listening : phase === 'thinking' ? t.thinking : ''
   return (
     <>
       <Head>
@@ -170,7 +138,7 @@ export default function Parler({ lang }: { lang: Lang }) {
 
       <main className={s.room} data-started={started || undefined}>
         <div className={s.orb}>
-          <TorixOrb state={phase === 'listening' ? 'listening' : phase === 'speaking' || answer ? 'speaking' : 'idle'} />
+          <TorixOrb state={phase === 'listening' ? 'listening' : phase === 'speaking' ? 'speaking' : 'idle'} />
         </div>
         <h1 className={s.heading}>{t.heading} <span className={s.beta}>{t.beta}</span></h1>
         {!started && (
@@ -190,15 +158,13 @@ export default function Parler({ lang }: { lang: Lang }) {
                 <p>{turn.text}</p>
               </li>
             ))}
-            {answer && <li data-role="assistant"><span className={s.who}>Torix</span><p>{answer}</p></li>}
           </ol>
         )}
-        {cut && phase !== 'thinking' && <p className={s.status}>{t.cut}</p>}
         <p className={s.status} role="status">{status}</p>
         {problem && (
           <p className={s.problem} role="alert">
             {t.problems[problem]}{' '}
-            {canRetry && problem !== 'refused' && <button type="button" onClick={() => void ask(turns, false)}>{t.retry}</button>}
+            {canRetry && <button type="button" onClick={() => void ask(turns, false)}>{t.retry}</button>}
           </p>
         )}
         {/* Réponse complète, lue une seule fois par les lecteurs d'écran. */}

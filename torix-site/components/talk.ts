@@ -1,13 +1,11 @@
-// Textes et formats de la page « Parler à Torix », partagés avec /api/torix.
+// Textes et formats de la page « Parler à Torix », partagés avec le modèle (moteur/).
 import type { Lang } from './copy'
 
 export const TALK_PATHS: Record<Lang, string> = { fr: '/parler', en: '/en/talk' }
 export const MAX_QUESTION = 1000
 
 export type Turn = { role: 'user' | 'assistant'; text: string }
-/** Une ligne de la réponse : un morceau de texte, ou la fin. */
-export type TorixEvent = { text: string } | { end: 'done' | 'cut' | 'refused' | 'failed' }
-export type Problem = 'failed' | 'busy' | 'closed' | 'refused' | 'denied' | 'silence' | 'micFailed'
+export type Problem = 'failed' | 'denied' | 'silence' | 'micFailed'
 
 type TalkCopy = {
   title: string
@@ -27,7 +25,6 @@ type TalkCopy = {
   restart: string
   you: string
   retry: string
-  cut: string
   problems: Record<Problem, string>
   note: string
 }
@@ -51,17 +48,13 @@ export const TALK: Record<Lang, TalkCopy> = {
     restart: 'Nouvelle conversation',
     you: 'Vous',
     retry: 'Réessayer',
-    cut: 'Réponse écourtée. Demandez la suite si vous le souhaitez.',
     problems: {
-      failed: 'La réponse n’est pas arrivée. Votre question est toujours là, vous pouvez réessayer.',
-      busy: 'Torix reçoit beaucoup de questions. Réessayez dans quelques minutes.',
-      closed: 'Torix ne répond pas pour le moment. Revenez un peu plus tard.',
-      refused: 'Torix ne peut pas répondre à cette question. Essayez de la poser autrement.',
+      failed: 'Le modèle de Torix ne s’est pas chargé. Vérifiez votre connexion, puis réessayez.',
       denied: 'Le micro est bloqué. Autorisez-le dans votre navigateur, ou écrivez votre question.',
       silence: 'Torix n’a rien entendu. Touchez « Parler » et réessayez.',
       micFailed: 'Le micro n’a pas fonctionné. Vous pouvez écrire votre question.',
     },
-    note: 'Version bêta, en test. Torix est une intelligence artificielle et peut se tromper. Pour répondre, il s’appuie sur le modèle Claude d’Anthropic, qui reçoit vos messages. Ce site n’en garde aucune copie. Si vous utilisez le micro, votre navigateur peut confier votre voix à Apple ou à Google pour la transcrire. N’écrivez rien de confidentiel.',
+    note: 'Version bêta, en test. Torix est une intelligence artificielle et peut se tromper. Son modèle est fait maison et répond sur votre appareil : vos messages ne sont ni envoyés ni gardés. Si vous utilisez le micro, votre navigateur peut confier votre voix à Apple ou à Google pour la transcrire. © Clément Ougier, tous droits réservés.',
   },
   en: {
     title: 'Talk to Torix (beta) | Torix',
@@ -81,16 +74,12 @@ export const TALK: Record<Lang, TalkCopy> = {
     restart: 'New conversation',
     you: 'You',
     retry: 'Try again',
-    cut: 'Answer cut short. Ask for the rest if you like.',
     problems: {
-      failed: 'The answer didn’t arrive. Your question is still here, you can try again.',
-      busy: 'Torix is getting a lot of questions. Try again in a few minutes.',
-      closed: 'Torix isn’t answering right now. Please come back a little later.',
-      refused: 'Torix can’t answer this question. Try asking it another way.',
+      failed: 'Torix’s model didn’t load. Check your connection, then try again.',
       denied: 'The microphone is blocked. Allow it in your browser, or type your question.',
       silence: 'Torix didn’t hear anything. Tap “Speak” and try again.',
       micFailed: 'The microphone didn’t work. You can type your question.',
     },
-    note: 'Beta version, in testing. Torix is an artificial intelligence and can be wrong. To answer, it relies on Anthropic’s Claude model, which receives your messages. This site keeps no copy of them. If you use the microphone, your browser may pass your voice to Apple or Google to transcribe it. Don’t write anything confidential.',
+    note: 'Beta version, in testing. Torix is an artificial intelligence and can be wrong. Its model is homemade and answers on your device: your messages are neither sent nor kept. If you use the microphone, your browser may pass your voice to Apple or Google to transcribe it. © Clément Ougier, all rights reserved.',
   },
 }

@@ -88,6 +88,13 @@ export default function Vitrine({ lang }: { lang: Lang }) {
             <h3 className={s.h2}>{t.vision.webTitle}</h3>
             <div>{t.vision.web.map(p => <p key={p}>{p}</p>)}</div>
           </div>
+          <div className={s.web}>
+            <h3 className={s.h2}>{t.vision.homeTitle}</h3>
+            <div>
+              {t.vision.home.map(p => <p key={p}>{p}</p>)}
+              <a href={TALK_PATHS[lang]} className={s.textLink}>{TALK[lang].nav}</a>
+            </div>
+          </div>
         </section>
 
         <section id="ecosysteme" className={`${s.wrap} ${s.section}`}>

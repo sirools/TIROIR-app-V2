@@ -22,7 +22,7 @@ export type Copy = {
   skip: string
   nav: { vision: string; programmes: string; lab: string; waitlist: string }
   hero: { kicker: string; title: [string, string]; text: string; cta: string; more: string; left: string; right: string }
-  vision: { label: string; title: string; claim: string; text: string; webTitle: string; web: string[] }
+  vision: { label: string; title: string; claim: string; text: string; webTitle: string; web: string[]; homeTitle: string; home: string[] }
   ecosystem: { label: string; title: string; text: string; status: string; cta: string; items: Card[] }
   programmes: {
     label: string; title: string; text: string; items: Programme[]; note: string
@@ -70,6 +70,12 @@ export const COPY: Record<Lang, Copy> = {
       web: [
         'Longtemps, il a fallu apprendre la langue des machines : des menus, des écrans, des mots de passe. Le web 4.0 apprend la nôtre. Il écoute, il répond, et il comprend les objets qui nous entourent.',
         'Torix est conçu pour ce web-là. Vous lui parlez avec vos mots. Et un jour, un simple téléphone à touches suffira.',
+      ],
+      homeTitle: 'Une IA française, faite maison.',
+      home: [
+        'Le modèle qui vous répond sur ce site est conçu pour Torix, sans passer par un géant de l’IA. Il est encore petit : il comprend votre question, en français ou en anglais, puis choisit parmi des réponses préparées.',
+        'Il est aussi sobre. Il pèse moins qu’une photo et tourne sur votre appareil. Une fois la page ouverte, il répond même sans connexion.',
+        'Torix appartient à Clément Ougier. La bêta s’essaie librement ; l’utiliser dans vos projets demandera une licence payante, dont le tarif et les conditions restent à fixer.',
       ],
     },
     ecosystem: {
@@ -145,7 +151,7 @@ export const COPY: Record<Lang, Copy> = {
     fields: {
       label: 'Terrains d’application',
       title: 'Du donjon au dossier d’assurance.',
-      text: 'Trois terrains où l’intelligence de Torix peut servir. Chacun dit où il en est.',
+      text: 'Quatre terrains où l’intelligence de Torix peut servir. Chacun dit où il en est.',
       items: [
         { status: 'Jeux vidéo · Exploration', title: 'Et si le boss du donjon avait du caractère ?', paragraphs: [
           'Dans le Labyrinthe Torix 360°, le gardien s’appelle le Grippe-sou. Il dort sur sa fortune et grogne quand on se sert. On ne le bat pas : on le rendort.',
@@ -159,12 +165,16 @@ export const COPY: Record<Lang, Copy> = {
           'La corruption et la fraude vivent de ce que personne n’a noté. Une trace claire change la donne : qui a écrit une information, qui l’a validée, qui l’a consultée, et quand.',
           'Torix explore cette voie. Il n’accuse personne et ne remplace ni une enquête ni un juge : il aide à garder des faits que chacun peut vérifier.',
         ] },
+        { status: 'Langues anciennes · Envie de recherche', title: 'Lire ce que la Mésopotamie a écrit.', paragraphs: [
+          'Parmi les plus anciens textes connus, beaucoup sont des listes d’objets, gravées dans l’argile. Faire l’inventaire de ce qui compte est une vieille histoire.',
+          'Le Lab aimerait aider à déchiffrer ces tablettes, avec celles et ceux qui les étudient. Torix ne sait pas encore lire le cunéiforme.',
+        ] },
       ],
     },
     closing: {
       label: 'Le prochain chapitre s’écrit à plusieurs.',
       title: 'Et si demain commençait avec vous ?',
-      text: 'Une liste d’attente, une candidature ou une idée de collaboration : choisissez votre prochaine étape.',
+      text: 'Une liste d’attente, une candidature ou une idée de collaboration : choisissez votre prochaine étape. Celles et ceux qui rejoignent l’équipe deviennent des Torixiens.',
       note: 'Préouverture · aucun paiement ni réservation à ce stade.',
     },
     join: {
@@ -212,6 +222,12 @@ export const COPY: Record<Lang, Copy> = {
       web: [
         'For a long time, we had to learn the language of machines: menus, screens, passwords. Web 4.0 learns ours. It listens, it answers, and it understands the objects around us.',
         'Torix is designed for that web. You talk to it in your own words. And one day, a simple phone with keys will be enough.',
+      ],
+      homeTitle: 'A French AI, made in-house.',
+      home: [
+        'The model that answers you on this site is designed for Torix, without relying on an AI giant. It is still small: it understands your question, in French or English, then picks from prepared answers.',
+        'It is also light. It weighs less than a photo and runs on your device. Once the page is open, it answers even without a connection.',
+        'Torix belongs to Clément Ougier. The beta is free to try; using it in your projects will require a paid license, whose price and terms are still to be set.',
       ],
     },
     ecosystem: {
@@ -287,7 +303,7 @@ export const COPY: Record<Lang, Copy> = {
     fields: {
       label: 'Fields of application',
       title: 'From the dungeon to the insurance claim.',
-      text: 'Three fields where the intelligence of Torix can be useful. Each one says where it stands.',
+      text: 'Four fields where the intelligence of Torix can be useful. Each one says where it stands.',
       items: [
         { status: 'Video games · Exploration', title: 'What if the dungeon boss had character?', paragraphs: [
           'In the Torix 360° Labyrinth, the guardian is a miser named Grippe-sou. He sleeps on his fortune and grumbles when you help yourself. You don’t beat him: you put him back to sleep.',
@@ -301,12 +317,16 @@ export const COPY: Record<Lang, Copy> = {
           'Corruption and fraud thrive on what nobody wrote down. A clear trail changes that: who wrote a piece of information, who approved it, who looked at it, and when.',
           'Torix is exploring this path. It accuses no one and replaces neither an investigation nor a judge: it helps keep facts that everyone can check.',
         ] },
+        { status: 'Ancient languages · Research wish', title: 'Reading what Mesopotamia wrote.', paragraphs: [
+          'Among the oldest known texts, many are lists of goods, pressed into clay. Taking stock of what matters is an old story.',
+          'The Lab would like to help decipher these tablets, with the people who study them. Torix can’t read cuneiform yet.',
+        ] },
       ],
     },
     closing: {
       label: 'The next chapter takes more than one author.',
       title: 'What if tomorrow started with you?',
-      text: 'A waitlist, an application or an idea to work on together: choose your next step.',
+      text: 'A waitlist, an application or an idea to work on together: choose your next step. People who join the team become Torixians.',
       note: 'Pre-opening · no payment or booking at this stage.',
     },
     join: {
