@@ -20,8 +20,9 @@ const SECTIONS: [id: string, entry: Entry][] = [
   ['participer', 'participer'],
 ]
 
-// Sur une autre page que l'accueil (`page`), les entrées ramènent à l'accueil.
-type Props = { t: Copy; lang: Lang; page?: 'appareils'; onWaitlist?: () => void }
+// `page` : adresses de la page en cours, si ce n'est pas l'accueil. Les entrées
+// ramènent alors à l'accueil, et le lien de langue à la même page traduite.
+type Props = { t: Copy; lang: Lang; page?: Record<Lang, string>; onWaitlist?: () => void }
 
 export default function Header({ t, lang, page, onWaitlist }: Props) {
   const [compact, setCompact] = useState(false)
@@ -66,11 +67,11 @@ export default function Header({ t, lang, page, onWaitlist }: Props) {
             <a {...entry('vision')}>{t.nav.vision}</a>
             <a {...entry('programmes')}>{t.nav.programmes}</a>
             <a {...entry('lab')}>{t.nav.lab}</a>
-            <a href={DEVICE_PATHS[lang]} aria-current={page === 'appareils' ? 'page' : undefined}>{DEVICES[lang].nav}</a>
+            <a href={DEVICE_PATHS[lang]} aria-current={page === DEVICE_PATHS ? 'page' : undefined}>{DEVICES[lang].nav}</a>
           </nav>
           <div className={s.actions}>
             {/* Lien simple : la page se recharge avec la bonne langue dans <html>. */}
-            <a className={s.langLink} href={(page ? DEVICE_PATHS : PATHS)[t.other.lang]} lang={t.other.lang} hrefLang={t.other.lang}>{t.other.label}</a>
+            <a className={s.langLink} href={(page ?? PATHS)[t.other.lang]} lang={t.other.lang} hrefLang={t.other.lang}>{t.other.label}</a>
             <a {...entry('participer')} onClick={onWaitlist}>{t.nav.waitlist}</a>
           </div>
         </div>
