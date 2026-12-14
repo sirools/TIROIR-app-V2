@@ -3,6 +3,7 @@
 // constante : rien ne saute quand il rétrécit.
 import { useEffect, useState } from 'react'
 import { LogoInline } from './Logo'
+import { DEVICES, DEVICE_PATHS } from './devices'
 import { PATHS, type Copy, type Lang } from './copy'
 import s from './vitrine.module.css'
 
@@ -19,9 +20,10 @@ const SECTIONS: [id: string, entry: Entry][] = [
   ['participer', 'participer'],
 ]
 
-type Props = { t: Copy; lang: Lang; onWaitlist: () => void }
+// Sur une autre page que l'accueil (`page`), les entrées ramènent à l'accueil.
+type Props = { t: Copy; lang: Lang; page?: 'appareils'; onWaitlist?: () => void }
 
-export default function Header({ t, lang, onWaitlist }: Props) {
+export default function Header({ t, lang, page, onWaitlist }: Props) {
   const [compact, setCompact] = useState(false)
   const [active, setActive] = useState<Entry | null>(null)
 
@@ -51,7 +53,7 @@ export default function Header({ t, lang, onWaitlist }: Props) {
   }, [])
 
   const entry = (id: Entry) => ({
-    href: `#${id}`,
+    href: page ? `${PATHS[lang]}#${id}` : `#${id}`,
     'aria-current': active === id ? ('location' as const) : undefined,
   })
 
@@ -64,10 +66,11 @@ export default function Header({ t, lang, onWaitlist }: Props) {
             <a {...entry('vision')}>{t.nav.vision}</a>
             <a {...entry('programmes')}>{t.nav.programmes}</a>
             <a {...entry('lab')}>{t.nav.lab}</a>
+            <a href={DEVICE_PATHS[lang]} aria-current={page === 'appareils' ? 'page' : undefined}>{DEVICES[lang].nav}</a>
           </nav>
           <div className={s.actions}>
             {/* Lien simple : la page se recharge avec la bonne langue dans <html>. */}
-            <a className={s.langLink} href={PATHS[t.other.lang]} lang={t.other.lang} hrefLang={t.other.lang}>{t.other.label}</a>
+            <a className={s.langLink} href={(page ? DEVICE_PATHS : PATHS)[t.other.lang]} lang={t.other.lang} hrefLang={t.other.lang}>{t.other.label}</a>
             <a {...entry('participer')} onClick={onWaitlist}>{t.nav.waitlist}</a>
           </div>
         </div>
