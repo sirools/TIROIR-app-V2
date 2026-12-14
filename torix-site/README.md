@@ -23,6 +23,9 @@ Lab, invitation, formulaire.
 - `components/Sphere.tsx` : la sphère de l'accueil, en WebGL, sans bibliothèque.
 - `components/Logo.tsx` : le logo Torix de 2023, lettres claires pour le fond
   sombre ; la flamme seule sert d'icône d'onglet (`public/favicon.svg`).
+- `pages/donnees.tsx` et `pages/en/data.tsx` : les données, pour les
+  développeurs. Textes et exemple de fiche dans `data.ts` ; les noms de champs
+  suivent la table `objects`.
 - `pages/manifeste.tsx` et `pages/en/manifesto.tsx` : le manifeste. Texte validé
   par le fondateur, dans `manifesto.ts` : ne pas le modifier sans lui.
 - `pages/appareils.tsx` et `pages/en/devices.tsx` : pour quels téléphones Torix est
