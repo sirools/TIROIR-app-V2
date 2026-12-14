@@ -13,6 +13,7 @@ import JoinForm, { type Choice } from './JoinForm'
 import Sphere from './Sphere'
 import TorixOrb from './TorixOrb'
 import { MANIFESTO, MANIFESTO_PATHS } from './manifesto'
+import { DATA, DATA_PATHS } from './data'
 import { COPY, PATHS, SITE_URL, type Lang, type PathId } from './copy'
 import s from './vitrine.module.css'
 
@@ -187,6 +188,7 @@ export default function Vitrine({ lang }: { lang: Lang }) {
               <h2 className={s.h2}>{t.lab.title}</h2>
               <p className={s.text}>{t.lab.text}</p>
               <p className={`${s.label} ${s.labStatus}`}>{t.lab.status}</p>
+              <a href={DATA_PATHS[lang]} className={s.textLink}>{DATA[lang].link}</a>
             </div>
           </div>
           <ul className={`${s.three} ${s.concepts}`}>
