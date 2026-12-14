@@ -23,6 +23,13 @@ Lab, invitation, formulaire.
 - `components/Sphere.tsx` : la sphère de l'accueil, en WebGL, sans bibliothèque.
 - `components/Logo.tsx` : le logo Torix de 2023, lettres claires pour le fond
   sombre ; la flamme seule sert d'icône d'onglet (`public/favicon.svg`).
+- `pages/parler.tsx` et `pages/en/talk.tsx` : « Parler à Torix », à l'écrit ou à
+  la voix. Le modèle (`moteur/`) est fait maison et tourne dans le navigateur :
+  ni serveur, ni clé, ni fournisseur d'IA. Il reconnaît le sujet de la question
+  (`exemples.mjs`) et donne la réponse préparée (`reponses.ts`). Après un
+  changement d'exemples : `node moteur/entrainer.mjs`, qui affiche aussi le
+  score sur des questions jamais vues. Dossier hors licence MIT, voir
+  `moteur/LICENCE.md`.
 - `pages/donnees.tsx` et `pages/en/data.tsx` : les données, pour les
   développeurs. Textes et exemple de fiche dans `data.ts` ; les noms de champs
   suivent la table `objects`.

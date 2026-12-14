@@ -35,7 +35,7 @@ export const MANIFESTO: Record<Lang, Manifesto> = {
         "heading": "Ce qu’est Torix",
         "blocks": [
           "Torix est l’intelligence artificielle que je construis pour aider chacun à comprendre ce qu’il possède, ce qu’il sait faire et ce qu’il veut transmettre.",
-          "Je préfère dire les choses comme elles sont. Aujourd’hui, Torix n’est pas un modèle de langage que j’aurais entraîné. Pour reconnaître une image ou rédiger un texte, il existe déjà de très bons modèles, conçus par d’autres. Torix est ce que je construis autour : un caractère, des règles de conduite, une façon de ranger la connaissance et de décider quand une IA est vraiment utile. Un modèle spécialisé viendra peut-être un jour. Il devra d’abord mériter d’exister."
+          "Je préfère dire les choses comme elles sont. Aujourd’hui, Torix n’est pas un modèle de langage que j’aurais entraîné. Pour reconnaître une image ou rédiger un texte, il existe déjà de très bons modèles, conçus par d’autres. Torix est ce que je construis autour : un caractère, des règles de conduite, une façon de ranger la connaissance et de décider quand une IA est vraiment utile. Un premier petit modèle, fait maison, répond déjà sur ce site. Il doit encore faire ses preuves."
         ]
       },
       {
@@ -120,7 +120,7 @@ export const MANIFESTO: Record<Lang, Manifesto> = {
           "Pour certains, cet oubli n’a rien d’une image. Quand la mémoire se fragilise, avec l’âge ou avec une maladie comme Alzheimer, retrouver un objet, un nom ou une habitude devient l’effort de chaque jour.",
           "Pour eux, un projet existe déjà : un aide-mémoire. C’est un assistant simple, qui rappelle ce qu’on lui a confié. Il ne soigne pas. Il ne remplace ni un médecin, ni un proche. Il aide à garder le fil. Et parce que ces confidences touchent à la santé, l’accord de la personne y passe avant tout le reste.",
           "Torix essaie de répondre à cet inconnu-là. Il ne prédit pas l’avenir. Il aide à y emporter ce qui compte.",
-          "Aujourd’hui, Torix n’est pas encore ouvert au public. Un jour, il le sera : c’est le but. Je ne donne pas de date, car je préfère l’ouvrir quand il sera digne de confiance.",
+          "Aujourd’hui, Torix s’ouvre en version bêta. Un jour, il sera ouvert à tous : c’est le but. Je ne donne pas de date, car je préfère l’ouvrir quand il sera digne de confiance.",
           "Le reste se construira avec vous : designers, développeurs, indépendants, familles. Si cette question vous parle aussi :"
         ]
       }
@@ -144,7 +144,7 @@ export const MANIFESTO: Record<Lang, Manifesto> = {
         "heading": "What Torix is",
         "blocks": [
           "Torix is the artificial intelligence I am building to help people understand what they own, what they can do and what they want to pass on.",
-          "I would rather say things as they are. Today, Torix is not a language model that I trained. To recognize a picture or write a text, very good models already exist, designed by others. Torix is what I am building around them: a character, rules of conduct, a way of organizing knowledge and of deciding when AI is truly useful. A specialized model may come one day. It will have to earn its place first."
+          "I would rather say things as they are. Today, Torix is not a language model that I trained. To recognize a picture or write a text, very good models already exist, designed by others. Torix is what I am building around them: a character, rules of conduct, a way of organizing knowledge and of deciding when AI is truly useful. A first small model, made in-house, already answers on this site. It still has to prove itself."
         ]
       },
       {
@@ -229,7 +229,7 @@ export const MANIFESTO: Record<Lang, Manifesto> = {
           "For some, this forgetting is not a figure of speech. When memory grows fragile, with age or with a disease such as Alzheimer’s, finding an object, a name or a habit again becomes the effort of every day.",
           "For them, a project already exists: a memory aid. It is a simple assistant that recalls what it has been told. It does not treat anyone. It replaces neither a doctor nor a loved one. It helps keep the thread. And because these confidences touch on health, the person’s consent comes before everything else.",
           "Torix tries to answer that unknown. It does not predict the future. It helps carry into it what matters.",
-          "Today, Torix is not yet open to the public. One day it will be: that is the goal. I am not giving a date, because I would rather open it when it deserves your trust.",
+          "Today, Torix is opening as a beta. One day it will be open to everyone: that is the goal. I am not giving a date, because I would rather open it when it deserves your trust.",
           "The rest will be built with you: designers, developers, independents, families. If this question speaks to you too:"
         ]
       }

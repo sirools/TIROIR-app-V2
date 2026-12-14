@@ -1,4 +1,4 @@
-// Textes de la page Appareils. Torix n'est pas encore ouvert au public : la
+// Textes de la page Appareils. Torix s'ouvre en bêta, sur la page Parler seulement : la
 // page dit pour quels téléphones il est conçu, jamais qu'il y est disponible.
 import type { Lang } from './copy'
 
@@ -32,7 +32,7 @@ export const DEVICES: Record<Lang, DevicesCopy> = {
     label: 'Appareils / En développement',
     heading: 'Une vraie touche suffit.',
     lead: 'Torix est conçu pour le téléphone que vous avez déjà : le dernier smartphone, ou le téléphone à clapet de votre grand-mère.',
-    status: 'Torix n’est pas encore ouvert au public. Cette page montre ce que nous préparons.',
+    status: 'Torix s’ouvre en version bêta sur ce site. Cette page montre ce que nous préparons.',
     demo: {
       hint: 'Appuyez sur 1, 2 ou 3.',
       note: 'Démonstration : les réponses sont écrites à l’avance.',
@@ -87,7 +87,7 @@ export const DEVICES: Record<Lang, DevicesCopy> = {
     label: 'Devices / In development',
     heading: 'One real key is enough.',
     lead: 'Torix is designed for the phone you already have: the latest smartphone, or your grandmother’s flip phone.',
-    status: 'Torix is not open to the public yet. This page shows what we are preparing.',
+    status: 'Torix is opening as a beta on this site. This page shows what we are preparing.',
     demo: {
       hint: 'Press 1, 2 or 3.',
       note: 'Demonstration: the answers are written in advance.',
