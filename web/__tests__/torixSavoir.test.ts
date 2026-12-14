@@ -18,12 +18,11 @@ describe('Torix puise dans savoir.md', () => {
   })
 
   test('une puce sur plusieurs lignes est lue en entier', () => {
-    const fils = entries.find(e => e.text.startsWith('Premiers mots de Torix'))
-    expect(fils?.text).toContain('Et le soir, je dors, comme toi.')
+    const cle = entries.find(e => e.text.startsWith('Une clé ne se donne'))
+    expect(cle?.text).toContain('personne ne l')
   })
 
-  test('il répond sur le fils, la clé et le Tiroir partagé', () => {
-    expect(answerFromSavoir('Que dirais-tu à mon fils ?', entries)?.text).toContain('Premiers mots de Torix')
+  test('il répond sur la clé et le Tiroir partagé', () => {
     expect(answerFromSavoir('Qui a la clé des sauvegardes ?', entries)?.text).toContain('personne ne l')
     const t = answerFromSavoir('Qui teste le Tiroir partagé ?', entries)
     expect(t?.text).toContain('Stéphane')

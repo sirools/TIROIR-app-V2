@@ -19,16 +19,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
----
-
-Exception: the Labyrinthe Torix 360° (the `web/labyrinthe/` folder, together
-with `web/pages/labyrinthe.tsx`, `web/components/labyrinthe/`,
-`web/lib/labyrinthe*.ts` and `web/pages/api/labyrinthe/`), its images and its
-original soundtrack are an original work by Clément Ougier, all rights
-reserved. They are NOT licensed under the MIT License above. See
-`web/labyrinthe/LICENCE.md`.
-
-Exception: the Torix model (the `torix-site/moteur/` folder) belongs to Clément
-Ougier, all rights reserved. It is NOT licensed under the MIT License above. See
-`torix-site/moteur/LICENCE.md`.

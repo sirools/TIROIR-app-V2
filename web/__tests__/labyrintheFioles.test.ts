@@ -142,7 +142,7 @@ describe('labyrinthe : la bande son', () => {
 describe('labyrinthe : le droit d’auteur', () => {
   test('œuvre de Clément Ougier, hors licence MIT', () => {
     expect(read('labyrinthe/LICENCE.md')).toContain('Clément Ougier')
-    expect(read('../LICENSE')).toContain('web/labyrinthe/')
+    expect(read('../NOTICE.md')).toContain('web/labyrinthe/')
     const jeu = path.join(WEB, 'labyrinthe', 'jeu')
     for (const f of readdirSync(jeu).filter(n => /\.(js|css)$/.test(n))) {
       expect(readFileSync(path.join(jeu, f), 'utf8').split('\n')[0], f).toContain('© 2025–2026 Clément Ougier')
