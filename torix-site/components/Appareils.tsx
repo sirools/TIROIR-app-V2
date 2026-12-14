@@ -27,7 +27,7 @@ export default function Appareils({ lang }: { lang: Lang }) {
         <link rel="alternate" hrefLang="x-default" href={SITE_URL + DEVICE_PATHS.en} />
       </Head>
       <a className={v.skip} href="#contenu">{COPY[lang].skip}</a>
-      <Header t={COPY[lang]} lang={lang} page="appareils" />
+      <Header t={COPY[lang]} lang={lang} page={DEVICE_PATHS} />
 
       <main id="contenu">
         <section className={`${v.wrap} ${s.hero}`}>

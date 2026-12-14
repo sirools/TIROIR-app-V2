@@ -12,6 +12,7 @@ import Header from './Header'
 import JoinForm, { type Choice } from './JoinForm'
 import Sphere from './Sphere'
 import TorixOrb from './TorixOrb'
+import { MANIFESTO, MANIFESTO_PATHS } from './manifesto'
 import { COPY, PATHS, SITE_URL, type Lang, type PathId } from './copy'
 import s from './vitrine.module.css'
 
@@ -75,7 +76,10 @@ export default function Vitrine({ lang }: { lang: Lang }) {
           <h2 className={s.h2}>{t.vision.title}</h2>
           <div className={s.split}>
             <p className={s.claim}>{t.vision.claim}</p>
-            <p className={s.text}>{t.vision.text}</p>
+            <div className={s.stack}>
+              <p className={s.text}>{t.vision.text}</p>
+              <a href={MANIFESTO_PATHS[lang]} className={s.textLink}>{MANIFESTO[lang].read}</a>
+            </div>
           </div>
         </section>
 
