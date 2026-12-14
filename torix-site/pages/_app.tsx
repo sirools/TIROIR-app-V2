@@ -17,11 +17,12 @@ export default function App({ Component, pageProps }: AppProps) {
           --ink: #f5f7ff;
           --muted: #9aa3b8;
           --sky: #86a2ff;
+          --flame: #6db5fa;
           --blue: #2f5bff;
           --blue-up: #4a72ff;
         }
         html, body { margin: 0; padding: 0; }
-        html { scroll-behavior: smooth; }
+        html { scroll-behavior: smooth; scroll-padding-top: 88px; }
         body {
           min-height: 100vh;
           background: var(--bg);
