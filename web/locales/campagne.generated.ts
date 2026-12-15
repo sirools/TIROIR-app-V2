@@ -37,6 +37,8 @@ export const CAMPAGNE_TEXTS = {
     "metaTitle": "Labyrinthe Torix 360°",
     "endTitle": "Tu as trouvé la sortie.",
     "endText": "Merci d’avoir fait ce chemin avec Tiroir.",
+    "closedTitle": "Le labyrinthe s’est refermé",
+    "closedText": "Il était ouvert le temps de la collecte Ulule, qui s’est achevée le 21 décembre 2026. Merci pour ton passage. Si tu as franchi la porte dorée, tu gardes ce qu’elle t’a apporté.",
     "offerTitle": "Un cadeau de Noël",
     "offerText": "−{percent} % sur Tiroir Premium, sur la première échéance. Code {code}, valable jusqu’au {date}.",
     "offerYearly": "Premium à l’année : {price} la première année au lieu de {full}",

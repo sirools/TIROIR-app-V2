@@ -3,6 +3,7 @@ import path from 'node:path'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { renderLabyrinthe } from '../lib/ululeEmails'
 import { joueurDuJeton } from '../lib/labyrintheJoueur'
+import { CROWDFUNDING } from '../lib/crowdfunding'
 import { EMAIL_KINDS, labyrintheLink, sendBatch, sendTest } from '../lib/ululeServer'
 
 const CLE = 'cle-des-tests-labyrinthe-2026'
@@ -95,6 +96,10 @@ describe('invitation au labyrinthe : l’envoi', () => {
     expect(lien).not.toContain(CLE)
     delete process.env.LABYRINTHE_CLE
     expect(() => labyrintheLink(COMPTE)).toThrow(/LABYRINTHE_CLE/)
+  })
+
+  test('une fois le labyrinthe refermé (fin de la collecte Ulule), plus d’invitation', () => {
+    expect(() => labyrintheLink(COMPTE, Date.parse(CROWDFUNDING.endDate))).toThrow(/refermé/)
   })
 
   test('un lot : les inscrits (pas les ambassadeurs), chacun son lien, désinscription en un clic', async () => {

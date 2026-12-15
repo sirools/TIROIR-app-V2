@@ -4,7 +4,8 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { LABYRINTHE_COOKIE, labyrintheCookieValue } from '../lib/labyrintheCle'
 import { invitationsDe, jetonDe, JOUEUR_COOKIE, joueurDuJeton } from '../lib/labyrintheJoueur'
 import { CROWDFUNDING } from '../lib/crowdfunding'
-import { invitationLabyrinthe, LABYRINTHE_JEU_FIN } from '../lib/labyrintheInvitation'
+import { invitationLabyrinthe } from '../lib/labyrintheInvitation'
+import { LABYRINTHE_FERMETURE } from '../lib/labyrintheFermeture'
 
 // La page importe la mesure du site (client Supabase) : inutile ici.
 vi.mock('../components/SiteVisitTracker', () => ({ trackClick: () => {} }))
@@ -171,10 +172,10 @@ describe('labyrinthe : la récompense et les portes vers Ulule', () => {
     expect((await entrer({ j: jetonDe(`i:${COMPTE}:1`, CLE)! })).r.props).toMatchObject({ collecte: { fin: '21 décembre' } })
   })
 
-  test('collecte fermée : plus aucune porte vers Ulule', async () => {
+  test('collecte fermée : le labyrinthe s’est refermé, donc plus aucune porte vers Ulule', async () => {
     expect(FERMEE).toBeGreaterThan(Date.parse(CROWDFUNDING.endDate))
     vi.setSystemTime(FERMEE)
-    expect((await entrer({ j: jeton() })).r.props).toMatchObject({ collecte: null })
+    expect((await entrer({ j: jeton() })).r.props).toEqual({ ferme: true })
   })
 
   test('la page : trois portes, un clic mesuré par porte, jamais le jeton dans le lien Ulule', () => {
@@ -219,19 +220,22 @@ describe('labyrinthe : noter la sortie ou l’abandon', () => {
   })
 })
 
+/** Un instant où le labyrinthe est ouvert (les tests ne dépendent pas du jour où ils tournent). */
+const AVANT = Date.parse('2026-12-15T12:00:00+01:00')
+
 describe('labyrinthe : l’invitation sur l’accueil', () => {
-  test('le lien du compte connecté, jusqu’à Noël', () => {
-    const lien = invitationLabyrinthe(COMPTE)!
+  test('le lien du compte connecté, jusqu’à la fermeture du labyrinthe (fin de la collecte Ulule)', () => {
+    const lien = invitationLabyrinthe(COMPTE, AVANT)!
     expect(lien.startsWith('/labyrinthe?j=')).toBe(true)
     expect(joueurDuJeton(lien.split('j=')[1], CLE)).toMatchObject({ genre: 'inscrit', compte: COMPTE })
     expect(lien).not.toContain(CLE)
-    expect(invitationLabyrinthe(COMPTE, Date.parse('2026-12-25T23:59:00+01:00'))).toBe(lien)
-    expect(invitationLabyrinthe(COMPTE, Date.parse(LABYRINTHE_JEU_FIN))).toBeNull()
+    expect(invitationLabyrinthe(COMPTE, Date.parse(LABYRINTHE_FERMETURE) - 1)).toBe(lien)
+    expect(invitationLabyrinthe(COMPTE, Date.parse(LABYRINTHE_FERMETURE))).toBeNull()
   })
 
   test('sans clé du labyrinthe : pas d’invitation', () => {
     delete process.env.LABYRINTHE_CLE
-    expect(invitationLabyrinthe(COMPTE)).toBeNull()
+    expect(invitationLabyrinthe(COMPTE, AVANT)).toBeNull()
   })
 
   test('l’accueil la calcule côté serveur et ne l’affiche que s’il y a un lien', () => {

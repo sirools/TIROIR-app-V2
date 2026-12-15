@@ -13,6 +13,8 @@ import { siteUrl, subscriptionPlanFor } from '../lib/stripeConfig'
 import { subscribePath } from '../lib/subscribeFlow'
 import { discounted, PROMO_NOEL, promoFor } from '../lib/promoNoel'
 import { pistesDeposees, type Pistes } from '../lib/labyrintheSon'
+import { labyrintheOuvert } from '../lib/labyrintheFermeture'
+import { simulatedNow } from '../lib/merciNoel'
 import { pisteDuMonde, useBandeSon } from '../components/labyrinthe/useBandeSon'
 import p from '../components/labyrinthe/labyrinthe.module.css'
 
@@ -41,6 +43,41 @@ interface Props {
   raccourcis: boolean
 }
 
+/** Après la fin de la collecte Ulule, l'écran de clôture remplace le jeu (lib/labyrintheFermeture.ts). */
+type PageProps = (Props & { ferme: false }) | { ferme: true }
+
+export default function PageLabyrinthe(props: PageProps) {
+  return props.ferme ? <LabyrintheFerme /> : <Labyrinthe {...props} />
+}
+
+/** Le labyrinthe refermé : rien du jeu n'est chargé. */
+function LabyrintheFerme() {
+  return (
+    <>
+      <Head>
+        <title>{t.metaTitle}</title>
+        <meta name="robots" content="noindex, nofollow" />
+        <meta name="author" content={AUTEUR} />
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+      </Head>
+      <style jsx global>{`
+        html, html body { margin: 0; height: 100%; background: black; }
+      `}</style>
+      <div className={p.fin} role="main" aria-labelledby="labyrinthe-ferme">
+        <div className={p.finContenu}>
+          <h1 id="labyrinthe-ferme">{t.closedTitle}</h1>
+          <p>{t.closedText}</p>
+          <img src="/logo-tiroir.svg" alt="Tiroir" width={48} height={48} />
+          <div className={`${p.liens} ${p.retourFin}`}>
+            <a href="/" className={p.lien} onClick={() => trackClick('/labyrinthe', 'retour-site-ferme')}>{t.endBackToSite}</a>
+          </div>
+          <p className={p.copyrightFin}>{t.copyright}</p>
+        </div>
+      </div>
+    </>
+  )
+}
+
 /** Les six mondes du labyrinthe (labyrinthe/jeu/progression.js). */
 const MONDES = 6
 /** Nombre de fioles gardées dans le fil d'Ariane. */
@@ -65,7 +102,7 @@ const AUTEUR = 'Clément Ougier'
  * Ougier, tous droits réservés : ils ne relèvent pas de la licence MIT du
  * dépôt (labyrinthe/LICENCE.md).
  */
-export default function Labyrinthe({ offre, invitations, collecte, pistes, raccourcis }: Props) {
+function Labyrinthe({ offre, invitations, collecte, pistes, raccourcis }: Props) {
   const [sorti, setSorti] = useState(false)
   const [indice, setIndice] = useState<'ouverte' | 'close' | null>(null)
   const [monde, setMonde] = useState(0)
@@ -358,7 +395,7 @@ function offreNoel(now = Date.now()): Offre | null {
   return { texte: fill(t.offerText, { percent: String(promo.percentOff), code: promo.code, date }), liens }
 }
 
-export const getServerSideProps: GetServerSideProps<Props> = async ({ query, res }) => {
+export const getServerSideProps: GetServerSideProps<PageProps> = async ({ query, res }) => {
   res.setHeader('X-Robots-Tag', 'noindex, nofollow')
   res.setHeader('Cache-Control', 'private, no-store')
   // Deux façons d'entrer : le lien personnel d'un joueur (?j=, inscrit ou
@@ -366,10 +403,18 @@ export const getServerSideProps: GetServerSideProps<Props> = async ({ query, res
   // si le lien a été coupé : la même réponse qu'une adresse qui n'existe pas.
   const joueur = joueurDuJeton(query.j)
   if (!joueur && !labyrintheKeyOk(query.cle)) return { notFound: true }
-  if (joueur && (await ouvrirParcours(joueur)).revoque) return { notFound: true }
   const secure = process.env.NODE_ENV === 'production' ? '; Secure' : ''
   const cookie = (nom: string, valeur: string | null) =>
     `${nom}=${valeur ?? ''}; Path=/api/labyrinthe; Max-Age=${valeur ? 2592000 : 0}; HttpOnly; SameSite=Lax${secure}`
+  // Fermé à la fin de la collecte Ulule (lib/labyrintheFermeture.ts) : l'écran
+  // de clôture, et plus de cookie pour les fichiers du jeu. Relecture hors
+  // production : ?simuler=2026-12-22.
+  const now = simulatedNow(query.simuler, process.env.VERCEL_ENV !== 'production') ?? Date.now()
+  if (!labyrintheOuvert(now)) {
+    res.setHeader('Set-Cookie', [cookie(LABYRINTHE_COOKIE, null), cookie(JOUEUR_COOKIE, null)])
+    return { props: { ferme: true } }
+  }
+  if (joueur && (await ouvrirParcours(joueur)).revoque) return { notFound: true }
   res.setHeader('Set-Cookie', [
     cookie(LABYRINTHE_COOKIE, labyrintheCookieValue()),
     // Le joueur, pour noter sa sortie ou son abandon ; effacé pour un contributeur.
@@ -381,6 +426,7 @@ export const getServerSideProps: GetServerSideProps<Props> = async ({ query, res
     .format(new Date(CROWDFUNDING.endDate))
   return {
     props: {
+      ferme: false,
       offre: abonne ? null : offreNoel(),
       invitations: abonne && joueur ? invitationsDe(joueur.compte).map(chemin => `${siteUrl()}${chemin}`) : [],
       // Pas de porte vers la collecte pour qui l'a déjà soutenue (contributeur inscrit).

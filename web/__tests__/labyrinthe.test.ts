@@ -10,6 +10,9 @@ vi.mock('../lib/supabase', () => ({ adminSupabase: () => ({ storage: { from: () 
 import handler from '../pages/api/labyrinthe/[fichier]'
 import { getServerSideProps } from '../pages/labyrinthe'
 import { CAMPAGNE_TEXTS } from '../locales/campagne.generated'
+import { LABYRINTHE_FERMETURE, labyrintheOuvert } from '../lib/labyrintheFermeture'
+import { CROWDFUNDING } from '../lib/crowdfunding'
+import sonHandler from '../pages/api/labyrinthe/son/[piste]'
 
 const WEB = path.join(__dirname, '..')
 const read = (rel: string) => readFileSync(path.join(WEB, rel), 'utf8')
@@ -49,15 +52,26 @@ describe('labyrinthe : le cookie', () => {
   })
 })
 
+/** Un instant où le labyrinthe est ouvert, et un autre où il s'est refermé (fin de la collecte Ulule). */
+const OUVERT = Date.parse('2026-12-15T12:00:00+01:00')
+const FERME = Date.parse(LABYRINTHE_FERMETURE)
+
+const ctx = (cle?: string, extra: Record<string, string> = {}) => {
+  const res = fauxRes()
+  return { ctx: { query: { ...(cle ? { cle } : {}), ...extra }, res } as never, res }
+}
+
 describe('labyrinthe : la page et ses fichiers', () => {
   let avant: string | undefined
-  beforeEach(() => { avant = process.env.LABYRINTHE_CLE; process.env.LABYRINTHE_CLE = CLE })
-  afterEach(() => { if (avant === undefined) delete process.env.LABYRINTHE_CLE; else process.env.LABYRINTHE_CLE = avant })
-
-  const ctx = (cle?: string) => {
-    const res = fauxRes()
-    return { ctx: { query: cle ? { cle } : {}, res } as never, res }
-  }
+  // Un jour où le labyrinthe est ouvert : les tests ne dépendent pas du jour où ils tournent.
+  beforeEach(() => {
+    avant = process.env.LABYRINTHE_CLE; process.env.LABYRINTHE_CLE = CLE
+    vi.useFakeTimers({ now: OUVERT, toFake: ['Date'] })
+  })
+  afterEach(() => {
+    if (avant === undefined) delete process.env.LABYRINTHE_CLE; else process.env.LABYRINTHE_CLE = avant
+    vi.useRealTimers()
+  })
 
   test('sans clé, ou mauvaise clé : introuvable', async () => {
     for (const cle of [undefined, 'mauvaise-cle-mais-longue']) {
@@ -139,5 +153,62 @@ describe('labyrinthe : caché', () => {
     expect(main).toContain('addPorteSortie(scene, interactiveAssets, sortie)')
     expect(main).not.toContain('onDone: sortie')
     expect(CAMPAGNE_TEXTS.labyrinthe.doorHint).toContain('porte dorée')
+  })
+})
+
+describe('labyrinthe : refermé à la fin de la collecte Ulule', () => {
+  let avant: string | undefined
+  beforeEach(() => {
+    avant = process.env.LABYRINTHE_CLE; process.env.LABYRINTHE_CLE = CLE
+    vi.useFakeTimers({ now: FERME, toFake: ['Date'] })
+  })
+  afterEach(() => {
+    if (avant === undefined) delete process.env.LABYRINTHE_CLE; else process.env.LABYRINTHE_CLE = avant
+    vi.useRealTimers()
+  })
+
+  test('une seule date : la fin de la collecte (lib/crowdfunding.ts)', () => {
+    expect(LABYRINTHE_FERMETURE).toBe(CROWDFUNDING.endDate)
+    expect(labyrintheOuvert(FERME - 1)).toBe(true)
+    expect(labyrintheOuvert(FERME)).toBe(false)
+    // 21/12/2026 à 23 h 59, heure de Paris.
+    expect(new Date(FERME).toISOString().slice(0, 16)).toBe('2026-12-21T22:59')
+  })
+
+  test('bonne clé : l’écran de clôture, sans jeu ni cadeau, et les cookies effacés', async () => {
+    const { ctx: c, res } = ctx(CLE)
+    expect(await getServerSideProps(c)).toEqual({ props: { ferme: true } })
+    const cookies = res.entetes['set-cookie'] as unknown as string[]
+    expect(cookies).toHaveLength(2)
+    for (const cookie of cookies) expect(cookie).toContain('Max-Age=0')
+    expect(res.entetes['x-robots-tag']).toContain('noindex')
+  })
+
+  test('sans clé : toujours introuvable (le labyrinthe reste caché)', async () => {
+    expect(await getServerSideProps(ctx().ctx)).toEqual({ notFound: true })
+  })
+
+  test('les fichiers et la bande son ne sont plus servis, même avec le cookie', async () => {
+    expect((await demander('artwork1-2048.webp', labyrintheCookieValue(CLE))).statut).toBe(404)
+    const res = fauxRes()
+    await sonHandler({ method: 'GET', query: { piste: 'fin.m4a' }, cookies: { [LABYRINTHE_COOKIE]: labyrintheCookieValue(CLE)! } } as never, res as never)
+    expect(res.statut).toBe(404)
+  })
+
+  test('relecture hors production : ?simuler= montre la clôture avant l’heure', async () => {
+    vi.setSystemTime(OUVERT)
+    expect(await getServerSideProps(ctx(CLE, { simuler: '2026-12-22' }).ctx)).toEqual({ props: { ferme: true } })
+  })
+
+  test('le texte de clôture tutoie et dit que l’on garde ce qu’on a obtenu', () => {
+    const t = CAMPAGNE_TEXTS.labyrinthe
+    expect(t.closedTitle.length).toBeGreaterThan(5)
+    expect(t.closedText).toMatch(/\btu\b/)
+    expect(t.closedText).not.toMatch(/\bvous\b/i)
+    expect(read('pages/labyrinthe.tsx')).toContain('t.closedText')
+  })
+
+  test('l’invitation de /merci-noel disparaît', () => {
+    expect(read('pages/merci-noel.tsx')).toContain('labyrinthe: labyrintheOuvert(now) && labyrintheKeyOk(cle)')
   })
 })
