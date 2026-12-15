@@ -21,7 +21,7 @@ import { asLocale, localePrefix } from '../../../lib/localeRouting'
 import { checkoutReturnPaths } from '../../../lib/subscribeFlow'
 import { CONSENT_TEXT_VERSION, consentParams } from '../../../lib/checkoutConsent'
 import { promoFor } from '../../../lib/promoNoel'
-import { promotionDuCadeau } from '../../../lib/labyrintheCadeau'
+import { PRIX_CADEAU, promotionDuCadeau } from '../../../lib/labyrintheCadeau'
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   res.setHeader('Cache-Control', 'private, no-store')
@@ -79,6 +79,8 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     if (promo?.kind === 'labyrinthe') {
       // Code personnel du labyrinthe : seulement pour le compte qui l'a reçu
       // (lib/labyrintheCadeau.ts). Stripe refuse lui-même un code déjà servi.
+      // Le coupon n'est pas restreint dans Stripe : seul Premium annuel passe.
+      if (plan.lookupKey !== PRIX_CADEAU) return res.status(409).json({ error: 'PROMO' })
       const id = await promotionDuCadeau(db, user.id, promo.code, env.mode === 'live')
       if (!id) return res.status(409).json({ error: 'PROMO' })
       discounts = [{ promotion_code: id }]

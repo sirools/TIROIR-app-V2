@@ -193,6 +193,9 @@ describe('activer l’année offerte : /api/stripe/subscription', () => {
     expect((await payer({ tier: 'premium', period: 'yearly', code })).corps.error).toBe('PROMO')
     connecte = COMPTE
     expect((await payer({ tier: 'premium', period: 'monthly', code })).corps.error).toBe('PROMO')
+    // Le coupon n'est restreint à aucun produit dans Stripe : Pro et Business refusés ici.
+    expect((await payer({ tier: 'pro', period: 'yearly', code })).corps.error).toBe('PROMO')
+    expect((await payer({ tier: 'business', period: 'yearly', code })).corps.error).toMatch(/^(PLAN|PROMO)$/)
     expect(session()).toBeUndefined()
   })
 })

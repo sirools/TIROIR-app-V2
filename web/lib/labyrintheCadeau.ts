@@ -24,6 +24,9 @@ import { StripeApiError, type StripeCall } from './stripe/api'
 import { customerFor, type Admin } from './stripe/customer'
 
 /** Variable d'environnement qui porte l'identifiant du coupon (Vercel). */
+/** Seul prix accepté avec le code du labyrinthe (le coupon, lui, n'est limité à rien). */
+export const PRIX_CADEAU = 'tiroir_web_premium_yearly'
+
 export const COUPON_ENV = 'STRIPE_COUPON_LABYRINTHE'
 
 type Env = Record<string, string | undefined>
