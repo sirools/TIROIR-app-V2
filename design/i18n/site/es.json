@@ -45,7 +45,8 @@
       "condition": "Estado",
       "size": "Talla",
       "weight": "Peso",
-      "year": "Año"
+      "year": "Año",
+      "edition": "Edición"
     },
     "password": {
       "title": "Enlace protegido",

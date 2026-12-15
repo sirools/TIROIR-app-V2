@@ -47,6 +47,7 @@ const shareEs: ShareCopy = {
     size: 'Talla',
     weight: 'Peso',
     year: 'Año',
+    edition: 'Edición',
   },
   password: {
     title: 'Enlace protegido',

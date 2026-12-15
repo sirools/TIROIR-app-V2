@@ -52,3 +52,11 @@ describe('fiche de vente', () => {
     expect(parseOffer('abc')).toBeNull()
   })
 })
+
+describe('clé « tat » (état sans sa lettre accentuée)', () => {
+  test('rangée avec l’état', () => {
+    const sheet = buildSaleSheet({ ...base, attributes: { tat: 'Neuf', color: 'Noir' } }, 'Clément')
+    expect(sheet.condition).toEqual([{ label: 'Tat', value: 'Neuf' }])
+    expect(sheet.details.map(d => d.value)).toEqual(['Noir'])
+  })
+})

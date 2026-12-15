@@ -276,3 +276,12 @@ describe('réglages', () => {
     expect(parseLocation('', '75016')).toBeNull()
   })
 })
+
+describe('clés abîmées par l’app, côté eBay', () => {
+  it('« tat : Neuf » donne l’état, « n_srie » ne part pas', () => {
+    expect(suggestCondition({ tat: 'Neuf' })).toBe('NEW_OTHER')
+    const item = toInventoryItem({ ...visionPro, attributes: { tat: 'Neuf', modle: 'Vision Pro', n_srie: 'C02XYZ' } }, auctionForm)
+    expect(item.product.aspects).toEqual({ 'Modèle': ['Vision Pro'] })
+    expect(JSON.stringify(item)).not.toContain('C02XYZ')
+  })
+})

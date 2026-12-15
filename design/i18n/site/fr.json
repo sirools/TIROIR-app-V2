@@ -48,7 +48,8 @@
       "condition": "État",
       "size": "Taille",
       "weight": "Poids",
-      "year": "Année"
+      "year": "Année",
+      "edition": "Édition"
     },
     "password": {
       "title": "Partage protégé",

@@ -47,6 +47,7 @@ const shareEn: ShareCopy = {
     size: 'Size',
     weight: 'Weight',
     year: 'Year',
+    edition: 'Edition',
   },
   password: {
     title: 'Protected share',

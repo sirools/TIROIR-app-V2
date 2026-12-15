@@ -58,7 +58,7 @@ const EXTRA_FIELDS = ['size', 'color', 'material', 'weight', 'year', 'voltage']
  * Jamais dans une annonce publique : un numéro de série sert aux fraudes ;
  * notes, emplacement, prêt et prix d'achat sont privés.
  */
-const PRIVATE_KEY = /serie|serial|imei|note|emplacement|location|adresse|address|loan|pret|achat|purchase|price|prix|valeur|value/
+const PRIVATE_KEY = /serie|srie|serial|imei|note|emplacement|location|adresse|address|loan|pret|achat|purchase|price|prix|valeur|value/
 
 const plain = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim()
 
@@ -70,6 +70,22 @@ const ALIASES: Record<string, string> = {
   categorie: 'category',
 }
 
+/**
+ * Clés abîmées par l'app : certaines fiches ont perdu leurs lettres
+ * accentuées au lieu de les voir remplacées (« état » → « tat »,
+ * « n° série » → « n_srie »). Relevées en base le 15/12/2026.
+ */
+const TRUNCATED: Record<string, string> = {
+  tat: 'condition', modle: 'model', modell: 'model', matire: 'material', anne: 'year', dition: 'edition',
+  n_srie: 'serial_number',
+}
+
+/** La clé connue d'un attribut (« Marque », « tat » → `brand`, `condition`) ; à défaut la clé simplifiée. */
+export function canonicalAttributeKey(raw: string): string {
+  const key = plain(raw).replace(/\s+/g, '_')
+  return ALIASES[key] ?? TRUNCATED[key] ?? key
+}
+
 function attributesOf(raw: Record<string, unknown> | null): Map<string, string> {
   const out = new Map<string, string>()
   for (const [k, v] of Object.entries(raw ?? {})) {
@@ -78,7 +94,7 @@ function attributesOf(raw: Record<string, unknown> | null): Map<string, string> 
     if (!value) continue
     const key = plain(k).replace(/\s+/g, '_')
     if (PRIVATE_KEY.test(key)) continue
-    const canonical = ALIASES[key] ?? key
+    const canonical = canonicalAttributeKey(k)
     if (!out.has(canonical)) out.set(canonical, value)
   }
   return out

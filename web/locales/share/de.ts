@@ -47,6 +47,7 @@ const shareDe: ShareCopy = {
     size: 'Größe',
     weight: 'Gewicht',
     year: 'Jahr',
+    edition: 'Ausgabe',
   },
   password: {
     title: 'Geschützte Freigabe',
