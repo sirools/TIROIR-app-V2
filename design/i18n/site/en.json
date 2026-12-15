@@ -45,7 +45,8 @@
       "condition": "Condition",
       "size": "Size",
       "weight": "Weight",
-      "year": "Year"
+      "year": "Year",
+      "edition": "Edition"
     },
     "password": {
       "title": "Protected share",

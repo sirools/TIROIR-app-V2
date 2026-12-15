@@ -15,6 +15,7 @@ import { loadObject, requireOwner, type ObjectDetail } from '../../../lib/invent
 import { auctionsEnabled } from '../../../lib/auction'
 import { channelsEnabledFor, ebayEnv } from '../../../lib/channels/config'
 import { suggestCondition } from '../../../lib/channels/ebayMapping'
+import { canonicalAttributeKey } from '../../../lib/listing'
 import { loadChannels } from '../../../lib/channels/server'
 import SellElsewhere, { type SellElsewhereProps } from '../../../components/channels/SellElsewhere'
 import { fill, intlLocale, useCopy } from '../../../locales'
@@ -64,7 +65,7 @@ export default function InventoryObjectPage({ object: o, canList, canAuction, ch
     iso ? new Date(iso).toLocaleDateString(intlLocale(locale), { day: 'numeric', month: 'long', year: 'numeric' }) : ''
   const labelOf = (s: string | null) => (s ? (share.status as Record<string, string>)[s] ?? s : '')
   const attrLabel = (key: string) =>
-    (share.attrs as Record<string, string>)[key] ?? key.charAt(0).toUpperCase() + key.slice(1).replace(/_/g, ' ')
+    (share.attrs as Record<string, string>)[canonicalAttributeKey(key)] ?? key.charAt(0).toUpperCase() + key.slice(1).replace(/_/g, ' ')
 
   const back = `/mes-collections/${o.collection_id ?? NO_COLLECTION}`
   const salePrice = o.sale_price_lot ?? (o.sale_price !== null ? o.sale_price * qty : null)

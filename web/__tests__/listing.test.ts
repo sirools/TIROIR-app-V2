@@ -4,7 +4,7 @@ import { mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import {
-  buildListing, buildLotListing, canPrepareListing, clip, listingText, listingTitle, parseIds, parsePrice,
+  buildListing, buildLotListing, canonicalAttributeKey, canPrepareListing, clip, publicAttributes, listingText, listingTitle, parseIds, parsePrice,
   roundEstimate, saleUpdate, slug, suggestCategory, withPractical, MAX_LISTINGS, TITLE_MAX,
   type ListingInput, type ListingLabels,
 } from '../lib/listing'
@@ -215,5 +215,21 @@ describe('archive des photos', () => {
     }
     expect(listing).toContain('No errors detected')
     expect(listing).toContain('photo-2.jpg')
+  })
+})
+
+describe('clés abîmées par l’app (lettres accentuées perdues)', () => {
+  test('« tat », « modle », « matire », « anne » sont reconnues', () => {
+    expect(publicAttributes({ tat: 'Neuf', modle: 'Vision Pro', matire: 'Plastique', anne: '2024' }))
+      .toEqual({ condition: 'Neuf', model: 'Vision Pro', material: 'Plastique', year: '2024' })
+    expect(canonicalAttributeKey('tat')).toBe('condition')
+    expect(canonicalAttributeKey('État')).toBe('condition')
+    expect(canonicalAttributeKey('dition')).toBe('edition')
+    expect(canonicalAttributeKey('Taille')).toBe('size')
+  })
+
+  test('un numéro de série tronqué (« n_srie ») ne sort jamais dans une annonce', () => {
+    expect(publicAttributes({ n_srie: 'C02XYZ', marque: 'Apple' })).toEqual({ brand: 'Apple' })
+    expect(canonicalAttributeKey('n_srie')).toBe('serial_number')
   })
 })

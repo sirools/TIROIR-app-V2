@@ -45,7 +45,8 @@
       "condition": "Zustand",
       "size": "Größe",
       "weight": "Gewicht",
-      "year": "Jahr"
+      "year": "Jahr",
+      "edition": "Ausgabe"
     },
     "password": {
       "title": "Geschützte Freigabe",

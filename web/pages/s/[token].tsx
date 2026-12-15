@@ -14,7 +14,7 @@ import SuggestionTriage from '../../components/share/SuggestionTriage'
 import SuggestionsToggle from '../../components/share/SuggestionsToggle'
 import { hasSignedCookie } from '../../lib/shareCookieSignature'
 import { isLot, lotTotal } from '../../lib/quantity'
-import { canPrepareListing, MAX_LISTINGS } from '../../lib/listing'
+import { canonicalAttributeKey, canPrepareListing, MAX_LISTINGS } from '../../lib/listing'
 import { serverSupabase, supabase as browserSupabase } from '../../lib/supabase'
 import { loadShareSuggestions, type ShareCollection } from '../../lib/shareSuggestions'
 import {
@@ -112,7 +112,7 @@ function pick(map: object, key: string): string | undefined {
 
 // Libellés des attributs connus (fallback : la clé brute)
 function attrLabel(key: string, t: ShareCopy): string {
-  return pick(t.attrs, key) ?? (key.charAt(0).toUpperCase() + key.slice(1))
+  return pick(t.attrs, key) ?? pick(t.attrs, canonicalAttributeKey(key)) ?? (key.charAt(0).toUpperCase() + key.slice(1))
 }
 
 function normCurrency(raw: string | null | undefined): string {

@@ -57,6 +57,7 @@ const shareFr = {
     size: 'Taille',
     weight: 'Poids',
     year: 'Année',
+    edition: 'Édition',
   },
   password: {
     title: 'Partage protégé',

@@ -36,7 +36,8 @@ export type SaleSheet = {
   sold: boolean
 }
 
-const CONDITION_KEY = /^(etat|état|condition|usure|usage|utilisation)/i
+// « tat » : « état » dont l'app a perdu la lettre accentuée (lib/listing.ts, TRUNCATED).
+const CONDITION_KEY = /^(etat|état|condition|usure|usage|utilisation)|^tat$/i
 
 function monthYear(iso: string | null | undefined): string | null {
   if (!iso) return null
