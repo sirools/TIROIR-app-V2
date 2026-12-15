@@ -230,7 +230,7 @@ async function sendShareEmail(params: {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        from: 'Tiroir <partage@tiroir.app>',
+        from: 'Tiroir <hello@tiroir.app>',
         to: [to],
         subject: c.subject(senderName),
         html,
