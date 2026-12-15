@@ -3,11 +3,14 @@
 // mise à jour de objects.status), avec la date de mise en vente ou de vente
 // quand le statut le demande (lib/inventory.ts, statusPatch).
 //
-// Session vérifiée ; seuls les objets du compte sont touchés.
+// Session vérifiée ; seuls les objets du compte sont touchés. Un objet
+// vendu, donné ou perdu voit son annonce eBay retirée (lib/channels).
 import type { NextApiRequest, NextApiResponse } from 'next'
 import { createPagesServerClient } from '@supabase/auth-helpers-nextjs'
 import { adminSupabase } from '../../../lib/supabase'
 import { isStatus, statusPatch } from '../../../lib/inventory'
+import { ebayClient } from '../../../lib/channels/config'
+import { GONE_STATUSES, withdrawAfterStatus } from '../../../lib/channels/server'
 
 const MAX_IDS = 500
 
@@ -26,7 +29,8 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   const { data: { user } } = await createPagesServerClient({ req, res }).auth.getUser()
   if (!user) return res.status(401).json({ error: 'AUTH_REQUIRED' })
 
-  const { data, error } = await adminSupabase()
+  const admin = adminSupabase()
+  const { data, error } = await admin
     .from('objects')
     .update(statusPatch(body.status, new Date().toISOString()))
     .in('id', ids)
@@ -35,6 +39,10 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   if (error) {
     console.error('objects/status', error.message)
     return res.status(500).json({ error: 'INTERNAL_ERROR' })
+  }
+  // Vendu, donné ou perdu : l'annonce eBay éventuelle est retirée (pas de double vente).
+  if (GONE_STATUSES.includes(body.status) && data?.length) {
+    await withdrawAfterStatus({ admin, userId: user.id }, data.map(o => o.id), ebayClient)
   }
   return res.status(200).json({ objects: data ?? [] })
 }

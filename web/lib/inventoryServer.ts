@@ -19,6 +19,9 @@ export type Owner = {
   plan: Plan
   /** Profil choisi dans le formulaire d'inscription, en attente d'être repris sur le compte. */
   signupPersona: string | null
+  /** Adresse et confirmation : pour les drapeaux réservés au fondateur (lib/channels/config.ts). */
+  email: string | null
+  emailConfirmedAt: string | null
 }
 
 /** Le propriétaire connecté, ou la redirection vers la connexion. */
@@ -37,6 +40,8 @@ export async function requireOwner(ctx: GetServerSidePropsContext): Promise<
       canList: canPrepareListing(profile?.plan, profile?.pro_expires_at),
       plan: effectivePlan(profile?.plan, profile?.pro_expires_at),
       signupPersona: isPersona(user.user_metadata?.persona) ? user.user_metadata.persona : null,
+      email: user.email ?? null,
+      emailConfirmedAt: user.email_confirmed_at ?? null,
     },
   }
 }

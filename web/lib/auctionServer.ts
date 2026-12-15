@@ -10,6 +10,8 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { publicAttributes } from './listing'
 import { outcome, minNextBid, type AuctionRow, type AuctionState, type BidRow, type NewAuction } from './auction'
 import { loadAuthors } from './shareSuggestions'
+import { ebayClient } from './channels/config'
+import { withdrawAfterStatus } from './channels/server'
 
 export type AuctionRecord = AuctionRow & {
   id: string
@@ -218,6 +220,8 @@ export async function manageAuction(
   await admin.from('objects')
     .update({ status: 'sold', sold_at: now, sold_price: auction.object_ids.length === 1 ? result.winner.amount : null })
     .in('id', auction.object_ids).eq('user_id', auction.user_id)
+  // Vendu en vente privée Tiroir : l'annonce eBay éventuelle est retirée.
+  await withdrawAfterStatus({ admin, userId: auction.user_id }, auction.object_ids, ebayClient)
   return { ok: true }
 }
 
