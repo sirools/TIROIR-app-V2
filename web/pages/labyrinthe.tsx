@@ -11,8 +11,10 @@ import { fill, formatEur } from '../locales'
 import { displayVatRate, withVat } from '../lib/offers'
 import { siteUrl, subscriptionPlanFor } from '../lib/stripeConfig'
 import { subscribePath } from '../lib/subscribeFlow'
-import { discounted, PROMO_NOEL, promoFor } from '../lib/promoNoel'
+import { discounted, PROMO_LABYRINTHE, PROMO_NOEL, promoFor } from '../lib/promoNoel'
 import { pistesDeposees, type Pistes } from '../lib/labyrintheSon'
+import { labyrintheOuvert } from '../lib/labyrintheFermeture'
+import { simulatedNow } from '../lib/merciNoel'
 import { pisteDuMonde, useBandeSon } from '../components/labyrinthe/useBandeSon'
 import p from '../components/labyrinthe/labyrinthe.module.css'
 
@@ -41,6 +43,41 @@ interface Props {
   raccourcis: boolean
 }
 
+/** Après la fin de la collecte Ulule, l'écran de clôture remplace le jeu (lib/labyrintheFermeture.ts). */
+type PageProps = (Props & { ferme: false }) | { ferme: true }
+
+export default function PageLabyrinthe(props: PageProps) {
+  return props.ferme ? <LabyrintheFerme /> : <Labyrinthe {...props} />
+}
+
+/** Le labyrinthe refermé : rien du jeu n'est chargé. */
+function LabyrintheFerme() {
+  return (
+    <>
+      <Head>
+        <title>{t.metaTitle}</title>
+        <meta name="robots" content="noindex, nofollow" />
+        <meta name="author" content={AUTEUR} />
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+      </Head>
+      <style jsx global>{`
+        html, html body { margin: 0; height: 100%; background: black; }
+      `}</style>
+      <div className={p.fin} role="main" aria-labelledby="labyrinthe-ferme">
+        <div className={p.finContenu}>
+          <h1 id="labyrinthe-ferme">{t.closedTitle}</h1>
+          <p>{t.closedText}</p>
+          <img src="/logo-tiroir.svg" alt="Tiroir" width={48} height={48} />
+          <div className={`${p.liens} ${p.retourFin}`}>
+            <a href="/" className={p.lien} onClick={() => trackClick('/labyrinthe', 'retour-site-ferme')}>{t.endBackToSite}</a>
+          </div>
+          <p className={p.copyrightFin}>{t.copyright}</p>
+        </div>
+      </div>
+    </>
+  )
+}
+
 /** Les six mondes du labyrinthe (labyrinthe/jeu/progression.js). */
 const MONDES = 6
 /** Nombre de fioles gardées dans le fil d'Ariane. */
@@ -65,12 +102,21 @@ const AUTEUR = 'Clément Ougier'
  * Ougier, tous droits réservés : ils ne relèvent pas de la licence MIT du
  * dépôt (labyrinthe/LICENCE.md).
  */
-export default function Labyrinthe({ offre, invitations, collecte, pistes, raccourcis }: Props) {
+function Labyrinthe({ offre, invitations, collecte, pistes, raccourcis }: Props) {
   const [sorti, setSorti] = useState(false)
-  const [indice, setIndice] = useState<'ouverte' | 'close' | null>(null)
+  /** Ce que dit la porte en s'ouvrant : l'énigme du bonus, ou son message caché (chemin de fioles trouvé). */
+  const [indice, setIndice] = useState<'ouverte' | 'secret' | null>(null)
   const [monde, setMonde] = useState(0)
   const [abandon, setAbandon] = useState(false)
   const [copie, setCopie] = useState<number | null>(null)
+  /**
+   * Le cadeau derrière la porte : un an de Premium, code personnel du compte
+   * connecté (/api/labyrinthe/cadeau). Sans compte : se connecter d'abord.
+   * Sans coupon configuré ou en panne : le code NOEL24, comme avant.
+   */
+  const [cadeau, setCadeau] = useState<
+    { etat: 'attente' } | { etat: 'code'; code: string; lien: string } | { etat: 'connexion' } | { etat: 'aucun' }
+  >({ etat: 'attente' })
   /** Fil d'Ariane : les dernières fioles traversées (leur monde), et leurs couleurs (labyrinthe/jeu/fioles.js). */
   const [fil, setFil] = useState<number[]>([])
   const [fioles, setFioles] = useState<{ couleurs: number[]; noms: string[] }>({ couleurs: [], noms: [] })
@@ -110,8 +156,7 @@ export default function Labyrinthe({ offre, invitations, collecte, pistes, racco
           enregistrer(window.localStorage, cle, etat)
           setFil(etat.passages.slice(-FIL))
         },
-        onPorte: () => setIndice('ouverte'),
-        onPorteClose: () => setIndice('close'),
+        onPorte: (secret: boolean) => setIndice(secret ? 'secret' : 'ouverte'),
         onMonde: (i: number) => { setMonde(i); jouer.current(pisteDuMonde(i)) },
         onSortie: () => {
           trackClick('/labyrinthe', 'sortie')
@@ -133,10 +178,25 @@ export default function Labyrinthe({ offre, invitations, collecte, pistes, racco
     if (sorti) titre.current?.focus()
   }, [sorti])
 
-  // L'indice de la porte (ou l'énigme) s'efface de lui-même.
+  // Derrière la porte : le code personnel (pas pour qui paie déjà Tiroir, qui reçoit des entrées à offrir).
+  useEffect(() => {
+    if (!sorti || !offre) return
+    let annule = false
+    fetch(`${BASE}cadeau`, { method: 'POST' })
+      .then(async r => {
+        const json = await r.json().catch(() => ({}))
+        if (annule) return
+        if (r.ok && json.code && json.lien) setCadeau({ etat: 'code', code: json.code, lien: json.lien })
+        else setCadeau(r.status === 401 ? { etat: 'connexion' } : { etat: 'aucun' })
+      })
+      .catch(() => { if (!annule) setCadeau({ etat: 'aucun' }) })
+    return () => { annule = true }
+  }, [sorti, offre])
+
+  // L'indice de la porte (et l'énigme ou le message caché) s'efface de lui-même.
   useEffect(() => {
     if (!indice) return
-    const id = window.setTimeout(() => setIndice(null), indice === 'close' ? 12000 : 7000)
+    const id = window.setTimeout(() => setIndice(null), 12000)
     return () => window.clearTimeout(id)
   }, [indice])
 
@@ -183,20 +243,7 @@ export default function Labyrinthe({ offre, invitations, collecte, pistes, racco
       </div>
 
       <p className={p.indice} role="status" aria-live="polite">
-        {indice && !sorti ? (indice === 'ouverte' ? t.doorHint : t.doorClosed) : ''}
-        {indice === 'close' && !sorti && collecte && (
-          <>
-            {' '}
-            <a
-              href={cagnotte('porte-close')}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={e => { e.stopPropagation(); trackClick('/labyrinthe', 'ulule-porte-close') }}
-            >
-              {t.doorClosedCollecte}
-            </a>
-          </>
-        )}
+        {indice && !sorti ? `${t.doorHint} ${indice === 'secret' ? t.doorSecret : t.doorRiddle}` : ''}
       </p>
 
       {collecte && !sorti && (
@@ -284,7 +331,35 @@ export default function Labyrinthe({ offre, invitations, collecte, pistes, racco
             <h1 id="labyrinthe-fin" ref={titre} tabIndex={-1}>{t.endTitle}</h1>
             <p>{t.endText}</p>
             <img src="/logo-tiroir.svg" alt="Tiroir" width={48} height={48} />
-            {offre && (
+            {offre && cadeau.etat === 'attente' && <p role="status">{t.giftLoading}</p>}
+            {offre && cadeau.etat === 'code' && (
+              <section className={p.cadeau} aria-labelledby="labyrinthe-cadeau">
+                <h2 id="labyrinthe-cadeau">{t.giftTitle}</h2>
+                <p>{fill(t.giftText, { code: cadeau.code, date: DATE_CADEAU })}</p>
+                <div className={p.liens}>
+                  <a href={cadeau.lien} className={p.lienPrincipal} onClick={() => trackClick('/labyrinthe', 'cadeau-premium')}>
+                    {t.giftCta}
+                  </a>
+                </div>
+              </section>
+            )}
+            {offre && cadeau.etat === 'connexion' && (
+              <section className={p.cadeau} aria-labelledby="labyrinthe-cadeau">
+                <h2 id="labyrinthe-cadeau">{t.giftTitle}</h2>
+                <p>{t.giftLogin}</p>
+                <div className={p.liens}>
+                  {/* Au retour, la progression gardée ramène devant la porte (progression.js). */}
+                  <a
+                    href={`/login?next=${encodeURIComponent(window.location.pathname + window.location.search)}`}
+                    className={p.lienPrincipal}
+                    onClick={() => trackClick('/labyrinthe', 'cadeau-connexion')}
+                  >
+                    {t.giftLoginCta}
+                  </a>
+                </div>
+              </section>
+            )}
+            {offre && cadeau.etat === 'aucun' && (
               <section className={p.cadeau} aria-labelledby="labyrinthe-cadeau">
                 <h2 id="labyrinthe-cadeau">{t.offerTitle}</h2>
                 <p>{offre.texte}</p>
@@ -337,6 +412,10 @@ export default function Labyrinthe({ offre, invitations, collecte, pistes, racco
   )
 }
 
+/** Fin de validité du code personnel, pour l'écran final. */
+const DATE_CADEAU = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Paris' })
+  .format(PROMO_LABYRINTHE.until - 1)
+
 /** Les deux liens vers Premium, code compris, avec le prix TTC réduit. */
 function offreNoel(now = Date.now()): Offre | null {
   const promo = promoFor(PROMO_NOEL.code, 'premium', now)
@@ -358,7 +437,7 @@ function offreNoel(now = Date.now()): Offre | null {
   return { texte: fill(t.offerText, { percent: String(promo.percentOff), code: promo.code, date }), liens }
 }
 
-export const getServerSideProps: GetServerSideProps<Props> = async ({ query, res }) => {
+export const getServerSideProps: GetServerSideProps<PageProps> = async ({ query, res }) => {
   res.setHeader('X-Robots-Tag', 'noindex, nofollow')
   res.setHeader('Cache-Control', 'private, no-store')
   // Deux façons d'entrer : le lien personnel d'un joueur (?j=, inscrit ou
@@ -366,10 +445,18 @@ export const getServerSideProps: GetServerSideProps<Props> = async ({ query, res
   // si le lien a été coupé : la même réponse qu'une adresse qui n'existe pas.
   const joueur = joueurDuJeton(query.j)
   if (!joueur && !labyrintheKeyOk(query.cle)) return { notFound: true }
-  if (joueur && (await ouvrirParcours(joueur)).revoque) return { notFound: true }
   const secure = process.env.NODE_ENV === 'production' ? '; Secure' : ''
   const cookie = (nom: string, valeur: string | null) =>
     `${nom}=${valeur ?? ''}; Path=/api/labyrinthe; Max-Age=${valeur ? 2592000 : 0}; HttpOnly; SameSite=Lax${secure}`
+  // Fermé à la fin de la collecte Ulule (lib/labyrintheFermeture.ts) : l'écran
+  // de clôture, et plus de cookie pour les fichiers du jeu. Relecture hors
+  // production : ?simuler=2026-12-22.
+  const now = simulatedNow(query.simuler, process.env.VERCEL_ENV !== 'production') ?? Date.now()
+  if (!labyrintheOuvert(now)) {
+    res.setHeader('Set-Cookie', [cookie(LABYRINTHE_COOKIE, null), cookie(JOUEUR_COOKIE, null)])
+    return { props: { ferme: true } }
+  }
+  if (joueur && (await ouvrirParcours(joueur)).revoque) return { notFound: true }
   res.setHeader('Set-Cookie', [
     cookie(LABYRINTHE_COOKIE, labyrintheCookieValue()),
     // Le joueur, pour noter sa sortie ou son abandon ; effacé pour un contributeur.
@@ -381,6 +468,7 @@ export const getServerSideProps: GetServerSideProps<Props> = async ({ query, res
     .format(new Date(CROWDFUNDING.endDate))
   return {
     props: {
+      ferme: false,
       offre: abonne ? null : offreNoel(),
       invitations: abonne && joueur ? invitationsDe(joueur.compte).map(chemin => `${siteUrl()}${chemin}`) : [],
       // Pas de porte vers la collecte pour qui l'a déjà soutenue (contributeur inscrit).

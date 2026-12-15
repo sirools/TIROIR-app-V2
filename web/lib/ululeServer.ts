@@ -6,6 +6,7 @@ import { CROWDFUNDING } from './crowdfunding'
 import { firstNameOf, formatEuros, formatLaunchDate, parseExport, type ExportOrder } from './ulule'
 import { renderCampaign, renderLabyrinthe, renderPrelaunch, renderThanks, type CampaignKind, type RenderedEmail } from './ululeEmails'
 import { jetonDe } from './labyrintheJoueur'
+import { labyrintheOuvert } from './labyrintheFermeture'
 import { crowdfundingLive } from './crowdfunding'
 import { fetchUluleAmountCents } from './ululeProgress'
 
@@ -93,8 +94,12 @@ const oneClick = (url: string) => ({ 'List-Unsubscribe': `<${url}>`, 'List-Unsub
 
 type Recipient = { name: string; slug: string | null; token: string | null; /** Compte Tiroir (invitation au labyrinthe). */ userId?: string | null }
 
-/** Le lien personnel d'un inscrit vers le labyrinthe ; sans clé configurée, rien ne part. */
-export function labyrintheLink(userId: string): string {
+/**
+ * Le lien personnel d'un inscrit vers le labyrinthe ; sans clé configurée,
+ * ou une fois le labyrinthe refermé (lib/labyrintheFermeture.ts), rien ne part.
+ */
+export function labyrintheLink(userId: string, now: number = Date.now()): string {
+  if (!labyrintheOuvert(now)) throw new Error('Labyrinthe refermé (fin de la collecte Ulule) : plus d’invitation.')
   const jeton = jetonDe(`u:${userId}`)
   if (!jeton) throw new Error('LABYRINTHE_CLE manquante ou compte invalide : aucun lien personnel possible.')
   return `${publicSite()}/labyrinthe?j=${jeton}`

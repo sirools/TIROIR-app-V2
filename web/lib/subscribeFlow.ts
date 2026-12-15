@@ -55,5 +55,5 @@ export function offerFromNext(next: string | null | undefined, now = Date.now())
   if (path !== '/abonnement') return null
   const params = Object.fromEntries(new URLSearchParams(query))
   const offer = offerFromQuery(params)
-  return offer ? { ...offer, code: promoFor(params.code, offer.tier, now)?.code ?? null } : null
+  return offer ? { ...offer, code: promoFor(params.code, offer.tier, now, offer.period)?.code ?? null } : null
 }

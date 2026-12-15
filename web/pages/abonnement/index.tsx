@@ -65,7 +65,7 @@ function Checkout({ tier, period, email, gate, code: codeInitial }: CheckoutProp
   const [error, setError] = useState<string | null>(null)
   // Code promo (?code=NOEL24) : retiré si Stripe le refuse.
   const [code, setCode] = useState(codeInitial)
-  const promo = promoFor(code, tier)
+  const promo = promoFor(code, tier, Date.now(), period)
   // Montant TTC débité (TVA 20 % si assujetti), réduit sur la première échéance.
   const full = withVat(plan.amount / 100, displayVatRate())
   const price = formatEur(discounted(full, promo), locale)
@@ -107,8 +107,9 @@ function Checkout({ tier, period, email, gate, code: codeInitial }: CheckoutProp
               <>
                 {promo && (
                   <p role="status" style={s.note}>
-                    {fill(t.promoApplied, { code: promo.code, percent: promo.percentOff, date: promoDate })}{' '}
-                    {fill(t.promoThen, { price: formatEur(full, locale) })}
+                    {promo.kind === 'labyrinthe'
+                      ? <>{fill(t.giftApplied, { code: promo.code, date: promoDate })}{' '}{t.giftThen}</>
+                      : <>{fill(t.promoApplied, { code: promo.code, percent: promo.percentOff, date: promoDate })}{' '}{fill(t.promoThen, { price: formatEur(full, locale) })}</>}
                   </p>
                 )}
                 <button type="button" disabled={busy} onClick={() => go('/api/stripe/subscription')} style={{ ...s.btn, opacity: busy ? 0.7 : 1 }}>
@@ -153,7 +154,7 @@ export const getServerSideProps: GetServerSideProps<Props> = async ctx => {
   if (PARTIAL_LOCALES.includes(locale)) return { redirect: { destination: `/en${ctx.resolvedUrl}`, permanent: false } }
   if (!user) {
     // L'inscription (ou la connexion) ramène ici, offre comprise.
-    const next = subscribePath(offer.tier, offer.period, promoFor(ctx.query.code, offer.tier)?.code)
+    const next = subscribePath(offer.tier, offer.period, promoFor(ctx.query.code, offer.tier, Date.now(), offer.period)?.code)
     return { redirect: { destination: `${prefix}/inscription?next=${encodeURIComponent(next)}`, permanent: false } }
   }
 
@@ -163,7 +164,7 @@ export const getServerSideProps: GetServerSideProps<Props> = async ctx => {
     // Base pas encore migrée (stripe_subscriptions.sql) : paiement fermé.
     gate = error ? 'CLOSED' : data === 'WEB' || data === 'OTHER' ? data : 'OK'
   }
-  const code = promoFor(ctx.query.code, offer.tier)?.code ?? null
+  const code = promoFor(ctx.query.code, offer.tier, Date.now(), offer.period)?.code ?? null
   return { props: { view: 'checkout', tier: offer.tier, period: offer.period, email: user.email ?? '', gate, code } }
 }
 

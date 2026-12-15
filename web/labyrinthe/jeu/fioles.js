@@ -37,6 +37,9 @@ function texture() {
     return textureAura;
 }
 
+/** Pour un objet que le rayon du clic traverse sans le toucher. */
+function sansClic() {}
+
 function lueur(couleur, opacity) {
     return { color: couleur, transparent: true, opacity: opacity, blending: THREE.AdditiveBlending, depthWrite: false };
 }
@@ -79,6 +82,14 @@ export function creerFiole(index, carte) {
     geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
     const etincelles = new THREE.Points(geo, new THREE.PointsMaterial(Object.assign({ map: texture(), size: 5, sizeAttenuation: true }, lueur(clair, 0.9))));
     etincelles.rotation.x = 0.35;
+    // L'aura et les étincelles se voient mais ne se touchent pas (correctif
+    // du 15/12/2026) : l'aura est un carré de 144 unités, presque
+    // transparent, bien plus grand que la fiole (48). Touchable, elle prenait
+    // le clic destiné à la porte dorée ou à la fiole d'à côté, et envoyait
+    // le joueur dans un autre monde (voir clic.js). Le clic se fait sur la
+    // fiole elle-même : panse, cœur, col, bouchon.
+    halo.raycast = sansClic;
+    etincelles.raycast = sansClic;
 
     // Toujours dessinées APRÈS les panoramas. Ceux-ci sont des sphères
     // transparentes centrées au milieu du monde, et les objets transparents

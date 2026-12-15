@@ -13,6 +13,7 @@ import { maybeStartGrippeSou, startGrippeSou, isGrippeSouAsleep, getPurse, repre
 import { maybeStartCanon, startCanon, isNewYearCelebrated, reprendreCanon, CANON_WORLD_INDEX } from './canonConfettis.js';
 import { addPorteSortie } from './porteSortie.js';
 import { animerFioles } from './fioles.js';
+import { cibleDuClic } from './clic.js';
 import { noterPassage, cheminTrouve, passagesNotes, reprendrePassages, COMBINAISON } from './chemin.js';
 import { loadTexture } from './assetLoader.js';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
@@ -29,9 +30,10 @@ const basePath = config.base;
 const sortie = function () { if (typeof config.onSortie === 'function') config.onSortie(); };
 // Site de Tiroir : après le canon, « Continuer » laisse le joueur dans le
 // dernier monde, où une porte dorée s'ouvre ; c'est elle, la sortie.
-// Décembre 2026 : elle ne s'ouvre qu'au joueur venu par la bonne
-// combinaison de fioles (chemin.js) ; sinon elle reste close, et une énigme
-// le dit.
+// Décision de Clément (15/12/2026) : elle s'ouvre TOUJOURS à la fin du
+// dernier monde, pour que le jeu se finisse normalement. La combinaison de
+// fioles (chemin.js) n'est plus qu'un bonus : un message caché pour qui l'a
+// trouvée, jamais une condition.
 // Site de Tiroir : le joueur qui revient reprend là où il était (progression.js).
 const reprise = config.reprise;
 const depart = reprise ? reprise.monde : 0;
@@ -52,12 +54,9 @@ const sauver = function () {
 };
 const ouvrirPorte = function () {
     sauver();
-    if (cheminTrouve()) {
-        addPorteSortie(scene, interactiveAssets, sortie);
-        if (typeof config.onPorte === 'function') config.onPorte();
-    } else if (typeof config.onPorteClose === 'function') {
-        config.onPorteClose();
-    }
+    addPorteSortie(scene, interactiveAssets, sortie);
+    // Le bonus : la page dit le message caché à qui est venu par le bon chemin.
+    if (typeof config.onPorte === 'function') config.onPorte(cheminTrouve());
 };
 let interactiveAssets = []; // Tableau des assets interactifs
 
@@ -266,14 +265,9 @@ function handleMouseClick() {
     }), true);
     console.log('Objets détectés :', intersects);
     if (intersects.length > 0) {
-        const clickedObject = intersects[0].object;
-        console.log('Objet cliqué :', clickedObject);
-        // Site de Tiroir : un clic sur l'aura, le cœur ou le col d'une fiole
-        // compte pour la fiole (on remonte jusqu'à l'objet interactif).
-        let interactiveAsset = null;
-        for (let o = clickedObject; o && !interactiveAsset; o = o.parent) {
-            interactiveAsset = interactiveAssets.find(function(asset) { return asset.object === o; }) || null;
-        }
+        // Site de Tiroir : la porte dorée passe avant les fioles, et un clic
+        // sur le cœur ou le col d'une fiole compte pour la fiole (clic.js).
+        const interactiveAsset = cibleDuClic(intersects, interactiveAssets);
         if (interactiveAsset) {
             console.log('Asset interactif cliqué :', interactiveAsset);
             interactiveAsset.onClick();

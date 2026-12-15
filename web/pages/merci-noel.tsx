@@ -9,6 +9,7 @@ import { CADRES } from '../components/noel/sceneGeometry'
 import { CROWDFUNDING } from '../lib/crowdfunding'
 import { campaignEnded, cleanPrenom, simulatedNow } from '../lib/merciNoel'
 import { labyrintheKeyOk } from '../lib/labyrintheCle'
+import { labyrintheOuvert } from '../lib/labyrintheFermeture'
 import { CAMPAGNE_TEXTS } from '../locales/campagne.generated'
 import p from '../components/noel/merciNoel.module.css'
 
@@ -191,7 +192,8 @@ export const getServerSideProps: GetServerSideProps<Props> = async ({ query, loc
     props: {
       prenom: cleanPrenom(query.prenom),
       ended: campaignEnded(now),
-      labyrinthe: labyrintheKeyOk(cle) ? `/labyrinthe?cle=${encodeURIComponent(cle as string)}` : null,
+      // Plus de bouton une fois le labyrinthe refermé (lib/labyrintheFermeture.ts).
+      labyrinthe: labyrintheOuvert(now) && labyrintheKeyOk(cle) ? `/labyrinthe?cle=${encodeURIComponent(cle as string)}` : null,
       // Déposer l'export dans public/lottie/merci-noel.json suffit (next.config.js
       // l'embarque dans la fonction de cette page).
       lottie: existsSync(join(process.cwd(), 'public', 'lottie', 'merci-noel.json')),
