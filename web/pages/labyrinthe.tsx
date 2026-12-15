@@ -11,7 +11,7 @@ import { fill, formatEur } from '../locales'
 import { displayVatRate, withVat } from '../lib/offers'
 import { siteUrl, subscriptionPlanFor } from '../lib/stripeConfig'
 import { subscribePath } from '../lib/subscribeFlow'
-import { discounted, PROMO_NOEL, promoFor } from '../lib/promoNoel'
+import { discounted, PROMO_LABYRINTHE, PROMO_NOEL, promoFor } from '../lib/promoNoel'
 import { pistesDeposees, type Pistes } from '../lib/labyrintheSon'
 import { labyrintheOuvert } from '../lib/labyrintheFermeture'
 import { simulatedNow } from '../lib/merciNoel'
@@ -109,6 +109,14 @@ function Labyrinthe({ offre, invitations, collecte, pistes, raccourcis }: Props)
   const [monde, setMonde] = useState(0)
   const [abandon, setAbandon] = useState(false)
   const [copie, setCopie] = useState<number | null>(null)
+  /**
+   * Le cadeau derrière la porte : un an de Premium, code personnel du compte
+   * connecté (/api/labyrinthe/cadeau). Sans compte : se connecter d'abord.
+   * Sans coupon configuré ou en panne : le code NOEL24, comme avant.
+   */
+  const [cadeau, setCadeau] = useState<
+    { etat: 'attente' } | { etat: 'code'; code: string; lien: string } | { etat: 'connexion' } | { etat: 'aucun' }
+  >({ etat: 'attente' })
   /** Fil d'Ariane : les dernières fioles traversées (leur monde), et leurs couleurs (labyrinthe/jeu/fioles.js). */
   const [fil, setFil] = useState<number[]>([])
   const [fioles, setFioles] = useState<{ couleurs: number[]; noms: string[] }>({ couleurs: [], noms: [] })
@@ -169,6 +177,21 @@ function Labyrinthe({ offre, invitations, collecte, pistes, raccourcis }: Props)
   useEffect(() => {
     if (sorti) titre.current?.focus()
   }, [sorti])
+
+  // Derrière la porte : le code personnel (pas pour qui paie déjà Tiroir, qui reçoit des entrées à offrir).
+  useEffect(() => {
+    if (!sorti || !offre) return
+    let annule = false
+    fetch(`${BASE}cadeau`, { method: 'POST' })
+      .then(async r => {
+        const json = await r.json().catch(() => ({}))
+        if (annule) return
+        if (r.ok && json.code && json.lien) setCadeau({ etat: 'code', code: json.code, lien: json.lien })
+        else setCadeau(r.status === 401 ? { etat: 'connexion' } : { etat: 'aucun' })
+      })
+      .catch(() => { if (!annule) setCadeau({ etat: 'aucun' }) })
+    return () => { annule = true }
+  }, [sorti, offre])
 
   // L'indice de la porte (et l'énigme ou le message caché) s'efface de lui-même.
   useEffect(() => {
@@ -308,7 +331,35 @@ function Labyrinthe({ offre, invitations, collecte, pistes, raccourcis }: Props)
             <h1 id="labyrinthe-fin" ref={titre} tabIndex={-1}>{t.endTitle}</h1>
             <p>{t.endText}</p>
             <img src="/logo-tiroir.svg" alt="Tiroir" width={48} height={48} />
-            {offre && (
+            {offre && cadeau.etat === 'attente' && <p role="status">{t.giftLoading}</p>}
+            {offre && cadeau.etat === 'code' && (
+              <section className={p.cadeau} aria-labelledby="labyrinthe-cadeau">
+                <h2 id="labyrinthe-cadeau">{t.giftTitle}</h2>
+                <p>{fill(t.giftText, { code: cadeau.code, date: DATE_CADEAU })}</p>
+                <div className={p.liens}>
+                  <a href={cadeau.lien} className={p.lienPrincipal} onClick={() => trackClick('/labyrinthe', 'cadeau-premium')}>
+                    {t.giftCta}
+                  </a>
+                </div>
+              </section>
+            )}
+            {offre && cadeau.etat === 'connexion' && (
+              <section className={p.cadeau} aria-labelledby="labyrinthe-cadeau">
+                <h2 id="labyrinthe-cadeau">{t.giftTitle}</h2>
+                <p>{t.giftLogin}</p>
+                <div className={p.liens}>
+                  {/* Au retour, la progression gardée ramène devant la porte (progression.js). */}
+                  <a
+                    href={`/login?next=${encodeURIComponent(window.location.pathname + window.location.search)}`}
+                    className={p.lienPrincipal}
+                    onClick={() => trackClick('/labyrinthe', 'cadeau-connexion')}
+                  >
+                    {t.giftLoginCta}
+                  </a>
+                </div>
+              </section>
+            )}
+            {offre && cadeau.etat === 'aucun' && (
               <section className={p.cadeau} aria-labelledby="labyrinthe-cadeau">
                 <h2 id="labyrinthe-cadeau">{t.offerTitle}</h2>
                 <p>{offre.texte}</p>
@@ -360,6 +411,10 @@ function Labyrinthe({ offre, invitations, collecte, pistes, raccourcis }: Props)
     </>
   )
 }
+
+/** Fin de validité du code personnel, pour l'écran final. */
+const DATE_CADEAU = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Paris' })
+  .format(PROMO_LABYRINTHE.until - 1)
 
 /** Les deux liens vers Premium, code compris, avec le prix TTC réduit. */
 function offreNoel(now = Date.now()): Offre | null {

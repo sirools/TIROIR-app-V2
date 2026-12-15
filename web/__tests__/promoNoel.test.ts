@@ -47,19 +47,19 @@ const NOEL = Date.parse('2026-12-24T12:00:00+01:00')
 
 describe('coupon de Noël NOEL24', () => {
   test('Premium seulement, jusqu’au 31 janvier 2027 inclus', () => {
-    expect(promoFor('NOEL24', 'premium', NOEL)).toBe(PROMO_NOEL)
-    expect(promoFor(' noel24 ', 'premium', NOEL)).toBe(PROMO_NOEL)
-    expect(promoFor(['NOEL24'], 'premium', NOEL)).toBe(PROMO_NOEL)
+    expect(promoFor('NOEL24', 'premium', NOEL)).toMatchObject({ code: 'NOEL24', percentOff: 24, kind: 'noel' })
+    expect(promoFor(' noel24 ', 'premium', NOEL)).toMatchObject({ code: 'NOEL24', percentOff: 24, kind: 'noel' })
+    expect(promoFor(['NOEL24'], 'premium', NOEL)).toMatchObject({ code: 'NOEL24', percentOff: 24, kind: 'noel' })
     expect(promoFor('NOEL24', 'pro', NOEL)).toBeNull()
     expect(promoFor('NOEL25', 'premium', NOEL)).toBeNull()
     expect(promoFor(undefined, 'premium', NOEL)).toBeNull()
-    expect(promoFor('NOEL24', 'premium', Date.parse('2027-01-31T23:59:00+01:00'))).toBe(PROMO_NOEL)
+    expect(promoFor('NOEL24', 'premium', Date.parse('2027-01-31T23:59:00+01:00'))).toMatchObject({ code: 'NOEL24', percentOff: 24, kind: 'noel' })
     expect(promoFor('NOEL24', 'premium', Date.parse('2027-02-01T00:00:00+01:00'))).toBeNull()
   })
 
   test('−24 % sur le prix TTC : 13,68 € au lieu de 18 €, 136,80 € au lieu de 180 €', () => {
-    expect(discounted(18, PROMO_NOEL)).toBe(13.68)
-    expect(discounted(180, PROMO_NOEL)).toBe(136.8)
+    expect(discounted(18, promoFor('NOEL24', 'premium', NOEL))).toBe(13.68)
+    expect(discounted(180, promoFor('NOEL24', 'premium', NOEL))).toBe(136.8)
     expect(discounted(18, null)).toBe(18)
   })
 

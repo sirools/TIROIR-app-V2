@@ -18,7 +18,7 @@ export default function OfferRecap({ plan, changeHref = '/pricing#formules', cod
   const { t: { pricing }, locale } = useCopy()
   const { t: { subscribe: t } } = useBillingCopy()
   // Code promo (lib/promoNoel.ts) : prix réduit sur la première échéance.
-  const promo = promoFor(code, plan.tier)
+  const promo = promoFor(code, plan.tier, Date.now(), plan.period)
   // Prix TTC (TVA 20 % si assujetti), HT en dessous.
   const vat = displayVatRate()
   const fullHt = plan.amount / 100
@@ -30,21 +30,23 @@ export default function OfferRecap({ plan, changeHref = '/pricing#formules', cod
     <aside className="card" aria-label={t.recapTitle} style={s.card}>
       <div style={s.label}>{t.recapTitle}</div>
       <div style={s.name}>Tiroir {NAME[plan.tier]}</div>
-      {promo && <div style={s.promo}>{fill(t.recapPromo, { code: promo.code, percent: promo.percentOff })}</div>}
+      {promo && <div style={s.promo}>{fill(promo.kind === 'labyrinthe' ? t.recapGift : t.recapPromo, { code: promo.code, percent: promo.percentOff })}</div>}
       <div style={s.priceRow}>
         <span style={s.price}>{price}</span>
         <span style={s.unit}>{plan.period === 'yearly' ? t.perYearUnit : pricing.perMonth}{vat ? ` ${pricing.vatIncl}` : ''}</span>
       </div>
       {vat > 0 && <div style={s.small}>{fill(pricing.vatExcl, { price: formatEur(ht, locale) })}</div>}
       <div style={s.small}>
-        {promo
+        {promo?.kind === 'labyrinthe'
+          ? t.giftThen
+          : promo
           ? fill(plan.period === 'yearly' ? t.billedFirstYearly : t.billedFirstMonthly, { price, full })
           : fill(plan.period === 'yearly' ? t.billedYearly : t.billedMonthly, { price })}
       </div>
       <ul style={s.list}>
         {features.map(f => <li key={f} style={s.item}><span aria-hidden="true" style={s.check}>✓</span>{f}</li>)}
       </ul>
-      <div style={s.small}>{t.renewal}</div>
+      {promo?.kind !== 'labyrinthe' && <div style={s.small}>{t.renewal}</div>}
       <Link href={changeHref} style={s.change}>{t.change}</Link>
     </aside>
   )
