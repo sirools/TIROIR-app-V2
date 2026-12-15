@@ -2,9 +2,9 @@
 import type { NextApiRequest, NextApiResponse } from 'next'
 import { createClient } from '@supabase/supabase-js'
 import { serialize } from 'cookie'
-import { createHash } from 'crypto'
 import { makeCookieName, COOKIE_MAX_AGE_SEC } from '../../../../lib/shareAuth'
 import { signedCookieValue } from '../../../../lib/shareCookieSignature'
+import { sharePasswordMatches } from '../../../../lib/shareSettings'
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   if (req.method !== 'POST') {
@@ -51,11 +51,11 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     return res.status(200).json({ ok: true })
   }
 
-  if (!password) return res.status(400).json({ error: 'Missing password' })
+  if (typeof password !== 'string' || !password.trim()) return res.status(400).json({ error: 'Missing password' })
 
-  const submittedHash = createHash('sha256').update(password).digest('hex')
+  // Espaces de bord retirés, comme à l'enregistrement (lib/shareSettings).
   const validHash = link.options?.password_hash ?? ''
-  if (!validHash || submittedHash !== validHash) {
+  if (!sharePasswordMatches(password, validHash)) {
     return res.status(401).json({ error: 'Invalid password' })
   }
 
