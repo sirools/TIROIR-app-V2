@@ -33,10 +33,14 @@ Deno.serve(async (req: Request) => {
     const contactPhone = typeof contact?.phone === 'string' ? contact.phone.trim().slice(0, 40) : ''
     const isValidEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactEmail)
 
-    // Hash du mot de passe si fourni
+    // Hash du mot de passe, espaces de bord retirés : même calcul que
+    // l'enregistrement et la vérification sur le site (web/lib/shareSettings.ts).
+    // Un lien privé sans mot de passe valable serait impossible à ouvrir : refusé.
     let passwordHash: string | null = null
-    if (options.password_protected && typeof options.password === 'string' && options.password.length >= 4) {
-      const encoded = new TextEncoder().encode(options.password)
+    const password = typeof options.password === 'string' ? options.password.trim() : ''
+    if (options.password_protected && password.length < 4) return err(400, 'PASSWORD_REQUIRED')
+    if (options.password_protected) {
+      const encoded = new TextEncoder().encode(password)
       const hashBuffer = await crypto.subtle.digest('SHA-256', encoded)
       passwordHash = Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, '0')).join('')
     }
