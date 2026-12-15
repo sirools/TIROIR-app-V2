@@ -2,6 +2,7 @@ import { readFileSync, readdirSync } from 'node:fs'
 import path from 'node:path'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { renderLabyrinthe } from '../lib/ululeEmails'
+import { NOEL } from '../lib/noelTokens.generated'
 import { joueurDuJeton } from '../lib/labyrintheJoueur'
 import { CROWDFUNDING } from '../lib/crowdfunding'
 import { EMAIL_KINDS, labyrintheLink, sendBatch, sendTest } from '../lib/ululeServer'
@@ -16,16 +17,27 @@ const base = {
 describe('invitation au labyrinthe : le message', () => {
   test('le lien personnel, la désinscription, l’expéditeur', () => {
     const m = renderLabyrinthe(base)
-    expect(m.subject).toBe('Un labyrinthe t’attend, avec un cadeau au bout')
+    expect(m.subject).toBe('Un labyrinthe t’attend : un an de Tiroir Premium derrière la porte dorée')
     expect(m.text).toContain('Bonjour Marie,')
     expect(m.text).toContain('Ton entrée personnelle : https://tiroir.app/labyrinthe?j=abc.def')
-    expect(m.html).toContain('<a href="https://tiroir.app/labyrinthe?j=abc.def">Entrer dans le labyrinthe</a>')
+    expect(m.html).toMatch(/<a href="https:\/\/tiroir\.app\/labyrinthe\?j=abc\.def" style="[^"]*">Entrer dans le labyrinthe<\/a>/)
     expect(m.text).toContain('https://tiroir.app/desinscription?t=jeton')
-    expect(m.html).toContain('<a href="https://tiroir.app/desinscription?t=jeton">Te désinscrire</a>')
+    expect(m.html).toMatch(/<a style="[^"]*" href="https:\/\/tiroir\.app\/desinscription\?t=jeton">Te désinscrire<\/a>/)
     expect(m.text).toContain('tu as un compte sur tiroir.app')
     expect(m.text.trimEnd().endsWith(base.adresse)).toBe(true)
     expect(m.text).not.toMatch(/\{\w+\}/)
     expect(m.html).not.toMatch(/\{\w+\}/)
+  })
+
+  test('aux couleurs du jeu : nuit d’hiver et porte dorée, lues dans les jetons', () => {
+    const m = renderLabyrinthe(base)
+    expect(m.html).toContain(`background:${NOEL.cielHaut}`)
+    expect(m.html).toContain(`bgcolor="${NOEL.dore}"`)
+    expect(m.html).toContain('Labyrinthe Torix 360°')
+    // Ce que le jeu donne vraiment aujourd’hui (PR #188).
+    expect(m.text).toContain('un an de Tiroir Premium offert')
+    expect(m.text).toContain('se referme le 21 décembre à 23 h 59')
+    expect(m.text).not.toContain('bonne suite de couleurs')
   })
 
   test('la collecte : citée tant qu’elle est ouverte, puis plus du tout', () => {
@@ -161,5 +173,20 @@ describe('invitation au labyrinthe : à qui', () => {
     expect(s).toContain('EMAIL_POSTAL_ADDRESS_MISSING')
     // Serveur seulement.
     expect(s.match(/REVOKE EXECUTE ON FUNCTION public\.labyrinthe_email_\w+\([A-Z]*\) FROM PUBLIC, anon, authenticated/g)).toHaveLength(3)
+  })
+})
+
+describe('relance de tous les inscrits (15/12/2026)', () => {
+  const dossier = path.join(__dirname, '..', '..', 'supabase', 'migrations')
+  const sql = readdirSync(dossier).filter(f => f.endsWith('_labyrinthe_email_relance_tous.sql')).map(f => readFileSync(path.join(dossier, f), 'utf8'))
+
+  test('la règle des 30 jours est levée pour cet e-mail, les autres écarts restent', () => {
+    expect(sql).toHaveLength(1)
+    const s = sql[0]
+    expect(s).toContain('CREATE OR REPLACE FUNCTION public.labyrinthe_email_comptes()')
+    expect(s).not.toContain("THEN 'message_recent'")
+    expect(s).not.toContain("INTERVAL '30 days'")
+    for (const ecart of ['deja_servi', 'desinscrit', 'relais_apple', 'rebond', 'contributeur']) expect(s).toContain(`THEN '${ecart}'`)
+    expect(s).toContain('u.email_confirmed_at IS NOT NULL')
   })
 })

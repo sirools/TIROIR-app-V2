@@ -36,7 +36,7 @@ function css() {
     `  --radius: ${px(tokens.radius.default)};`,
     `  --shadow: ${tokens.shadow.default.value};`,
     `  --max: ${px(tokens.layout.max)};`,
-    // Page de Noël : site seulement (ni l'app ni les e-mails ne les lisent).
+    // Page de Noël : site, et e-mail du labyrinthe (noelTs) ; l'app ne les lit pas.
     ...Object.entries(tokens.colorNoel ?? {}).filter(([n]) => !n.startsWith('$')).map(([n, v]) => {
       if (!HEX.test(v)) throw new Error(`Couleur de Noël « ${n} » invalide : ${v}`)
       return `  --noel-${n}: ${v};`
@@ -71,8 +71,17 @@ ${colors}
 `
 }
 
+// Palette de Noël en TypeScript : l'e-mail d'invitation au labyrinthe
+// (web/lib/ululeEmails.ts) ne peut pas lire de variables CSS.
+function noelTs() {
+  const lignes = Object.entries(tokens.colorNoel ?? {}).filter(([n]) => !n.startsWith('$'))
+    .map(([n, v]) => `  ${camel(n)}: '${v}',`)
+  return `// ${HEADER}\nexport const NOEL = {\n${lignes.join('\n')}\n} as const\n`
+}
+
 const OUTPUTS = [
   ['web/styles/tokens.generated.css', css()],
+  ['web/lib/noelTokens.generated.ts', noelTs()],
   ['mobile/src/components/ui/brandTokens.generated.ts', ts()],
   ['supabase/functions/_shared/brandTokens.generated.ts', ts()],
 ]
