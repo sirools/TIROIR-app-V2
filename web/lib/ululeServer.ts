@@ -32,6 +32,8 @@ export async function sendEmail(params: {
   idempotencyKey?: string
   /** Expéditeur affiché ; par défaut celui de la campagne. */
   from?: string
+  /** Adresse de réponse ; par défaut hello@tiroir.app. */
+  replyTo?: string
 }): Promise<SendResult> {
   const apiKey = process.env.RESEND_API_KEY
   if (!apiKey) return { ok: false, error: 'RESEND_API_KEY manquante', rateLimited: true }
@@ -46,7 +48,7 @@ export async function sendEmail(params: {
       body: JSON.stringify({
         from: params.from ?? FROM,
         to: [params.to],
-        reply_to: 'hello@tiroir.app',
+        reply_to: params.replyTo ?? 'hello@tiroir.app',
         subject: params.email.subject,
         html: params.email.html,
         text: params.email.text,

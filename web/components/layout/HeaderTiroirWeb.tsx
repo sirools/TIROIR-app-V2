@@ -6,6 +6,7 @@ import { supabase, signOutEverywhere } from '../../lib/supabase'
 import { appStoreUrlFor, playStoreUrlFor } from '../../lib/appLinks'
 import { useCopy } from '../../locales'
 import AccountMenu from './AccountMenu'
+import { INSURERS_PATH } from '../../lib/insurers'
 
 function UserIcon({ size = 18 }: { size?: number }) {
   return (
@@ -143,6 +144,9 @@ export default function HeaderTiroirWeb() {
   const navItems = (
     <>
       {/* Link (et non <a>) : garde la langue en cours. */}
+      <Link href={INSURERS_PATH} legacyBehavior passHref>
+        <a className="appstore-nav-btn">{t.insurers}</a>
+      </Link>
       <Link href="/pricing" legacyBehavior passHref>
         <a className="appstore-nav-btn">{t.pricing}</a>
       </Link>

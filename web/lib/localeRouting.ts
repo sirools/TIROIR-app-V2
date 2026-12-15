@@ -4,10 +4,12 @@
 // l'espagnol ne couvrent que les pages de TRANSLATED_PATHS :
 // toute autre page demandée dans ces langues renvoie vers sa version
 // anglaise (redirection temporaire, le temps de la traduire). Module sans
-// dépendance (hors lib/usages.ts, lui-même sans dépendance), appelé par
+// dépendance (hors lib/usages.ts et lib/insurers.ts, eux-mêmes sans
+// dépendance), appelé par
 // middleware.ts, testé à part.
 
 import { USAGES_PATH } from './usages'
+import { INSURERS_PATH } from './insurers'
 
 export const LOCALES = ['fr', 'en', 'de', 'es'] as const
 export type Locale = (typeof LOCALES)[number]
@@ -31,6 +33,8 @@ export const TRANSLATED_PATHS: readonly string[] = [
   '/about', '/cgu', '/privacy',
   // Pages d'entrée par cible (web/locales/usages), et leur liste
   USAGES_PATH,
+  // Tiroir pour les assureurs (web/locales/assureurs)
+  INSURERS_PATH,
 ]
 
 /** Familles de pages traduites (pages de partage, web/locales/share). */

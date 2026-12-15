@@ -18,6 +18,7 @@ const fr = {
   legal,
   layout: {
     pricing: 'Tarifs',
+    insurers: 'Assureurs',
     download: 'Télécharger l’app',
     myProfile: 'Mon profil',
     myAccount: 'Mon compte',

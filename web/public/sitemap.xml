@@ -67,6 +67,38 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.tiroir.app/pricing"/>
   </url>
   <url>
+    <loc>https://www.tiroir.app/assureurs</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.tiroir.app/assureurs"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.tiroir.app/en/assureurs"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.tiroir.app/de/assureurs"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.tiroir.app/es/assureurs"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.tiroir.app/assureurs"/>
+  </url>
+  <url>
+    <loc>https://www.tiroir.app/en/assureurs</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.tiroir.app/assureurs"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.tiroir.app/en/assureurs"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.tiroir.app/de/assureurs"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.tiroir.app/es/assureurs"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.tiroir.app/assureurs"/>
+  </url>
+  <url>
+    <loc>https://www.tiroir.app/de/assureurs</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.tiroir.app/assureurs"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.tiroir.app/en/assureurs"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.tiroir.app/de/assureurs"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.tiroir.app/es/assureurs"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.tiroir.app/assureurs"/>
+  </url>
+  <url>
+    <loc>https://www.tiroir.app/es/assureurs</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.tiroir.app/assureurs"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.tiroir.app/en/assureurs"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.tiroir.app/de/assureurs"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.tiroir.app/es/assureurs"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.tiroir.app/assureurs"/>
+  </url>
+  <url>
     <loc>https://www.tiroir.app/about</loc>
     <xhtml:link rel="alternate" hreflang="fr" href="https://www.tiroir.app/about"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.tiroir.app/en/about"/>
