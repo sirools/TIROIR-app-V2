@@ -7,9 +7,6 @@
 -- labyrinthe (variable STRIPE_COUPON_LABYRINTHE). Supprimé avec le compte.
 --
 -- Serveur seulement (clé de service) : RLS activée, aucune politique.
---
--- Version à réaligner sur celle que la base enregistre à l'application
--- (supabase/migrations/README.md).
 CREATE TABLE public.labyrinthe_cadeaux (
   compte            UUID PRIMARY KEY REFERENCES auth.users (id) ON DELETE CASCADE,
   code              TEXT NOT NULL UNIQUE CHECK (code ~ '^PORTE[A-HJ-NP-Z2-9]{8}$'),
