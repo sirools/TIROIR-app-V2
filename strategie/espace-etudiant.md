@@ -1,7 +1,7 @@
 # Espace étudiant — mise en route
 
 > Construit le 01/12/2026 pour le TP du DUT informatique de Dijon (~150
-> étudiants, encadré par Antoine Pernet). Rien n'est en production : le SQL
+> étudiants, encadré par Antoine Perney). Rien n'est en production : le SQL
 > est un brouillon, l'interrupteur est coupé par défaut.
 
 ## Ce que c'est

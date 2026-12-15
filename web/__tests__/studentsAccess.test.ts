@@ -45,7 +45,7 @@ describe('droits', () => {
 
 describe('responsable : son adresse confirmée', () => {
   test('adresse normalisée, comme en base', () => {
-    expect(normalizeManagerEmail('  Antoine.Pernet@IUT-Dijon.fr ')).toBe('antoine.pernet@iut-dijon.fr')
+    expect(normalizeManagerEmail('  Antoine.Perney@IUT-Dijon.fr ')).toBe('antoine.perney@iut-dijon.fr')
     expect(normalizeManagerEmail('pas une adresse')).toBeNull()
   })
   test('une adresse non confirmée ne vaut rien', () => {

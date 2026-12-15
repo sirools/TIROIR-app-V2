@@ -2,7 +2,7 @@
 //
 //   - admin du back-office : tout (interrupteur, promotions, quotas,
 //     plafond, purge, responsables) ;
-//   - responsable de promotion (enseignant, ex. Antoine Pernet) : ses
+//   - responsable de promotion (enseignant, ex. Antoine Perney) : ses
 //     promotions seulement. Il crée ses groupes, active ou désactive leurs
 //     codes et celui de la promotion, avance la date de fin. Il ne touche
 //     ni aux quotas, ni au plafond (l'argent), ni à l'interrupteur, ni à la
