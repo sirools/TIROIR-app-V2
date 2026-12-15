@@ -68,11 +68,26 @@ export default function FrBody() {
         <p>Chaque service est lié par un contrat de traitement des données conforme au RGPD.</p>
       </LegalSection>
 
-      <LegalSection title="9. Mineurs">
+      <LegalSection title="9. Vente sur d'autres plateformes (eBay, Nextdoor)">
+        <p>Cette fonction est facultative : rien n'est transmis tant que vous ne l'utilisez pas.</p>
+        <p><strong>eBay.</strong> Quand vous reliez votre compte eBay, eBay remet à TiROiR des jetons d'accès qui lui permettent de publier des annonces en votre nom. Nous ne recevons jamais votre mot de passe eBay. Nous conservons :</p>
+        <ul>
+          <li>ces jetons, chiffrés (AES-256) avant leur enregistrement, et leur date d'expiration ;</li>
+          <li>les identifiants de vos politiques vendeur eBay (paiement, retour, livraison) ;</li>
+          <li>la ville et le code postal d'expédition que vous indiquez ;</li>
+          <li>l'historique de vos annonces : plateforme, format, prix, statut, lien, et le détail d'une éventuelle erreur renvoyée par eBay.</li>
+        </ul>
+        <p>Quand vous publiez, nous transmettons à eBay le titre, la description, l'état, les caractéristiques de l'objet (jamais son numéro de série, son prix d'achat ni son emplacement) et ses photos, par des liens valables 7 jours.</p>
+        <p>Finalité : publier les annonces que vous demandez. Base légale : l'exécution du service que vous avez choisi d'utiliser (article 6.1.b du RGPD).</p>
+        <p>Conservation : les jetons sont effacés dès que vous déliez votre compte eBay dans TiROiR, ou à la suppression de votre compte TiROiR. Vous pouvez aussi retirer cet accès depuis les paramètres de votre compte eBay. L'historique des annonces est supprimé avec la fiche de l'objet. Les annonces déjà publiées restent sur eBay, qui les traite selon sa propre politique de confidentialité.</p>
+        <p><strong>Nextdoor.</strong> Le bouton « Partager sur Nextdoor » ouvre le site Nextdoor avec un texte pré-rempli (titre, prix, courte description, lien). TiROiR n'envoie rien à Nextdoor et ne reçoit aucune donnée de votre compte Nextdoor ; nous notons seulement que vous avez ouvert le partage.</p>
+      </LegalSection>
+
+      <LegalSection title="10. Mineurs">
         <p>TiROiR n'est pas destiné aux personnes de moins de 13 ans. Nous ne collectons pas sciemment de données personnelles concernant des enfants.</p>
       </LegalSection>
 
-      <LegalSection title="10. Modifications">
+      <LegalSection title="11. Modifications">
         <p>Toute modification substantielle de cette politique vous sera notifiée par e-mail et dans l'application au moins 30 jours avant son entrée en vigueur.</p>
       </LegalSection>
 
