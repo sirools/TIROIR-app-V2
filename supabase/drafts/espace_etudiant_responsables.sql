@@ -3,7 +3,7 @@
 -- espace_etudiant.sql. Additif et rejouable. À n'appliquer qu'avec
 -- l'accord de Clément.
 --
--- Un enseignant (premier : Antoine Pernet, Dijon) gère ses promotions
+-- Un enseignant (premier : Antoine Perney, Dijon) gère ses promotions
 -- depuis le back-office, sans être admin de Tiroir :
 --   1. responsables de promotion (student_cohort_managers) : une adresse
 --      e-mail par ligne, ajoutée par un admin. Le site compare l'adresse
