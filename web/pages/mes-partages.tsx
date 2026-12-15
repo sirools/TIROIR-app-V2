@@ -1,23 +1,17 @@
 import type { GetServerSideProps } from 'next'
 import Head from 'next/head'
 import { useState } from 'react'
-import { supabase, serverSupabase, adminSupabase } from '../lib/supabase'
+import { serverSupabase, adminSupabase } from '../lib/supabase'
 import HeaderApp from '../components/layout/HeaderApp'
 import FooterTiroirWeb from '../components/layout/FooterTiroirWeb'
 import { asLocale, localePrefix } from '../lib/localeRouting'
 import { fill, intlLocale, useCopy } from '../locales'
 import ShareMosaic from '../components/share/ShareMosaic'
 import { loadShareMosaics } from '../lib/inventoryServer'
+import { publicShareOptions, type PublicShareOptions } from '../lib/shareSettings'
 
-interface ShareOptions {
-  password_protected?: boolean
-  password_hash?: string | null
-  allow_download?: boolean
-  include_documents?: boolean
-  contact_name?: string | null
-  contact_email?: string | null
-  contact_phone?: string | null
-}
+/** Jamais l'empreinte du mot de passe : seulement ce qui s'affiche (lib/shareSettings). */
+type ShareOptions = PublicShareOptions
 
 interface ShareLinkCard {
   id: string
@@ -37,12 +31,6 @@ interface ShareLinkCard {
 
 interface Props {
   shares: ShareLinkCard[]
-}
-
-async function sha256Hex(value: string) {
-  const encoded = new TextEncoder().encode(value)
-  const hashBuffer = await crypto.subtle.digest('SHA-256', encoded)
-  return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, '0')).join('')
 }
 
 // ── Modale de paramètres ────────────────────────────────────────────────────────
@@ -76,22 +64,21 @@ function ShareSettingsModal({
 
     setSaving(true)
     try {
-      const nextOptions: ShareOptions = { ...share.options, password_protected: isPrivate }
-      if (isPrivate && trimmed.length >= 4) {
-        nextOptions.password_hash = await sha256Hex(trimmed)
-      }
+      // Enregistré côté serveur : il garde l'empreinte existante si aucun
+      // nouveau mot de passe n'est saisi (lib/shareSettings, mergeShareOptions).
+      const res = await fetch('/api/shares/settings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: share.id, isPrivate, isArchived, password: isPrivate && trimmed ? trimmed : null }),
+      }).catch(() => null)
+      const data = res ? await res.json().catch(() => null) : null
 
-      const { error: updateError } = await supabase
-        .from('share_links')
-        .update({ options: nextOptions, is_archived: isArchived })
-        .eq('id', share.id)
-
-      if (updateError) {
-        setError('saveError')
+      if (!res?.ok || !data?.options) {
+        setError(data?.error === 'PASSWORD_REQUIRED' ? 'passwordRequired' : 'saveError')
         return
       }
 
-      onSaved({ isArchived, options: nextOptions })
+      onSaved({ isArchived: !!data.isArchived, options: data.options as ShareOptions })
     } finally {
       setSaving(false)
     }
@@ -480,7 +467,7 @@ export const getServerSideProps: GetServerSideProps = async (ctx) => {
     objectCount: Array.isArray(l.object_ids) ? l.object_ids.length : 0,
     createdAt: l.created_at,
     expiresAt: l.expires_at,
-    options: l.options ?? {},
+    options: publicShareOptions(l.options),
     isArchived: !!l.is_archived,
     views: l.view_count ?? 0,
     photos: mosaics[l.id] ?? [],
