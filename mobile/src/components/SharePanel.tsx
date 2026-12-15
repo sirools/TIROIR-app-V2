@@ -9,6 +9,7 @@ import { Eye, EyeOff, Plus, X, ChevronRight, ChevronLeft } from 'lucide-react-na
 import { ActionSheet } from '@/components/ui/ActionSheet'
 import { FormSheet, SheetScrollView, focusNextField } from '@/components/ui/keyboard'
 import { supabase } from '@/lib/supabase'
+import RotatedImage from '@/components/RotatedImage'
 import { Colors, Typography, Spacing, Radius } from '@/components/ui/tokens'
 import { TiroirObject } from '@/types/database'
 
@@ -120,6 +121,7 @@ export function SharePanel({ visible, selectedObjects, collectionName, onClose, 
   const [emailSent, setEmailSent] = useState(false)
   const [copied, setCopied] = useState(false)
   const [coverUrls, setCoverUrls] = useState<Record<string, string>>({})
+  const [coverRotations, setCoverRotations] = useState<Record<string, number>>({})
 
   useEffect(() => {
     if (visible) {
@@ -150,10 +152,12 @@ export function SharePanel({ visible, selectedObjects, collectionName, onClose, 
     ;(async () => {
       const { data: rows } = await supabase
         .from('object_images')
-        .select('object_id, storage_path')
+        // « * » : la colonne rotation peut manquer tant que la migration n'est pas passée.
+        .select('*')
         .in('object_id', selectedObjects.map(o => o.id))
         .eq('is_cover', true)
       if (!rows?.length || cancelled) return
+      setCoverRotations(Object.fromEntries(rows.map(r => [r.object_id, r.rotation ?? 0])))
       const map: Record<string, string> = {}
       await Promise.all(rows.map(async row => {
         const { data } = await supabase.storage.from('object-images').createSignedUrl(row.storage_path, 3600)
@@ -333,7 +337,7 @@ export function SharePanel({ visible, selectedObjects, collectionName, onClose, 
                     <View key={obj.id} style={styles.miniCard}>
                       <View style={styles.miniCover}>
                         {coverUrls[obj.id]
-                          ? <Image source={{ uri: coverUrls[obj.id] }} style={styles.miniImg} resizeMode="cover" />
+                          ? <RotatedImage uri={coverUrls[obj.id]} rotation={coverRotations[obj.id]} style={styles.miniImg} resizeMode="cover" />
                           : <Text style={styles.miniPlaceholder}>📦</Text>}
                       </View>
                       <Text style={styles.miniTitle} numberOfLines={1}>{obj.title}</Text>

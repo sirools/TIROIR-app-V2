@@ -3,7 +3,7 @@ import {
   View, Text, StyleSheet, TouchableOpacity, Image,
   ScrollView, ActivityIndicator, Alert,
 } from 'react-native'
-import { useFocusEffect, useRouter } from 'expo-router'
+import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router'
 import { useTranslation } from 'react-i18next'
 import * as ImagePicker from 'expo-image-picker'
 import * as ImageManipulator from 'expo-image-manipulator'
@@ -141,6 +141,8 @@ const MODELS = [
 
 export default function SceneDetectionScreen() {
   const router = useRouter()
+  /** Collection d'où l'on vient : les fiches y sont créées sans poser la question. */
+  const { collectionId } = useLocalSearchParams<{ collectionId?: string }>()
   const { t, i18n } = useTranslation()
   const { showToast } = useToast()
   const { profile } = useAuth()
@@ -823,7 +825,7 @@ export default function SceneDetectionScreen() {
             {kept.length > 0 && (
               <TouchableOpacity
                 style={[s.cta, creating && s.ctaOff]}
-                onPress={() => setPickerVisible(true)}
+                onPress={() => (collectionId ? create({ id: collectionId, name: '' }) : setPickerVisible(true))}
                 disabled={creating}
                 activeOpacity={0.85}
               >

@@ -10,7 +10,7 @@ import { Camera, Images, ChevronLeft } from 'lucide-react-native'
 import * as ImagePicker from 'expo-image-picker'
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator'
 import { useNetworkState } from 'expo-network'
-import { useRouter } from 'expo-router'
+import { useLocalSearchParams, useRouter } from 'expo-router'
 import { useTranslation } from 'react-i18next'
 import { Screen, Colors, Typography, Spacing, Radius, TorixMark, useToast } from '@/components/ui'
 import {
@@ -65,6 +65,8 @@ function Field({ label, source, children }: { label: string; source: AiSource; c
 
 export default function ExpressCardScreen() {
   const router = useRouter()
+  /** Collection d'où l'on vient : la fiche ajoutée y est rangée. */
+  const { collectionId } = useLocalSearchParams<{ collectionId?: string }>()
   const { t, i18n } = useTranslation()
   const network = useNetworkState()
   const { user } = useAuth()
@@ -170,7 +172,7 @@ export default function ExpressCardScreen() {
     if (adding || !user || draft.objectId) return
     setAdding(true)
     try {
-      const objectId = await addToInventory(draft, user.id)
+      const objectId = await addToInventory(draft, user.id, collectionId || null)
       if (draftsRef.current.some(d => d.id === draft.id)) {
         store(upsertDraft(draftsRef.current, { ...draft, objectId }))
       }

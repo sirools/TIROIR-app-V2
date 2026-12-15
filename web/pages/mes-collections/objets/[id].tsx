@@ -18,6 +18,7 @@ import { suggestCondition } from '../../../lib/channels/ebayMapping'
 import { loadChannels } from '../../../lib/channels/server'
 import SellElsewhere, { type SellElsewhereProps } from '../../../components/channels/SellElsewhere'
 import { fill, intlLocale, useCopy } from '../../../locales'
+import { rotAttr } from '../../../lib/photoRotation'
 
 type Props = {
   object: ObjectDetail
@@ -112,7 +113,7 @@ export default function InventoryObjectPage({ object: o, canList, canAuction, ch
               <div className="photo">
                 {current ? (
                   <a href={current.full} target="_blank" rel="noopener noreferrer">
-                    <img src={current.src} alt={fill(t.photoAlt, { n: photo + 1, title: o.title })} />
+                    <img src={current.src} alt={fill(t.photoAlt, { n: photo + 1, title: o.title })} {...rotAttr(current.rot)} />
                   </a>
                 ) : (
                   <span className="no-photo">{t.noPhoto}</span>
@@ -126,7 +127,7 @@ export default function InventoryObjectPage({ object: o, canList, canAuction, ch
                       aria-label={fill(t.photoAlt, { n: i + 1, title: o.title })} aria-pressed={i === photo}
                       onClick={() => setPhoto(i)}
                     >
-                      <img src={p.src} alt="" loading="lazy" />
+                      <img src={p.src} alt="" loading="lazy" {...rotAttr(p.rot)} />
                     </button>
                   ))}
                 </div>

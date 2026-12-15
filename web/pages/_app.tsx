@@ -10,6 +10,8 @@ import AdminLayout from '../components/admin/AdminLayout'
 // Jetons de design (couleurs, police, arrondi…) : seule source,
 // design/tokens.json → node design/generate.mjs.
 import '../styles/tokens.generated.css'
+// Photos pivotées depuis l'app (object_images.rotation).
+import '../styles/photo-rotation.css'
 
 export default function MyApp({ Component, pageProps }: AppProps) {
   return (

@@ -1,0 +1,33 @@
+/*
+ * Rotation d'affichage d'une photo d'objet (object_images.rotation),
+ * choisie dans l'app. Le fichier reste l'original : on tourne l'image ici.
+ *
+ * Usage : <img data-rot="90" …> (voir lib/photoRotation.ts, rotAttr()).
+ * 180° : un demi-tour suffit. 90° et 270° : la boîte de l'image devient un
+ * conteneur, l'image y prend les côtés échangés, centrée puis tournée —
+ * object-fit (cover, contain) garde son sens sur la photo redressée.
+ * Les propriétés `rotate` et `translate` se composent avec un `transform`
+ * existant (zoom), sans l'écraser.
+ */
+img[data-rot="180"] { rotate: 180deg; }
+
+:has(> img[data-rot="90"]),
+:has(> img[data-rot="270"]) {
+  container-type: size;
+  position: relative;
+  overflow: hidden;
+}
+
+img[data-rot="90"],
+img[data-rot="270"] {
+  position: absolute !important;
+  top: 50% !important;
+  left: 50% !important;
+  width: 100cqh !important;
+  height: 100cqw !important;
+  max-width: none !important;
+  max-height: none !important;
+  translate: -50% -50%;
+}
+img[data-rot="90"] { rotate: 90deg; }
+img[data-rot="270"] { rotate: 270deg; }

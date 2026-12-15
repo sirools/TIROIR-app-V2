@@ -14,8 +14,8 @@ function bytes(base64: string): Uint8Array {
 }
 
 /** Crée l'objet et renvoie son identifiant. Demande du réseau et une session. */
-export async function addToInventory(draft: Draft, userId: string): Promise<string> {
-  const fields = inventoryFields(draft, new Date())
+export async function addToInventory(draft: Draft, userId: string, collectionId: string | null = null): Promise<string> {
+  const fields = { ...inventoryFields(draft, new Date()), ...(collectionId ? { collection_id: collectionId } : {}) }
 
   const { data: objectId, error: createError } = await supabase.rpc('create_empty_object')
   if (createError || !objectId) {

@@ -7,6 +7,7 @@ import { useLocalSearchParams } from 'expo-router'
 import { useTranslation } from 'react-i18next'
 import { Share2, Download, Lock, ExternalLink } from 'lucide-react-native'
 import { supabase } from '@/lib/supabase'
+import RotatedImage from '@/components/RotatedImage'
 import { Colors, Typography, Spacing, Radius } from '@/components/ui/tokens'
 import { isLot } from '@/features/objects/quantity'
 
@@ -21,6 +22,7 @@ interface SharedObject {
   quantity: number
   cover_url: string | null
   cover_is_illustration: boolean
+  cover_rotation: number
 }
 
 interface ShareLink {
@@ -85,7 +87,8 @@ export default function SharePage() {
       // 3. Charger les covers (object_images)
       const { data: imgData } = await supabase
         .from('object_images')
-        .select('object_id, storage_path, is_illustration')
+        // « * » : la colonne rotation peut manquer tant que la migration n'est pas passée.
+        .select('*')
         .in('object_id', linkData.object_ids)
         .eq('is_cover', true)
 
@@ -94,10 +97,12 @@ export default function SharePage() {
       // lui, justement, qui n'a aucun moyen de savoir à quoi ressemble
       // vraiment l'objet.
       const coverIllustration: Record<string, boolean> = {}
+      const coverRotation: Record<string, number> = {}
       if (imgData) {
         for (const img of imgData) {
           coverPaths[img.object_id] = img.storage_path
           coverIllustration[img.object_id] = Boolean(img.is_illustration)
+          coverRotation[img.object_id] = Number(img.rotation ?? 0)
         }
       }
 
@@ -117,10 +122,11 @@ export default function SharePage() {
       }
 
       setObjects(
-        (objData as Omit<SharedObject, 'cover_url'>[]).map(o => ({
+        (objData as Omit<SharedObject, 'cover_url' | 'cover_is_illustration' | 'cover_rotation'>[]).map(o => ({
           ...o,
           cover_url: coverUrls[o.id] ?? null,
           cover_is_illustration: coverIllustration[o.id] ?? false,
+          cover_rotation: coverRotation[o.id] ?? 0,
         }))
       )
     } catch {
@@ -196,7 +202,7 @@ export default function SharePage() {
               {/* Cover */}
               <View style={styles.cardCover}>
                 {obj.cover_url
-                  ? <Image source={{ uri: obj.cover_url }} style={styles.coverImg} resizeMode="cover" />
+                  ? <RotatedImage uri={obj.cover_url} rotation={obj.cover_rotation} style={styles.coverImg} resizeMode="cover" />
                   : <View style={styles.coverPlaceholder}>
                       <Text style={styles.coverPlaceholderIcon}>📦</Text>
                     </View>

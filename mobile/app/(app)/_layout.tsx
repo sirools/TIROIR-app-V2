@@ -6,12 +6,13 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Colors, ToastProvider } from '@/components/ui'
 import { useAuth } from '@/features/auth/AuthContext'
 import { needsOnboarding, wasOnboardingSeen } from '@/features/onboarding/onboardingState'
+import { collectionForRoute, type ScreenRoute } from '@/features/collections/captureDestination'
 
 const ICON_AREA_H = 64
 
 interface TabBarProps {
-  state: { index: number; routes: { name: string }[] }
-  navigation: { navigate: (name: string) => void }
+  state: { index: number; routes: ScreenRoute[] }
+  navigation: { navigate: (name: string, params?: object) => void }
 }
 
 function CustomTabBar({ state, navigation }: TabBarProps) {
@@ -40,7 +41,15 @@ function CustomTabBar({ state, navigation }: TabBarProps) {
               key={tab.name}
               style={styles.item}
               activeOpacity={0.8}
-              onPress={() => navigation.navigate(tab.name)}
+              onPress={() => {
+                if (!tab.camera) return navigation.navigate(tab.name)
+                // Depuis une collection (ou un objet qui y est rangé), l'objet
+                // créé y atterrit : la question du rangement n'est plus posée.
+                // Les deux paramètres sont toujours envoyés, pour qu'une
+                // collection d'un passage précédent ne reste pas collée.
+                const here = collectionForRoute(state.routes[state.index])
+                navigation.navigate(tab.name, { collectionId: here ?? undefined, intent: undefined })
+              }}
             >
               {tab.camera ? (
                 <View style={[styles.iconBtn, styles.cameraBtn, focused && styles.cameraBtnFocused]}>

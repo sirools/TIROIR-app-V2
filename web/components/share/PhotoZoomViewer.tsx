@@ -15,6 +15,7 @@ import {
   lensBackground,
   zoomAt,
 } from '../../lib/photoZoom'
+import { photoRotation, rotAttr } from '../../lib/photoRotation'
 
 const LENS_SIZE = 190
 const BUTTON_STEP = 1.6
@@ -34,8 +35,10 @@ type Drag = {
   pinchDistance: number
 }
 
-export default function PhotoZoomViewer({ images, alt, startIndex, onClose }: {
+export default function PhotoZoomViewer({ images, rotations, alt, startIndex, onClose }: {
   images: string[]
+  /** Rotation d'affichage de chaque photo (alignée sur images), choisie dans l'app. */
+  rotations?: number[]
   alt: string
   startIndex: number
   onClose: (index: number) => void
@@ -45,6 +48,9 @@ export default function PhotoZoomViewer({ images, alt, startIndex, onClose }: {
   const [percent, setPercent] = useState(100)
   const [loaded, setLoaded] = useState(false)
   const [loupe, setLoupe] = useState(false)
+  const rot = photoRotation(rotations?.[index])
+  const rotRef = useRef(rot)
+  rotRef.current = rot
 
   const rootRef = useRef<HTMLDivElement>(null)
   const stageRef = useRef<HTMLDivElement>(null)
@@ -71,7 +77,10 @@ export default function PhotoZoomViewer({ images, alt, startIndex, onClose }: {
   const paint = useCallback(() => {
     const f = current.current
     if (imgRef.current) {
-      imgRef.current.style.transform = `translate(${f.x + f.ox}px, ${f.y + f.oy}px) scale(${f.s})`
+      // La rotation vient en dernier : le zoom et le déplacement restent dans
+      // le repère de l'écran, pas dans celui de la photo tournée.
+      const turn = rotRef.current ? ` rotate(${rotRef.current}deg)` : ''
+      imgRef.current.style.transform = `translate(${f.x + f.ox}px, ${f.y + f.oy}px) scale(${f.s})${turn}`
     }
     if (backdropRef.current) {
       backdropRef.current.style.opacity = String(Math.max(0.25, 1 - f.oy / 600))
@@ -122,7 +131,9 @@ export default function PhotoZoomViewer({ images, alt, startIndex, onClose }: {
     if (!stage) return
     const { width, height } = stage.getBoundingClientRect()
     const img = imgRef.current
-    const fit = fitSize(img?.naturalWidth ?? 0, img?.naturalHeight ?? 0, width, height)
+    const nw = img?.naturalWidth ?? 0, nh = img?.naturalHeight ?? 0
+    // Quart de tour : la photo présente à l'écran ses côtés échangés.
+    const fit = rotRef.current % 180 ? fitSize(nh, nw, width, height) : fitSize(nw, nh, width, height)
     bounds.current = { stageW: width, stageH: height, ...fit }
     const f = target.current
     moveTo(clampView(f, bounds.current), true)
@@ -396,12 +407,16 @@ export default function PhotoZoomViewer({ images, alt, startIndex, onClose }: {
           src={src}
           alt={alt}
           className="pzv-img"
+          {...rotAttr(rot)}
+          // La rotation passe par transform (paint) : pas par la propriété CSS.
+          style={rot ? { rotate: 'none' } : undefined}
           draggable={false}
           onLoad={() => { setLoaded(true); measure() }}
         />
       </div>
 
-      {loupe && loaded && (
+      {/* La loupe lit le fichier tel quel : coupée sur une photo pivotée. */}
+      {loupe && loaded && !rot && (
         <div
           ref={lensRef}
           className="pzv-lens"
@@ -450,7 +465,8 @@ export default function PhotoZoomViewer({ images, alt, startIndex, onClose }: {
           type="button"
           className={`pzv-toggle ${loupe ? 'is-on' : ''}`}
           aria-label={v.loupe}
-          aria-pressed={loupe}
+          aria-pressed={loupe && !rot}
+          disabled={rot !== 0}
           onClick={() => setLoupe(on => !on)}
         >
           <Search size={18} />

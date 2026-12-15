@@ -20,7 +20,9 @@ import Animated, {
 } from 'react-native-reanimated'
 import { scheduleOnRN } from 'react-native-worklets'
 import { useTranslation } from 'react-i18next'
+import { RotateCw } from 'lucide-react-native'
 import { Typography } from '@/components/ui'
+import { isQuarterTurn, photoRotation } from '@/lib/photoRotation'
 
 /** Zoom maximum : au-delà, une photo de téléphone ne montre plus de détail. */
 const MAX_SCALE = 5
@@ -34,6 +36,8 @@ type PanMode = 'none' | 'pan' | 'page' | 'dismiss'
 export interface PhotoViewerItem {
   id: string
   url?: string
+  /** Quart de tour horaire d'affichage (0, 90, 180, 270). */
+  rotation?: number | null
 }
 
 function Slide({
@@ -63,6 +67,21 @@ function Slide({
       : { transform: [{ translateX: 0 }, { translateY: 0 }, { scale: 1 }] },
   )
 
+  // Quart de tour : l'image occupe une boîte aux côtés échangés, centrée
+  // puis tournée, pour qu'elle tienne toujours entière dans l'écran.
+  const r = photoRotation(item.rotation)
+  const swap = isQuarterTurn(r)
+  const boxW = swap ? height : width
+  const boxH = swap ? width : height
+  const box = {
+    position: 'absolute' as const,
+    width: boxW,
+    height: boxH,
+    left: (width - boxW) / 2,
+    top: (height - boxH) / 2,
+    transform: [{ rotate: `${r}deg` }],
+  }
+
   return (
     <View style={[s.slide, { left: index * width, width, height }]}>
       <ActivityIndicator color="white" style={StyleSheet.absoluteFill} />
@@ -72,7 +91,7 @@ function Slide({
               l'écran et le zoom agrandit des pixels au lieu de révéler la photo. */}
           <Image
             source={{ uri: item.url }}
-            style={StyleSheet.absoluteFill}
+            style={box}
             contentFit="contain"
             allowDownscaling={false}
             transition={120}
@@ -88,12 +107,17 @@ function Slide({
  * Photos d'un objet en plein écran : swipe entre photos (dézoomé seulement),
  * swipe vers le bas pour fermer. Pour les abonnés : pincer, double-tap, déplacer.
  */
-export default function PhotoViewer({ items, startIndex, zoomEnabled, onClose }: {
+export default function PhotoViewer({ items, startIndex, zoomEnabled, onClose, onRotate }: {
   items: PhotoViewerItem[]
   startIndex: number
   /** Sans zoom (compte gratuit), il reste le swipe entre photos et vers le bas. */
   zoomEnabled: boolean
   onClose: () => void
+  /**
+   * Propriétaire seulement : bouton « Pivoter », un quart de tour horaire
+   * par appui. L'enregistrement est l'affaire de l'appelant.
+   */
+  onRotate?: (id: string) => void
 }) {
   const { t } = useTranslation()
   const { width, height } = useWindowDimensions()
@@ -118,12 +142,24 @@ export default function PhotoViewer({ items, startIndex, zoomEnabled, onClose }:
   const panMode = useSharedValue<PanMode>('none')
 
   const currentId = items[current]?.id
-  const size = currentId ? sizes[currentId] : undefined
+  const rawSize = currentId ? sizes[currentId] : undefined
+  const currentTurned = isQuarterTurn(items[current]?.rotation)
+  // Pivotée d'un quart de tour, la photo présente à l'écran ses côtés échangés.
+  const size = rawSize && currentTurned ? { w: rawSize.h, h: rawSize.w } : rawSize
   useEffect(() => {
     const ratio = size ? Math.min(width / size.w, height / size.h) : 1
     fitW.value = size ? size.w * ratio : width
     fitH.value = size ? size.h * ratio : height
-  }, [size, width, height, fitW, fitH])
+  }, [size?.w, size?.h, width, height, fitW, fitH])
+
+  function rotateCurrent() {
+    if (!currentId || !onRotate) return
+    // Le zoom en cours n'a plus de sens sur la photo tournée.
+    scale.value = withTiming(1, { duration: 120 })
+    tx.value = withTiming(0, { duration: 120 })
+    ty.value = withTiming(0, { duration: 120 })
+    onRotate(currentId)
+  }
 
   useEffect(() => {
     // Rotation : la page reste calée sur la photo courante.
@@ -295,6 +331,19 @@ export default function PhotoViewer({ items, startIndex, zoomEnabled, onClose }:
         {items.length > 1 && (
           <Text style={s.counter} pointerEvents="none">{current + 1} / {items.length}</Text>
         )}
+        {onRotate && currentId && (
+          <TouchableOpacity
+            style={s.rotateBtn}
+            onPress={rotateCurrent}
+            activeOpacity={0.8}
+            accessibilityRole="button"
+            accessibilityLabel={t('object.photoRotate')}
+            accessibilityHint={t('object.photoRotateHint')}
+          >
+            <RotateCw size={16} color="white" strokeWidth={2} />
+            <Text style={s.rotateText}>{t('object.photoRotate')}</Text>
+          </TouchableOpacity>
+        )}
         <TouchableOpacity
           style={s.closeBtn}
           onPress={onClose}
@@ -335,5 +384,12 @@ const s = StyleSheet.create({
     backgroundColor: CONTROL_BG,
     alignItems: 'center', justifyContent: 'center',
   },
+  rotateBtn: {
+    position: 'absolute', top: 54, left: 20, zIndex: 1,
+    height: 36, borderRadius: 18, paddingHorizontal: 14,
+    backgroundColor: CONTROL_BG,
+    flexDirection: 'row', alignItems: 'center', gap: 6,
+  },
+  rotateText: { color: 'white', fontSize: Typography.sm, fontWeight: '600' },
   closeIcon: { color: 'white', fontSize: 16, fontWeight: '600' },
 })
