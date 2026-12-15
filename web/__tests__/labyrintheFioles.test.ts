@@ -48,14 +48,19 @@ describe('labyrinthe : le chemin de fioles', () => {
     expect(cheminTrouve([])).toBe(false)
   })
 
-  test('la porte ne s’ouvre qu’au bon chemin, et les raccourcis restent hors production', () => {
+  test('la porte s’ouvre toujours ; le bon chemin n’est qu’un bonus, et les raccourcis restent hors production', () => {
     const main = read('labyrinthe/jeu/main.js')
-    expect(main).toMatch(/if \(cheminTrouve\(\)\) \{\s*addPorteSortie\(scene, interactiveAssets, sortie\)/)
+    // Décision de Clément (15/12/2026) : la porte ne dépend jamais de la combinaison.
+    const ouvrir = /const ouvrirPorte = function \(\) \{([\s\S]*?)\n\};/.exec(main)![1]
+    expect(ouvrir).toMatch(/^\s*sauver\(\);\s*addPorteSortie\(scene, interactiveAssets, sortie\);/)
+    expect(ouvrir).toContain('config.onPorte(cheminTrouve())')
+    expect(ouvrir).not.toMatch(/if \(cheminTrouve/)
     expect(main).toContain("config.raccourcis ? new URLSearchParams(window.location.search).get('jeu') : null")
     const page = read('pages/labyrinthe.tsx')
     expect(page).toContain("raccourcis: process.env.VERCEL_ENV !== 'production'")
-    // L'énigme dit quelque chose.
-    expect(CAMPAGNE_TEXTS.labyrinthe.doorClosed.length).toBeGreaterThan(20)
+    // L'énigme du bonus et son message caché disent quelque chose.
+    expect(CAMPAGNE_TEXTS.labyrinthe.doorRiddle.length).toBeGreaterThan(20)
+    expect(CAMPAGNE_TEXTS.labyrinthe.doorSecret.length).toBeGreaterThan(20)
   })
 })
 

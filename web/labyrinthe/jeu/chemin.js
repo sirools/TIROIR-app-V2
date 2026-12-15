@@ -1,7 +1,9 @@
 // Labyrinthe Torix 360° — © 2025–2026 Clément Ougier. Tous droits réservés (voir web/labyrinthe/LICENCE.md).
 //
-// La bonne combinaison : l'ordre des fioles à traverser pour que la porte
-// dorée du dernier monde s'ouvre (décembre 2026). La même pour tous.
+// La bonne combinaison : l'ordre des fioles qui révèle un message caché
+// quand la porte dorée s'ouvre (décembre 2026). La même pour tous. Un bonus
+// seulement : la porte s'ouvre toujours à la fin du dernier monde (décision
+// de Clément, 15/12/2026).
 //
 // COMBINAISON PROVISOIRE, à remplacer par la tienne. Les numéros sont les
 // mondes où mène chaque fiole :
@@ -9,7 +11,8 @@
 // Le chemin doit exister dans la matrice des portails (portalManager.js),
 // partir de n'importe où et finir par 5 (le monde du canon). Le test
 // web/__tests__/labyrintheFioles.test.ts le vérifie. L'énigme qui la fait
-// deviner est dans design/i18n/campagne/fr.json (labyrinthe.doorClosed).
+// deviner et le message caché sont dans design/i18n/campagne/fr.json
+// (labyrinthe.doorRiddle, labyrinthe.doorSecret).
 export const COMBINAISON = [2, 3, 4, 5]; // jaune, rose, orange, violette
 
 const passages = [];

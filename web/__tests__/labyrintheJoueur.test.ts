@@ -178,13 +178,15 @@ describe('labyrinthe : la récompense et les portes vers Ulule', () => {
     expect((await entrer({ j: jeton() })).r.props).toEqual({ ferme: true })
   })
 
-  test('la page : trois portes, un clic mesuré par porte, jamais le jeton dans le lien Ulule', () => {
+  test('la page : deux portes, un clic mesuré par porte, jamais le jeton dans le lien Ulule', () => {
     const page = readFileSync(path.join(__dirname, '..', 'pages', 'labyrinthe.tsx'), 'utf8')
-    for (const porte of ['`monde-${monde + 1}`', "'porte-close'", "'abandon'"]) expect(page).toContain(`cagnotte(${porte})`)
+    // La porte « close » n'existe plus : la porte dorée s'ouvre toujours (15/12/2026).
+    for (const porte of ['`monde-${monde + 1}`', "'abandon'"]) expect(page).toContain(`cagnotte(${porte})`)
+    expect(page).not.toContain("'porte-close'")
     expect(page).toContain('crowdfundingLink(`labyrinthe-${porte}`)')
-    expect(page.match(/rel="noopener noreferrer"/g)).toHaveLength(3)
+    expect(page.match(/rel="noopener noreferrer"/g)).toHaveLength(2)
     // Chaque porte n'existe que si la collecte est ouverte pour ce joueur.
-    expect(page.match(/collecte && /g)!.length).toBeGreaterThanOrEqual(4)
+    expect(page.match(/collecte && /g)!.length).toBeGreaterThanOrEqual(3)
   })
 })
 

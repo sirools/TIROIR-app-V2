@@ -26,7 +26,8 @@ export const CAMPAGNE_TEXTS = {
   },
   "labyrinthe": {
     "doorHint": "Une porte dorée s’est ouverte dans ce monde. Cherche-la.",
-    "doorClosed": "La porte dorée reste close. Elle ne s’ouvre qu’à qui vient du soleil, traverse l’aube puis le couchant, et entre enfin dans la nuit.",
+    "doorRiddle": "Un secret attend qui vient du soleil, traverse l’aube puis le couchant, et entre enfin dans la nuit.",
+    "doorSecret": "Tu as suivi le chemin des fioles : le soleil, l’aube, le couchant, puis la nuit. Peu le trouvent. Garde le secret.",
     "backToSite": "Site Tiroir",
     "endBackToSite": "Revenir au site Tiroir",
     "worldOf": "Monde {n} sur {total}",
@@ -45,7 +46,6 @@ export const CAMPAGNE_TEXTS = {
     "offerMonthly": "Premium au mois : {price} le premier mois au lieu de {full}",
     "collecteInterstitial": "La collecte Ulule de Tiroir est ouverte jusqu’au {date}.",
     "collecteLink": "Soutenir Tiroir sur Ulule",
-    "doorClosedCollecte": "Ou sortir par la cagnotte",
     "giveUp": "J’abandonne",
     "giveUpTitle": "Une autre porte",
     "giveUpText": "Le labyrinthe garde sa sortie pour qui la cherche encore. Mais tu peux le quitter par la porte de la cagnotte : la collecte Ulule de Tiroir est ouverte jusqu’au {date}.",

@@ -104,7 +104,8 @@ const AUTEUR = 'Clément Ougier'
  */
 function Labyrinthe({ offre, invitations, collecte, pistes, raccourcis }: Props) {
   const [sorti, setSorti] = useState(false)
-  const [indice, setIndice] = useState<'ouverte' | 'close' | null>(null)
+  /** Ce que dit la porte en s'ouvrant : l'énigme du bonus, ou son message caché (chemin de fioles trouvé). */
+  const [indice, setIndice] = useState<'ouverte' | 'secret' | null>(null)
   const [monde, setMonde] = useState(0)
   const [abandon, setAbandon] = useState(false)
   const [copie, setCopie] = useState<number | null>(null)
@@ -147,8 +148,7 @@ function Labyrinthe({ offre, invitations, collecte, pistes, raccourcis }: Props)
           enregistrer(window.localStorage, cle, etat)
           setFil(etat.passages.slice(-FIL))
         },
-        onPorte: () => setIndice('ouverte'),
-        onPorteClose: () => setIndice('close'),
+        onPorte: (secret: boolean) => setIndice(secret ? 'secret' : 'ouverte'),
         onMonde: (i: number) => { setMonde(i); jouer.current(pisteDuMonde(i)) },
         onSortie: () => {
           trackClick('/labyrinthe', 'sortie')
@@ -170,10 +170,10 @@ function Labyrinthe({ offre, invitations, collecte, pistes, raccourcis }: Props)
     if (sorti) titre.current?.focus()
   }, [sorti])
 
-  // L'indice de la porte (ou l'énigme) s'efface de lui-même.
+  // L'indice de la porte (et l'énigme ou le message caché) s'efface de lui-même.
   useEffect(() => {
     if (!indice) return
-    const id = window.setTimeout(() => setIndice(null), indice === 'close' ? 12000 : 7000)
+    const id = window.setTimeout(() => setIndice(null), 12000)
     return () => window.clearTimeout(id)
   }, [indice])
 
@@ -220,20 +220,7 @@ function Labyrinthe({ offre, invitations, collecte, pistes, raccourcis }: Props)
       </div>
 
       <p className={p.indice} role="status" aria-live="polite">
-        {indice && !sorti ? (indice === 'ouverte' ? t.doorHint : t.doorClosed) : ''}
-        {indice === 'close' && !sorti && collecte && (
-          <>
-            {' '}
-            <a
-              href={cagnotte('porte-close')}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={e => { e.stopPropagation(); trackClick('/labyrinthe', 'ulule-porte-close') }}
-            >
-              {t.doorClosedCollecte}
-            </a>
-          </>
-        )}
+        {indice && !sorti ? `${t.doorHint} ${indice === 'secret' ? t.doorSecret : t.doorRiddle}` : ''}
       </p>
 
       {collecte && !sorti && (

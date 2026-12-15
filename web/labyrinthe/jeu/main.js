@@ -30,9 +30,10 @@ const basePath = config.base;
 const sortie = function () { if (typeof config.onSortie === 'function') config.onSortie(); };
 // Site de Tiroir : après le canon, « Continuer » laisse le joueur dans le
 // dernier monde, où une porte dorée s'ouvre ; c'est elle, la sortie.
-// Décembre 2026 : elle ne s'ouvre qu'au joueur venu par la bonne
-// combinaison de fioles (chemin.js) ; sinon elle reste close, et une énigme
-// le dit.
+// Décision de Clément (15/12/2026) : elle s'ouvre TOUJOURS à la fin du
+// dernier monde, pour que le jeu se finisse normalement. La combinaison de
+// fioles (chemin.js) n'est plus qu'un bonus : un message caché pour qui l'a
+// trouvée, jamais une condition.
 // Site de Tiroir : le joueur qui revient reprend là où il était (progression.js).
 const reprise = config.reprise;
 const depart = reprise ? reprise.monde : 0;
@@ -53,12 +54,9 @@ const sauver = function () {
 };
 const ouvrirPorte = function () {
     sauver();
-    if (cheminTrouve()) {
-        addPorteSortie(scene, interactiveAssets, sortie);
-        if (typeof config.onPorte === 'function') config.onPorte();
-    } else if (typeof config.onPorteClose === 'function') {
-        config.onPorteClose();
-    }
+    addPorteSortie(scene, interactiveAssets, sortie);
+    // Le bonus : la page dit le message caché à qui est venu par le bon chemin.
+    if (typeof config.onPorte === 'function') config.onPorte(cheminTrouve());
 };
 let interactiveAssets = []; // Tableau des assets interactifs
 

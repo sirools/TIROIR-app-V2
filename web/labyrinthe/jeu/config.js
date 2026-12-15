@@ -6,11 +6,9 @@ export const config = {
     base: './assets/images/',
     // Panoramas : 4096 px sur ordinateur, 2048 px sur téléphone.
     taille: '4096',
-    // Appelé quand la porte dorée s'ouvre (canon ouvert à minuit, « Continuer »,
-    // et la bonne combinaison de fioles).
+    // Appelé quand la porte dorée s'ouvre (canon ouvert à minuit, « Continuer »),
+    // avec true si le joueur est venu par la bonne combinaison de fioles (bonus).
     onPorte: null,
-    // Appelé quand elle reste close (mauvaise combinaison).
-    onPorteClose: null,
     // Appelé à chaque monde atteint (index), pour la bande son.
     onMonde: null,
     // Raccourcis de test ?jeu=canon / ?jeu=grippe-sou : hors production.
