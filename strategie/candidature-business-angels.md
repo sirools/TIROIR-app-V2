@@ -93,7 +93,7 @@ décide pour chaque demande si elle doit coûter quelque chose.
 
 ## 6. Montant recherché et usage des fonds — hypothèses à valider
 
-Proposition : **150 000 à 300 000 €**, pour 18 mois.
+Proposition : **150 000 €**, au printemps 2027, pour 18 mois.
 
 | Poste | Part |
 |---|---|

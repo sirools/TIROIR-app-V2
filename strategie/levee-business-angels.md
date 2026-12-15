@@ -1,7 +1,8 @@
 # Levée auprès de business angels — pitch et profils à contacter
 
-> Préparé le 10/12/2026 pour démarrer le 11/12. Objectif annoncé par
-> Clément : 300 000 € (il disait 300 000 $ ; en France, on parle en euros).
+> Préparé le 10/12/2026 pour démarrer le 11/12. Objectif : **150 000 €,
+> au printemps 2027** (décidé par Clément le 15/12/2026 ; l'objectif
+> annoncé le 10/12 était de 300 000 €).
 > Chiffres tirés de la base de production le 10/12/2026.
 
 ## 1. Avant tout : où on en est vraiment
@@ -20,8 +21,8 @@ Les 16 comptes « pro » et 5 « premium » de `profiles.plan` ne sont pas des
 abonnements payés (aucune ligne active dans `subscriptions`) : ne pas les
 présenter comme des clients.
 
-**Ce que ça veut dire.** 300 000 € auprès d'angels, sans revenu et avec
-une centaine d'inscrits, c'est très ambitieux : les angels misent d'abord
+**Ce que ça veut dire.** 150 000 € auprès d'angels, sans revenu et avec
+une centaine d'inscrits, c'est ambitieux : les angels misent d'abord
 sur l'équipe et sur une preuve que des gens paient. Le produit, lui, est
 un vrai atout : app iPhone, Android et web en ligne, IA qui reconnaît et
 estime les objets, quatre langues, construit seul.
@@ -36,7 +37,7 @@ estime les objets, quatre langues, construit seul.
    premier partenaire B2B (assureur, déménageur, brocante), d'ici fin
    février. C'est le chiffre que tout angel demandera.
 3. **Les angels**, en parallèle dès maintenant pour créer le lien, avec
-   un ticket réaliste : un premier tour de 100 000 à 300 000 € réparti sur
+   un ticket réaliste : un premier tour de 150 000 € au printemps 2027, réparti sur
    plusieurs angels (souvent 10 000 à 50 000 € chacun).
 
 **Préalables juridiques** (un angel investit dans une société, pas dans
