@@ -10,6 +10,7 @@ import { asLocale, localePrefix } from './localeRouting'
 import { canPrepareListing } from './listing'
 import { NO_COLLECTION, type CollectionRow, type ObjectRow } from './inventory'
 import { isPersona } from './personas'
+import { MOSAIC_SCAN, pickMosaic, shareObjectIds } from './shareMosaic'
 import { computeStats, effectivePlan, type Plan, type StatRow, type Stats } from './dashboard'
 
 export type Owner = {
@@ -247,6 +248,38 @@ export async function loadProfile({ admin, userId, signupPersona }: Owner): Prom
     if (!error) persona = signupPersona
   }
   return { name: data?.display_name?.trim() || null, persona }
+}
+
+/**
+ * Les photos de la mosaïque de chaque partage (adresses signées une heure),
+ * par identifiant de lien : la couverture des premiers objets, MOSAIC_MAX au
+ * plus. Une requête par tranche de 200 objets, une seule signature pour toute
+ * la page. Un partage sans photo n'a pas d'entrée.
+ */
+export async function loadShareMosaics(
+  admin: SupabaseClient,
+  userId: string,
+  links: { id: string; object_ids: unknown }[],
+): Promise<Record<string, string[]>> {
+  const idsByLink = links.map(l => ({ id: l.id, objects: shareObjectIds(l.object_ids).slice(0, MOSAIC_SCAN) }))
+  const objectIds = Array.from(new Set(idsByLink.flatMap(l => l.objects)))
+  const coverByObject = new Map<string, string>()
+  for (let i = 0; i < objectIds.length; i += 200) {
+    const { data } = await admin.from('object_images')
+      .select('object_id, storage_path')
+      .in('object_id', objectIds.slice(i, i + 200))
+      .eq('user_id', userId)
+      .eq('is_cover', true)
+    for (const img of data ?? []) coverByObject.set(img.object_id, img.storage_path)
+  }
+  const paths = idsByLink.map(l => ({ id: l.id, paths: pickMosaic(l.objects, coverByObject) }))
+  const signed = await signAll(admin, paths.flatMap(p => p.paths))
+  const out: Record<string, string[]> = {}
+  for (const { id, paths: list } of paths) {
+    const urls = list.map(p => signed.get(p)).filter((u): u is string => !!u)
+    if (urls.length) out[id] = urls
+  }
+  return out
 }
 
 export type ShareSummary = {
