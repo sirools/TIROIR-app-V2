@@ -52,6 +52,7 @@ export const CAMPAGNE_TEXTS = {
     "offerMonthly": "Premium au mois : {price} le premier mois au lieu de {full}",
     "collecteInterstitial": "La collecte Ulule de Tiroir est ouverte jusqu’au {date}.",
     "collecteLink": "Soutenir Tiroir sur Ulule",
+    "endCollecte": "Merci d’avoir joué jusqu’au bout. Si tu veux aider Tiroir à grandir, la collecte Ulule est ouverte jusqu’au {date} : chaque soutien compte.",
     "giveUp": "J’abandonne",
     "giveUpTitle": "Une autre porte",
     "giveUpText": "Le labyrinthe garde sa sortie pour qui la cherche encore. Mais tu peux le quitter par la porte de la cagnotte : la collecte Ulule de Tiroir est ouverte jusqu’au {date}.",

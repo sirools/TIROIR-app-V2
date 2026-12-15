@@ -136,7 +136,7 @@ describe('labyrinthe : caché', () => {
     expect(read('public/sitemap.xml')).not.toContain('labyrinthe')
   })
 
-  test('l’écran final : la sortie, puis le cadeau Premium, jamais une nouvelle contribution', () => {
+  test('l’écran final : la sortie, le cadeau Premium, puis une porte vers Ulule tant que la collecte est ouverte', () => {
     const t = CAMPAGNE_TEXTS.labyrinthe
     expect(t.endTitle).toBe('Tu as trouvé la sortie.')
     expect(t.endText).toBe('Merci d’avoir fait ce chemin avec Tiroir.')
@@ -144,7 +144,12 @@ describe('labyrinthe : caché', () => {
     const ecran = page.slice(page.indexOf('{sorti && ('), page.indexOf('</>', page.indexOf('{sorti && (')))
     expect(ecran).toContain('t.endTitle')
     expect(ecran).toContain('offre.liens')
-    expect(ecran).not.toMatch(/ulule|contribu|cagnotte/i)
+    // Décision de Clément du 15/12/2026 : après la récompense, un lien vers
+    // la collecte Ulule, seulement si elle est ouverte pour ce joueur.
+    expect(ecran.match(/cagnotte\(/g)).toHaveLength(1)
+    expect(ecran).toContain("{collecte && (")
+    expect(ecran).toContain("cagnotte('sortie')")
+    expect(ecran.indexOf("cagnotte('sortie')")).toBeGreaterThan(ecran.indexOf('offre.liens'))
   })
 
   test('la porte dorée : après le canon, dans le dernier monde', () => {

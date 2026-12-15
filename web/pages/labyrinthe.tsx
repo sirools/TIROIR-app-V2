@@ -377,6 +377,22 @@ function Labyrinthe({ offre, invitations, collecte, pistes, raccourcis }: Props)
                 </div>
               </section>
             )}
+            {collecte && (
+              <section className={p.cadeau} aria-labelledby="labyrinthe-collecte">
+                <p id="labyrinthe-collecte">{fill(t.endCollecte, { date: collecte.fin })}</p>
+                <div className={p.liens}>
+                  <a
+                    href={cagnotte('sortie')}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={p.lien}
+                    onClick={() => trackClick('/labyrinthe', 'ulule-sortie')}
+                  >
+                    {t.collecteLink}
+                  </a>
+                </div>
+              </section>
+            )}
             {invitations.length > 0 && (
               <section className={p.cadeau} aria-labelledby="labyrinthe-parrainage">
                 <h2 id="labyrinthe-parrainage">{t.inviteTitle}</h2>
