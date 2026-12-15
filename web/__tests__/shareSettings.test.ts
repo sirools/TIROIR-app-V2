@@ -1,7 +1,7 @@
 import { readFileSync } from 'fs'
 import { join } from 'path'
 import { describe, expect, test } from 'vitest'
-import { hashSharePassword, mergeShareOptions, publicShareOptions } from '../lib/shareSettings'
+import { hashSharePassword, mergeShareOptions, publicShareOptions, sharePasswordMatches } from '../lib/shareSettings'
 
 const OLD_HASH = hashSharePassword('ancien-mdp')
 const privateLink = {
@@ -61,5 +61,25 @@ describe('enregistrement des réglages', () => {
     expect(mergeShareOptions({ password_protected: true }, { isPrivate: true }))
       .toEqual({ ok: false, error: 'PASSWORD_REQUIRED' })
     expect(mergeShareOptions(null, { isPrivate: true, password: 'abcd' }).ok).toBe(true)
+  })
+})
+
+describe('vérification du mot de passe', () => {
+  test('espaces de bord retirés, comme à l’enregistrement', () => {
+    const r = mergeShareOptions(null, { isPrivate: true, password: '  secret ' })
+    const hash = r.ok ? String(r.options.password_hash) : ''
+    expect(sharePasswordMatches('secret', hash)).toBe(true)
+    expect(sharePasswordMatches(' secret  ', hash)).toBe(true)
+    expect(sharePasswordMatches('secrets', hash)).toBe(false)
+  })
+
+  test('une empreinte faite sans retirer les espaces reste reconnue', () => {
+    expect(sharePasswordMatches(' abcd ', hashSharePassword(' abcd '))).toBe(true)
+  })
+
+  test('vide ou sans empreinte : refusé', () => {
+    expect(sharePasswordMatches('   ', hashSharePassword('   '))).toBe(false)
+    expect(sharePasswordMatches('abcd', null)).toBe(false)
+    expect(sharePasswordMatches('abcd', '')).toBe(false)
   })
 })

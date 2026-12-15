@@ -36,6 +36,19 @@ export function hashSharePassword(password: string) {
   return createHash('sha256').update(password).digest('hex')
 }
 
+/**
+ * Le mot de passe saisi sur la page du partage correspond-il à l'empreinte ?
+ * Les espaces de bord sont retirés, comme à l'enregistrement (app, site).
+ * L'empreinte du texte brut reste acceptée : un lien créé par un client qui
+ * ne retirait pas les espaces garde son mot de passe.
+ */
+export function sharePasswordMatches(password: string, hash: string | null | undefined) {
+  if (!hash) return false
+  const trimmed = password.trim()
+  if (!trimmed) return false
+  return hashSharePassword(trimmed) === hash || hashSharePassword(password) === hash
+}
+
 export type MergeResult =
   | { ok: true; options: Record<string, unknown> }
   | { ok: false; error: 'PASSWORD_REQUIRED' }
