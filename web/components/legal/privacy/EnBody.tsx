@@ -68,11 +68,26 @@ export default function EnBody() {
         <p>Each service is bound by a GDPR-compliant data processing agreement.</p>
       </LegalSection>
 
-      <LegalSection title="9. Minors">
+      <LegalSection title="9. Selling on other platforms (eBay, Nextdoor)">
+        <p>This feature is optional: nothing is sent until you use it.</p>
+        <p><strong>eBay.</strong> When you link your eBay account, eBay gives TiROiR access tokens that let it publish listings on your behalf. We never receive your eBay password. We keep:</p>
+        <ul>
+          <li>these tokens, encrypted (AES-256) before they are stored, and their expiry date;</li>
+          <li>the IDs of your eBay seller policies (payment, returns, shipping);</li>
+          <li>the shipping city and postcode you enter;</li>
+          <li>the history of your listings: platform, format, price, status, link, and the details of any error returned by eBay.</li>
+        </ul>
+        <p>When you publish, we send eBay the item's title, description, condition, attributes (never its serial number, purchase price or location) and photos, through links valid for 7 days.</p>
+        <p>Purpose: publishing the listings you request. Legal basis: performance of the service you chose to use (Article 6(1)(b) GDPR).</p>
+        <p>Retention: the tokens are deleted as soon as you unlink your eBay account in TiROiR, or when your TiROiR account is deleted. You can also revoke this access from your eBay account settings. The listing history is deleted together with the item record. Listings already published stay on eBay, which processes them under its own privacy policy.</p>
+        <p><strong>Nextdoor.</strong> The “Share on Nextdoor” button opens the Nextdoor website with pre-filled text (title, price, short description, link). TiROiR sends nothing to Nextdoor and receives no data from your Nextdoor account; we only record that you opened the share.</p>
+      </LegalSection>
+
+      <LegalSection title="10. Minors">
         <p>TiROiR is not intended for people under 13. We do not knowingly collect personal data about children.</p>
       </LegalSection>
 
-      <LegalSection title="10. Changes">
+      <LegalSection title="11. Changes">
         <p>Any material change to this policy will be notified to you by email and in the app at least 30 days before it takes effect.</p>
       </LegalSection>
 

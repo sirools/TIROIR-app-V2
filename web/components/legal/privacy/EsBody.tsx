@@ -67,11 +67,26 @@ export default function EsBody() {
         <p>Cada servicio está vinculado por un contrato de encargo del tratamiento conforme al RGPD.</p>
       </LegalSection>
 
-      <LegalSection title="9. Menores">
+      <LegalSection title="9. Venta en otras plataformas (eBay, Nextdoor)">
+        <p>Esta función es opcional: no se transmite nada mientras no la utilice.</p>
+        <p><strong>eBay.</strong> Cuando vincula su cuenta de eBay, eBay entrega a TiROiR unos tokens de acceso que le permiten publicar anuncios en su nombre. Nunca recibimos su contraseña de eBay. Conservamos:</p>
+        <ul>
+          <li>esos tokens, cifrados (AES-256) antes de guardarse, y su fecha de caducidad;</li>
+          <li>los identificadores de sus políticas de vendedor de eBay (pago, devolución, envío);</li>
+          <li>la ciudad y el código postal de envío que indique;</li>
+          <li>el historial de sus anuncios: plataforma, formato, precio, estado, enlace y el detalle de cualquier error devuelto por eBay.</li>
+        </ul>
+        <p>Cuando publica, enviamos a eBay el título, la descripción, el estado, las características del objeto (nunca su número de serie, su precio de compra ni su ubicación) y sus fotos, mediante enlaces válidos durante 7 días.</p>
+        <p>Finalidad: publicar los anuncios que solicita. Base jurídica: la ejecución del servicio que ha elegido utilizar (artículo 6.1.b del RGPD).</p>
+        <p>Conservación: los tokens se borran en cuanto desvincula su cuenta de eBay en TiROiR, o al suprimir su cuenta de TiROiR. También puede retirar este acceso desde los ajustes de su cuenta de eBay. El historial de anuncios se borra junto con la ficha del objeto. Los anuncios ya publicados permanecen en eBay, que los trata según su propia política de privacidad.</p>
+        <p><strong>Nextdoor.</strong> El botón «Compartir en Nextdoor» abre el sitio de Nextdoor con un texto ya rellenado (título, precio, breve descripción, enlace). TiROiR no envía nada a Nextdoor ni recibe ningún dato de su cuenta de Nextdoor; solo anotamos que ha abierto el uso compartido.</p>
+      </LegalSection>
+
+      <LegalSection title="10. Menores">
         <p>TiROiR no está destinado a personas menores de 13 años. No recopilamos a sabiendas datos personales de niños.</p>
       </LegalSection>
 
-      <LegalSection title="10. Modificaciones">
+      <LegalSection title="11. Modificaciones">
         <p>Cualquier modificación sustancial de esta política le será notificada por correo electrónico y en la aplicación al menos 30 días antes de su entrada en vigor.</p>
       </LegalSection>
 

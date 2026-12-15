@@ -67,11 +67,26 @@ export default function DeBody() {
         <p>Jeder Dienst ist durch einen DSGVO-konformen Auftragsverarbeitungsvertrag gebunden.</p>
       </LegalSection>
 
-      <LegalSection title="9. Minderjährige">
+      <LegalSection title="9. Verkauf auf anderen Plattformen (eBay, Nextdoor)">
+        <p>Diese Funktion ist freiwillig: Es wird nichts übermittelt, solange Sie sie nicht nutzen.</p>
+        <p><strong>eBay.</strong> Wenn Sie Ihr eBay-Konto verknüpfen, übergibt eBay TiROiR Zugriffstoken, mit denen Angebote in Ihrem Namen veröffentlicht werden können. Ihr eBay-Passwort erhalten wir nie. Wir speichern:</p>
+        <ul>
+          <li>diese Token, vor dem Speichern verschlüsselt (AES-256), und ihr Ablaufdatum;</li>
+          <li>die Kennungen Ihrer eBay-Verkäuferrichtlinien (Zahlung, Rücknahme, Versand);</li>
+          <li>den Versandort und die Postleitzahl, die Sie angeben;</li>
+          <li>den Verlauf Ihrer Angebote: Plattform, Format, Preis, Status, Link und die Einzelheiten eines etwaigen von eBay gemeldeten Fehlers.</li>
+        </ul>
+        <p>Wenn Sie veröffentlichen, übermitteln wir eBay Titel, Beschreibung, Zustand, Merkmale des Gegenstands (nie seine Seriennummer, seinen Kaufpreis oder seinen Standort) und seine Fotos, über Links, die 7 Tage gültig sind.</p>
+        <p>Zweck: Veröffentlichung der von Ihnen gewünschten Angebote. Rechtsgrundlage: Erfüllung des Dienstes, den Sie nutzen möchten (Art. 6 Abs. 1 lit. b DSGVO).</p>
+        <p>Speicherdauer: Die Token werden gelöscht, sobald Sie Ihr eBay-Konto in TiROiR trennen oder Ihr TiROiR-Konto löschen. Sie können diesen Zugriff auch in den Einstellungen Ihres eBay-Kontos widerrufen. Der Angebotsverlauf wird zusammen mit dem Datenblatt des Gegenstands gelöscht. Bereits veröffentlichte Angebote bleiben auf eBay, das sie nach seiner eigenen Datenschutzerklärung verarbeitet.</p>
+        <p><strong>Nextdoor.</strong> Die Schaltfläche „Auf Nextdoor teilen“ öffnet die Nextdoor-Website mit einem vorausgefüllten Text (Titel, Preis, kurze Beschreibung, Link). TiROiR sendet nichts an Nextdoor und erhält keine Daten aus Ihrem Nextdoor-Konto; wir vermerken nur, dass Sie das Teilen geöffnet haben.</p>
+      </LegalSection>
+
+      <LegalSection title="10. Minderjährige">
         <p>TiROiR richtet sich nicht an Personen unter 13 Jahren. Wir erheben wissentlich keine personenbezogenen Daten von Kindern.</p>
       </LegalSection>
 
-      <LegalSection title="10. Änderungen">
+      <LegalSection title="11. Änderungen">
         <p>Jede wesentliche Änderung dieser Erklärung wird Ihnen mindestens 30 Tage vor ihrem Inkrafttreten per E-Mail und in der App mitgeteilt.</p>
       </LegalSection>
 
