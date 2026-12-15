@@ -101,22 +101,24 @@ export const ULULE_EMAIL_TEXTS = {
     "signature": "Clément"
   },
   "labyrinthe": {
-    "subject": "Un labyrinthe t’attend, avec un cadeau au bout",
+    "subject": "Un labyrinthe t’attend : un an de Tiroir Premium derrière la porte dorée",
     "greeting": "Bonjour {prenom},",
     "greetingAnonymous": "Bonjour,",
     "body": [
-      "Pour Noël, j’ai caché un cadeau au bout d’un labyrinthe. C’est un jeu en ligne que j’ai créé, le Labyrinthe Torix 360° : six mondes à traverser, des fioles de couleur à suivre, et une porte dorée à ouvrir.",
-      "Ton entrée personnelle : {lien}",
-      "La porte ne s’ouvre qu’à qui trouve la bonne suite de couleurs. Derrière, ton cadeau de Noël : une réduction sur Tiroir Premium, ou des entrées à offrir à tes proches.",
-      "Tu peux jouer jusqu’à Noël, autant de fois que tu veux. Ce lien est le tien : il n’ouvre le labyrinthe qu’à toi.",
+      "J’ai caché un cadeau au bout d’un labyrinthe. C’est un jeu en ligne que j’ai créé : six mondes à traverser en 360°, et à la fin du sixième, une porte dorée à trouver dans le décor.",
+      "Derrière la porte, ton cadeau : un an de Tiroir Premium offert. Connecte-toi à ton compte Tiroir en arrivant devant la porte, et ton code personnel s’affiche. Si tu as déjà un abonnement, tu reçois à la place des entrées à offrir à tes proches.",
+      "Les fioles de couleur cachent aussi un secret, pour les plus curieux. Mais pas besoin de le trouver pour gagner.",
+      "Attention, le labyrinthe se referme le {fin} à 23 h 59. Ce lien est le tien : il n’ouvre le labyrinthe qu’à toi.",
       "{collecte}"
     ],
-    "collecte": "Et si tu ne trouves pas la sortie, le labyrinthe a une autre porte : elle mène à la collecte Ulule de Tiroir, ouverte jusqu’au {fin}.",
+    "collecte": "Le labyrinthe a aussi une autre porte : elle mène à la collecte Ulule de Tiroir, ouverte jusqu’au {fin}.",
     "linkLabel": "Entrer dans le labyrinthe",
     "closing": [
       "Bonne chance, et joyeux Noël."
     ],
     "signature": "Clément",
-    "footer": "Tu reçois ce message parce que tu as un compte sur tiroir.app. Tu ne veux plus recevoir ces messages ? {desinscription}"
+    "footer": "Tu reçois ce message parce que tu as un compte sur tiroir.app. Tu ne veux plus recevoir ces messages ? {desinscription}",
+    "eyebrow": "Labyrinthe Torix 360°",
+    "entryLabel": "Ton entrée personnelle"
   }
 } as const
