@@ -13,6 +13,7 @@ import { maybeStartGrippeSou, startGrippeSou, isGrippeSouAsleep, getPurse, repre
 import { maybeStartCanon, startCanon, isNewYearCelebrated, reprendreCanon, CANON_WORLD_INDEX } from './canonConfettis.js';
 import { addPorteSortie } from './porteSortie.js';
 import { animerFioles } from './fioles.js';
+import { cibleDuClic } from './clic.js';
 import { noterPassage, cheminTrouve, passagesNotes, reprendrePassages, COMBINAISON } from './chemin.js';
 import { loadTexture } from './assetLoader.js';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
@@ -266,14 +267,9 @@ function handleMouseClick() {
     }), true);
     console.log('Objets détectés :', intersects);
     if (intersects.length > 0) {
-        const clickedObject = intersects[0].object;
-        console.log('Objet cliqué :', clickedObject);
-        // Site de Tiroir : un clic sur l'aura, le cœur ou le col d'une fiole
-        // compte pour la fiole (on remonte jusqu'à l'objet interactif).
-        let interactiveAsset = null;
-        for (let o = clickedObject; o && !interactiveAsset; o = o.parent) {
-            interactiveAsset = interactiveAssets.find(function(asset) { return asset.object === o; }) || null;
-        }
+        // Site de Tiroir : la porte dorée passe avant les fioles, et un clic
+        // sur le cœur ou le col d'une fiole compte pour la fiole (clic.js).
+        const interactiveAsset = cibleDuClic(intersects, interactiveAssets);
         if (interactiveAsset) {
             console.log('Asset interactif cliqué :', interactiveAsset);
             interactiveAsset.onClick();
