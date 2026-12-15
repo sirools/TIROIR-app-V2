@@ -1,6 +1,6 @@
 -- ================================================================
--- 20261215120000_channel_selling.sql  (version provisoire : renommer le
--- fichier avec la version que la base lui donnera, cf. README.md)
+-- 20261215114928_channel_selling.sql — appliquée en production le
+-- 15/12/2026 (version donnée par la base, cf. README.md)
 --
 -- Vendre ailleurs : diffusion d'un objet sur des plateformes externes
 -- (eBay d'abord, Nextdoor en partage). Derrière MULTI_CHANNEL_SELLING.
