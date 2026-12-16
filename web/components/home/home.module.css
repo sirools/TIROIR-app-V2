@@ -728,3 +728,31 @@
   .investorsCta { justify-self: end; }
 }
 .marketSection .lead { margin-bottom: 18px; }
+.investorsCta { border: 0; font: inherit; font-weight: 700; cursor: pointer; }
+
+/* Fenêtre « Écrire au fondateur » (dialog natif). */
+.contactDialog {
+  /* La remise à zéro du site efface le placement natif du dialog : on le redonne. */
+  position: fixed; inset: 0; margin: auto; z-index: 100; overflow: auto;
+  width: min(100% - 32px, 520px); height: fit-content; max-height: calc(100dvh - 32px); padding: 0; border: 0;
+  border-radius: var(--radius-lg); background: var(--white); color: var(--ink); box-shadow: var(--shadow);
+}
+.contactDialog::backdrop { background: color-mix(in srgb, var(--ink) 45%, transparent); }
+.contactBody { display: grid; gap: 14px; padding: 24px; }
+.contactTitle { margin: 0; font-size: var(--text-lg); font-weight: 800; letter-spacing: -0.01em; }
+.contactLabel { display: grid; gap: 6px; font-size: var(--text-sm); font-weight: 700; }
+.contactLabel small { font-weight: 400; color: var(--muted); }
+.contactLabel input, .contactLabel textarea {
+  width: 100%; box-sizing: border-box; min-height: 44px; padding: 10px 12px; border-radius: var(--radius-md);
+  border: 1.5px solid var(--border); background: var(--white); color: var(--ink); font: inherit; font-size: 16px; font-weight: 400;
+}
+.contactLabel textarea { resize: vertical; min-height: 132px; line-height: 1.45; }
+.contactLabel input:focus-visible, .contactLabel textarea:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
+.contactLabel [aria-invalid='true'] { border-color: var(--error); }
+.contactTrap { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.contactPrivacy { margin: 0; font-size: var(--text-sm); color: var(--muted); }
+.contactActions { display: flex; justify-content: flex-end; align-items: center; gap: 12px; flex-wrap: wrap; }
+@media (prefers-reduced-motion: no-preference) {
+  .contactDialog[open] { animation: contactIn 180ms var(--ease, ease-out); }
+}
+@keyframes contactIn { from { opacity: 0; transform: translateY(8px); } }

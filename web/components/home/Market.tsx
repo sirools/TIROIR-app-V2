@@ -1,6 +1,6 @@
 import { HandCoins, Leaf, ShieldCheck } from 'lucide-react'
 import { useCopy } from '../../locales'
-import { CONTACT_EMAIL } from '../../lib/founderLinks'
+import FounderContact from './FounderContact'
 import s from './home.module.css'
 
 const ICONS = [ShieldCheck, HandCoins, Leaf]
@@ -13,7 +13,6 @@ const ICONS = [ShieldCheck, HandCoins, Leaf]
  */
 export default function Market() {
   const { t: { home: { market: t } } } = useCopy()
-  const subject = encodeURIComponent(t.investors.subject)
   return (
     <section className={`${s.section} ${s.marketSection}`} aria-labelledby="market-title">
       <div className={s.wrap}>
@@ -45,7 +44,7 @@ export default function Market() {
             <h3 id="investors-title" className={s.investorsTitle}>{t.investors.title}</h3>
             <p className={s.cardText}>{t.investors.text}</p>
           </div>
-          <a className={s.investorsCta} href={`mailto:${CONTACT_EMAIL}?subject=${subject}`}>{t.investors.cta}</a>
+          <FounderContact label={t.investors.cta} />
         </aside>
       </div>
     </section>

@@ -1082,8 +1082,31 @@
       "investors": {
         "title": "¿Invierte usted en marketplaces?",
         "text": "Tiroir Marketplace está en beta, abierta por invitación. La dirige su fundador junto con Torix, la inteligencia artificial de la casa. Hablemos.",
-        "cta": "Escribir al fundador",
-        "subject": "Tiroir Marketplace — inversión"
+        "cta": "Escribir al fundador"
+      },
+      "contact": {
+        "title": "Escribir al fundador",
+        "intro": "Su mensaje llega directamente al buzón de Clément, que le responde personalmente.",
+        "name": "Su nombre",
+        "email": "Su correo electrónico",
+        "company": "Fondo o empresa",
+        "optional": "(opcional)",
+        "message": "Su mensaje",
+        "placeholder": "Quién es usted y qué le interesa de Tiroir Marketplace…",
+        "send": "Enviar",
+        "sending": "Enviando…",
+        "cancel": "Cancelar",
+        "close": "Cerrar",
+        "privacy": "Su dirección solo sirve para responderle. No se guarda nada en el sitio.",
+        "sentTitle": "Mensaje enviado",
+        "sentText": "Gracias. Clément le responderá por correo, normalmente en dos días laborables.",
+        "errors": {
+          "name": "Indique su nombre.",
+          "email": "Compruebe su dirección de correo.",
+          "message": "Su mensaje debe tener al menos 10 caracteres.",
+          "rate": "Se acaban de enviar varios mensajes desde esta conexión. Vuelva a intentarlo dentro de una hora.",
+          "send": "El mensaje no se ha enviado. Vuelva a intentarlo en un momento o escriba a hello@tiroir.app."
+        }
       }
     }
   },
