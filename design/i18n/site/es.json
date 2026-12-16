@@ -2675,7 +2675,7 @@
     "whoTag": "la IA de Tiroir",
     "who": "Busco en la web los grupos y comunidades donde están tus compradores — Facebook, Nextdoor, eBay, leboncoin, foros — y luego te digo cómo presentarles tu objeto.",
     "whoBuyer": "He preparado lo que hay que comprobar antes de comprar este objeto.",
-    "ask": "Encontrar a mis compradores",
+    "ask": "Encontrar compradores",
     "thinking": "Buscando…",
     "searchQ": "{q}",
     "places": "Dónde publicar",
@@ -2700,6 +2700,16 @@
     "errors": {
       "quota": "Has usado todas tus estimaciones del mes.",
       "failed": "Esta vez no he llegado a una conclusión. Inténtalo de nuevo en un momento."
-    }
+    },
+    "entryTitle": "¿Dónde están tus compradores?",
+    "entryText": "Grupos de Facebook, Nextdoor, eBay, leboncoin, foros: Tiroir busca por ti dónde publicar tu anuncio.",
+    "cancel": "Cancelar la búsqueda",
+    "cancelHint": "Cerrar la ventana cancela la búsqueda, sin gastar tu cuota.",
+    "stepsLabel": "Pasos",
+    "stepSearch": "Búsqueda",
+    "stepPlaces": "Dónde publicar",
+    "stepTips": "Consejos",
+    "close": "Cerrar",
+    "done": "Listo"
   }
 }

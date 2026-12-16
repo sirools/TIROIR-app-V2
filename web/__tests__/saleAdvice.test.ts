@@ -142,3 +142,19 @@ describe('qui voit quoi', () => {
     expect(await loadAdvice(admin(null), 'o', true)).toBeNull()
   })
 })
+
+describe('la fenêtre de recherche', () => {
+  const src = require('node:fs').readFileSync(require('node:path').resolve(__dirname, '../components/sales/TorixAdvice.tsx'), 'utf8') as string
+  test('fermée par défaut, fond sombre du système, croix nommée', () => {
+    expect(src).toContain('.ta-dialog:not([open]) { display: none; }')
+    expect(src).toContain('color-mix(in srgb, var(--ink) 60%, transparent)')
+    expect(src).toContain('aria-label={busy ? t.cancel : t.close}')
+  })
+  test('fermer annule la recherche en cours, côté page et côté fonction', () => {
+    expect(src).toContain("d.addEventListener('close', onClose)")
+    expect(src).toContain('signal: ac.signal')
+    const fn = require('node:fs').readFileSync(require('node:path').resolve(__dirname, '../../supabase/functions/sale-advice/index.ts'), 'utf8') as string
+    expect(fn).toContain('cancel() { cancelled.abort() }')
+    expect(fn).toContain('await refundQuota()')
+  })
+})

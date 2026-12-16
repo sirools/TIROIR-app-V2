@@ -71,7 +71,11 @@ Deno.serve(async (req: Request) => {
   if (!apiKey) { await refundQuota(); return error(500, 'CONFIG_ERROR') }
 
   const encoder = new TextEncoder()
+  // La personne ferme la fenêtre : le flux est annulé, l'appel au modèle
+  // aussi, et le quota rendu — rien n'est gardé.
+  const cancelled = new AbortController()
   const stream = new ReadableStream({
+    cancel() { cancelled.abort() },
     async start(controller) {
       const send = (ev: unknown) => controller.enqueue(encoder.encode(`${JSON.stringify(ev)}\n`))
       const startedAt = Date.now()
@@ -85,6 +89,7 @@ Deno.serve(async (req: Request) => {
         const res = await fetch(CLAUDE_API_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'x-api-key': apiKey, 'anthropic-version': ANTHROPIC_VERSION },
+          signal: cancelled.signal,
           body: JSON.stringify({
             model: CLAUDE_MODEL, max_tokens: 2000, stream: true, system: adviceSystem(locale),
             tools: [{ type: 'web_search_20250305', name: 'web_search', max_uses: 3 }],
@@ -156,7 +161,7 @@ Deno.serve(async (req: Request) => {
         if (!advice.seller.places.length && raw.trim()) {
           repaired = true
           const fix = await fetch(CLAUDE_API_URL, {
-            method: 'POST',
+            method: 'POST', signal: cancelled.signal,
             headers: { 'Content-Type': 'application/json', 'x-api-key': apiKey, 'anthropic-version': ANTHROPIC_VERSION },
             body: JSON.stringify({
               model: CLAUDE_MODEL, max_tokens: 1800, system: repairSystem(locale),
@@ -201,12 +206,21 @@ Deno.serve(async (req: Request) => {
         if (saveError) console.error('[sale-advice] save', saveError.message)
         send({ e: 'done', advice, updated_at, cached: false })
       } catch (err) {
+        if (cancelled.signal.aborted) {
+          // Annulée : rien n'est gardé, le quota est rendu, le coût déjà engagé reste mesuré.
+          await refundQuota()
+          logAiUsage(admin, {
+            userId: user.id, feature: 'sale_advice', model: CLAUDE_MODEL, usage, webSearches: searches,
+            durationMs: Date.now() - startedAt, meta: { object_id: objectId, locale, searches, cancelled: true },
+          })
+          return
+        }
         console.error('[sale-advice]', err)
         // Des idées déjà envoyées ne sont pas perdues pour autant : on ne rend le quota que si rien n'est sorti.
         if (!advice.seller.places.length && !advice.buyer.checks.length) await refundQuota()
-        send({ e: 'error', code: 'INTERNAL_ERROR' })
+        try { send({ e: 'error', code: 'INTERNAL_ERROR' }) } catch { /* flux fermé */ }
       }
-      controller.close()
+      try { controller.close() } catch { /* flux déjà annulé */ }
     },
   })
   return new Response(stream, { status: 200, headers: { ...CORS_HEADERS, 'Content-Type': 'application/x-ndjson; charset=utf-8', 'Cache-Control': 'no-store' } })
