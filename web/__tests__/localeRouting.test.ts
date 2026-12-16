@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest'
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
-import { LOCALES, isRecipientPage, isTranslated, localeUrl, recipientLocale, retiredLocaleRedirect, untranslatedRedirect } from '../lib/localeRouting'
+import { LOCALES, isLegalPage, isRecipientPage, legalPageLocale, isTranslated, localeUrl, recipientLocale, retiredLocaleRedirect, untranslatedRedirect } from '../lib/localeRouting'
 
 describe('langues du site', () => {
   test('next.config déclare les mêmes langues que lib/localeRouting', () => {
@@ -67,5 +67,18 @@ describe('langues du site', () => {
     expect(recipientLocale(null)).toBeNull()
     expect(isRecipientPage('/s/abc/123')).toBe(true)
     expect(isRecipientPage('/pricing')).toBe(false)
+  })
+
+  test('pages légales : langue du navigateur, l’anglais pour une langue absente du site', () => {
+    expect(isLegalPage('/cgu')).toBe(true)
+    expect(isLegalPage('/privacy/')).toBe(true)
+    expect(isLegalPage('/conditions-ventes')).toBe(true)
+    expect(isLegalPage('/pricing')).toBe(false)
+    expect(legalPageLocale('en-US,en;q=0.9')).toBe('en')
+    expect(legalPageLocale('de-DE')).toBe('de')
+    expect(legalPageLocale('pt-BR,pt;q=0.9')).toBe('en')
+    expect(legalPageLocale('fr-FR,fr;q=0.9,en;q=0.8')).toBeNull()
+    expect(legalPageLocale('*')).toBeNull()
+    expect(legalPageLocale(null)).toBeNull()
   })
 })
