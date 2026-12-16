@@ -51,6 +51,7 @@ const es: Copy = {
     menuSubscription: 'Suscripción',
     menuSettings: 'Ajustes',
     backToSite: 'Sitio de Tiroir',
+    salesTerms: 'Condiciones de venta',
   },
   home: {
     meta: {
@@ -1052,6 +1053,7 @@ const es: Copy = {
         review: 'Stripe está verificando tus datos, normalmente en unos minutos. Mientras tanto, tus ventas se pagan en mano.',
         active: 'Los compradores pueden pagarte en línea.',
       },
+      payTerms: 'Condiciones de venta',
     },
   },
   market: {
@@ -1421,6 +1423,7 @@ const es: Copy = {
       refundConfirm: '¿Reembolsar al comprador? Recupera todo su pago (precio y envío) y la venta se cancela. No se puede deshacer.',
       refundedBuyer: 'Te hemos reembolsado la totalidad. Según tu banco, el dinero vuelve en 5 a 10 días.',
       refundedSeller: 'El comprador ha sido reembolsado: la venta se cancela y el objeto vuelve a estar a la venta. No se cobra comisión.',
+      taxNote: 'Los ingresos de tus ventas pueden tener que declararse. Para saber si es tu caso: impots.gouv.fr y urssaf.fr; consulta también las',
     },
     shipping: {
       label: 'Envío por correo',
@@ -1434,6 +1437,8 @@ const es: Copy = {
       buying: 'Compra',
       selling: 'Venta',
     },
+    termsBefore: 'Al pagar, aceptas las',
+    termsLink: 'condiciones de venta',
   },
 }
 

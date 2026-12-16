@@ -770,7 +770,12 @@
       "description": "Politique de confidentialité de l'application Tiroir.",
       "heading": "Politique de confidentialité"
     },
-    "$comment": "Textes legal en français — référence de structure pour en, de, es\n(type LegalCopy). Importé par ../fr.ts sous la clé « legal ».\nLe corps des documents vit dans components/legal/{cgu,privacy}/."
+    "$comment": "Textes legal en français — référence de structure pour en, de, es\n(type LegalCopy). Importé par ../fr.ts sous la clé « legal ».\nLe corps des documents vit dans components/legal/{cgu,privacy}/.",
+    "ventes": {
+      "title": "Conditions des ventes — Tiroir",
+      "description": "Conditions des ventes entre membres de Tiroir : paiement en ligne, commission, remise, remboursements, litiges.",
+      "heading": "Conditions des ventes entre membres"
+    }
   },
   "layout": {
     "pricing": "Tarifs",
@@ -809,7 +814,8 @@
     "menuProfile": "Profil",
     "menuSubscription": "Abonnement",
     "menuSettings": "Réglages",
-    "backToSite": "Site Tiroir"
+    "backToSite": "Site Tiroir",
+    "salesTerms": "Conditions des ventes"
   },
   "home": {
     "meta": {
@@ -2431,7 +2437,8 @@
         "incomplete": "Stripe attend encore des informations. Tes ventes se règlent en main propre en attendant.",
         "review": "Stripe vérifie tes informations, en général en quelques minutes. Tes ventes se règlent en main propre en attendant.",
         "active": "Les acheteurs peuvent te payer en ligne."
-      }
+      },
+      "payTerms": "Conditions des ventes"
     }
   },
   "market": {
@@ -2800,7 +2807,8 @@
       "refund": "Rembourser l'acheteur",
       "refundConfirm": "Rembourser l'acheteur ? Il récupère la totalité de son paiement (prix et port) et la vente est annulée. Ça ne peut pas être défait.",
       "refundedBuyer": "Tu as été remboursé de la totalité. Selon ta banque, l'argent revient sous 5 à 10 jours.",
-      "refundedSeller": "L'acheteur a été remboursé : la vente est annulée et l'objet est de nouveau à vendre. Aucune commission n'est retenue."
+      "refundedSeller": "L'acheteur a été remboursé : la vente est annulée et l'objet est de nouveau à vendre. Aucune commission n'est retenue.",
+      "taxNote": "Les revenus de tes ventes peuvent être à déclarer. Pour savoir si c'est ton cas : impots.gouv.fr et urssaf.fr ; voir aussi les"
     },
     "shipping": {
       "label": "Envoi par la poste",
@@ -2813,6 +2821,8 @@
       "title": "Paiements en ligne",
       "buying": "Achat",
       "selling": "Vente"
-    }
+    },
+    "termsBefore": "En payant, tu acceptes les",
+    "termsLink": "conditions des ventes"
   }
 }

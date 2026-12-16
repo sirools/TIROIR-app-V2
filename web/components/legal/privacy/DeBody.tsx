@@ -93,7 +93,19 @@ export default function DeBody() {
         </ul>
         <p>Zweck: Käufer und Verkäufer in Kontakt bringen. Rechtsgrundlage: die Erfüllung des von Ihnen gewünschten Dienstes (Art. 6 Abs. 1 lit. b DSGVO) und, zur Missbrauchsabwehr, unser berechtigtes Interesse (Art. 6 Abs. 1 lit. f DSGVO).</p>
         <p>Speicherdauer: Eine Unterhaltung, ihre Angebote und die Adresse eines Gasts werden 12 Monate nach der letzten Nachricht gelöscht; eine nie bestätigte Nachricht nach 30 Tagen. Jede Person kann eine Unterhaltung jederzeit aus ihren Nachrichten löschen.</p>
-        <p>TiROiR ist weder an der Bezahlung noch an der Übergabe des Gegenstands beteiligt; beides geschieht direkt zwischen Käufer und Verkäufer.</p>
+        <p>Außer bei Online-Zahlung (Abschnitt 10 bis) ist TiROiR weder an der Bezahlung noch an der Übergabe des Gegenstands beteiligt; beides geschieht direkt zwischen Käufer und Verkäufer.</p>
+      </LegalSection>
+
+      <LegalSection title="10 bis. Online bezahlte Verkäufe">
+        <p>Hat eine verkaufende Person Online-Zahlungen aktiviert, kann die kaufende Person auf TiROiR bezahlen (siehe die <a href="/conditions-ventes">Verkaufsbedingungen</a>). Die Zahlung wird von <strong>Stripe</strong> abgewickelt, das für Kartendaten, Betrugsbekämpfung und die Identitätsprüfung der Verkäufer als eigenständiger Verantwortlicher handelt, nach seiner eigenen Datenschutzerklärung. TiROiR sieht niemals Kartennummern oder IBAN.</p>
+        <ul>
+          <li><strong>Käufer</strong>: Wir speichern die Bestellung (Gegenstand, Beträge, Daten, Schritte) und, bei Postversand, den bei Stripe eingegebenen Namen und die Lieferadresse. Diese Adresse wird nur der verkaufenden Person dieser Bestellung angezeigt und 90 Tage nach Abschluss des Verkaufs (Auszahlung oder Erstattung) gelöscht.</li>
+          <li><strong>Verkäufer</strong>: Stripe erhebt Identität, Geburtsdatum, Adresse und Bankverbindung; TiROiR speichert nur die Kennung des Stripe-Kontos und dessen Status (aktiv oder nicht).</li>
+          <li><strong>Gemeldetes Problem</strong>: Grund und Nachricht der kaufenden Person werden von TiROiR zur Entscheidung gelesen und anschließend mit der Bestellung gespeichert.</li>
+          <li><strong>Steuermeldung (DAC7)</strong>: Für Verkäufer mit mehr als 30 Verkäufen oder 2.000 € im Jahr erhält TiROiR von Stripe oder erfragt Name, Geburtsdatum, Adresse, Steuernummer und IBAN und übermittelt sie an die französische Steuerverwaltung, die sie mit den anderen Staaten der Europäischen Union austauschen kann.</li>
+        </ul>
+        <p>Zwecke und Rechtsgrundlagen: Durchführung des Verkaufs und der Zahlung (Art. 6 Abs. 1 lit. b DSGVO); gesetzliche Buchführungs- und Steuerpflichten (Art. 6 Abs. 1 lit. c DSGVO); Betrugsbekämpfung (berechtigtes Interesse, Art. 6 Abs. 1 lit. f DSGVO).</p>
+        <p>Speicherdauer: Bestellungen und Rechnungen 10 Jahre (Buchführungspflicht); DAC7-Daten 10 Jahre nach dem gemeldeten Jahr (Artikel L102 AG des französischen livre des procédures fiscales); die Lieferadresse 90 Tage nach Abschluss des Verkaufs.</p>
       </LegalSection>
 
       <LegalSection title="11. Minderjährige">

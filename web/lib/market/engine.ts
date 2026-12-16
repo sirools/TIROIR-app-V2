@@ -17,6 +17,7 @@ import type { StripeCall } from '../stripe/api'
 import type { MarketConfig } from './config'
 import { orderAmounts, parseSnapshot, type OrderAmounts } from './fees'
 import { dueAction, releaseAtFrom, shipByFrom, type OrderStatus } from './rules'
+import { HAND_DAYS } from './saleRules'
 import {
   chargeOfPaymentIntent, commissionInvoice, refundBuyer, reverseTransfer, transferToSeller, type PaidSession,
 } from './stripe'
@@ -93,8 +94,8 @@ export type EngineDeps = {
   now?: () => number
 }
 
-/** Vente de Tiroir payée en ligne et remise en main propre : délai pour se retrouver, en jours. */
-export const HAND_DAYS = 14
+/** Vente de Tiroir payée en ligne et remise en main propre : délai pour se retrouver, en jours (saleRules). */
+export { HAND_DAYS }
 
 const nowOf = (d: EngineDeps) => (d.now ? d.now() : Date.now())
 const iso = (ms: number) => new Date(ms).toISOString()

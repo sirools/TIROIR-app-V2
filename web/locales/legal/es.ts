@@ -15,6 +15,11 @@ const legalEs: LegalCopy = {
     description: 'Política de privacidad de la aplicación Tiroir.',
     heading: 'Política de privacidad',
   },
+  ventes: {
+    title: 'Condiciones de venta — Tiroir',
+    description: 'Condiciones de las ventas entre miembros de Tiroir: pago en línea, comisión, entrega, reembolsos, disputas.',
+    heading: 'Condiciones de las ventas entre miembros',
+  },
 }
 
 export default legalEs

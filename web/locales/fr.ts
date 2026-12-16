@@ -54,6 +54,7 @@ const fr = {
     menuSubscription: 'Abonnement',
     menuSettings: 'Réglages',
     backToSite: 'Site Tiroir',
+    salesTerms: 'Conditions des ventes',
   },
   home: {
     meta: {
@@ -1066,6 +1067,7 @@ const fr = {
         review: 'Stripe vérifie tes informations, en général en quelques minutes. Tes ventes se règlent en main propre en attendant.',
         active: 'Les acheteurs peuvent te payer en ligne.',
       },
+      payTerms: 'Conditions des ventes',
     },
   },
   market: {
@@ -1435,6 +1437,7 @@ const fr = {
       refundConfirm: 'Rembourser l\'acheteur ? Il récupère la totalité de son paiement (prix et port) et la vente est annulée. Ça ne peut pas être défait.',
       refundedBuyer: 'Tu as été remboursé de la totalité. Selon ta banque, l\'argent revient sous 5 à 10 jours.',
       refundedSeller: 'L\'acheteur a été remboursé : la vente est annulée et l\'objet est de nouveau à vendre. Aucune commission n\'est retenue.',
+      taxNote: 'Les revenus de tes ventes peuvent être à déclarer. Pour savoir si c\'est ton cas : impots.gouv.fr et urssaf.fr ; voir aussi les',
     },
     shipping: {
       label: 'Envoi par la poste',
@@ -1448,6 +1451,8 @@ const fr = {
       buying: 'Achat',
       selling: 'Vente',
     },
+    termsBefore: 'En payant, tu acceptes les',
+    termsLink: 'conditions des ventes',
   },
 }
 

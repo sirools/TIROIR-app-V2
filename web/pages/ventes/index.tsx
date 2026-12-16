@@ -156,6 +156,7 @@ export default function SalesPage({ sales, auctions, auctionsOn, offers, payment
                 fee: eur(payments.example.fee), net: eur(payments.example.net),
               })}</p>
               <p className="pay-note">{tb.payExampleNote}</p>
+              <p className="pay-note"><Link href="/conditions-ventes" legacyBehavior passHref><a>{tb.payTerms}</a></Link></p>
               {payments.testMode && <p className="pay-note">{tb.payTest}</p>}
               {payError && <p className="pay-error" role="alert">{tb.payError}</p>}
               <div className="pay-actions">

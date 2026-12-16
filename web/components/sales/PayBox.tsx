@@ -57,6 +57,7 @@ export default function PayBox({ data, loginHref, buyNow }: { data: PayBoxData; 
         <Link href={loginHref} legacyBehavior passHref><a className="pay-btn">{t.loginToPay}</a></Link>
       )}
       <p className="paybox-note">{t.noFees}</p>
+      <p className="paybox-note">{t.termsBefore} <Link href="/conditions-ventes" legacyBehavior passHref><a target="_blank">{t.termsLink}</a></Link>.</p>
       {data.testMode && <p className="paybox-note">{t.order.testMode}</p>}
       <style jsx>{styles}</style>
     </div>
