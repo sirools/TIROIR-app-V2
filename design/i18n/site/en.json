@@ -748,6 +748,11 @@
       "title": "Privacy Policy — Tiroir",
       "description": "Privacy policy for the Tiroir app.",
       "heading": "Privacy Policy"
+    },
+    "ventes": {
+      "title": "Sale terms — Tiroir",
+      "description": "Terms for sales between Tiroir members: online payment, commission, handover, refunds, disputes.",
+      "heading": "Terms for sales between members"
     }
   },
   "layout": {
@@ -787,7 +792,8 @@
     "menuProfile": "Profile",
     "menuSubscription": "Subscription",
     "menuSettings": "Settings",
-    "backToSite": "Tiroir website"
+    "backToSite": "Tiroir website",
+    "salesTerms": "Sale terms"
   },
   "home": {
     "meta": {
@@ -2268,7 +2274,8 @@
         "incomplete": "Stripe still needs some information. Meanwhile, your sales are settled in person.",
         "review": "Stripe is checking your information, usually within minutes. Meanwhile, your sales are settled in person.",
         "active": "Buyers can pay you online."
-      }
+      },
+      "payTerms": "Sale terms"
     }
   },
   "market": {
@@ -2637,7 +2644,8 @@
       "refund": "Refund the buyer",
       "refundConfirm": "Refund the buyer? They get their whole payment back (price and shipping) and the sale is cancelled. This can't be undone.",
       "refundedBuyer": "You've been refunded in full. Depending on your bank, the money comes back within 5 to 10 days.",
-      "refundedSeller": "The buyer has been refunded: the sale is cancelled and the item is for sale again. No commission is kept."
+      "refundedSeller": "The buyer has been refunded: the sale is cancelled and the item is for sale again. No commission is kept.",
+      "taxNote": "Income from your sales may have to be declared. To find out whether this applies to you: impots.gouv.fr and urssaf.fr; see also the"
     },
     "shipping": {
       "label": "Send by post",
@@ -2650,6 +2658,8 @@
       "title": "Online payments",
       "buying": "Purchase",
       "selling": "Sale"
-    }
+    },
+    "termsBefore": "By paying, you accept the",
+    "termsLink": "sale terms"
   }
 }

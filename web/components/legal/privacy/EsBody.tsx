@@ -93,7 +93,19 @@ export default function EsBody() {
         </ul>
         <p>Finalidad: poner en contacto a comprador y vendedor. Base jurídica: la ejecución del servicio que usted solicita (artículo 6.1.b del RGPD) y, para la lucha contra los abusos, nuestro interés legítimo (artículo 6.1.f).</p>
         <p>Conservación: una conversación, sus ofertas y la dirección de un invitado se eliminan 12 meses después del último mensaje; un mensaje nunca confirmado, a los 30 días. Cada persona puede eliminar una conversación de su mensajería en cualquier momento.</p>
-        <p>TiROiR no interviene ni en el pago ni en la entrega del objeto, que se hacen directamente entre comprador y vendedor.</p>
+        <p>Salvo pago en línea (sección 10 bis), TiROiR no interviene ni en el pago ni en la entrega del objeto, que se hacen directamente entre comprador y vendedor.</p>
+      </LegalSection>
+
+      <LegalSection title="10 bis. Ventas pagadas en línea">
+        <p>Cuando un vendedor ha activado los pagos en línea, el comprador puede pagar en TiROiR (consulte las <a href="/conditions-ventes">condiciones de las ventas</a>). El pago lo gestiona <strong>Stripe</strong>, que actúa como responsable del tratamiento independiente para los datos de la tarjeta, la lucha contra el fraude y la verificación de identidad de los vendedores, según su propia política de privacidad. TiROiR nunca ve los números de tarjeta ni el IBAN.</p>
+        <ul>
+          <li><strong>Comprador</strong>: conservamos el pedido (objeto, importes, fechas, etapas) y, para un envío postal, el nombre y la dirección de entrega introducidos en Stripe. Esta dirección solo se muestra al vendedor de ese pedido y se elimina 90 días después del final de la venta (abono o reembolso).</li>
+          <li><strong>Vendedor</strong>: Stripe recoge su identidad, su fecha de nacimiento, su dirección y sus datos bancarios; TiROiR solo conserva el identificador de su cuenta de Stripe y su estado (activa o no).</li>
+          <li><strong>Problema notificado</strong>: TiROiR lee el motivo y el mensaje del comprador para resolver, y después los conserva junto con el pedido.</li>
+          <li><strong>Declaración fiscal (DAC7)</strong>: para los vendedores que superan 30 ventas o 2.000 € en el año, TiROiR obtiene de Stripe o solicita el nombre, la fecha de nacimiento, la dirección, el número de identificación fiscal y el IBAN, y los transmite a la administración tributaria francesa, que puede intercambiarlos con los demás Estados de la Unión Europea.</li>
+        </ul>
+        <p>Finalidades y bases jurídicas: ejecutar la venta y el pago (artículo 6.1.b del RGPD); obligaciones legales contables y fiscales (artículo 6.1.c); lucha contra el fraude (interés legítimo, artículo 6.1.f).</p>
+        <p>Conservación: los pedidos y las facturas, 10 años (obligación contable); los datos DAC7, 10 años después del año declarado (artículo L102 AG del livre des procédures fiscales); la dirección de entrega, 90 días después del final de la venta.</p>
       </LegalSection>
 
       <LegalSection title="11. Menores">

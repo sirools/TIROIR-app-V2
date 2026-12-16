@@ -94,7 +94,19 @@ export default function EnBody() {
         </ul>
         <p>Purpose: putting buyers and sellers in touch. Legal basis: performance of the service you request (Article 6(1)(b) GDPR) and, for preventing abuse, our legitimate interest (Article 6(1)(f)).</p>
         <p>Retention: a conversation, its offers and a guest's address are deleted 12 months after the last message; a message that was never confirmed, after 30 days. Anyone can delete a conversation from their messages at any time.</p>
-        <p>TiROiR takes no part in the payment or the hand-over of the item, which happen directly between buyer and seller.</p>
+        <p>Except for online payment (section 10a), TiROiR takes no part in the payment or the hand-over of the item, which happen directly between buyer and seller.</p>
+      </LegalSection>
+
+      <LegalSection title="10a. Online payments for sales">
+        <p>When a seller has turned on online payments, the buyer can pay on TiROiR (see the <a href="/conditions-ventes">sale terms</a>). Payment is processed by <strong>Stripe</strong>, which acts as a separate data controller for card data, fraud prevention and seller identity verification, under its own privacy policy. TiROiR never sees card numbers or IBANs.</p>
+        <ul>
+          <li><strong>Buyer</strong>: we keep the order (item, amounts, dates, steps) and, for a postal delivery, the name and delivery address entered with Stripe. This address is shown only to the seller of that order, and deleted 90 days after the sale ends (payout or refund).</li>
+          <li><strong>Seller</strong>: Stripe collects their identity, date of birth, address and bank details; TiROiR keeps only their Stripe account identifier and its status (active or not).</li>
+          <li><strong>Reported problem</strong>: the buyer's reason and message are read by TiROiR to make a decision, then kept with the order.</li>
+          <li><strong>Tax reporting (DAC7)</strong>: for sellers who exceed 30 sales or €2,000 in a year, TiROiR obtains from Stripe or asks for their name, date of birth, address, tax number and IBAN, and sends them to the French tax authorities, which may exchange them with other European Union countries.</li>
+        </ul>
+        <p>Purposes and legal bases: carrying out the sale and the payment (Article 6(1)(b) GDPR); legal accounting and tax obligations (Article 6(1)(c)); fraud prevention (legitimate interest, Article 6(1)(f)).</p>
+        <p>Retention: orders and invoices, 10 years (accounting obligation); DAC7 data, 10 years after the year reported (article L102 AG of the French livre des procédures fiscales); the delivery address, 90 days after the sale ends.</p>
       </LegalSection>
 
       <LegalSection title="11. Minors">

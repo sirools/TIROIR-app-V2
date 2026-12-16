@@ -50,6 +50,7 @@ const en: Copy = {
     menuSubscription: 'Subscription',
     menuSettings: 'Settings',
     backToSite: 'Tiroir website',
+    salesTerms: 'Sale terms',
   },
   home: {
     meta: {
@@ -1051,6 +1052,7 @@ const en: Copy = {
         review: 'Stripe is checking your information, usually within minutes. Meanwhile, your sales are settled in person.',
         active: 'Buyers can pay you online.',
       },
+      payTerms: 'Sale terms',
     },
   },
   market: {
@@ -1420,6 +1422,7 @@ const en: Copy = {
       refundConfirm: 'Refund the buyer? They get their whole payment back (price and shipping) and the sale is cancelled. This can\'t be undone.',
       refundedBuyer: 'You\'ve been refunded in full. Depending on your bank, the money comes back within 5 to 10 days.',
       refundedSeller: 'The buyer has been refunded: the sale is cancelled and the item is for sale again. No commission is kept.',
+      taxNote: 'Income from your sales may have to be declared. To find out whether this applies to you: impots.gouv.fr and urssaf.fr; see also the',
     },
     shipping: {
       label: 'Send by post',
@@ -1433,6 +1436,8 @@ const en: Copy = {
       buying: 'Purchase',
       selling: 'Sale',
     },
+    termsBefore: 'By paying, you accept the',
+    termsLink: 'sale terms',
   },
 }
 

@@ -15,6 +15,11 @@ const legalEn: LegalCopy = {
     description: 'Privacy policy for the Tiroir app.',
     heading: 'Privacy Policy',
   },
+  ventes: {
+    title: 'Sale terms — Tiroir',
+    description: 'Terms for sales between Tiroir members: online payment, commission, handover, refunds, disputes.',
+    heading: 'Terms for sales between members',
+  },
 }
 
 export default legalEn

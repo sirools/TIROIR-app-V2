@@ -20,6 +20,11 @@ const legalFr = {
     description: 'Politique de confidentialité de l\'application Tiroir.',
     heading: 'Politique de confidentialité',
   },
+  ventes: {
+    title: 'Conditions des ventes — Tiroir',
+    description: 'Conditions des ventes entre membres de Tiroir : paiement en ligne, commission, remise, remboursements, litiges.',
+    heading: 'Conditions des ventes entre membres',
+  },
 }
 
 export type LegalCopy = typeof legalFr

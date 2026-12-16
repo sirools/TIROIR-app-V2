@@ -51,6 +51,7 @@ const de: Copy = {
     menuSubscription: 'Abo',
     menuSettings: 'Einstellungen',
     backToSite: 'Tiroir-Website',
+    salesTerms: 'Verkaufsbedingungen',
   },
   home: {
     meta: {
@@ -1052,6 +1053,7 @@ const de: Copy = {
         review: 'Stripe prüft deine Angaben, meist in wenigen Minuten. Bis dahin werden deine Verkäufe bei der Übergabe bezahlt.',
         active: 'Käufer können dich online bezahlen.',
       },
+      payTerms: 'Verkaufsbedingungen',
     },
   },
   market: {
@@ -1421,6 +1423,7 @@ const de: Copy = {
       refundConfirm: 'Käufer erstatten? Er bekommt seine ganze Zahlung zurück (Preis und Versand) und der Verkauf wird storniert. Das lässt sich nicht rückgängig machen.',
       refundedBuyer: 'Du hast den vollen Betrag zurückerhalten. Je nach Bank ist das Geld in 5 bis 10 Tagen zurück.',
       refundedSeller: 'Der Käufer wurde erstattet: Der Verkauf ist storniert und der Artikel wieder zu verkaufen. Es wird keine Provision einbehalten.',
+      taxNote: 'Einnahmen aus deinen Verkäufen können steuerpflichtig sein. Ob das für dich gilt: impots.gouv.fr und urssaf.fr; siehe auch die',
     },
     shipping: {
       label: 'Versand per Post',
@@ -1434,6 +1437,8 @@ const de: Copy = {
       buying: 'Kauf',
       selling: 'Verkauf',
     },
+    termsBefore: 'Mit der Zahlung akzeptierst du die',
+    termsLink: 'Verkaufsbedingungen',
   },
 }
 

@@ -748,6 +748,11 @@
       "title": "Datenschutzerklärung — Tiroir",
       "description": "Datenschutzerklärung der App Tiroir.",
       "heading": "Datenschutzerklärung"
+    },
+    "ventes": {
+      "title": "Verkaufsbedingungen — Tiroir",
+      "description": "Bedingungen für Verkäufe zwischen Tiroir-Mitgliedern: Online-Zahlung, Provision, Übergabe, Erstattungen, Streitfälle.",
+      "heading": "Bedingungen für Verkäufe zwischen Mitgliedern"
     }
   },
   "layout": {
@@ -787,7 +792,8 @@
     "menuProfile": "Profil",
     "menuSubscription": "Abo",
     "menuSettings": "Einstellungen",
-    "backToSite": "Tiroir-Website"
+    "backToSite": "Tiroir-Website",
+    "salesTerms": "Verkaufsbedingungen"
   },
   "home": {
     "meta": {
@@ -2117,7 +2123,8 @@
         "incomplete": "Stripe braucht noch Angaben. Bis dahin werden deine Verkäufe bei der Übergabe bezahlt.",
         "review": "Stripe prüft deine Angaben, meist in wenigen Minuten. Bis dahin werden deine Verkäufe bei der Übergabe bezahlt.",
         "active": "Käufer können dich online bezahlen."
-      }
+      },
+      "payTerms": "Verkaufsbedingungen"
     }
   },
   "market": {
@@ -2486,7 +2493,8 @@
       "refund": "Käufer erstatten",
       "refundConfirm": "Käufer erstatten? Er bekommt seine ganze Zahlung zurück (Preis und Versand) und der Verkauf wird storniert. Das lässt sich nicht rückgängig machen.",
       "refundedBuyer": "Du hast den vollen Betrag zurückerhalten. Je nach Bank ist das Geld in 5 bis 10 Tagen zurück.",
-      "refundedSeller": "Der Käufer wurde erstattet: Der Verkauf ist storniert und der Artikel wieder zu verkaufen. Es wird keine Provision einbehalten."
+      "refundedSeller": "Der Käufer wurde erstattet: Der Verkauf ist storniert und der Artikel wieder zu verkaufen. Es wird keine Provision einbehalten.",
+      "taxNote": "Einnahmen aus deinen Verkäufen können steuerpflichtig sein. Ob das für dich gilt: impots.gouv.fr und urssaf.fr; siehe auch die"
     },
     "shipping": {
       "label": "Versand per Post",
@@ -2499,6 +2507,8 @@
       "title": "Online-Zahlungen",
       "buying": "Kauf",
       "selling": "Verkauf"
-    }
+    },
+    "termsBefore": "Mit der Zahlung akzeptierst du die",
+    "termsLink": "Verkaufsbedingungen"
   }
 }

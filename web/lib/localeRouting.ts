@@ -28,7 +28,7 @@ export const TRANSLATED_PATHS: readonly string[] = [
   // Inventaire du propriétaire connecté (inventory, dans web/locales)
   '/mes-collections', '/accueil', '/ventes', '/messages',
   // À propos et pages juridiques (web/locales/about, web/locales/legal)
-  '/about', '/cgu', '/privacy',
+  '/about', '/cgu', '/privacy', '/conditions-ventes',
   // Pages d'entrée par cible (web/locales/usages), et leur liste
   USAGES_PATH,
 ]
@@ -41,7 +41,7 @@ export const TRANSLATED_PREFIXES: readonly string[] = ['/s/', '/share/o/']
  * de TRANSLATED_PREFIXES, qui désigne aussi les pages des destinataires
  * (servies dans la langue du navigateur) : ici la langue reste celle choisie.
  */
-export const OWNER_PREFIXES: readonly string[] = ['/mes-collections/', '/ventes/', '/messages/']
+export const OWNER_PREFIXES: readonly string[] = ['/mes-collections/', '/ventes/', '/messages/', '/achats/']
 
 /**
  * Pages d'entrée par cible (/pour/<cible>, lib/usages.ts), traduites dans

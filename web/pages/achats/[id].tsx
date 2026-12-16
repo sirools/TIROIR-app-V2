@@ -191,6 +191,10 @@ export default function OrderPage(p: Props) {
             )}
             <Link href="/messages" legacyBehavior passHref><a className="ghost">{t.order.messages}</a></Link>
           </div>
+          {p.role === 'seller' && (
+            // Information fiscale à chaque transaction (CGI art. 242 bis).
+            <p className="muted">{t.order.taxNote} <Link href="/conditions-ventes" legacyBehavior passHref><a>{t.termsLink}</a></Link>.</p>
+          )}
           {p.testMode && <p className="muted">{t.order.testMode}</p>}
         </main>
         <FooterTiroirWeb />

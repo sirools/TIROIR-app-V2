@@ -25,6 +25,9 @@ export function payBlock(p: { priceCents: number; currency: string; sellerActive
 }
 
 /** Achat au prix affiché : l'objet est bloqué 1 h le temps de payer, pas 48 h. */
+/** Vente payée en ligne, remise en main propre : délai pour se retrouver, en jours. */
+export const HAND_DAYS = 14
+
 export const FIXED_PAY_MS = 3600_000
 
 /** Date limite de paiement d'une commande ouverte à `now`. */

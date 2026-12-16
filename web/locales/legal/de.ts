@@ -15,6 +15,11 @@ const legalDe: LegalCopy = {
     description: 'Datenschutzerklärung der App Tiroir.',
     heading: 'Datenschutzerklärung',
   },
+  ventes: {
+    title: 'Verkaufsbedingungen — Tiroir',
+    description: 'Bedingungen für Verkäufe zwischen Tiroir-Mitgliedern: Online-Zahlung, Provision, Übergabe, Erstattungen, Streitfälle.',
+    heading: 'Bedingungen für Verkäufe zwischen Mitgliedern',
+  },
 }
 
 export default legalDe
