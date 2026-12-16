@@ -1,0 +1,70 @@
+/*
+ * Éléments d'interface communs du site (parcours de vente et d'achat
+ * d'abord) : boutons, messages, pastilles d'état, champs, retour.
+ * Uniquement les jetons de design/tokens.json (tokens.generated.css).
+ *
+ * Boutons : un seul principal plein par écran (.primary-btn), le reste en
+ * secondaire (.ghost-btn) ou en texte (.text-btn, .danger-btn).
+ * Hauteurs : 48 px, ou 44 px avec .compact. Rayon : --radius-md.
+ */
+
+.primary-btn, .ghost-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 48px; padding: 0 20px; border-radius: var(--radius-md);
+  font: inherit; font-size: var(--text-base); font-weight: 700; line-height: 1.2;
+  text-align: center; text-decoration: none; cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+.primary-btn { background: var(--orange); color: var(--white); border: 1.5px solid var(--orange); }
+.primary-btn:hover { background: var(--orange-700); border-color: var(--orange-700); }
+.ghost-btn { background: var(--white); color: var(--ink); border: 1.5px solid var(--orange); }
+.ghost-btn:hover { background: var(--beige-2); }
+.primary-btn.compact, .ghost-btn.compact { min-height: 44px; padding: 0 16px; }
+.primary-btn.block, .ghost-btn.block { display: flex; width: 100%; }
+
+.text-btn, .danger-btn {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px;
+  border: 0; background: none; font: inherit; font-size: var(--text-base); font-weight: 600;
+  color: var(--muted); text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
+}
+.danger-btn { color: var(--error); }
+
+.primary-btn:disabled, .ghost-btn:disabled, .text-btn:disabled, .danger-btn:disabled,
+.primary-btn[aria-disabled='true'], .ghost-btn[aria-disabled='true'] { opacity: 0.55; cursor: default; }
+
+.primary-btn:focus-visible, .ghost-btn:focus-visible, .text-btn:focus-visible, .danger-btn:focus-visible,
+.back-link:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+/* Messages : erreur (role="alert"), réussite ou information (role="status"). */
+.notice { margin: 0 0 var(--space-md); padding: 10px 14px; border-radius: var(--radius-md); font-size: var(--text-base); line-height: 1.45; }
+.notice-error { background: var(--error-light); color: var(--error); border: 1px solid var(--error); }
+.notice-ok { background: var(--success-light); color: var(--success); border: 1px solid var(--sage); }
+.notice-info { background: var(--beige); color: var(--ink); border: 1px solid var(--border); }
+
+/* Pastilles d'état. */
+.status-pill {
+  display: inline-block; flex-shrink: 0; padding: 3px 10px; border-radius: var(--radius-full);
+  font-size: var(--text-sm); font-weight: 700; white-space: nowrap; background: var(--beige); color: var(--ink);
+}
+.status-pill.ok { background: var(--success-light); color: var(--success); }
+.status-pill.wait { background: var(--warning-light); color: var(--warning); }
+.status-pill.bad { background: var(--error-light); color: var(--error); }
+.status-pill.off { background: var(--surface-subtle); color: var(--muted); }
+
+/* Lien de retour : nomme toujours la destination. */
+.back-link {
+  display: inline-flex; align-items: center; min-height: 44px; margin: 0 0 var(--space-sm);
+  color: var(--muted); font-size: var(--text-base); font-weight: 600; text-decoration: none;
+}
+.back-link:hover { color: var(--ink); text-decoration: underline; }
+
+/*
+ * Cases et boutons radio : la remise à zéro de Tamagui les réduit à rien
+ * (appearance: none, 0 × 0). On leur rend leur dessin natif, à la couleur
+ * du site. Un style local (styled-jsx, plus spécifique) l'emporte.
+ */
+input[type='radio'], input[type='checkbox'] {
+  appearance: auto; -webkit-appearance: auto; display: inline-block; flex: none;
+  width: 18px; height: 18px; margin: 0; accent-color: var(--orange); color-scheme: light; cursor: pointer;
+}
+input[type='radio']:focus-visible, input[type='checkbox']:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }

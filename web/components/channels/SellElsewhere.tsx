@@ -24,7 +24,7 @@ export type SellElsewhereProps = {
 }
 
 const STATUS_COLOR: Record<ChannelListingView['status'], string> = {
-  draft: 'var(--muted)', published: '#16A34A', error: 'var(--orange)', ended: 'var(--muted)',
+  draft: 'var(--muted)', published: 'var(--success)', error: 'var(--orange)', ended: 'var(--muted)',
 }
 
 export default function SellElsewhere({ objectId, title, description, photoCount, suggestedPrice, condition, state }: SellElsewhereProps) {
@@ -93,15 +93,13 @@ export default function SellElsewhere({ objectId, title, description, photoCount
       </div>
       <p className="note">{t.intro}</p>
 
-      <div role="status" aria-live="polite">
-        {notice && <p className="ok">{notice}</p>}
-        {alert && <p className="alert">{alert}</p>}
-      </div>
+      <div role="status">{notice && <p className="notice notice-ok">{notice}</p>}</div>
+      <div role="alert">{alert && <p className="notice notice-error">{alert}</p>}</div>
 
       {connected ? (
         <div className="row">
           <span className="connected">● {t.ebayConnected}</span>
-          <button type="button" className="link" onClick={disconnect}>{t.disconnect}</button>
+          <button type="button" className="text-btn" onClick={disconnect}>{t.disconnect}</button>
         </div>
       ) : (
         <form className="connect" method="GET" action="/api/integrations/ebay/connect">
@@ -117,7 +115,7 @@ export default function SellElsewhere({ objectId, title, description, photoCount
               <input name="postalCode" required inputMode="numeric" pattern="\d{5}" maxLength={5} autoComplete="postal-code" />
             </label>
           </div>
-          <button type="submit" className="ghost-btn">{t.connect}</button>
+          <button type="submit" className="ghost-btn block">{t.connect}</button>
         </form>
       )}
 
@@ -176,26 +174,20 @@ export default function SellElsewhere({ objectId, title, description, photoCount
         .badge { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--beige); color: var(--orange-700); border: 1px solid var(--orange); margin-left: 6px; }
         .note { margin: 0 0 12px; font-size: 13px; color: var(--muted); line-height: 1.45; }
         .note.small { margin-top: -6px; }
-        .ok { margin: 0 0 12px; padding: 10px 14px; border-radius: 10px; background: var(--beige); font-size: 14px; }
-        .alert { margin: 0 0 12px; padding: 10px 14px; border-radius: 10px; border: 1.5px solid var(--orange); font-size: 14px; }
         .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; font-size: 14px; }
-        .connected { color: #16A34A; font-weight: 600; }
-        .link { background: none; border: none; padding: 0; font: inherit; font-size: 13px; color: var(--muted); text-decoration: underline; cursor: pointer; }
+        .connected { color: var(--success); font-weight: 600; }
         .pair { display: grid; grid-template-columns: 1fr 120px; gap: 10px; margin-bottom: 12px; }
         label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; }
         input { min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1.5px solid var(--border); background: var(--white); color: var(--ink); font: inherit; font-size: 15px; }
-        .primary-btn, .ghost-btn { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 48px; padding: 0 18px; margin-bottom: 12px; border-radius: 12px; font: inherit; font-size: 15px; font-weight: 700; text-decoration: none; cursor: pointer; }
-        .primary-btn { background: var(--orange); color: var(--white); border: none; }
-        .primary-btn:hover { background: var(--orange-700); }
-        .ghost-btn { background: var(--white); border: 1.5px solid var(--orange); color: var(--orange-700); }
+        .sell-elsewhere :global(.partner-btn) { width: 100%; margin-bottom: 12px; }
         .listings { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; font-size: 14px; }
         .listings li { display: flex; align-items: flex-start; gap: 10px; }
         .dot { width: 10px; height: 10px; border-radius: 999px; flex-shrink: 0; margin-top: 5px; }
         .what { flex: 1; line-height: 1.45; }
-        .err { display: block; color: var(--orange-700); font-size: 13px; }
+        .err { display: block; color: var(--error); font-size: 13px; }
         .muted { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
         .listings a { color: var(--orange-700); font-weight: 600; white-space: nowrap; }
-        button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
+        a:focus-visible, input:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
       `}</style>
     </section>
   )
@@ -347,11 +339,11 @@ function EbayForm({ objectId, title, photoCount, suggestedPrice, condition: init
       <p className="hint">{fill(t.photosLabel, { n: Math.min(photoCount, 24) })}</p>
       <p className="fees">{t.fees}</p>
 
-      <div role="alert">{error && <p className="error">{error}</p>}</div>
+      <div role="alert">{error && <p className="notice notice-error form-notice">{error}</p>}</div>
 
       <div className="actions">
-        <button type="button" className="cancel" onClick={onCancel} disabled={busy}>{t.cancel}</button>
-        <button type="submit" className="submit" disabled={busy}>{busy ? t.publishing : testMode ? t.submitTest : t.submit}</button>
+        <button type="button" className="ghost-btn" onClick={onCancel} disabled={busy}>{t.cancel}</button>
+        <button type="submit" className="primary-btn" disabled={busy} aria-busy={busy}>{busy ? t.publishing : testMode ? t.submitTest : t.submit}</button>
       </div>
 
       <style jsx>{`
@@ -372,12 +364,9 @@ function EbayForm({ objectId, title, photoCount, suggestedPrice, condition: init
         .hint { font-size: 12px; font-weight: 400; color: var(--muted); margin: 0; }
         .hint.warn { color: var(--orange-700); }
         .fees { margin: 0; padding: 10px 12px; border-radius: 10px; background: var(--beige); font-size: 13px; line-height: 1.45; }
-        .error { margin: 0; padding: 10px 14px; border-radius: 10px; border: 1.5px solid var(--orange); font-size: 14px; }
+        .form-notice { margin: 0; }
         .actions { display: flex; gap: 10px; }
-        .cancel, .submit { flex: 1; min-height: 48px; border-radius: 12px; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
-        .cancel { background: var(--white); border: 1.5px solid var(--border); color: var(--ink); }
-        .submit { background: var(--orange); border: none; color: var(--white); }
-        .submit:disabled, .cancel:disabled { opacity: 0.6; cursor: default; }
+        .actions :global(.primary-btn), .actions :global(.ghost-btn) { flex: 1; }
         input:focus-visible, select:focus-visible, button:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
         @media (max-width: 480px) { .grid { grid-template-columns: 1fr; } }
       `}</style>

@@ -209,8 +209,8 @@ export default function NewAuctionPage({ lots, back, prices }: Props) {
               <p className="hint" id="auction-password-hint">{t.passwordHint}</p>
             </div>
 
-            <div role="status" aria-live="polite">{error && <p className="alert">{error}</p>}</div>
-            <button type="submit" className="primary" disabled={busy || lots.length === 0}>{busy ? t.creating : t.create}</button>
+            <div role="alert">{error && <p className="notice notice-error">{error}</p>}</div>
+            <button type="submit" className="primary-btn create-btn" disabled={busy || lots.length === 0} aria-busy={busy}>{busy ? t.creating : t.create}</button>
           </form>
         </main>
         <FooterTiroirWeb />
@@ -239,13 +239,11 @@ export default function NewAuctionPage({ lots, back, prices }: Props) {
         .thumb { width: 40px; height: 40px; border-radius: 8px; overflow: hidden; background: var(--beige); flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
         .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
         .segmented { display: inline-flex; flex-wrap: wrap; border: 1.5px solid var(--border); border-radius: 10px; overflow: hidden; }
-        .segmented button { min-height: 42px; padding: 0 14px; border: 0; background: var(--white); font: inherit; font-size: 14px; font-weight: 600; color: var(--muted); cursor: pointer; }
+        .segmented button { min-height: 44px; padding: 0 14px; border: 0; background: var(--white); font: inherit; font-size: 14px; font-weight: 600; color: var(--muted); cursor: pointer; }
         .segmented button[aria-pressed='true'] { background: var(--beige); color: var(--ink); }
-        .alert { margin: 0 0 14px; padding: 10px 14px; border-radius: 10px; border: 1.5px solid var(--orange); font-size: 14px; }
-        .primary { min-height: 48px; padding: 0 22px; border-radius: 12px; border: 0; background: var(--orange); color: var(--white); font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
-        button:disabled { opacity: 0.5; cursor: default; }
-        input:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
-        @media (max-width: 520px) { .pair { grid-template-columns: 1fr; gap: 0; } .primary { width: 100%; } }
+        .segmented button:disabled { opacity: 0.55; cursor: default; }
+        input:focus-visible, .segmented button:focus-visible, a:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+        @media (max-width: 520px) { .pair { grid-template-columns: 1fr; gap: 0; } .create-btn { width: 100%; } }
       `}</style>
     </>
   )

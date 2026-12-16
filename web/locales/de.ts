@@ -488,7 +488,7 @@ const de: Copy = {
       creating: 'Wird erstellt…',
       ready: 'Link erstellt.',
       copy: 'Link kopieren',
-      copied: 'Kopiert',
+      copied: 'Link kopiert',
       manage: 'Diese Freigabe einstellen',
       failed: 'Der Link konnte nicht erstellt werden. Versuch es erneut.',
       close: 'Schließen',
@@ -513,6 +513,7 @@ const de: Copy = {
       statusLabel: 'Status',
       addedOn: 'Hinzugefügt am {date}',
       sellShort: 'Meine Anzeige vorbereiten',
+      sellTitle: 'Dieses Objekt verkaufen',
     },
     home: {
       metaTitle: 'Start — Tiroir',
@@ -1470,6 +1471,7 @@ const de: Copy = {
       refundedBuyer: 'Du hast den vollen Betrag zurückerhalten. Je nach Bank ist das Geld in 5 bis 10 Tagen zurück.',
       refundedSeller: 'Der Käufer wurde erstattet: Der Verkauf ist storniert und der Artikel wieder zu verkaufen. Es wird keine Provision einbehalten.',
       taxNote: 'Einnahmen aus deinen Verkäufen können steuerpflichtig sein. Ob das für dich gilt: impots.gouv.fr und urssaf.fr; siehe auch die',
+      back: '← Meine Bestellungen',
     },
     shipping: {
       label: 'Versand per Post',
@@ -1477,9 +1479,10 @@ const de: Copy = {
       save: 'Speichern',
       saved: 'Gespeichert',
       invalid: 'Ungültiges Porto (0 bis 1.000 €).',
+      offline: 'Keine Verbindung: Das Porto ist nicht gespeichert. Versuch es noch einmal.',
     },
     board: {
-      title: 'Online-Zahlungen',
+      title: 'Bestellungen',
       buying: 'Kauf',
       selling: 'Verkauf',
     },
@@ -1537,6 +1540,7 @@ const de: Copy = {
     more: 'Andere Apps',
     newWindow: '(öffnet ein neues Fenster)',
     safe: 'Der Link zeigt die Anzeige, nie deine Adresse oder den Rest deiner Schublade.',
+    copyFailed: 'Kopieren geht hier nicht: Markiere die Adresse und kopiere sie von Hand.',
   },
 }
 

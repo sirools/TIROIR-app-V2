@@ -1249,7 +1249,7 @@
       "creating": "Wird erstellt…",
       "ready": "Link erstellt.",
       "copy": "Link kopieren",
-      "copied": "Kopiert",
+      "copied": "Link kopiert",
       "manage": "Diese Freigabe einstellen",
       "failed": "Der Link konnte nicht erstellt werden. Versuch es erneut.",
       "close": "Schließen"
@@ -1273,7 +1273,8 @@
       "editInApp": "Um diesen Eintrag zu bearbeiten, öffne die App.",
       "statusLabel": "Status",
       "addedOn": "Hinzugefügt am {date}",
-      "sellShort": "Meine Anzeige vorbereiten"
+      "sellShort": "Meine Anzeige vorbereiten",
+      "sellTitle": "Dieses Objekt verkaufen"
     },
     "home": {
       "metaTitle": "Start — Tiroir",
@@ -2540,17 +2541,19 @@
       "refundConfirm": "Käufer erstatten? Er bekommt seine ganze Zahlung zurück (Preis und Versand) und der Verkauf wird storniert. Das lässt sich nicht rückgängig machen.",
       "refundedBuyer": "Du hast den vollen Betrag zurückerhalten. Je nach Bank ist das Geld in 5 bis 10 Tagen zurück.",
       "refundedSeller": "Der Käufer wurde erstattet: Der Verkauf ist storniert und der Artikel wieder zu verkaufen. Es wird keine Provision einbehalten.",
-      "taxNote": "Einnahmen aus deinen Verkäufen können steuerpflichtig sein. Ob das für dich gilt: impots.gouv.fr und urssaf.fr; siehe auch die"
+      "taxNote": "Einnahmen aus deinen Verkäufen können steuerpflichtig sein. Ob das für dich gilt: impots.gouv.fr und urssaf.fr; siehe auch die",
+      "back": "← Meine Bestellungen"
     },
     "shipping": {
       "label": "Versand per Post",
       "hint": "Porto zahlt der Käufer, zusätzlich zum Preis. Leer lassen für nur persönliche Übergabe.",
       "save": "Speichern",
       "saved": "Gespeichert",
-      "invalid": "Ungültiges Porto (0 bis 1.000 €)."
+      "invalid": "Ungültiges Porto (0 bis 1.000 €).",
+      "offline": "Keine Verbindung: Das Porto ist nicht gespeichert. Versuch es noch einmal."
     },
     "board": {
-      "title": "Online-Zahlungen",
+      "title": "Bestellungen",
       "buying": "Kauf",
       "selling": "Verkauf"
     },
@@ -2607,6 +2610,7 @@
     "copiedHint": "Link kopiert: Füge ihn ein, wo du willst, in einer Gruppe, einem Forum, einem Messenger.",
     "more": "Andere Apps",
     "newWindow": "(öffnet ein neues Fenster)",
-    "safe": "Der Link zeigt die Anzeige, nie deine Adresse oder den Rest deiner Schublade."
+    "safe": "Der Link zeigt die Anzeige, nie deine Adresse oder den Rest deiner Schublade.",
+    "copyFailed": "Kopieren geht hier nicht: Markiere die Adresse und kopiere sie von Hand."
   }
 }

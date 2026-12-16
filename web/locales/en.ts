@@ -487,7 +487,7 @@ const en: Copy = {
       creating: 'Creating…',
       ready: 'Link created.',
       copy: 'Copy the link',
-      copied: 'Copied',
+      copied: 'Link copied',
       manage: 'Set up this share',
       failed: 'The link could not be created. Try again.',
       close: 'Close',
@@ -512,6 +512,7 @@ const en: Copy = {
       statusLabel: 'Status',
       addedOn: 'Added on {date}',
       sellShort: 'Prepare my listing',
+      sellTitle: 'Sell this item',
     },
     home: {
       metaTitle: 'Home — Tiroir',
@@ -1469,6 +1470,7 @@ const en: Copy = {
       refundedBuyer: 'You\'ve been refunded in full. Depending on your bank, the money comes back within 5 to 10 days.',
       refundedSeller: 'The buyer has been refunded: the sale is cancelled and the item is for sale again. No commission is kept.',
       taxNote: 'Income from your sales may have to be declared. To find out whether this applies to you: impots.gouv.fr and urssaf.fr; see also the',
+      back: '← My orders',
     },
     shipping: {
       label: 'Send by post',
@@ -1476,9 +1478,10 @@ const en: Copy = {
       save: 'Save',
       saved: 'Saved',
       invalid: 'Invalid postage (€0 to €1,000).',
+      offline: 'No connection: the postage isn\'t saved. Try again.',
     },
     board: {
-      title: 'Online payments',
+      title: 'Orders',
       buying: 'Purchase',
       selling: 'Sale',
     },
@@ -1536,6 +1539,7 @@ const en: Copy = {
     more: 'Other apps',
     newWindow: '(opens in a new window)',
     safe: 'The link shows the listing, never your address or the rest of your drawer.',
+    copyFailed: 'Copying isn\'t possible here: select the address and copy it by hand.',
   },
 }
 

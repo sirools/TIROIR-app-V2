@@ -15,7 +15,7 @@ import { payBoxData, salesPayments, sellerPayable, shippingOf, type PayBoxData }
 import type { GetServerSidePropsContext } from 'next'
 import Head from 'next/head'
 import Link from 'next/link'
-import { useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { createClient } from '@supabase/supabase-js'
 import { serverSupabase } from '../../../../lib/supabase'
 import { PSEUDO_MAX } from '../../../../lib/messaging'
@@ -219,6 +219,18 @@ export default function SalePage({
   const [busy, setBusy] = useState(false)
   const [failure, setFailure] = useState<string | null>(null)
   const [sent, setSent] = useState<Sent | null>(null)
+  // Feuille d'offre : focus dedans à l'ouverture, Échap pour fermer, focus
+  // rendu au bouton ensuite. La saisie reste si on referme.
+  const sheetRef = useRef<HTMLDivElement>(null)
+  const opener = useRef<HTMLElement | null>(null)
+  useEffect(() => {
+    if (!offerOpen) return
+    opener.current = document.activeElement as HTMLElement | null
+    sheetRef.current?.querySelector<HTMLElement>('input:not([tabindex="-1"]), textarea, button')?.focus()
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setOfferOpen(false) }
+    document.addEventListener('keydown', onKey)
+    return () => { document.removeEventListener('keydown', onKey); opener.current?.focus() }
+  }, [offerOpen])
   const offer = parseOffer(amount)
   const isGuest = viewer === 'guest'
   const askPseudo = isGuest || needsPseudo
@@ -416,7 +428,7 @@ export default function SalePage({
           </section>
         )}
 
-        <section className="block">
+        {viewer !== 'owner' && <section className="block">
           <h2>{ts.howTitle}</h2>
           <div className="steps">
             <p><span className="n">1</span>{fill(ts.step1, { owner })}</p>
@@ -424,7 +436,7 @@ export default function SalePage({
             <p><span className="n">3</span>{ts.step3}</p>
           </div>
           <p className="muted small">{ts.handInPerson}</p>
-        </section>
+        </section>}
       </main>
       <FooterTiroirWeb />
 
@@ -445,13 +457,14 @@ export default function SalePage({
       )}
       {!sheet.sold && !reserved && (viewer !== 'owner' || !offersLive) && (
         <div className="bar">
-          <button type="button" className="cta" onClick={() => { setSent(null); setFailure(null); setOfferOpen(true) }}>{ts.makeOffer}</button>
+          {/* Un seul bouton plein par écran : « Acheter » quand il existe, l'offre passe en secondaire. */}
+          <button type="button" className={`${buyBox && !reserved ? 'ghost-btn' : 'primary-btn'} block bar-btn`} onClick={() => { setSent(null); setFailure(null); setOfferOpen(true) }}>{ts.makeOffer}</button>
         </div>
       )}
 
       {offerOpen && (
         <div className="backdrop" onClick={() => setOfferOpen(false)}>
-          <div className="sheet" role="dialog" aria-modal="true" aria-labelledby="offer-title" onClick={e => e.stopPropagation()}>
+          <div className="sheet" ref={sheetRef} role="dialog" aria-modal="true" aria-labelledby="offer-title" onClick={e => e.stopPropagation()}>
             {sent !== null ? (
               <div role="status" aria-live="polite">
                 {sent.kind === 'preview' && (
@@ -486,7 +499,7 @@ export default function SalePage({
                     <Link href={`/ventes/${sent.auction}`} legacyBehavior passHref><a className="link strong">{ts.inAuctionLink}</a></Link>
                   </>
                 )}
-                <button type="button" className="cta" onClick={() => setOfferOpen(false)}>{t.common.close}</button>
+                <button type="button" className="primary-btn block sheet-btn" onClick={() => setOfferOpen(false)}>{t.common.close}</button>
               </div>
             ) : (
               <form onSubmit={submit} noValidate>
@@ -522,9 +535,9 @@ export default function SalePage({
                 <label className="label" htmlFor="offer-msg">{ts.note}</label>
                 <textarea id="offer-msg" className="input area" value={message} maxLength={OFFER_NOTE_MAX} onChange={e => setMessage(e.target.value)} placeholder={fill(ts.notePlaceholder, { owner })} />
                 {offersLive && <p className="muted small">{fill(tc.private, { name: owner })}</p>}
-                <div role="status" aria-live="polite">{failure && <p className="alert">{failure}</p>}</div>
-                <button type="submit" className="cta" disabled={!canSubmit}>{busy ? tc.sending : fill(ts.propose, { amount: offer ? money(offer, sheet.currency) : '' })}</button>
-                <button type="button" className="ghost" onClick={() => setOfferOpen(false)}>{t.common.cancel}</button>
+                <div role="alert">{failure && <p className="notice notice-error sheet-notice">{failure}</p>}</div>
+                <button type="submit" className="primary-btn block sheet-btn" disabled={!canSubmit}>{busy ? tc.sending : fill(ts.propose, { amount: offer ? money(offer, sheet.currency) : '' })}</button>
+                <button type="button" className="text-btn sheet-cancel" onClick={() => setOfferOpen(false)}>{t.common.cancel}</button>
               </form>
             )}
           </div>
@@ -561,9 +574,8 @@ const styles = `
   .avatar { width: 44px; height: 44px; border-radius: 50%; background: var(--orange); color: var(--white); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 18px; flex: none; }
   .owner-name { margin: 0; font-weight: 700; }
   .block { padding: 16px 0; border-bottom: 1px solid var(--border-light); }
-  .block h2 { font-size: 17px; margin: 0 0 8px; }
+  .block h2 { font-size: var(--text-md); margin: 0 0 8px; }
   .text { margin: 0 0 8px; line-height: 1.6; white-space: pre-line; }
-  .cta, .ghost { text-align: center; display: block; }
   .facts p { margin: 4px 0 0; color: var(--muted); font-size: 14px; line-height: 1.5; }
   .steps p { display: flex; gap: 10px; align-items: flex-start; margin: 0 0 10px; line-height: 1.5; }
   .n { flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--beige); color: var(--orange-700); font-weight: 800; font-size: 13px; display: flex; align-items: center; justify-content: center; }
@@ -572,20 +584,19 @@ const styles = `
   .dl dt { color: var(--muted); }
   .dl dd { margin: 0; font-weight: 600; text-align: right; }
   .bar { position: fixed; left: 0; right: 0; bottom: 0; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); background: var(--white); border-top: 1px solid var(--border-light); display: flex; justify-content: center; }
-  .cta { width: 100%; max-width: 608px; padding: 15px 20px; border-radius: 12px; border: 0; background: var(--orange); color: var(--white); font-weight: 700; font-size: 16px; cursor: pointer; }
-  .cta:disabled { opacity: 0.5; cursor: default; }
-  .ghost { width: 100%; margin-top: 8px; padding: 12px; border: 0; background: none; color: var(--muted); font-weight: 600; font-size: 15px; cursor: pointer; }
-  .backdrop { position: fixed; inset: 0; z-index: 50; background: rgba(18, 18, 18, 0.45); display: flex; align-items: flex-end; justify-content: center; }
+  .bar-btn { max-width: 608px; }
+  .sheet-cancel { display: flex; justify-content: center; width: 100%; margin-top: 8px; }
+  .backdrop { position: fixed; inset: 0; z-index: 50; background: color-mix(in srgb, var(--ink) 45%, transparent); display: flex; align-items: flex-end; justify-content: center; }
   .sheet { width: 100%; max-width: 640px; background: var(--white); border-radius: 20px 20px 0 0; padding: 24px 16px calc(16px + env(safe-area-inset-bottom)); font-family: var(--font-body); color: var(--ink); }
   .sheet h2 { margin: 0 0 6px; font-size: 20px; }
   .label { display: block; font-size: 13px; font-weight: 600; margin: 14px 0 6px; }
   .input { width: 100%; box-sizing: border-box; padding: 12px; border-radius: 10px; border: 1px solid var(--border); font-size: 16px; font-family: inherit; }
   .area { min-height: 84px; resize: vertical; }
-  form .cta, [role='status'] .cta { margin-top: 16px; }
+  .sheet-btn { margin-top: 16px; }
   .strong { font-weight: 700; color: var(--orange-700); margin: 8px 0 0; }
   .owner-bar { flex-direction: column; align-items: center; gap: 4px; text-align: center; }
   .owner-bar p { margin: 0; max-width: 560px; }
   .trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
-  .alert { margin: 12px 0 0; padding: 10px 14px; border-radius: 10px; border: 1.5px solid var(--orange); font-size: 14px; }
+  .sheet-notice { margin: 12px 0 0; }
   .sheet { max-height: 92vh; overflow-y: auto; }
 `

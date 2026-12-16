@@ -21,12 +21,18 @@ export const Brand = {
     textTertiary: '#A89F96',
     /** Succès, validation */
     success: '#2D5016',
+    /** Fond des états réussis (pastille « payé », « versé ») */
+    successLight: '#EEF4E8',
     /** Pastille de statut (disponible) */
     sage: '#7B9B6B',
     /** Erreur */
     error: '#C0392B',
     /** Fond d'erreur */
     errorLight: '#FDECEA',
+    /** Texte des états en attente (pastille « à payer », « en cours ») */
+    warning: '#8A4B00',
+    /** Fond des états en attente */
+    warningLight: '#FFF3DC',
     /** Séparateurs et bordures */
     border: '#E8E2DA',
     /** Séparateurs discrets */

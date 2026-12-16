@@ -60,9 +60,9 @@ export default function TaxProfile({ summary }: { summary: TaxSummary }) {
       <h2 id="tax-title">{t.title}</h2>
       <p className="status">{t.status[status]}</p>
       {summary.sales > 0 && <p className="year">{fill(t.year, { year: String(summary.year), sales: String(summary.sales), amount })}</p>}
-      {state === 'saved' && <p className="ok" role="status">{t.saved}</p>}
+      {state === 'saved' && <p className="notice notice-ok" role="status">{t.saved}</p>}
       {!open && (
-        <button type="button" className="ghost-btn" onClick={() => setOpen(true)}>{status === 'complete' ? t.update : t.open}</button>
+        <button type="button" className="ghost-btn compact" onClick={() => setOpen(true)}>{status === 'complete' ? t.update : t.open}</button>
       )}
       {open && (
         <form onSubmit={save}>
@@ -93,31 +93,32 @@ export default function TaxProfile({ summary }: { summary: TaxSummary }) {
             {kind === 'entity' && field('vatNumber', t.fields.vatNumber, { optional: true })}
             {field('iban', t.fields.iban, { hint: t.ibanHint, optional: true })}
           </div>
-          {state === 'error' && <p className="err" role="alert">{bad.length ? fill(t.invalid, { fields: bad.map(labelOf).join(', ') }) : t.error}</p>}
+          {state === 'error' && <p className="notice notice-error" role="alert">{bad.length ? fill(t.invalid, { fields: bad.map(labelOf).join(', ') }) : t.error}</p>}
           <p className="privacy">{t.privacy} <Link href="/conditions-ventes" legacyBehavior passHref><a>{t.terms}</a></Link></p>
           <div className="actions">
-            <button type="submit" className="primary-btn" disabled={state === 'busy'}>{t.save}</button>
+            <button type="submit" className="primary-btn" disabled={state === 'busy'} aria-busy={state === 'busy'}>{t.save}</button>
             {status === 'complete' && <button type="button" className="ghost-btn" onClick={() => setOpen(false)}>{t.cancel}</button>}
           </div>
         </form>
       )}
       <style jsx>{`
-        .tax { margin: 0 0 28px; padding: 18px 20px; border: 1px solid var(--border-light); border-radius: 14px; background: var(--white); }
+        .tax { margin: 0 0 28px; padding: 18px 20px; border: 1px solid var(--border-light); border-radius: var(--radius); background: var(--white); }
         .tax-requested, .tax-held { border-color: var(--orange); }
-        h2 { margin: 0 0 6px; font-size: 18px; }
-        .status, .year, .ok { margin: 0 0 10px; font-size: 15px; }
+        h2 { margin: 0 0 6px; font-size: var(--text-md); }
+        .status, .year { margin: 0 0 10px; font-size: 15px; }
         .tax-held .status { color: var(--orange-700); font-weight: 700; }
         .year { color: var(--muted); }
         form { display: flex; flex-direction: column; gap: 14px; margin-top: 8px; }
-        .kind { display: flex; gap: 18px; border: 0; padding: 0; margin: 0; flex-wrap: wrap; }
+        .kind label { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; }
+        .kind { display: flex; flex-direction: row; gap: 18px; border: 0; padding: 0; margin: 0; flex-wrap: wrap; }
         .kind legend { font-weight: 700; margin-bottom: 6px; padding: 0; }
         .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px 14px; }
         .grid :global(label) { display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
         .grid :global(label span) { font-weight: 600; }
-        .grid :global(input), .grid :global(select) { min-height: 42px; padding: 0 10px; border: 1px solid var(--border-light); border-radius: 8px; font-size: 15px; font-family: inherit; background: var(--white); }
-        .grid :global(label.bad input), .grid :global(label.bad select) { border-color: var(--orange-700); }
-        .grid :global(small) { color: var(--muted); font-size: 12px; }
-        .err { margin: 0; color: var(--orange-700); font-weight: 600; }
+        .grid :global(input), .grid :global(select) { min-height: 44px; padding: 0 12px; border: 1.5px solid var(--border); border-radius: var(--radius-md); font-size: 15px; font-family: inherit; background: var(--white); }
+        .grid :global(label.bad input), .grid :global(label.bad select) { border-color: var(--error); }
+        .grid :global(small) { color: var(--muted); font-size: var(--text-sm); }
+        .grid :global(input:focus-visible), .grid :global(select:focus-visible) { outline: 2px solid var(--ink); outline-offset: 1px; }
         .privacy { margin: 0; font-size: 13px; color: var(--muted); }
         .actions { display: flex; gap: 10px; flex-wrap: wrap; }
       `}</style>

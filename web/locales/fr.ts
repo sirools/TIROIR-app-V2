@@ -496,7 +496,7 @@ const fr = {
       creating: 'Création…',
       ready: 'Lien créé.',
       copy: 'Copier le lien',
-      copied: 'Copié',
+      copied: 'Lien copié',
       manage: 'Régler ce partage',
       failed: 'Le lien n’a pas pu être créé. Réessaie.',
       close: 'Fermer',
@@ -521,6 +521,7 @@ const fr = {
       statusLabel: 'Statut',
       addedOn: 'Ajouté le {date}',
       sellShort: 'Préparer mon annonce',
+      sellTitle: 'Vendre cet objet',
     },
     home: {
       metaTitle: 'Accueil — Tiroir',
@@ -1484,6 +1485,7 @@ const fr = {
       refundedBuyer: 'Tu as été remboursé de la totalité. Selon ta banque, l\'argent revient sous 5 à 10 jours.',
       refundedSeller: 'L\'acheteur a été remboursé : la vente est annulée et l\'objet est de nouveau à vendre. Aucune commission n\'est retenue.',
       taxNote: 'Les revenus de tes ventes peuvent être à déclarer. Pour savoir si c\'est ton cas : impots.gouv.fr et urssaf.fr ; voir aussi les',
+      back: '← Mes commandes',
     },
     shipping: {
       label: 'Envoi par la poste',
@@ -1491,9 +1493,10 @@ const fr = {
       save: 'Enregistrer',
       saved: 'Enregistré',
       invalid: 'Montant de port invalide (0 à 1 000 €).',
+      offline: 'Pas de réseau : le port n\'est pas enregistré. Réessaie.',
     },
     board: {
-      title: 'Paiements en ligne',
+      title: 'Commandes',
       buying: 'Achat',
       selling: 'Vente',
     },
@@ -1551,6 +1554,7 @@ const fr = {
     more: 'Autres applis',
     newWindow: '(nouvelle fenêtre)',
     safe: 'Le lien montre l\'annonce, jamais ton adresse ni le reste de ton tiroir.',
+    copyFailed: 'Copie impossible ici : sélectionne l\'adresse et copie-la à la main.',
   },
 }
 
