@@ -71,7 +71,12 @@ export interface MarketStore {
   hasOpenDispute(orderId: string): Promise<boolean>
   closeOpenDisputes(orderId: string, decision: 'release' | 'refund', by: string | null, note: string | null): Promise<void>
   sellerAccount(userId: string, mode: 'test' | 'live'): Promise<string | null>
-  customerOf(userId: string, mode: 'test' | 'live'): Promise<string | null>
+  /**
+   * Client Stripe d'un membre, pour ses factures de commission. Avec `stripe`,
+   * créé s'il n'existe pas : un vendeur qui n'a jamais enregistré de carte
+   * n'en a pas (sans quoi sa facture n'était jamais émise).
+   */
+  customerOf(userId: string, mode: 'test' | 'live', stripe?: StripeCall): Promise<string | null>
   /** Listing et objet suivent la commande : vendu, ou remis en vente possible. */
   listingSold(order: OrderRecord, at: string): Promise<void>
   listingBackToSeller(order: OrderRecord): Promise<void>
@@ -227,7 +232,7 @@ async function issueInvoices(d: EngineDeps, order: OrderRecord, a: OrderAmounts)
   for (const p of parties) {
     if (p.ht <= 0 || await d.store.hasInvoice(order.id, p.party)) continue
     try {
-      const customer = await d.store.customerOf(p.userId, order.stripe_mode)
+      const customer = await d.store.customerOf(p.userId, order.stripe_mode, d.stripe)
       if (!customer) throw new Error('client Stripe absent')
       const inv = await commissionInvoice(d.stripe, {
         orderId: order.id, party: p.party, customer, htCents: p.ht, taxRateId: d.cfg.vatBps > 0 ? d.taxRateId : null, // franchise : pas de TVA sur la facture

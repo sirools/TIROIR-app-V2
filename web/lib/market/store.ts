@@ -47,9 +47,14 @@ export function supabaseMarketStore(db: SupabaseClient): MarketStore {
       const { data } = await db.from('market_sellers').select('stripe_account_id').eq('user_id', userId).eq('stripe_mode', mode).maybeSingle()
       return (data?.stripe_account_id as string | undefined) ?? null
     },
-    async customerOf(userId, mode) {
+    async customerOf(userId, mode, stripe) {
       const { data } = await db.from('market_customers').select('stripe_customer_id').eq('user_id', userId).eq('stripe_mode', mode).maybeSingle()
-      return (data?.stripe_customer_id as string | undefined) ?? null
+      const existing = (data?.stripe_customer_id as string | undefined) ?? null
+      if (existing || !stripe) return existing
+      // Import à l'appel : server.ts importe déjà ce fichier.
+      const { ensureCustomer } = await import('./server')
+      const { data: u } = await db.auth.admin.getUserById(userId)
+      return ensureCustomer(db, stripe, userId, u?.user?.email ?? null, mode)
     },
     async listingSold(order, at) {
       if (isSale(order)) return saleSold(db, order as SaleOrder, at)
