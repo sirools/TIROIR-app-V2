@@ -82,11 +82,24 @@ export default function DeBody() {
         <p><strong>Nextdoor.</strong> Die Schaltfläche „Auf Nextdoor teilen“ öffnet die Nextdoor-Website mit einem vorausgefüllten Text (Titel, Preis, kurze Beschreibung, Link). TiROiR sendet nichts an Nextdoor und erhält keine Daten aus Ihrem Nextdoor-Konto; wir vermerken nur, dass Sie das Teilen geöffnet haben.</p>
       </LegalSection>
 
-      <LegalSection title="10. Minderjährige">
+      <LegalSection title="10. Nachrichten, Angebote und Verkäufe unter Privatpersonen">
+        <p>Wenn Sie einer verkaufenden Person schreiben oder ihr ein Angebot machen (Verkaufsseite, Auktion), läuft der Austausch über die privaten Nachrichten von TiROiR. Ohne Konto fragen wir nach einem Nutzernamen und einer E-Mail-Adresse.</p>
+        <ul>
+          <li>Ihre E-Mail-Adresse wird der verkaufenden Person <strong>nie angezeigt</strong>, auch keiner anderen Person: Sichtbar ist nur Ihr Nutzername. Sie wird vor dem Speichern verschlüsselt (AES-256).</li>
+          <li>Sie dient nur dazu, zu bestätigen, dass sie Ihnen gehört, Ihnen eine Kopie Ihres Angebots zu senden und Sie über Antworten zu informieren, über unseren E-Mail-Versanddienst (Resend).</li>
+          <li>Nachrichten werden verschlüsselt gespeichert. Benachrichtigungs-E-Mails nennen den Nutzernamen der anderen Seite, den Titel des Gegenstands, den Betrag eines Angebots und einen Link, nie den Text der Nachrichten.</li>
+          <li>Wir speichern den Betrag der Angebote und ihren Ausgang (angenommen, abgelehnt, Gegenangebot) sowie einen Fingerabdruck der IP-Adresse, um Missbrauch zu begrenzen.</li>
+        </ul>
+        <p>Zweck: Käufer und Verkäufer in Kontakt bringen. Rechtsgrundlage: die Erfüllung des von Ihnen gewünschten Dienstes (Art. 6 Abs. 1 lit. b DSGVO) und, zur Missbrauchsabwehr, unser berechtigtes Interesse (Art. 6 Abs. 1 lit. f DSGVO).</p>
+        <p>Speicherdauer: Eine Unterhaltung, ihre Angebote und die Adresse eines Gasts werden 12 Monate nach der letzten Nachricht gelöscht; eine nie bestätigte Nachricht nach 30 Tagen. Jede Person kann eine Unterhaltung jederzeit aus ihren Nachrichten löschen.</p>
+        <p>TiROiR ist weder an der Bezahlung noch an der Übergabe des Gegenstands beteiligt; beides geschieht direkt zwischen Käufer und Verkäufer.</p>
+      </LegalSection>
+
+      <LegalSection title="11. Minderjährige">
         <p>TiROiR richtet sich nicht an Personen unter 13 Jahren. Wir erheben wissentlich keine personenbezogenen Daten von Kindern.</p>
       </LegalSection>
 
-      <LegalSection title="11. Änderungen">
+      <LegalSection title="12. Änderungen">
         <p>Jede wesentliche Änderung dieser Erklärung wird Ihnen mindestens 30 Tage vor ihrem Inkrafttreten per E-Mail und in der App mitgeteilt.</p>
       </LegalSection>
 

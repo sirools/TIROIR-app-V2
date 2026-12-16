@@ -175,7 +175,9 @@ export async function createAuction(
     user_id: userId, token, title: input.title, object_ids: input.ids,
     start_price: input.startPrice, reserve_price: input.reservePrice, currency,
     password_hash: input.password ? hashPassword(input.password) : null,
-    ends_at: new Date(now.getTime() + input.days * 86_400_000).toISOString(),
+    ends_at: input.endsAt ?? new Date(now.getTime() + input.days * 86_400_000).toISOString(),
+    // Colonne ajoutée par 20261216130000_encheres_cloture.sql : écrite seulement quand elle sert.
+    ...(input.endsAt ? { ends_custom: true } : {}),
   })
   if (error) {
     console.error('createAuction', error.message)

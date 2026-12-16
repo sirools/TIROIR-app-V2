@@ -16,6 +16,9 @@ export function auctionsEnabled(flag: string | undefined = process.env.AUCTIONS)
 
 /** Durées proposées, en jours. */
 export const DURATIONS = [1, 3, 7, 14] as const
+/** Date de fin libre : au plus tôt dans une heure, au plus tard dans 30 jours. */
+export const CUSTOM_END_MIN_MS = 3600_000
+export const CUSTOM_END_MAX_MS = 30 * 86_400_000
 /** Objets dans un même lot, au plus. */
 export const MAX_LOT = 20
 /** Pas minimal entre deux offres, dans l'unité de la devise. */
@@ -83,14 +86,18 @@ export type NewAuction = {
   startPrice: number
   reservePrice: number | null
   days: (typeof DURATIONS)[number]
+  /** Date de fin choisie librement (ISO) ; prime sur `days`. */
+  endsAt: string | null
   password: string | null
 }
-export type NewAuctionError = 'ids' | 'title' | 'startPrice' | 'reservePrice' | 'days' | 'password'
+export type NewAuctionError = 'ids' | 'title' | 'startPrice' | 'reservePrice' | 'days' | 'endsAt' | 'password'
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 /** Contrôle du formulaire « Mettre aux enchères », côté navigateur comme côté serveur. */
-export function parseNewAuction(body: Record<string, unknown>): { ok: true; value: NewAuction } | { ok: false; error: NewAuctionError } {
+export function parseNewAuction(
+  body: Record<string, unknown>, now: number = Date.now(),
+): { ok: true; value: NewAuction } | { ok: false; error: NewAuctionError } {
   const ids = Array.isArray(body.ids) ? Array.from(new Set(body.ids.map(String))) : []
   if (ids.length === 0 || ids.length > MAX_LOT || !ids.every(id => UUID.test(id))) return { ok: false, error: 'ids' }
   const title = typeof body.title === 'string' ? body.title.replace(/\s+/g, ' ').trim() : ''
@@ -100,9 +107,16 @@ export function parseNewAuction(body: Record<string, unknown>): { ok: true; valu
   const hasReserve = body.reservePrice !== undefined && body.reservePrice !== null && body.reservePrice !== ''
   const reservePrice = hasReserve ? parseAmount(body.reservePrice) : null
   if (hasReserve && (reservePrice === null || reservePrice < startPrice)) return { ok: false, error: 'reservePrice' }
-  const days = Number(body.days)
-  if (!(DURATIONS as readonly number[]).includes(days)) return { ok: false, error: 'days' }
+  let endsAt: string | null = null
+  let days = Number(body.days)
+  if (typeof body.endsAt === 'string' && body.endsAt.trim()) {
+    const at = Date.parse(body.endsAt)
+    if (!Number.isFinite(at) || at < now + CUSTOM_END_MIN_MS || at > now + CUSTOM_END_MAX_MS) return { ok: false, error: 'endsAt' }
+    endsAt = new Date(at).toISOString()
+    // `days` n'a plus de sens : gardé à une valeur permise pour le type.
+    if (!(DURATIONS as readonly number[]).includes(days)) days = DURATIONS[0]
+  } else if (!(DURATIONS as readonly number[]).includes(days)) return { ok: false, error: 'days' }
   const password = typeof body.password === 'string' && body.password.trim() ? body.password.trim() : null
   if (password !== null && (password.length < 4 || password.length > 100)) return { ok: false, error: 'password' }
-  return { ok: true, value: { ids, title, startPrice, reservePrice, days: days as NewAuction['days'], password } }
+  return { ok: true, value: { ids, title, startPrice, reservePrice, days: days as NewAuction['days'], endsAt, password } }
 }

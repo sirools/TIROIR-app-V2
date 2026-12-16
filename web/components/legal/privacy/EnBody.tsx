@@ -83,11 +83,24 @@ export default function EnBody() {
         <p><strong>Nextdoor.</strong> The “Share on Nextdoor” button opens the Nextdoor website with pre-filled text (title, price, short description, link). TiROiR sends nothing to Nextdoor and receives no data from your Nextdoor account; we only record that you opened the share.</p>
       </LegalSection>
 
-      <LegalSection title="10. Minors">
+      <LegalSection title="10. Messages, offers and sales between individuals">
+        <p>When you write to a seller or make them an offer (sale page, auction), the exchange goes through TiROiR's private messaging. If you don't have an account, we ask for a username and an email address.</p>
+        <ul>
+          <li>Your email address is <strong>never shown to the seller</strong>, nor to any other user: they only see your username. It is encrypted (AES-256) before being stored.</li>
+          <li>It is used only to confirm that it is yours, to send you a copy of your offer and to let you know about replies, through our email delivery provider (Resend).</li>
+          <li>Messages are encrypted in our database. Notification emails show the other party's username, the item's title, the amount of an offer and a link, never the text of messages.</li>
+          <li>We keep the amount of offers and what happened to them (accepted, declined, counter-offer), and a fingerprint of the IP address to limit abuse.</li>
+        </ul>
+        <p>Purpose: putting buyers and sellers in touch. Legal basis: performance of the service you request (Article 6(1)(b) GDPR) and, for preventing abuse, our legitimate interest (Article 6(1)(f)).</p>
+        <p>Retention: a conversation, its offers and a guest's address are deleted 12 months after the last message; a message that was never confirmed, after 30 days. Anyone can delete a conversation from their messages at any time.</p>
+        <p>TiROiR takes no part in the payment or the hand-over of the item, which happen directly between buyer and seller.</p>
+      </LegalSection>
+
+      <LegalSection title="11. Minors">
         <p>TiROiR is not intended for people under 13. We do not knowingly collect personal data about children.</p>
       </LegalSection>
 
-      <LegalSection title="11. Changes">
+      <LegalSection title="12. Changes">
         <p>Any material change to this policy will be notified to you by email and in the app at least 30 days before it takes effect.</p>
       </LegalSection>
 

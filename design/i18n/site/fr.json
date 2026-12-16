@@ -203,7 +203,36 @@
       "amountPlaceholder": "Montant",
       "note": "Un mot (facultatif)",
       "notePlaceholder": "Bonjour {owner}, …",
-      "propose": "Proposer {amount}"
+      "propose": "Proposer {amount}",
+      "handInPerson": "Paiement et remise en main propre, entre vous deux : Tiroir ne touche pas à l’argent de cette vente.",
+      "offerSentTitle": "Ton offre de {amount} a été envoyée à {owner}",
+      "offerSentText": "{owner} peut l’accepter, la refuser ou te proposer un autre prix. Tu as reçu une copie par e-mail, et la réponse arrivera de la même façon.",
+      "offerSentNoEmail": "{owner} la verra en ouvrant Tiroir : l’e-mail pour le ou la prévenir n’a pas pu partir.",
+      "offerCheckEmail": "Presque fini : ouvre l’e-mail que Tiroir vient de t’envoyer et clique sur le lien. Ton offre partira aussitôt à {owner}.",
+      "offerMessage": "Offre de {amount} pour « {title} ».",
+      "bidPlaced": "Ton enchère de {amount} est enregistrée.",
+      "inAuction": "Cet objet est mis aux enchères : fais ton offre sur la page de la vente.",
+      "inAuctionLink": "Voir la vente aux enchères",
+      "ownObject": "C’est ton objet : partage ce lien pour recevoir des offres. Elles arriveront dans ta messagerie.",
+      "openMessages": "Ouvrir mes messages",
+      "errors": {
+        "INVALID_AMOUNT": "Indique un montant valable.",
+        "INVALID_NAME": "Choisis un pseudo de 3 à 24 caractères : lettres, chiffres, point, tiret ou tiret bas.",
+        "INVALID_EMAIL": "Cette adresse e-mail ne semble pas valide.",
+        "INVALID_MESSAGE": "Ton mot est trop long (1 500 caractères au plus).",
+        "RATE_LIMITED": "Trop d’offres en peu de temps. Réessaie dans une heure.",
+        "OWN_LISTING": "C’est ton propre objet.",
+        "CLOSED": "Cet objet n’est plus en vente.",
+        "BID_TOO_LOW": "Offre trop basse pour l’enchère en cours : regarde l’offre minimale sur la page de la vente.",
+        "PASSWORD_REQUIRED": "Ce partage est protégé : rouvre-le et saisis son mot de passe.",
+        "EMAIL_FAILED": "L’e-mail de confirmation n’a pas pu partir. Réessaie dans un moment.",
+        "PSEUDO_REQUIRED": "Choisis un pseudo de 3 à 24 caractères : lettres, chiffres, point, tiret ou tiret bas.",
+        "PSEUDO_TAKEN": "Ce pseudo est déjà pris. Choisis-en un autre.",
+        "generic": "L’offre n’est pas partie. Réessaie.",
+        "RESERVED": "Cet objet vient d’être réservé."
+      },
+      "reserved": "Réservé",
+      "reservedText": "{owner} a accepté une offre : l’objet est réservé."
     },
     "$listing": "« Préparer une annonce » (web/pages/s/[token]/annonces.tsx) : réservé au propriétaire, paliers Pro et Business — vouvoiement.",
     "listing": {
@@ -1672,7 +1701,8 @@
         "NOT_OWNED": "Ces objets ne sont pas dans ton Tiroir.",
         "NOT_AVAILABLE": "Un de ces objets est déjà vendu, donné ou perdu.",
         "ALREADY_IN_AUCTION": "Un de ces objets est déjà dans une vente en cours.",
-        "generic": "La vente n’a pas pu être ouverte. Réessaie."
+        "generic": "La vente n’a pas pu être ouverte. Réessaie.",
+        "endsAt": "Choisis une date de fin entre une heure et 30 jours à partir de maintenant."
       },
       "metaTitle": "{title} — Vente privée Tiroir",
       "privateSale": "Vente privée",
@@ -1957,7 +1987,37 @@
       "unreadable": "Message illisible",
       "expiredTitle": "Ce lien n’est plus valable",
       "expiredText": "Ouvre le lien du dernier e-mail que Tiroir t’a envoyé pour cette conversation (il vaut 7 jours), ou connecte-toi.",
-      "signIn": "Se connecter"
+      "signIn": "Se connecter",
+      "offerMine": "Ton offre : {amount}",
+      "offerTheirs": "Offre de {name} : {amount}",
+      "notNotified": "L’e-mail pour prévenir {name} n’a pas pu partir (quota d’envoi atteint) : la conversation reste à jour ici.",
+      "accept": "Accepter",
+      "decline": "Refuser",
+      "counter": "Contre-proposer",
+      "counterLabel": "Ton prix",
+      "counterSend": "Proposer {amount}",
+      "cancel": "Annuler",
+      "acceptConfirm": "Accepter {amount} ? L’objet sera réservé pour {name}, et les autres personnes qui ont fait une offre seront prévenues.",
+      "waiting": "En attente de la réponse de {name}.",
+      "acceptedMine": "Offre acceptée : {amount}. L’objet est réservé pour toi.",
+      "acceptedTheirs": "Tu as accepté {amount}. L’objet est réservé pour {name}.",
+      "reservedHint": "Convenez ici du jour et du lieu de la remise en main propre. Le paiement se fait entre vous deux.",
+      "declined": "Offre refusée : {amount}.",
+      "markSold": "Marquer comme vendu à {amount}",
+      "markSoldConfirm": "Marquer l’objet comme vendu à {amount} ? Il passera « vendu » dans ton inventaire.",
+      "sold": "Vendu à {amount}.",
+      "lineAccepted": "J’accepte ton offre de {amount}.",
+      "lineDeclined": "Je refuse l’offre de {amount}.",
+      "lineCounter": "Contre-proposition : {amount}.",
+      "reservedAuto": "Message automatique : « {title} » vient d’être réservé par une autre personne. Merci pour ton offre ; si la vente ne se fait pas, je reviendrai vers toi ici.",
+      "answerNotNotified": "C’est enregistré, mais l’e-mail pour prévenir {name} n’a pas pu partir : la réponse l’attend ici.",
+      "offerErrors": {
+        "NOT_OPEN": "Cette offre n’est plus en cours.",
+        "RESERVED": "L’objet est déjà réservé pour une autre offre.",
+        "INVALID_AMOUNT": "Indique un montant valable.",
+        "RATE_LIMITED": "Trop d’actions en peu de temps. Réessaie dans une heure.",
+        "generic": "Ça n’a pas marché. Réessaie."
+      }
     },
     "email": {
       "greeting": "Bonjour {name},",
@@ -1975,7 +2035,23 @@
       "newLinkBody": "Tes anciens liens pour la conversation avec {name} à propos de « {title} » sont bloqués. Voici ton nouveau lien :",
       "newLinkButton": "Ouvrir la conversation",
       "footer": "Ton adresse e-mail n’est jamais montrée à ton interlocuteur. Ne réponds pas à cet e-mail : la conversation se poursuit sur Tiroir.",
-      "reportSubject": "Conversation signalée"
+      "reportSubject": "Conversation signalée",
+      "verifyOfferSubject": "Confirme ton offre à {seller}",
+      "verifyOfferBody": "Tu viens de proposer {amount} à {seller} sur Tiroir pour « {title} ». Clique sur ce bouton pour envoyer ton offre :",
+      "verifyOfferButton": "Envoyer mon offre",
+      "offerSubject": "{name} te propose {amount} pour « {title} »",
+      "offerBody": "{name} te fait une offre de {amount} sur Tiroir pour « {title} ». Tu peux l’accepter, la refuser ou faire une contre-proposition dans la conversation.",
+      "offerButton": "Voir l’offre et répondre",
+      "offerCopySubject": "Ton offre de {amount} pour « {title} » est partie",
+      "offerCopyBody": "Ton offre de {amount} pour « {title} » a bien été envoyée à {name}. Tu recevras un e-mail dès sa réponse.",
+      "offerCopyButton": "Voir la conversation",
+      "handInPerson": "Paiement et remise en main propre, entre vous deux : Tiroir ne touche pas à l’argent de la vente.",
+      "acceptedSubject": "{name} a accepté ton offre de {amount} pour « {title} »",
+      "acceptedBody": "{name} a accepté ton offre de {amount} pour « {title} ». L’objet est réservé : convenez ensemble de la remise en main propre dans la conversation.",
+      "declinedSubject": "{name} a refusé l’offre de {amount} pour « {title} »",
+      "declinedBody": "{name} a refusé l’offre de {amount} pour « {title} ». Tu peux proposer un autre prix dans la conversation.",
+      "counterSubject": "{name} te fait une contre-proposition : {amount} pour « {title} »",
+      "counterBody": "{name} te propose {amount} pour « {title} ». Tu peux accepter, refuser ou proposer un autre prix dans la conversation."
     }
   },
   "usages": {
@@ -2290,6 +2366,45 @@
           }
         ]
       }
+    }
+  },
+  "auctions": {
+    "$comment": "Salle des ventes, suite (étape 4 du brief du 16/12/2026) : fin libre, e-mails d’enchère, clôture, tableau du vendeur. Tutoiement : grand public.",
+    "form": {
+      "endModeDays": "Durée",
+      "endModeDate": "Date précise",
+      "endAtLabel": "Fin le",
+      "endAtHint": "À l’heure de ton appareil. Entre une heure et 30 jours à partir de maintenant.",
+      "suggested": "Prix conseillé par Tiroir : {amount}.",
+      "asking": "Ton prix affiché : {amount}."
+    },
+    "handInPerson": "Paiement et remise en main propre, entre vous deux : Tiroir ne touche pas à l’argent de la vente.",
+    "wonAuto": "Message automatique : la vente est terminée, ton enchère de {amount} l’emporte. Convenons ici du jour et du lieu de la remise en main propre ; le paiement se fait à la remise.",
+    "email": {
+      "newBidSubject": "Nouvelle enchère : {amount} pour « {title} »",
+      "newBidBody": "{name} a enchéri {amount} sur « {title} ». {bids}, fin le {end}.",
+      "viewButton": "Voir la vente",
+      "outbidSubject": "Quelqu’un a offert plus pour « {title} »",
+      "outbidBody": "Une enchère de {amount} vient de dépasser la tienne sur « {title} ». Pour repasser en tête, l’offre minimale est maintenant de {min}. Fin le {end}.",
+      "bidAgainButton": "Enchérir à nouveau",
+      "wonSubject": "Tu as remporté « {title} » pour {amount}",
+      "wonBody": "Bravo : ton enchère de {amount} l’emporte. Une conversation avec {seller} est ouverte dans Tiroir pour convenir de la remise en main propre ; le paiement se fait entre vous deux, à la remise.",
+      "soldSubject": "Vente terminée : « {title} » part à {amount}",
+      "soldBody": "La vente est terminée : {name} l’emporte avec {amount}. Une conversation avec {name} est ouverte dans Tiroir pour convenir de la remise en main propre. Une fois l’objet remis, clique sur « Marquer remis » sur la page de la vente.",
+      "unsoldSubject": "Vente terminée sans acheteur : « {title} »",
+      "unsoldBody": "La vente « {title} » est terminée sans enchère suffisante. Tu peux la remettre en vente, ou retirer l’objet de la vente depuis sa page.",
+      "openThread": "Ouvrir la conversation",
+      "footer": "Tu reçois cet e-mail parce que tu participes à une vente aux enchères sur Tiroir. Ton adresse n’est jamais montrée aux autres participants."
+    },
+    "board": {
+      "live": "En cours",
+      "offers": "Offres reçues",
+      "toHandOver": "À remettre",
+      "ended": "Terminées",
+      "offerLine": "{name} propose {amount}",
+      "openOffer": "Répondre",
+      "handOverHint": "Vendu — à remettre en main propre.",
+      "emptyOffers": "Aucune offre en attente."
     }
   }
 }

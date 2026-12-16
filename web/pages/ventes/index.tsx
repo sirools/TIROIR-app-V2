@@ -1,7 +1,9 @@
 // pages/ventes/index.tsx — l'onglet Ventes : les objets du compte déclarés
 // « en vente » (annonces Leboncoin préparées sur le site, ou statut posé à
 // la main) et ceux qui sont « vendus », avec la date et le prix connus.
-// La salle des ventes (enchères privées) viendra s'y ajouter.
+// Au-dessus, le tableau du vendeur : offres reçues sur la fiche de vente
+// (en attente de réponse), ventes aux enchères en cours, à remettre en main
+// propre, terminées ; et les ventes où le compte a enchéri.
 import type { GetServerSidePropsContext } from 'next'
 import Head from 'next/head'
 import Link from 'next/link'
@@ -11,24 +13,28 @@ import { normCurrency } from '../../lib/inventory'
 import { loadSales, requireOwner, type SaleRow } from '../../lib/inventoryServer'
 import { auctionsEnabled, timeLeft } from '../../lib/auction'
 import { listAuctions, type AuctionSummary } from '../../lib/auctionServer'
+import { listPendingOffers, type PendingOffer } from '../../lib/messagingServer'
 import { fill, intlLocale, useCopy } from '../../locales'
 
-type Props = { sales: SaleRow[]; auctions: AuctionSummary[]; auctionsOn: boolean }
+type Props = { sales: SaleRow[]; auctions: AuctionSummary[]; auctionsOn: boolean; offers: PendingOffer[] }
 
 export async function getServerSideProps(ctx: GetServerSidePropsContext) {
   const gate = await requireOwner(ctx)
   if ('redirect' in gate) return gate
   const on = auctionsEnabled()
-  const [sales, listed] = await Promise.all([
+  const [sales, listed, offers] = await Promise.all([
     loadSales(gate.owner),
     on ? listAuctions(gate.owner.admin, gate.owner.userId) : Promise.resolve({ auctions: [], ready: false }),
+    listPendingOffers(gate.owner.admin, gate.owner.userId).catch(() => []),
   ])
   // Sans les tables d'enchères en base, l'onglet garde ses annonces et ne montre pas la salle des ventes.
-  return { props: { sales, auctions: listed.auctions, auctionsOn: on && listed.ready } }
+  return { props: { sales, auctions: listed.auctions, auctionsOn: on && listed.ready, offers } }
 }
 
-export default function SalesPage({ sales, auctions, auctionsOn }: Props) {
-  const { t: { inventory: { sales: t, auction: ta } }, locale } = useCopy()
+export default function SalesPage({ sales, auctions, auctionsOn, offers }: Props) {
+  const { t: { inventory: { sales: t, auction: ta }, auctions: { board: tb } }, locale } = useCopy()
+  const amountOf = (n: number, currency: string) =>
+    n.toLocaleString(intlLocale(locale), { style: 'currency', currency, maximumFractionDigits: n % 1 ? 2 : 0 })
   const money = (n: number, o: SaleRow) =>
     n.toLocaleString(intlLocale(locale), { style: 'currency', currency: normCurrency(o.value_currency), maximumFractionDigits: n % 1 ? 2 : 0 })
   const day = (iso: string) => new Date(iso).toLocaleDateString(intlLocale(locale), { day: 'numeric', month: 'long', year: 'numeric' })
@@ -82,6 +88,27 @@ export default function SalesPage({ sales, auctions, auctionsOn }: Props) {
           <h1 className="page-title">{t.title}</h1>
           <p className="intro">{t.intro}</p>
 
+          {offers.length > 0 && (
+            <div className="group">
+              <h2>{tb.offers} <span>{offers.length}</span></h2>
+              <ul className="list">
+                {offers.map(o => (
+                  <li key={o.threadId}>
+                    <Link href={`/messages/${o.threadId}`} legacyBehavior passHref>
+                      <a className="row">
+                        <span className="text">
+                          <span className="title">{o.title}</span>
+                          <span className="facts">{fill(tb.offerLine, { name: o.from, amount: amountOf(o.amount, o.currency) })} · {day(o.at)}</span>
+                        </span>
+                        <span className="pill pill-open">{tb.openOffer}</span>
+                      </a>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
           {auctionsOn && (
             <div className="group">
               <h2>{ta.sectionTitle}</h2>
@@ -90,7 +117,9 @@ export default function SalesPage({ sales, auctions, auctionsOn }: Props) {
                 <p className="none">{ta.noneYet}</p>
               ) : (
                 [
-                  { key: 'seller', title: ta.mine, items: auctions.filter(a => a.role === 'seller') },
+                  { key: 'live', title: tb.live, items: auctions.filter(a => a.role === 'seller' && a.state === 'open') },
+                  { key: 'hand', title: tb.toHandOver, items: auctions.filter(a => a.role === 'seller' && a.state === 'won') },
+                  { key: 'ended', title: tb.ended, items: auctions.filter(a => a.role === 'seller' && !['open', 'won'].includes(a.state)) },
                   { key: 'bidder', title: ta.joined, items: auctions.filter(a => a.role === 'bidder') },
                 ].filter(g => g.items.length > 0).map(g => (
                   <div key={g.key} className="sub">
@@ -102,7 +131,7 @@ export default function SalesPage({ sales, auctions, auctionsOn }: Props) {
                             <a className="row">
                               <span className="text">
                                 <span className="title">{a.title}</span>
-                                <span className="facts">{auctionFacts(a)}</span>
+                                <span className="facts">{auctionFacts(a)}{g.key === 'hand' ? ` · ${tb.handOverHint}` : ''}</span>
                               </span>
                               <span className={`pill pill-${a.state}`}>{ta.state[a.state]}</span>
                             </a>

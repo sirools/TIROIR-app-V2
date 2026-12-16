@@ -200,7 +200,36 @@
       "amountPlaceholder": "Betrag",
       "note": "Ein paar Worte (optional)",
       "notePlaceholder": "Hallo {owner}, …",
-      "propose": "{amount} anbieten"
+      "propose": "{amount} anbieten",
+      "handInPerson": "Bezahlung und Übergabe persönlich, unter euch beiden: Tiroir rührt das Geld dieses Verkaufs nicht an.",
+      "offerSentTitle": "Dein Angebot über {amount} ging an {owner}",
+      "offerSentText": "{owner} kann es annehmen, ablehnen oder dir einen anderen Preis vorschlagen. Du hast eine Kopie per E-Mail bekommen, die Antwort kommt auf demselben Weg.",
+      "offerSentNoEmail": "{owner} sieht es beim Öffnen von Tiroir: Die Benachrichtigung per E-Mail konnte nicht verschickt werden.",
+      "offerCheckEmail": "Fast geschafft: Öffne die E-Mail, die Tiroir dir gerade geschickt hat, und klick auf den Link. Dein Angebot geht dann sofort an {owner}.",
+      "offerMessage": "Angebot über {amount} für „{title}“.",
+      "bidPlaced": "Dein Gebot über {amount} ist eingetragen.",
+      "inAuction": "Dieser Gegenstand wird versteigert: Gib dein Gebot auf der Seite der Auktion ab.",
+      "inAuctionLink": "Zur Auktion",
+      "ownObject": "Das ist dein Gegenstand: Teile diesen Link, um Angebote zu bekommen. Sie landen in deinen Nachrichten.",
+      "openMessages": "Meine Nachrichten öffnen",
+      "errors": {
+        "INVALID_AMOUNT": "Gib einen gültigen Betrag ein.",
+        "INVALID_NAME": "Wähle einen Nutzernamen mit 3 bis 24 Zeichen: Buchstaben, Ziffern, Punkt, Bindestrich oder Unterstrich.",
+        "INVALID_EMAIL": "Diese E-Mail-Adresse scheint nicht gültig zu sein.",
+        "INVALID_MESSAGE": "Deine Nachricht ist zu lang (höchstens 1.500 Zeichen).",
+        "RATE_LIMITED": "Zu viele Angebote in kurzer Zeit. Versuch es in einer Stunde noch einmal.",
+        "OWN_LISTING": "Das ist dein eigener Gegenstand.",
+        "CLOSED": "Dieser Gegenstand steht nicht mehr zum Verkauf.",
+        "BID_TOO_LOW": "Angebot zu niedrig für die laufende Auktion: Schau dir das Mindestgebot auf der Seite der Auktion an.",
+        "PASSWORD_REQUIRED": "Diese Freigabe ist geschützt: Öffne sie erneut und gib das Passwort ein.",
+        "EMAIL_FAILED": "Die Bestätigungs-E-Mail konnte nicht verschickt werden. Versuch es gleich noch einmal.",
+        "PSEUDO_REQUIRED": "Wähle einen Nutzernamen mit 3 bis 24 Zeichen: Buchstaben, Ziffern, Punkt, Bindestrich oder Unterstrich.",
+        "PSEUDO_TAKEN": "Dieser Nutzername ist schon vergeben. Wähle einen anderen.",
+        "generic": "Das Angebot wurde nicht verschickt. Versuch es noch einmal.",
+        "RESERVED": "Dieser Gegenstand wurde gerade reserviert."
+      },
+      "reserved": "Reserviert",
+      "reservedText": "{owner} hat ein Angebot angenommen: Der Gegenstand ist reserviert."
     },
     "listing": {
       "metaTitle": "Anzeige vorbereiten — Tiroir",
@@ -1365,7 +1394,8 @@
         "NOT_OWNED": "Diese Gegenstände sind nicht in deinem Tiroir.",
         "NOT_AVAILABLE": "Einer dieser Gegenstände ist bereits verkauft, verschenkt oder verloren.",
         "ALREADY_IN_AUCTION": "Einer dieser Gegenstände ist schon in einem laufenden Verkauf.",
-        "generic": "Der Verkauf konnte nicht eröffnet werden. Versuch es erneut."
+        "generic": "Der Verkauf konnte nicht eröffnet werden. Versuch es erneut.",
+        "endsAt": "Wähle ein Enddatum zwischen einer Stunde und 30 Tagen ab jetzt."
       },
       "metaTitle": "{title} — Privater Verkauf bei Tiroir",
       "privateSale": "Privater Verkauf",
@@ -1647,7 +1677,37 @@
       "unreadable": "Nachricht nicht lesbar",
       "expiredTitle": "Dieser Link ist nicht mehr gültig",
       "expiredText": "Öffne den Link aus der letzten E-Mail, die Tiroir dir zu dieser Unterhaltung geschickt hat (er gilt 7 Tage), oder melde dich an.",
-      "signIn": "Anmelden"
+      "signIn": "Anmelden",
+      "offerMine": "Dein Angebot: {amount}",
+      "offerTheirs": "Angebot von {name}: {amount}",
+      "notNotified": "Die E-Mail an {name} konnte nicht verschickt werden (Versandlimit erreicht): Die Unterhaltung bleibt hier aktuell.",
+      "accept": "Annehmen",
+      "decline": "Ablehnen",
+      "counter": "Gegenangebot",
+      "counterLabel": "Dein Preis",
+      "counterSend": "{amount} vorschlagen",
+      "cancel": "Abbrechen",
+      "acceptConfirm": "{amount} annehmen? Der Gegenstand wird für {name} reserviert, und die anderen, die ein Angebot gemacht haben, werden benachrichtigt.",
+      "waiting": "Warte auf die Antwort von {name}.",
+      "acceptedMine": "Angebot angenommen: {amount}. Der Gegenstand ist für dich reserviert.",
+      "acceptedTheirs": "Du hast {amount} angenommen. Der Gegenstand ist für {name} reserviert.",
+      "reservedHint": "Vereinbart hier Tag und Ort der persönlichen Übergabe. Die Bezahlung läuft direkt zwischen euch.",
+      "declined": "Angebot abgelehnt: {amount}.",
+      "markSold": "Als verkauft für {amount} markieren",
+      "markSoldConfirm": "Den Gegenstand als verkauft für {amount} markieren? Er erscheint dann als „verkauft“ in deinem Inventar.",
+      "sold": "Verkauft für {amount}.",
+      "lineAccepted": "Ich nehme dein Angebot über {amount} an.",
+      "lineDeclined": "Ich lehne das Angebot über {amount} ab.",
+      "lineCounter": "Gegenangebot: {amount}.",
+      "reservedAuto": "Automatische Nachricht: „{title}“ wurde gerade von jemand anderem reserviert. Danke für dein Angebot; falls der Verkauf nicht zustande kommt, melde ich mich hier bei dir.",
+      "answerNotNotified": "Gespeichert, aber die E-Mail an {name} konnte nicht verschickt werden: Die Antwort wartet hier.",
+      "offerErrors": {
+        "NOT_OPEN": "Dieses Angebot ist nicht mehr offen.",
+        "RESERVED": "Der Gegenstand ist schon für ein anderes Angebot reserviert.",
+        "INVALID_AMOUNT": "Gib einen gültigen Betrag ein.",
+        "RATE_LIMITED": "Zu viele Aktionen in kurzer Zeit. Versuch es in einer Stunde noch einmal.",
+        "generic": "Das hat nicht geklappt. Versuch es noch einmal."
+      }
     },
     "email": {
       "greeting": "Hallo {name},",
@@ -1665,7 +1725,23 @@
       "newLinkBody": "Deine alten Links für die Unterhaltung mit {name} wegen „{title}“ sind gesperrt. Hier ist dein neuer Link:",
       "newLinkButton": "Unterhaltung öffnen",
       "footer": "Deine E-Mail-Adresse wird der anderen Person nie angezeigt. Antworte nicht auf diese E-Mail: Die Unterhaltung geht auf Tiroir weiter.",
-      "reportSubject": "Unterhaltung gemeldet"
+      "reportSubject": "Unterhaltung gemeldet",
+      "verifyOfferSubject": "Bestätige dein Angebot an {seller}",
+      "verifyOfferBody": "Du hast {seller} auf Tiroir gerade {amount} für „{title}“ angeboten. Klick auf diesen Button, um dein Angebot zu senden:",
+      "verifyOfferButton": "Mein Angebot senden",
+      "offerSubject": "{name} bietet dir {amount} für „{title}“",
+      "offerBody": "{name} hat dir auf Tiroir ein Angebot über {amount} für „{title}“ gemacht. Du kannst es in der Unterhaltung annehmen, ablehnen oder ein Gegenangebot machen.",
+      "offerButton": "Angebot ansehen und antworten",
+      "offerCopySubject": "Dein Angebot über {amount} für „{title}“ ist unterwegs",
+      "offerCopyBody": "Dein Angebot über {amount} für „{title}“ ging an {name}. Du bekommst eine E-Mail, sobald eine Antwort kommt.",
+      "offerCopyButton": "Unterhaltung ansehen",
+      "handInPerson": "Bezahlung und Übergabe persönlich, unter euch beiden: Tiroir rührt das Geld des Verkaufs nicht an.",
+      "acceptedSubject": "{name} hat dein Angebot über {amount} für „{title}“ angenommen",
+      "acceptedBody": "{name} hat dein Angebot über {amount} für „{title}“ angenommen. Der Gegenstand ist reserviert: Vereinbart die persönliche Übergabe in der Unterhaltung.",
+      "declinedSubject": "{name} hat das Angebot über {amount} für „{title}“ abgelehnt",
+      "declinedBody": "{name} hat das Angebot über {amount} für „{title}“ abgelehnt. Du kannst in der Unterhaltung einen anderen Preis vorschlagen.",
+      "counterSubject": "{name} macht dir ein Gegenangebot: {amount} für „{title}“",
+      "counterBody": "{name} schlägt {amount} für „{title}“ vor. Du kannst in der Unterhaltung annehmen, ablehnen oder einen anderen Preis vorschlagen."
     }
   },
   "usages": {
@@ -1976,6 +2052,45 @@
           }
         ]
       }
+    }
+  },
+  "auctions": {
+    "$comment": "Auktionsraum, Fortsetzung.",
+    "form": {
+      "endModeDays": "Dauer",
+      "endModeDate": "Genaues Datum",
+      "endAtLabel": "Endet am",
+      "endAtHint": "In der Zeitzone deines Geräts. Zwischen einer Stunde und 30 Tagen ab jetzt.",
+      "suggested": "Von Tiroir empfohlener Preis: {amount}.",
+      "asking": "Dein angezeigter Preis: {amount}."
+    },
+    "handInPerson": "Bezahlung und Übergabe persönlich, unter euch beiden: Tiroir rührt das Geld des Verkaufs nicht an.",
+    "wonAuto": "Automatische Nachricht: Die Auktion ist vorbei, dein Gebot über {amount} gewinnt. Lass uns hier Tag und Ort der persönlichen Übergabe vereinbaren; bezahlt wird bei der Übergabe.",
+    "email": {
+      "newBidSubject": "Neues Gebot: {amount} für „{title}“",
+      "newBidBody": "{name} hat {amount} für „{title}“ geboten. {bids}, endet am {end}.",
+      "viewButton": "Zur Auktion",
+      "outbidSubject": "Jemand hat mehr für „{title}“ geboten",
+      "outbidBody": "Ein Gebot über {amount} hat deins für „{title}“ gerade überboten. Um wieder vorne zu liegen, beträgt das Mindestgebot jetzt {min}. Endet am {end}.",
+      "bidAgainButton": "Erneut bieten",
+      "wonSubject": "Du hast „{title}“ für {amount} gewonnen",
+      "wonBody": "Glückwunsch: Dein Gebot über {amount} gewinnt. In Tiroir ist eine Unterhaltung mit {seller} offen, um die persönliche Übergabe zu vereinbaren; bezahlt wird direkt zwischen euch, bei der Übergabe.",
+      "soldSubject": "Auktion beendet: „{title}“ geht für {amount} weg",
+      "soldBody": "Die Auktion ist beendet: {name} gewinnt mit {amount}. In Tiroir ist eine Unterhaltung mit {name} offen, um die persönliche Übergabe zu vereinbaren. Wenn der Gegenstand übergeben ist, klick auf der Auktionsseite auf „Als übergeben markieren“.",
+      "unsoldSubject": "Auktion ohne Käufer beendet: „{title}“",
+      "unsoldBody": "Die Auktion „{title}“ ist ohne ausreichendes Gebot zu Ende gegangen. Du kannst sie neu starten oder den Gegenstand auf seiner Seite aus dem Verkauf nehmen.",
+      "openThread": "Unterhaltung öffnen",
+      "footer": "Du bekommst diese E-Mail, weil du an einer Auktion auf Tiroir teilnimmst. Deine Adresse wird den anderen Teilnehmenden nie angezeigt."
+    },
+    "board": {
+      "live": "Laufend",
+      "offers": "Erhaltene Angebote",
+      "toHandOver": "Zu übergeben",
+      "ended": "Beendet",
+      "offerLine": "{name} bietet {amount}",
+      "openOffer": "Antworten",
+      "handOverHint": "Verkauft — persönlich zu übergeben.",
+      "emptyOffers": "Kein offenes Angebot."
     }
   }
 }

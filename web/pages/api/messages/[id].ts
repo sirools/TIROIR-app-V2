@@ -2,7 +2,9 @@
 //   send          répondre ;
 //   report        signaler la conversation à l'équipe (e-mail à hello@tiroir.app) ;
 //   clear         supprimer la conversation de sa messagerie ;
-//   revoke_links  (invité) bloquer tous ses liens et en recevoir un neuf.
+//   revoke_links  (invité) bloquer tous ses liens et en recevoir un neuf ;
+//   offer         répondre à l'offre de l'autre (fiche de vente) : `answer`
+//                 accept | decline | counter (+ `amount`) | sold (vendeur).
 //
 // Qui appelle : le compte connecté, ou l'invité dont le cookie de ce fil
 // porte un lien signé. Le contrôle est fait pour chaque appel, côté
@@ -14,7 +16,12 @@ import { createPagesServerClient } from '@supabase/auth-helpers-nextjs'
 import { adminSupabase } from '../../../lib/supabase'
 import { parseBody } from '../../../lib/messaging'
 import { guestCookieName } from '../../../lib/messagingCrypto'
-import { clearThread, clientIp, guestFromCookie, originOf, reply, report, revokeGuestLinks } from '../../../lib/messagingServer'
+import { answerOffer, clearThread, clientIp, guestFromCookie, originOf, reply, report, revokeGuestLinks, type OfferAnswer } from '../../../lib/messagingServer'
+import { parseOffer } from '../../../lib/saleSheet'
+import { asLocale } from '../../../lib/localeRouting'
+
+const ANSWERS: readonly OfferAnswer[] = ['accept', 'decline', 'counter', 'sold']
+const ANSWER_STATUS = { NOT_FOUND: 404, NOT_OPEN: 409, RESERVED: 409, INVALID_AMOUNT: 400, RATE_LIMITED: 429, DB: 500 } as const
 
 const STATUS = { NOT_FOUND: 404, RATE_LIMITED: 429, DB: 500 } as const
 
@@ -36,6 +43,18 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     const result = await reply(admin, { threadId, viewer, text, ip: clientIp(req), origin: originOf(req) })
     if (!result.ok) return res.status(STATUS[result.error]).json({ error: result.error })
     return res.status(201).json({ ok: true })
+  }
+
+  if (body.action === 'offer') {
+    const answer = body.answer as OfferAnswer
+    if (!ANSWERS.includes(answer)) return res.status(400).json({ error: 'INVALID_INPUT' })
+    const result = await answerOffer(admin, {
+      threadId, viewer, answer, offerId: String(body.offerId ?? ''),
+      amount: answer === 'counter' ? parseOffer(String(body.amount ?? '')) : null,
+      locale: asLocale(typeof body.locale === 'string' ? body.locale : null), ip: clientIp(req), origin: originOf(req),
+    })
+    if (!result.ok) return res.status(ANSWER_STATUS[result.error]).json({ error: result.error })
+    return res.status(200).json({ ok: true, notified: result.notified })
   }
 
   if (body.action === 'report') {

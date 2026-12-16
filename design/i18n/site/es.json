@@ -200,7 +200,36 @@
       "amountPlaceholder": "Importe",
       "note": "Unas palabras (opcional)",
       "notePlaceholder": "Hola, {owner}: …",
-      "propose": "Ofrecer {amount}"
+      "propose": "Ofrecer {amount}",
+      "handInPerson": "Pago y entrega en mano, entre vosotros dos: Tiroir no toca el dinero de esta venta.",
+      "offerSentTitle": "Tu oferta de {amount} se ha enviado a {owner}",
+      "offerSentText": "{owner} puede aceptarla, rechazarla o proponerte otro precio. Has recibido una copia por correo, y la respuesta te llegará igual.",
+      "offerSentNoEmail": "{owner} la verá al abrir Tiroir: el correo para avisarle no se ha podido enviar.",
+      "offerCheckEmail": "Casi listo: abre el correo que Tiroir acaba de enviarte y haz clic en el enlace. Tu oferta llegará enseguida a {owner}.",
+      "offerMessage": "Oferta de {amount} por «{title}».",
+      "bidPlaced": "Tu puja de {amount} está registrada.",
+      "inAuction": "Este objeto está en subasta: haz tu oferta en la página de la venta.",
+      "inAuctionLink": "Ver la subasta",
+      "ownObject": "Es tu objeto: comparte este enlace para recibir ofertas. Llegarán a tus mensajes.",
+      "openMessages": "Abrir mis mensajes",
+      "errors": {
+        "INVALID_AMOUNT": "Indica un importe válido.",
+        "INVALID_NAME": "Elige un seudónimo de 3 a 24 caracteres: letras, cifras, punto, guion o guion bajo.",
+        "INVALID_EMAIL": "Esta dirección de correo no parece válida.",
+        "INVALID_MESSAGE": "Tu nota es demasiado larga (1500 caracteres como máximo).",
+        "RATE_LIMITED": "Demasiadas ofertas en poco tiempo. Inténtalo de nuevo dentro de una hora.",
+        "OWN_LISTING": "Es tu propio objeto.",
+        "CLOSED": "Este objeto ya no está en venta.",
+        "BID_TOO_LOW": "Oferta demasiado baja para la subasta en curso: mira la oferta mínima en la página de la venta.",
+        "PASSWORD_REQUIRED": "Este enlace está protegido: vuelve a abrirlo e introduce su contraseña.",
+        "EMAIL_FAILED": "El correo de confirmación no se ha podido enviar. Inténtalo de nuevo en un momento.",
+        "PSEUDO_REQUIRED": "Elige un seudónimo de 3 a 24 caracteres: letras, cifras, punto, guion o guion bajo.",
+        "PSEUDO_TAKEN": "Ese seudónimo ya está cogido. Elige otro.",
+        "generic": "La oferta no se ha enviado. Inténtalo de nuevo.",
+        "RESERVED": "Este objeto acaba de ser reservado."
+      },
+      "reserved": "Reservado",
+      "reservedText": "{owner} ha aceptado una oferta: el objeto está reservado."
     },
     "listing": {
       "metaTitle": "Preparar un anuncio — Tiroir",
@@ -1365,7 +1394,8 @@
         "NOT_OWNED": "Estos objetos no están en tu Tiroir.",
         "NOT_AVAILABLE": "Uno de estos objetos ya está vendido, regalado o perdido.",
         "ALREADY_IN_AUCTION": "Uno de estos objetos ya está en una venta en curso.",
-        "generic": "No se ha podido abrir la venta. Inténtalo de nuevo."
+        "generic": "No se ha podido abrir la venta. Inténtalo de nuevo.",
+        "endsAt": "Elige una fecha de fin entre una hora y 30 días a partir de ahora."
       },
       "metaTitle": "{title} — Venta privada Tiroir",
       "privateSale": "Venta privada",
@@ -1647,7 +1677,37 @@
       "unreadable": "Mensaje ilegible",
       "expiredTitle": "Este enlace ya no es válido",
       "expiredText": "Abre el enlace del último correo que Tiroir te envió para esta conversación (vale 7 días), o inicia sesión.",
-      "signIn": "Iniciar sesión"
+      "signIn": "Iniciar sesión",
+      "offerMine": "Tu oferta: {amount}",
+      "offerTheirs": "Oferta de {name}: {amount}",
+      "notNotified": "El correo para avisar a {name} no se ha podido enviar (límite de envío alcanzado): la conversación sigue al día aquí.",
+      "accept": "Aceptar",
+      "decline": "Rechazar",
+      "counter": "Contraofertar",
+      "counterLabel": "Tu precio",
+      "counterSend": "Proponer {amount}",
+      "cancel": "Cancelar",
+      "acceptConfirm": "¿Aceptar {amount}? El objeto quedará reservado para {name} y se avisará a las demás personas que hicieron una oferta.",
+      "waiting": "Esperando la respuesta de {name}.",
+      "acceptedMine": "Oferta aceptada: {amount}. El objeto está reservado para ti.",
+      "acceptedTheirs": "Has aceptado {amount}. El objeto está reservado para {name}.",
+      "reservedHint": "Acordad aquí el día y el lugar de la entrega en mano. El pago se hace entre vosotros dos.",
+      "declined": "Oferta rechazada: {amount}.",
+      "markSold": "Marcar como vendido por {amount}",
+      "markSoldConfirm": "¿Marcar el objeto como vendido por {amount}? Aparecerá como «vendido» en tu inventario.",
+      "sold": "Vendido por {amount}.",
+      "lineAccepted": "Acepto tu oferta de {amount}.",
+      "lineDeclined": "Rechazo la oferta de {amount}.",
+      "lineCounter": "Contraoferta: {amount}.",
+      "reservedAuto": "Mensaje automático: «{title}» acaba de ser reservado por otra persona. Gracias por tu oferta; si la venta no sale, volveré a escribirte aquí.",
+      "answerNotNotified": "Guardado, pero el correo para avisar a {name} no se ha podido enviar: la respuesta le espera aquí.",
+      "offerErrors": {
+        "NOT_OPEN": "Esta oferta ya no está en curso.",
+        "RESERVED": "El objeto ya está reservado para otra oferta.",
+        "INVALID_AMOUNT": "Indica un importe válido.",
+        "RATE_LIMITED": "Demasiadas acciones en poco tiempo. Inténtalo de nuevo dentro de una hora.",
+        "generic": "No ha funcionado. Inténtalo de nuevo."
+      }
     },
     "email": {
       "greeting": "Hola, {name}:",
@@ -1665,7 +1725,23 @@
       "newLinkBody": "Tus enlaces anteriores para la conversación con {name} sobre «{title}» están bloqueados. Aquí tienes tu nuevo enlace:",
       "newLinkButton": "Abrir la conversación",
       "footer": "Tu dirección de correo nunca se muestra a la otra persona. No respondas a este correo: la conversación continúa en Tiroir.",
-      "reportSubject": "Conversación denunciada"
+      "reportSubject": "Conversación denunciada",
+      "verifyOfferSubject": "Confirma tu oferta a {seller}",
+      "verifyOfferBody": "Acabas de proponer {amount} a {seller} en Tiroir por «{title}». Haz clic en este botón para enviar tu oferta:",
+      "verifyOfferButton": "Enviar mi oferta",
+      "offerSubject": "{name} te propone {amount} por «{title}»",
+      "offerBody": "{name} te ha hecho una oferta de {amount} en Tiroir por «{title}». Puedes aceptarla, rechazarla o hacer una contraoferta en la conversación.",
+      "offerButton": "Ver la oferta y responder",
+      "offerCopySubject": "Tu oferta de {amount} por «{title}» ya ha salido",
+      "offerCopyBody": "Tu oferta de {amount} por «{title}» se ha enviado a {name}. Recibirás un correo en cuanto responda.",
+      "offerCopyButton": "Ver la conversación",
+      "handInPerson": "Pago y entrega en mano, entre vosotros dos: Tiroir no toca el dinero de la venta.",
+      "acceptedSubject": "{name} ha aceptado tu oferta de {amount} por «{title}»",
+      "acceptedBody": "{name} ha aceptado tu oferta de {amount} por «{title}». El objeto está reservado: acordad la entrega en mano en la conversación.",
+      "declinedSubject": "{name} ha rechazado la oferta de {amount} por «{title}»",
+      "declinedBody": "{name} ha rechazado la oferta de {amount} por «{title}». Puedes proponer otro precio en la conversación.",
+      "counterSubject": "{name} te hace una contraoferta: {amount} por «{title}»",
+      "counterBody": "{name} te propone {amount} por «{title}». Puedes aceptar, rechazar o proponer otro precio en la conversación."
     }
   },
   "usages": {
@@ -1976,6 +2052,45 @@
           }
         ]
       }
+    }
+  },
+  "auctions": {
+    "$comment": "Sala de subastas, continuación.",
+    "form": {
+      "endModeDays": "Duración",
+      "endModeDate": "Fecha exacta",
+      "endAtLabel": "Termina el",
+      "endAtHint": "Con la hora de tu dispositivo. Entre una hora y 30 días a partir de ahora.",
+      "suggested": "Precio aconsejado por Tiroir: {amount}.",
+      "asking": "Tu precio publicado: {amount}."
+    },
+    "handInPerson": "Pago y entrega en mano, entre vosotros dos: Tiroir no toca el dinero de la venta.",
+    "wonAuto": "Mensaje automático: la subasta ha terminado y tu puja de {amount} gana. Acordemos aquí el día y el lugar de la entrega en mano; el pago se hace en la entrega.",
+    "email": {
+      "newBidSubject": "Nueva puja: {amount} por «{title}»",
+      "newBidBody": "{name} ha pujado {amount} por «{title}». {bids}, termina el {end}.",
+      "viewButton": "Ver la subasta",
+      "outbidSubject": "Alguien ha ofrecido más por «{title}»",
+      "outbidBody": "Una puja de {amount} acaba de superar la tuya en «{title}». Para volver a ir en cabeza, la oferta mínima es ahora de {min}. Termina el {end}.",
+      "bidAgainButton": "Volver a pujar",
+      "wonSubject": "Has ganado «{title}» por {amount}",
+      "wonBody": "Enhorabuena: tu puja de {amount} gana. Hay una conversación abierta con {seller} en Tiroir para acordar la entrega en mano; el pago se hace entre vosotros, en la entrega.",
+      "soldSubject": "Subasta terminada: «{title}» se va por {amount}",
+      "soldBody": "La subasta ha terminado: {name} gana con {amount}. Hay una conversación abierta con {name} en Tiroir para acordar la entrega en mano. Cuando hayas entregado el objeto, pulsa «Marcar entregado» en la página de la subasta.",
+      "unsoldSubject": "Subasta terminada sin comprador: «{title}»",
+      "unsoldBody": "La subasta «{title}» ha terminado sin una puja suficiente. Puedes volver a ponerla en venta o retirar el objeto desde su página.",
+      "openThread": "Abrir la conversación",
+      "footer": "Recibes este correo porque participas en una subasta en Tiroir. Tu dirección nunca se muestra a los demás participantes."
+    },
+    "board": {
+      "live": "En curso",
+      "offers": "Ofertas recibidas",
+      "toHandOver": "Por entregar",
+      "ended": "Terminadas",
+      "offerLine": "{name} propone {amount}",
+      "openOffer": "Responder",
+      "handOverHint": "Vendido — por entregar en mano.",
+      "emptyOffers": "Ninguna oferta pendiente."
     }
   }
 }

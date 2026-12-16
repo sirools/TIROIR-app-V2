@@ -2,6 +2,9 @@
 // ouvre une vente privée sur un objet ou un lot coché dans une collection.
 // Prix de départ, prix de réserve facultatif, durée, mot de passe
 // facultatif ; à la création, il reçoit le lien à envoyer à ses invités.
+// Depuis la fiche d'un objet seul, le prix de départ est prérempli (le prix
+// conseillé par Tiroir, à défaut le prix affiché), et la fin peut être une
+// date précise (« le 21/12 à 20 h ») plutôt qu'une durée.
 import type { GetServerSidePropsContext } from 'next'
 import Head from 'next/head'
 import Link from 'next/link'
@@ -13,10 +16,18 @@ import { auctionsEnabled, DURATIONS, MAX_LOT, parseNewAuction, TITLE_MAX } from 
 import { safeBack } from '../../lib/inventory'
 import { parseIds } from '../../lib/listing'
 import { requireOwner } from '../../lib/inventoryServer'
-import { fill, useCopy } from '../../locales'
+import { currencyOf } from '../../lib/saleSheet'
+import { fill, intlLocale, useCopy } from '../../locales'
 
 type Lot = { id: string; title: string; thumb: string | null }
-type Props = { lots: Lot[]; back: string }
+/** Prix connus d'un objet seul : conseillé (estimation Tiroir) et affiché par le vendeur. */
+type Prices = { suggested: number | null; asking: number | null; currency: string }
+type Props = { lots: Lot[]; back: string; prices: Prices | null }
+
+const positive = (v: unknown): number | null => {
+  const n = Number(v)
+  return v !== null && v !== undefined && Number.isFinite(n) && n > 0 ? n : null
+}
 
 export async function getServerSideProps(ctx: GetServerSidePropsContext) {
   if (!auctionsEnabled()) return { notFound: true as const }
@@ -27,7 +38,7 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
   if (ids.length === 0) return { redirect: { destination: '/ventes', permanent: false } }
 
   const [{ data: rows }, { data: images }] = await Promise.all([
-    admin.from('objects').select('id, title, status').in('id', ids).eq('user_id', userId),
+    admin.from('objects').select('id, title, status, quantity, sale_price, sale_price_lot, user_value, market_value, value_currency').in('id', ids).eq('user_id', userId),
     admin.from('object_images').select('object_id, storage_path').in('object_id', ids).eq('user_id', userId).eq('is_cover', true),
   ])
   const paths = (images ?? []).map(i => i.storage_path as string)
@@ -43,14 +54,39 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
     const path = (images ?? []).find(i => i.object_id === id)?.storage_path as string | undefined
     return [{ id, title: o.title as string, thumb: (path && signed.get(path)) || null }]
   })
-  return { props: { lots, back: safeBack(ctx.query.from) } }
+  let prices: Prices | null = null
+  const only = lots.length === 1 ? byId.get(lots[0].id) : undefined
+  if (only) {
+    const qty = Number(only.quantity) > 1 ? Number(only.quantity) : 1
+    const unit = positive(only.sale_price)
+    prices = {
+      suggested: positive(only.market_value) ?? positive(only.user_value),
+      asking: positive(only.sale_price_lot) ?? (unit ? unit * qty : null),
+      currency: currencyOf(only.value_currency as string | null),
+    }
+  }
+  return { props: { lots, back: safeBack(ctx.query.from), prices } }
 }
 
-export default function NewAuctionPage({ lots, back }: Props) {
+/** Valeur d'un champ datetime-local : demain à 20 h, heure de l'appareil. */
+function defaultEnd(): string {
+  const d = new Date(Date.now() + 86_400_000)
+  d.setHours(20, 0, 0, 0)
+  const pad = (n: number) => String(n).padStart(2, '0')
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`
+}
+
+export default function NewAuctionPage({ lots, back, prices }: Props) {
   const router = useRouter()
-  const { t: { inventory: { auction: t } } } = useCopy()
+  const { t: { inventory: { auction: t }, auctions: { form: tf } }, locale } = useCopy()
+  const money = (n: number) => n.toLocaleString(intlLocale(locale), { style: 'currency', currency: prices?.currency ?? 'EUR', maximumFractionDigits: n % 1 ? 2 : 0 })
   const [title, setTitle] = useState(() => lots.map(l => l.title).join(', ').slice(0, TITLE_MAX))
-  const [startPrice, setStartPrice] = useState('')
+  const [startPrice, setStartPrice] = useState(() => {
+    const p = prices?.suggested ?? prices?.asking
+    return p ? String(Math.round(p)) : ''
+  })
+  const [endMode, setEndMode] = useState<'days' | 'date'>('days')
+  const [endLocal, setEndLocal] = useState('')
   const [reservePrice, setReservePrice] = useState('')
   const [days, setDays] = useState<number>(7)
   const [password, setPassword] = useState('')
@@ -62,7 +98,13 @@ export default function NewAuctionPage({ lots, back }: Props) {
   async function submit(e: FormEvent) {
     e.preventDefault()
     if (busy) return
-    const body = { ids: lots.map(l => l.id), title, startPrice, reservePrice, days, password }
+    // datetime-local est lu à l'heure de l'appareil, puis envoyé en ISO (UTC).
+    const endsAt = endMode === 'date' && endLocal ? new Date(endLocal).toISOString() : undefined
+    if (endMode === 'date' && !endsAt) {
+      setError(t.errors.endsAt)
+      return
+    }
+    const body = { ids: lots.map(l => l.id), title, startPrice, reservePrice, days, endsAt, password }
     const parsed = parseNewAuction(body)
     if (!parsed.ok) {
       setError(t.errors[parsed.error])
@@ -133,17 +175,32 @@ export default function NewAuctionPage({ lots, back }: Props) {
                 </div>
               </div>
             </div>
+            {prices && (prices.suggested || prices.asking) && (
+              <p className="hint">
+                {[prices.suggested ? fill(tf.suggested, { amount: money(prices.suggested) }) : '', prices.asking ? fill(tf.asking, { amount: money(prices.asking) }) : ''].filter(Boolean).join(' ')}
+              </p>
+            )}
             <p className="hint" id="auction-reserve-hint">{t.reserveHint}</p>
 
             <fieldset className="field">
               <legend>{t.durationLabel}</legend>
               <div className="segmented">
                 {DURATIONS.map(d => (
-                  <button key={d} type="button" aria-pressed={days === d} onClick={() => setDays(d)}>
+                  <button key={d} type="button" aria-pressed={endMode === 'days' && days === d} onClick={() => { setEndMode('days'); setDays(d) }}>
                     {fill(d === 1 ? t.durationDay : t.durationDays, { n: d })}
                   </button>
                 ))}
+                <button type="button" aria-pressed={endMode === 'date'} onClick={() => { setEndMode('date'); if (!endLocal) setEndLocal(defaultEnd()) }}>
+                  {tf.endModeDate}
+                </button>
               </div>
+              {endMode === 'date' && (
+                <div className="end-at">
+                  <label htmlFor="auction-end">{tf.endAtLabel}</label>
+                  <input id="auction-end" type="datetime-local" value={endLocal} onChange={e => setEndLocal(e.target.value)} aria-describedby="auction-end-hint" />
+                  <p className="hint" id="auction-end-hint">{tf.endAtHint}</p>
+                </div>
+              )}
             </fieldset>
 
             <div className="field">
@@ -169,6 +226,8 @@ export default function NewAuctionPage({ lots, back }: Props) {
         .field { margin: 0 0 16px; padding: 0; border: 0; min-width: 0; }
         label, .label, legend { display: block; font-size: 13px; font-weight: 700; margin-bottom: 6px; padding: 0; }
         .opt { font-weight: 400; color: var(--muted); }
+        .end-at { margin-top: 12px; }
+        input[type='datetime-local'] { min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1.5px solid var(--border); background: var(--white); color: var(--ink); font: inherit; font-size: 16px; }
         input[type='text'] { width: 100%; min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1.5px solid var(--border); background: var(--white); color: var(--ink); font: inherit; font-size: 16px; }
         .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
         .money { display: flex; align-items: center; gap: 8px; }
