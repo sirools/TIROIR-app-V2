@@ -12,6 +12,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { BODY_MAX } from './messaging'
 import { currencyOf } from './saleSheet'
+import { outcome } from './auction'
 
 /** Le mot libre qui accompagne une offre : la place qui reste dans un message, une fois la ligne du montant écrite. */
 export const OFFER_NOTE_MAX = 1500
@@ -57,6 +58,7 @@ export async function loadOfferTarget(
   const { data: running } = await admin.from('auctions').select('token')
     .eq('user_id', link.user_id).is('cancelled_at', null).is('handed_over_at', null)
     .gt('ends_at', now.toISOString()).contains('object_ids', [objectId]).limit(1)
+  const wonAtAuction = await promisedAtAuction(admin, link.user_id as string, objectId, now)
 
   return {
     ok: true,
@@ -69,9 +71,29 @@ export async function loadOfferTarget(
       passwordHash: (link.options?.password_protected ? link.options?.password_hash : null) ?? null,
       closed: GONE.includes(String(o.status ?? '')),
       auctionToken: (running?.[0]?.token as string | undefined) ?? null,
-      reserved: !!accepted?.length,
+      reserved: !!accepted?.length || wonAtAuction,
     },
   }
+}
+
+/**
+ * L'objet a été gagné aux enchères (vente finie, avec un gagnant) et n'est
+ * pas encore remis : il est promis, la fiche n'accepte plus d'offre.
+ */
+export async function promisedAtAuction(admin: SupabaseClient, sellerId: string, objectId: string, now: Date = new Date()): Promise<boolean> {
+  const { data: ended } = await admin.from('auctions').select('id, start_price, reserve_price, ends_at')
+    .eq('user_id', sellerId).is('cancelled_at', null).is('handed_over_at', null)
+    .lte('ends_at', now.toISOString()).contains('object_ids', [objectId]).limit(5)
+  for (const a of ended ?? []) {
+    const { data: bids } = await admin.from('auction_bids').select('id, bidder_id, amount, created_at').eq('auction_id', a.id)
+    const result = outcome(
+      { start_price: Number(a.start_price), reserve_price: a.reserve_price === null ? null : Number(a.reserve_price), ends_at: a.ends_at as string, cancelled_at: null, handed_over_at: null },
+      (bids ?? []).map(b => ({ id: b.id as string, bidder_id: b.bidder_id as string, amount: Number(b.amount), created_at: b.created_at as string })),
+      now.getTime(),
+    )
+    if (result.state === 'won') return true
+  }
+  return false
 }
 
 /** Le message posé dans le fil : la ligne du montant, puis le mot de l'acheteur s'il en a laissé un. */

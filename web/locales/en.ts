@@ -658,6 +658,7 @@ const en: Copy = {
         OWN_AUCTION: 'You cannot bid on your own sale.',
         PASSWORD_REQUIRED: 'Enter the link password first.',
         generic: 'The bid did not go through. Try again.',
+        RATE_LIMITED: 'Too many bids in a short time. Try again in an hour.',
       },
       signInToBid: 'Sign in to bid',
       signInHint: 'You need a Tiroir account to bid. It is free.',
@@ -951,6 +952,9 @@ const en: Copy = {
         RATE_LIMITED: 'Too many actions in a short time. Try again in an hour.',
         generic: 'That didn’t work. Try again.',
       },
+      release: 'Cancel the reservation',
+      releaseConfirm: 'Cancel the reservation at {amount}? {name} will be told, and the item can receive other offers.',
+      lineReleased: 'Reservation cancelled: the item is available again.',
     },
     email: {
       greeting: 'Hello {name},',
@@ -985,6 +989,8 @@ const en: Copy = {
       declinedBody: '{name} declined the {amount} offer for “{title}”. You can suggest another price in the conversation.',
       counterSubject: '{name} made you a counter-offer: {amount} for “{title}”',
       counterBody: '{name} suggests {amount} for “{title}”. You can accept, decline or suggest another price in the conversation.',
+      releasedSubject: 'Reservation cancelled for “{title}”',
+      releasedBody: '{name} cancelled the reservation of “{title}” at {amount}. The item is available again: you can make a new offer.',
     },
   },
   auctions: {

@@ -659,6 +659,7 @@ const es: Copy = {
         OWN_AUCTION: 'No puedes pujar en tu propia venta.',
         PASSWORD_REQUIRED: 'Introduce primero la contraseña del enlace.',
         generic: 'La puja no se ha enviado. Inténtalo de nuevo.',
+        RATE_LIMITED: 'Demasiadas pujas en poco tiempo. Vuelve a intentarlo dentro de una hora.',
       },
       signInToBid: 'Inicia sesión para pujar',
       signInHint: 'Hace falta una cuenta de Tiroir para pujar. Es gratis.',
@@ -952,6 +953,9 @@ const es: Copy = {
         RATE_LIMITED: 'Demasiadas acciones en poco tiempo. Inténtalo de nuevo dentro de una hora.',
         generic: 'No ha funcionado. Inténtalo de nuevo.',
       },
+      release: 'Anular la reserva',
+      releaseConfirm: '¿Anular la reserva a {amount}? {name} recibirá un aviso y el objeto podrá recibir otras ofertas.',
+      lineReleased: 'Reserva anulada: el objeto vuelve a estar disponible.',
     },
     email: {
       greeting: 'Hola, {name}:',
@@ -986,6 +990,8 @@ const es: Copy = {
       declinedBody: '{name} ha rechazado la oferta de {amount} por «{title}». Puedes proponer otro precio en la conversación.',
       counterSubject: '{name} te hace una contraoferta: {amount} por «{title}»',
       counterBody: '{name} te propone {amount} por «{title}». Puedes aceptar, rechazar o proponer otro precio en la conversación.',
+      releasedSubject: 'Reserva anulada para «{title}»',
+      releasedBody: '{name} ha anulado la reserva de «{title}» a {amount}. El objeto vuelve a estar disponible: puedes hacer una nueva oferta.',
     },
   },
   auctions: {

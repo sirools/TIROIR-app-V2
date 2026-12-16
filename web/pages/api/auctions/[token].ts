@@ -18,7 +18,7 @@ import { adminSupabase } from '../../../lib/supabase'
 import { COOKIE_MAX_AGE_SEC, makeCookieName } from '../../../lib/shareAuth'
 import { hasSignedCookie, signedCookieValue } from '../../../lib/shareCookieSignature'
 import { auctionsEnabled, parseAmount } from '../../../lib/auction'
-import { auctionCookieKey, hashPassword, loadAuctionByToken, manageAuction } from '../../../lib/auctionServer'
+import { auctionCookieKey, bidAllowed, hashPassword, loadAuctionByToken, manageAuction } from '../../../lib/auctionServer'
 import { currentLeader, notifyBid } from '../../../lib/auctionClose'
 import { originOf } from '../../../lib/messagingServer'
 
@@ -70,6 +70,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   if (action === 'bid') {
     const amount = parseAmount(body.amount)
     if (amount === null) return res.status(400).json({ error: 'INVALID_AMOUNT' })
+    if (!(await bidAllowed(admin, user.id))) return res.status(429).json({ error: 'RATE_LIMITED' })
     const previousLeader = await currentLeader(admin, auction.id)
     const { error } = await admin.rpc('place_auction_bid', { p_token: token, p_bidder: user.id, p_amount: amount })
     if (error) {

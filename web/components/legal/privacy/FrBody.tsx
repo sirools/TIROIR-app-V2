@@ -90,6 +90,7 @@ export default function FrBody() {
           <li>Elle sert uniquement à confirmer qu'elle est bien la vôtre, à vous envoyer une copie de votre offre et à vous prévenir des réponses, par l'intermédiaire de notre prestataire d'envoi d'e-mails (Resend).</li>
           <li>Les messages sont chiffrés en base. Les e-mails de notification donnent le pseudo de l'autre partie, le titre de l'objet, le montant d'une offre et un lien, jamais le texte des messages.</li>
           <li>Nous gardons le montant des offres et leur suite (acceptée, refusée, contre-proposition), et une empreinte de l'adresse IP pour limiter les abus.</li>
+          <li>Aux enchères, les participants voient le prénom et la photo de profil de chaque enchérisseur, et le montant de chaque enchère. Le vendeur est prévenu par e-mail des nouvelles enchères, un enchérisseur quand il est dépassé ; à la fin, le gagnant et le vendeur sont mis en relation dans la messagerie, et chacun reçoit un e-mail avec le pseudo de l'autre.</li>
         </ul>
         <p>Finalité : mettre en relation acheteur et vendeur. Base légale : l'exécution du service que vous demandez (article 6.1.b du RGPD) et, pour la lutte contre les abus, notre intérêt légitime (article 6.1.f).</p>
         <p>Conservation : une conversation, ses offres et l'adresse d'un invité sont supprimées 12 mois après le dernier message ; un message jamais confirmé, au bout de 30 jours. Chacun peut supprimer une conversation de sa messagerie à tout moment.</p>

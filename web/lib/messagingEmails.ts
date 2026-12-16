@@ -170,7 +170,7 @@ export function renderOfferCopy(
   }
 }
 
-export type OfferAnswerKind = 'accepted' | 'declined' | 'countered'
+export type OfferAnswerKind = 'accepted' | 'declined' | 'countered' | 'released'
 
 /** À l'autre partie : offre acceptée, refusée, ou contre-proposition. Le montant, jamais le texte des messages. */
 export function renderOfferAnswer(
@@ -178,7 +178,8 @@ export function renderOfferAnswer(
 ): RenderedEmail {
   const [subject, body] = v.kind === 'accepted'
     ? [t.acceptedSubject, t.acceptedBody]
-    : v.kind === 'declined' ? [t.declinedSubject, t.declinedBody] : [t.counterSubject, t.counterBody]
+    : v.kind === 'declined' ? [t.declinedSubject, t.declinedBody]
+      : v.kind === 'released' ? [t.releasedSubject, t.releasedBody] : [t.counterSubject, t.counterBody]
   const vars = { name: v.from, title: v.title, amount: v.amount }
   const html = { name: esc(v.from), title: esc(v.title), amount: esc(v.amount) }
   return {

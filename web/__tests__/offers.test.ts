@@ -272,7 +272,7 @@ describe('la route /api/offers', () => {
 describe('étape 2 : le vendeur répond à l’offre', () => {
   const THIRD = 'dddddddd-dddd-4ddd-8ddd-dddddddddddd'
   const THIRD_EMAIL = 'troisieme.voisine@example.org'
-  const answer = (viewer: string, offerId: string, a: 'accept' | 'decline' | 'counter' | 'sold', amount?: number) =>
+  const answer = (viewer: string, offerId: string, a: 'accept' | 'decline' | 'counter' | 'sold' | 'release', amount?: number) =>
     answerOffer(db.admin, { threadId: db.tables.sale_offers.find(o => o.id === offerId)!.thread_id as string, viewer: { userId: viewer, guest: null }, offerId, answer: a, amount, locale: 'fr', ip: '203.0.113.9', origin: ORIGIN })
   const openOffer = (threadId: string) => db.tables.sale_offers.find(o => o.thread_id === threadId && o.status === 'open')!
 
@@ -351,6 +351,35 @@ describe('étape 2 : le vendeur répond à l’offre', () => {
     const errors = vi.spyOn(console, 'error').mockImplementation(() => {})
     expect(await answer(SELLER, openOffer(db.tables.threads[0].id as string).id as string, 'decline')).toEqual({ ok: true, notified: false })
     errors.mockRestore()
+  })
+
+  test('audit : le vendeur annule une réservation ; l’objet reçoit de nouveau des offres', async () => {
+    await contactSeller(db.admin, { ...base, buyer: { userId: BUYER }, text: 'Offre' })
+    const offerId = openOffer(db.tables.threads[0].id as string).id as string
+    await answer(SELLER, offerId, 'accept')
+    sent = []
+    // L'acheteur ne peut pas annuler la réservation à la place du vendeur.
+    expect(await answer(BUYER, offerId, 'release')).toEqual({ ok: false, error: 'NOT_FOUND' })
+    expect(await answer(SELLER, offerId, 'release')).toEqual({ ok: true, notified: true })
+    expect(await reservationOf(db.admin, OBJECT)).toBeNull()
+    expect(to(BUYER_EMAIL)[0].subject).toBe('Réservation annulée pour « Apple Vision Pro »')
+    // Deuxième clic : plus rien à annuler.
+    expect(await answer(SELLER, offerId, 'release')).toEqual({ ok: false, error: 'NOT_OPEN' })
+    user = { id: THIRD }
+    expect((await post({ token: SHARE, objectId: OBJECT, amount: '2900', locale: 'fr' })).status).toBe(201)
+  })
+
+  test('audit : une enchère gagnée, pas encore remise, ferme la fiche aux offres', async () => {
+    db.tables.auctions.push({
+      id: 'a2', user_id: SELLER, token: 'enchere16e', object_ids: [OBJECT], start_price: 2000, reserve_price: null,
+      cancelled_at: null, handed_over_at: null, ends_at: '2026-12-15T19:00:00Z',
+    })
+    db.tables.auction_bids.push({ id: 'b1', auction_id: 'a2', bidder_id: THIRD, amount: 2500, created_at: '2026-12-14T10:00:00Z' })
+    user = { id: BUYER }
+    expect(await post({ token: SHARE, objectId: OBJECT, amount: '2900', locale: 'fr' })).toEqual({ status: 409, json: { error: 'RESERVED' } })
+    // Sans enchère (vente finie sans acheteur) : la fiche reste ouverte.
+    db.tables.auction_bids.length = 0
+    expect((await post({ token: SHARE, objectId: OBJECT, amount: '2900', locale: 'fr' })).status).toBe(201)
   })
 
   test('la route refuse une offre nouvelle sur un objet réservé', async () => {

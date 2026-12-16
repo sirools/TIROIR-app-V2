@@ -89,6 +89,7 @@ export default function EsBody() {
           <li>Solo sirve para confirmar que es suya, enviarle una copia de su oferta y avisarle de las respuestas, a través de nuestro proveedor de envío de correos (Resend).</li>
           <li>Los mensajes se guardan cifrados. Los correos de aviso indican el seudónimo de la otra parte, el título del objeto, el importe de una oferta y un enlace, nunca el texto de los mensajes.</li>
           <li>Conservamos el importe de las ofertas y su resultado (aceptada, rechazada, contraoferta), y una huella de la dirección IP para limitar los abusos.</li>
+          <li>En las subastas, los participantes ven el nombre y la foto de perfil de cada pujador, y el importe de cada puja. El vendedor recibe un correo con las nuevas pujas y un pujador cuando lo superan; al final, el ganador y el vendedor quedan en contacto en la mensajería, y cada uno recibe un correo con el seudónimo del otro.</li>
         </ul>
         <p>Finalidad: poner en contacto a comprador y vendedor. Base jurídica: la ejecución del servicio que usted solicita (artículo 6.1.b del RGPD) y, para la lucha contra los abusos, nuestro interés legítimo (artículo 6.1.f).</p>
         <p>Conservación: una conversación, sus ofertas y la dirección de un invitado se eliminan 12 meses después del último mensaje; un mensaje nunca confirmado, a los 30 días. Cada persona puede eliminar una conversación de su mensajería en cualquier momento.</p>
