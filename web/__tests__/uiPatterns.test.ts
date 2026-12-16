@@ -28,6 +28,15 @@ describe('motifs UI communs', () => {
     for (const v of new Set(ui.match(/var\(--[a-z0-9-]+/g) ?? [])) expect(tokens).toContain(`${v.slice(4)}:`)
   })
 
+  test('fenêtre « Écrire au fondateur » : fermée tant qu’on ne l’ouvre pas, croix de fermeture', () => {
+    const css = readFileSync('components/home/home.module.css', 'utf8')
+    expect(css).toMatch(/\.contactDialog:not\(\[open\]\)\s*\{\s*display:\s*none;/)
+    locale = 'fr'
+    const out = renderToStaticMarkup(createElement(Market))
+    expect(out).not.toMatch(/<dialog[^>]*\sopen/)
+    expect(out).toContain('aria-label="Fermer"')
+  })
+
   test.each(['fr', 'en', 'es', 'de'])('%s : section Marketplace complète', l => {
     locale = l
     const out = renderToStaticMarkup(createElement(Market))

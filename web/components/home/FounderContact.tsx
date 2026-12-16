@@ -2,6 +2,7 @@
 // dedans) avec un formulaire court ; le message arrive par e-mail chez le
 // fondateur (/api/contact/founder). Vouvoiement : s'adresse aux investisseurs.
 import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { X } from 'lucide-react'
 import { useRouter } from 'next/router'
 import { useCopy } from '../../locales'
 import { CONTACT_MESSAGE_MAX } from '../../lib/founderContact'
@@ -25,7 +26,7 @@ export default function FounderContact({ label }: { label: string }) {
   }
   const close = () => dialog.current?.close()
 
-  // Clic sur le fond (hors de la boîte) : referme ; la saisie reste.
+  // Clic sur le fond noir (hors du panneau) : referme ; la saisie reste.
   useEffect(() => {
     const d = dialog.current
     if (!d) return
@@ -53,6 +54,8 @@ export default function FounderContact({ label }: { label: string }) {
     <>
       <button type="button" className={s.investorsCta} onClick={open} aria-haspopup="dialog">{label}</button>
       <dialog ref={dialog} className={s.contactDialog} aria-labelledby="founder-contact-title">
+        <div className={s.contactPanel}>
+        <button type="button" className={s.contactClose} onClick={close} aria-label={t.close}><X size={20} aria-hidden="true" /></button>
         {state === 'sent' ? (
           <div className={s.contactBody} role="status">
             <h2 id="founder-contact-title" className={s.contactTitle}>{t.sentTitle}</h2>
@@ -89,6 +92,7 @@ export default function FounderContact({ label }: { label: string }) {
             </div>
           </form>
         )}
+        </div>
       </dialog>
     </>
   )
