@@ -36,6 +36,7 @@ const SECTIONS: (AdminNavSection & { visible: (a: Access) => boolean })[] = [
   { key: 'marketing', label: 'Marketing', href: '/admin/marketing', visible: a => a.isAdmin || a.isMarketing },
   { key: 'etudiants', label: 'Étudiants', href: '/admin/etudiants', visible: a => a.isAdmin || a.isCohortManager },
   { key: 'ulule', label: 'Ulule', href: '/admin/ulule', visible: a => a.isAdmin && a.isTorixOwner },
+  { key: 'market', label: 'Market', href: '/admin/market', visible: a => a.isAdmin && a.isTorixOwner },
   { key: 'torix', label: 'Torix Lab', href: '/admin/torix-lab', tone: 'dark', visible: a => a.isAdmin && a.isTorixOwner },
   { key: 'torix-voix', label: 'Torix Voix', href: '/admin/torix-voix', tone: 'dark', visible: a => a.isAdmin && a.isTorixOwner },
 ]

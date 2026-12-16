@@ -26,7 +26,7 @@ const keys = (u: typeof owner, isAdmin: boolean) => {
 
 describe('sections du header admin', () => {
   test('le propriétaire de Torix voit tout', () => {
-    expect(keys(owner, true)).toEqual(['accueil', 'facturation', 'marketing', 'etudiants', 'ulule', 'torix', 'torix-voix'])
+    expect(keys(owner, true)).toEqual(['accueil', 'facturation', 'marketing', 'etudiants', 'ulule', 'market', 'torix', 'torix-voix'])
   })
 
   test('un autre admin ne voit pas Torix Lab', () => {
@@ -113,7 +113,7 @@ describe('un seul header', () => {
     expect(web('pages/_app.tsx')).toContain('<AdminLayout nav={pageProps.adminNav}>')
   })
 
-  test.each(['pages/admin.tsx', 'pages/admin/facturation.tsx', 'pages/admin/marketing.tsx', 'pages/admin/torix-lab.tsx', 'pages/admin/torix-voix.tsx'])(
+  test.each(['pages/admin.tsx', 'pages/admin/facturation.tsx', 'pages/admin/marketing.tsx', 'pages/admin/torix-lab.tsx', 'pages/admin/torix-voix.tsx', 'pages/admin/market.tsx'])(
     '%s renvoie adminNav et n’a pas de header à elle',
     file => {
       const src = web(file)
