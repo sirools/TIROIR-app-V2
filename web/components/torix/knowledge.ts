@@ -175,6 +175,16 @@ export const TOPICS: Topic[] = [
       'Responsables de promotion (enseignants, ex. Antoine Perney à Dijon) : ajoutés par adresse e-mail par un admin, sans être admins. Ils ne voient que leurs promotions, créent un groupe par TD avec son propre code (quota et plafond partagés par la promotion), activent ou désactivent les codes (un code de groupe désactivé coupe l’entrée et l’IA de ce groupe), avancent la date de fin. Quotas, plafond, interrupteur et purge restent aux admins. Aucun nom ni adresse d’étudiant dans le tableau de bord.',
   },
   {
+    id: 'market',
+    keywords: ['market', 'tiroir market', 'vente privee', 'ventes privees', 'enchere', 'encheres', 'commission', 'stripe connect', 'sequestre', 'litige'],
+    register: 'fait',
+    source: 'strategie/tiroir-market.md · web/lib/offers.ts · supabase/drafts/market.sql · web/lib/market/config.ts · web/lib/market/fees.ts · web/lib/market/engine.ts',
+    answer:
+      'Tiroir Market (code du 05/12/2026, repris le 16/12/2026 pour le paiement en ligne des ventes ; derrière l’interrupteur MARKET_ENABLED et la liste market_access ; tables market_* en prod depuis 20261205212657, Stripe en mode TEST jusqu’à la validation du fondateur) : sur le site seulement. Le vendeur active « Recevoir les paiements en ligne » dans Mes ventes (compte Stripe Connect Express : pas activé, incomplet, en vérification, actif) ; tant qu’il n’est pas actif, la vente se règle en main propre. Paiement par Stripe Connect (charges et transferts séparés) : l’argent reste chez Stripe jusqu’à « J’ai bien reçu », ou quelques jours après l’expédition sans litige.\n' +
+      'Commission décidée le 16/12/2026 (lib/offers.ts, MARKETPLACE_FEE_RATE) : 5 % du prix, TVA comprise, prélevés au vendeur ; rien pour l’acheteur ; le port hors assiette ; les frais Stripe sont payés par Tiroir sur ses 5 %. Exemple : 3 000 € → commission 150 € (dont 25 € de TVA), le vendeur reçoit 2 850 €. Ventes payées en ligne de 20 € à 5 000 €. Remise en main propre ou envoi postal (port fixé par le vendeur, payé par l’acheteur).\n' +
+      'Délais : paiement sous 48 h (sinon second enchérisseur), anti-sniping de 2 minutes. Aucun appel IA. Litiges tranchés par le fondateur seul : backoffice.tiroir.app/admin/market.',
+  },
+  {
     id: 'commandements',
     keywords: ['commandement', 'regles', 'repos', 'loi', 'fidele', 'fidelite'],
     register: 'principe',
