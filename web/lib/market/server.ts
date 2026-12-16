@@ -494,7 +494,7 @@ export async function loadAdminMarket(admin: SupabaseClient, cfg: MarketConfig):
   const names = await messagingNames(admin, [...ls.map(l => l.seller_id as string), ...os.flatMap(o => [o.buyer_id as string, o.seller_id as string])])
   const files = await signPaths(admin, 'market', (disputes ?? []).flatMap(d => (d.photo_paths as string[]) ?? []), 600)
   const titles = new Map(ls.map(l => [l.id as string, l.title as string]))
-  const missing = os.map(o => o.listing_id as string).filter(id => !titles.has(id))
+  const missing = os.map(o => o.listing_id as string | null).filter((id): id is string => !!id && !titles.has(id))
   if (missing.length) {
     const { data } = await admin.from('market_listings').select('id, title').in('id', missing)
     for (const l of data ?? []) titles.set(l.id as string, l.title as string)
@@ -513,7 +513,7 @@ export async function loadAdminMarket(admin: SupabaseClient, cfg: MarketConfig):
       const heldDays = held ? Math.floor((now - Date.parse(o.paid_at as string)) / D) : null
       const d = (disputes ?? []).find(x => x.order_id === o.id)
       return {
-        id: o.id as string, title: titles.get(o.listing_id as string) ?? '—', status: o.status as OrderStatus, mode: o.stripe_mode as Mode,
+        id: o.id as string, title: titles.get(o.listing_id as string) ?? (o.title as string | null) ?? '—', status: o.status as OrderStatus, mode: o.stripe_mode as Mode,
         buyer: names.get(o.buyer_id as string) || '—', seller: names.get(o.seller_id as string) || '—',
         totalCents: a?.buyerTotalCents ?? 0, sellerNetCents: a?.sellerNetCents ?? 0, platformCents: a ? a.platformHtCents + a.platformVatCents : 0,
         paidAt: (o.paid_at as string) ?? null, releaseAt: (o.release_at as string) ?? null,

@@ -11,8 +11,8 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import type { StripeCall } from '../stripe/api'
 import { verifyStripeSignature } from '../stripe/signature'
 import type { MarketConfig, MarketStripeEnv } from './config'
-import { markPaid, type EngineDeps } from './engine'
-import { canTransition, type OrderStatus } from './rules'
+import { markPaid, noteExternalRefund, type EngineDeps } from './engine'
+import { alertFounder } from './alerts'
 import { paidSession, paymentMethodOfSetupSession, sellerStateOf } from './stripe'
 import { enqueue, paymentMethodReady, saveSellerState } from './server'
 import { supabaseMarketStore } from './store'
@@ -52,13 +52,20 @@ export async function handleMarketEvent(event: MarketEvent, d: WebhookDeps): Pro
       // Remboursement fait hors de Tiroir (tableau de bord Stripe) : on le note.
       const pi = str(o.payment_intent)
       if (!pi || o.refunded !== true) return 'ignoré'
-      const { data: order } = await d.db.from('market_orders').select('id, status').eq('payment_intent_id', pi).maybeSingle()
+      const { data: row } = await d.db.from('market_orders').select('id').eq('payment_intent_id', pi).maybeSingle()
+      if (!row) return 'ignoré (hors Market)'
+      const order = await engine.store.getOrder(row.id as string)
       if (!order) return 'ignoré (hors Market)'
+      // Remboursé par Tiroir lui-même : la commande est déjà « remboursée ».
       if (order.status === 'rembourse') return 'déjà noté'
-      if (!canTransition(order.status as OrderStatus, 'rembourse')) return `ignoré (statut ${order.status})`
-      const { error } = await d.db.from('market_orders').update({ status: 'rembourse', refunded_at: new Date().toISOString(), last_actor: 'stripe', last_note: 'remboursé depuis Stripe' }).eq('id', order.id)
-      if (error) throw new Error(error.message)
-      return 'remboursement noté'
+      const refunds = obj(o.refunds).data
+      const refundId = Array.isArray(refunds) && refunds.length ? str(obj(refunds[0]).id) : null
+      const r = await noteExternalRefund(engine, order, refundId)
+      if (r === 'noted') await alertFounder(`Remboursement fait depuis Stripe — commande ${order.id.slice(0, 8)}`, [
+        `Commande : ${order.id}`, `Paiement : ${pi}`, `Statut avant : ${order.status}`,
+        order.transfer_id ? `Versement au vendeur repris (${order.transfer_id}).` : 'Le vendeur n’avait pas encore été payé.',
+      ])
+      return r === 'noted' ? 'remboursement noté' : r === 'already' ? 'déjà noté' : `ignoré (statut ${order.status})`
     }
     case 'charge.dispute.created':
     case 'charge.dispute.updated':
@@ -70,10 +77,24 @@ export async function handleMarketEvent(event: MarketEvent, d: WebhookDeps): Pro
       const q = d.db.from('market_orders').select('id, seller_id, status')
       const { data: order } = pi ? await q.eq('payment_intent_id', pi).maybeSingle() : charge ? await q.eq('charge_id', charge).maybeSingle() : { data: null }
       if (!order) return 'ignoré (hors Market)'
+      // Gel : tant que card_dispute_id est posé, ni versement automatique ni versement par le vendeur (engine.releaseFunds).
       const { error } = await d.db.from('market_orders').update({ card_dispute_id: str(o.id), card_dispute_status: str(o.status) }).eq('id', order.id)
       if (error) throw new Error(error.message)
+      const amount = typeof o.amount === 'number' ? `${(o.amount / 100).toFixed(2)} €` : '?'
+      // Journal de la commande (le statut ne change pas : l'admin décide).
+      await d.db.from('market_order_events').insert({
+        order_id: order.id, from_status: order.status, to_status: order.status, actor: 'stripe',
+        note: `contestation bancaire ${str(o.id)} : ${str(o.status)} (${str(o.reason) ?? 'motif inconnu'}, ${amount})`,
+      })
       if (event.type === 'charge.dispute.created') {
         await enqueue(d.db, { key: `card_dispute:${order.id}`, userId: order.seller_id as string, kind: 'dispute_seller', payload: { orderId: order.id, card: true } })
+      }
+      if (event.type !== 'charge.dispute.updated') {
+        await alertFounder(`Contestation bancaire ${event.type === 'charge.dispute.created' ? 'ouverte' : `close (${str(o.status)})`} — commande ${String(order.id).slice(0, 8)}`, [
+          `Commande : ${order.id}`, `Contestation : ${str(o.id)} — ${str(o.reason) ?? 'motif inconnu'}, ${amount}`,
+          `Statut de la commande : ${order.status}. Versement au vendeur gelé.`,
+          event.type === 'charge.dispute.created' ? 'Répondre dans le tableau de bord Stripe avant la date limite (preuves de remise, messages).' : '',
+        ].filter(Boolean))
       }
       return `contestation ${str(o.status)}`
     }

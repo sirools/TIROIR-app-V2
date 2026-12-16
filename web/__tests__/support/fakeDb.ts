@@ -14,6 +14,7 @@ const DEFAULTS: Record<string, Row> = {
   },
   thread_messages: { delivered_at: null, ip_hash: null },
   sale_offers: { status: 'open', delivered_at: null, notified_at: null, answered_at: null },
+  market_disputes: { decision: null, decided_at: null, decided_by: null, admin_note: null, photo_paths: [] },
 }
 
 /** Ce qu'il faut du client Supabase pour lib/messagingServer.ts, en mémoire. */
