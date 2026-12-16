@@ -24,7 +24,8 @@ import { adminSupabase, serverSupabase } from '../../lib/supabase'
 import { hasSignedCookie } from '../../lib/shareCookieSignature'
 import { auctionsEnabled, timeLeft } from '../../lib/auction'
 import { auctionCookieKey, loadAuctionByToken, loadAuctionView, type AuctionView, type Person } from '../../lib/auctionServer'
-import { messagingNames, messagingReady, pseudoOf } from '../../lib/messagingServer'
+import { messagingNames, messagingReady, originOf, pseudoOf } from '../../lib/messagingServer'
+import { closeAuction } from '../../lib/auctionClose'
 import { fill, intlLocale, useCopy } from '../../locales'
 
 type Props = {
@@ -42,6 +43,10 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
   const admin = adminSupabase()
   const auction = await loadAuctionByToken(admin, token)
   if (!auction) return { notFound: true as const }
+  // Première visite après la fin : la vente est close ici si le cron n'est pas encore passé (une seule fois).
+  if (!auction.cancelled_at && new Date(auction.ends_at).getTime() <= Date.now()) {
+    await closeAuction(admin, auction, originOf(ctx.req)).catch(e => console.error('[enchères] clôture à la visite', e))
+  }
 
   let viewerId: string | null = null
   try {
@@ -83,7 +88,7 @@ function Avatar({ who }: { who: Person }) {
 
 export default function AuctionPage({ token, view, gated, loggedIn, canContact, sellerPseudo, needsPseudo }: Props) {
   const router = useRouter()
-  const { t: { inventory: { auction: t }, share, layout, messages: { contact: tm } }, locale } = useCopy()
+  const { t: { inventory: { auction: t }, auctions: ta, share, layout, messages: { contact: tm } }, locale } = useCopy()
   const [password, setPassword] = useState('')
   const [passwordWrong, setPasswordWrong] = useState(false)
   const [amount, setAmount] = useState('')
@@ -276,12 +281,14 @@ export default function AuctionPage({ token, view, gated, loggedIn, canContact, 
                   <div className="result">
                     <p>{view.winner.mine ? fill(t.youWon, { amount: money(view.winner.amount) }) : fill(t.wonBy, { name: view.winner.who.firstName, amount: money(view.winner.amount) })}</p>
                     {(view.winner.mine || isSeller) && <p className="hint">{t.wonHint}</p>}
+                    {(view.winner.mine || isSeller) && <Link href="/messages" legacyBehavior passHref><a className="hint">{share.sale.openMessages}</a></Link>}
                   </div>
                 )}
                 {view.state === 'handed' && <p className="result">{t.handedText}</p>}
                 {view.state === 'unsold' && <p className="result">{t.unsoldText}</p>}
                 {view.state === 'cancelled' && <p className="result">{t.cancelledText}</p>}
 
+                {open && <p className="hint">{ta.handInPerson}</p>}
                 {open && view.viewer === 'guest' && (
                   <form onSubmit={bid} className="bid">
                     <label htmlFor="auction-bid">{t.yourBid}</label>

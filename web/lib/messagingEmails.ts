@@ -28,14 +28,14 @@ const oneLine = (s: string) => s.replace(/[\r\n]+/g, ' ').trim()
 export const EMAIL_COLORS = { orange: '#F26900', 'beige-2': '#FFF8EF', ink: '#121212', muted: '#5b5b5b', white: '#FFFFFF' } as const
 const C = EMAIL_COLORS
 
-function layout(lang: string, blocks: string[]): string {
+export function layout(lang: string, blocks: string[]): string {
   return `<!doctype html><html lang="${esc(lang)}"><body style="margin:0;padding:24px;background:${C['beige-2']};font-family:Helvetica,Arial,sans-serif;font-size:16px;line-height:1.5;color:${C.ink}">`
     + `<div style="max-width:520px;margin:0 auto;background:${C.white};border-radius:14px;padding:24px">${blocks.join('')}</div></body></html>`
 }
-const para = (html: string, style = '') => `<p style="margin:0 0 16px;${style}">${html}</p>`
-const button = (url: string, label: string) =>
+export const para = (html: string, style = '') => `<p style="margin:0 0 16px;${style}">${html}</p>`
+export const button = (url: string, label: string) =>
   `<p style="margin:0 0 16px"><a href="${esc(url)}" style="display:inline-block;padding:12px 20px;border-radius:10px;background:${C.orange};color:${C.white};font-weight:700;text-decoration:none">${esc(label)}</a></p>`
-const small = (html: string) => para(html, `font-size:13px;color:${C.muted}`)
+export const small = (html: string) => para(html, `font-size:13px;color:${C.muted}`)
 
 const fallback = (t: EmailCopy, link: string) => small(`${esc(t.linkFallback)}<br><a href="${esc(link)}">${esc(link)}</a>`)
 
