@@ -162,4 +162,389 @@
     <xhtml:link rel="alternate" hreflang="es" href="https://www.tiroir.app/es/privacy"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.tiroir.app/privacy"/>
   </url>
+  <!-- Pages d'entrée par cible (lib/usages.ts) : retirées si USAGES_INDEXED passe à false. -->
+  <url>
+    <loc>https://www.tiroir.app/pour</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.tiroir.app/pour"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.tiroir.app/en/pour"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.tiroir.app/de/pour"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.tiroir.app/es/pour"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.tiroir.app/pour"/>
+  </url>
+  <url>
+    <loc>https://www.tiroir.app/en/pour</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.tiroir.app/pour"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.tiroir.app/en/pour"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.tiroir.app/de/pour"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.tiroir.app/es/pour"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.tiroir.app/pour"/>
+  </url>
+  <url>
+    <loc>https://www.tiroir.app/de/pour</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.tiroir.app/pour"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.tiroir.app/en/pour"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.tiroir.app/de/pour"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.tiroir.app/es/pour"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.tiroir.app/pour"/>
+  </url>
+  <url>
+    <loc>https://www.tiroir.app/es/pour</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.tiroir.app/pour"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.tiroir.app/en/pour"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.tiroir.app/de/pour"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.tiroir.app/es/pour"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.tiroir.app/pour"/>
+  </url>
+  <url>
+    <loc>https://www.tiroir.app/pour/brocanteur</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.tiroir.app/pour/brocanteur"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.tiroir.app/en/pour/brocanteur"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.tiroir.app/de/pour/brocanteur"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.tiroir.app/es/pour/brocanteur"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.tiroir.app/pour/brocanteur"/>
+  </url>
+  <url>
+    <loc>https://www.tiroir.app/en/pour/brocanteur</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.tiroir.app/pour/brocanteur"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.tiroir.app/en/pour/brocanteur"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.tiroir.app/de/pour/brocanteur"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.tiroir.app/es/pour/brocanteur"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.tiroir.app/pour/brocanteur"/>
+  </url>
+  <url>
+    <loc>https://www.tiroir.app/de/pour/brocanteur</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.tiroir.app/pour/brocanteur"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.tiroir.app/en/pour/brocanteur"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.tiroir.app/de/pour/brocanteur"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.tiroir.app/es/pour/brocanteur"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.tiroir.app/pour/brocanteur"/>
+  </url>
+  <url>
+    <loc>https://www.tiroir.app/es/pour/brocanteur</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.tiroir.app/pour/brocanteur"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.tiroir.app/en/pour/brocanteur"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.tiroir.app/de/pour/brocanteur"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.tiroir.app/es/pour/brocanteur"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.tiroir.app/pour/brocanteur"/>
+  </url>
+  <url>
+    <loc>https://www.tiroir.app/pour/reparateur</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.tiroir.app/pour/reparateur"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.tiroir.app/en/pour/reparateur"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.tiroir.app/de/pour/reparateur"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.tiroir.app/es/pour/reparateur"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.tiroir.app/pour/reparateur"/>
+  </url>
+  <url>
+    <loc>https://www.tiroir.app/en/pour/reparateur</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.tiroir.app/pour/reparateur"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.tiroir.app/en/pour/reparateur"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.tiroir.app/de/pour/reparateur"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.tiroir.app/es/pour/reparateur"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.tiroir.app/pour/reparateur"/>
+  </url>
+  <url>
+    <loc>https://www.tiroir.app/de/pour/reparateur</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.tiroir.app/pour/reparateur"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.tiroir.app/en/pour/reparateur"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.tiroir.app/de/pour/reparateur"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.tiroir.app/es/pour/reparateur"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.tiroir.app/pour/reparateur"/>
+  </url>
+  <url>
+    <loc>https://www.tiroir.app/es/pour/reparateur</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.tiroir.app/pour/reparateur"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.tiroir.app/en/pour/reparateur"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.tiroir.app/de/pour/reparateur"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.tiroir.app/es/pour/reparateur"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.tiroir.app/pour/reparateur"/>
+  </url>
+  <url>
+    <loc>https://www.tiroir.app/pour/costumiere</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.tiroir.app/pour/costumiere"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.tiroir.app/en/pour/costumiere"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.tiroir.app/de/pour/costumiere"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.tiroir.app/es/pour/costumiere"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.tiroir.app/pour/costumiere"/>
+  </url>
+  <url>
+    <loc>https://www.tiroir.app/en/pour/costumiere</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.tiroir.app/pour/costumiere"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.tiroir.app/en/pour/costumiere"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.tiroir.app/de/pour/costumiere"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.tiroir.app/es/pour/costumiere"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.tiroir.app/pour/costumiere"/>
+  </url>
+  <url>
+    <loc>https://www.tiroir.app/de/pour/costumiere</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.tiroir.app/pour/costumiere"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.tiroir.app/en/pour/costumiere"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.tiroir.app/de/pour/costumiere"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.tiroir.app/es/pour/costumiere"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.tiroir.app/pour/costumiere"/>
+  </url>
+  <url>
+    <loc>https://www.tiroir.app/es/pour/costumiere</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.tiroir.app/pour/costumiere"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.tiroir.app/en/pour/costumiere"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.tiroir.app/de/pour/costumiere"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.tiroir.app/es/pour/costumiere"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.tiroir.app/pour/costumiere"/>
+  </url>
+  <url>
+    <loc>https://www.tiroir.app/pour/videaste</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.tiroir.app/pour/videaste"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.tiroir.app/en/pour/videaste"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.tiroir.app/de/pour/videaste"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.tiroir.app/es/pour/videaste"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.tiroir.app/pour/videaste"/>
+  </url>
+  <url>
+    <loc>https://www.tiroir.app/en/pour/videaste</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.tiroir.app/pour/videaste"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.tiroir.app/en/pour/videaste"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.tiroir.app/de/pour/videaste"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.tiroir.app/es/pour/videaste"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.tiroir.app/pour/videaste"/>
+  </url>
+  <url>
+    <loc>https://www.tiroir.app/de/pour/videaste</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.tiroir.app/pour/videaste"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.tiroir.app/en/pour/videaste"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.tiroir.app/de/pour/videaste"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.tiroir.app/es/pour/videaste"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.tiroir.app/pour/videaste"/>
+  </url>
+  <url>
+    <loc>https://www.tiroir.app/es/pour/videaste</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.tiroir.app/pour/videaste"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.tiroir.app/en/pour/videaste"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.tiroir.app/de/pour/videaste"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.tiroir.app/es/pour/videaste"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.tiroir.app/pour/videaste"/>
+  </url>
+  <url>
+    <loc>https://www.tiroir.app/pour/mecano</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.tiroir.app/pour/mecano"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.tiroir.app/en/pour/mecano"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.tiroir.app/de/pour/mecano"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.tiroir.app/es/pour/mecano"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.tiroir.app/pour/mecano"/>
+  </url>
+  <url>
+    <loc>https://www.tiroir.app/en/pour/mecano</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.tiroir.app/pour/mecano"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.tiroir.app/en/pour/mecano"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.tiroir.app/de/pour/mecano"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.tiroir.app/es/pour/mecano"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.tiroir.app/pour/mecano"/>
+  </url>
+  <url>
+    <loc>https://www.tiroir.app/de/pour/mecano</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.tiroir.app/pour/mecano"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.tiroir.app/en/pour/mecano"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.tiroir.app/de/pour/mecano"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.tiroir.app/es/pour/mecano"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.tiroir.app/pour/mecano"/>
+  </url>
+  <url>
+    <loc>https://www.tiroir.app/es/pour/mecano</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.tiroir.app/pour/mecano"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.tiroir.app/en/pour/mecano"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.tiroir.app/de/pour/mecano"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.tiroir.app/es/pour/mecano"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.tiroir.app/pour/mecano"/>
+  </url>
+  <url>
+    <loc>https://www.tiroir.app/pour/cuisinier</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.tiroir.app/pour/cuisinier"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.tiroir.app/en/pour/cuisinier"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.tiroir.app/de/pour/cuisinier"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.tiroir.app/es/pour/cuisinier"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.tiroir.app/pour/cuisinier"/>
+  </url>
+  <url>
+    <loc>https://www.tiroir.app/en/pour/cuisinier</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.tiroir.app/pour/cuisinier"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.tiroir.app/en/pour/cuisinier"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.tiroir.app/de/pour/cuisinier"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.tiroir.app/es/pour/cuisinier"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.tiroir.app/pour/cuisinier"/>
+  </url>
+  <url>
+    <loc>https://www.tiroir.app/de/pour/cuisinier</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.tiroir.app/pour/cuisinier"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.tiroir.app/en/pour/cuisinier"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.tiroir.app/de/pour/cuisinier"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.tiroir.app/es/pour/cuisinier"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.tiroir.app/pour/cuisinier"/>
+  </url>
+  <url>
+    <loc>https://www.tiroir.app/es/pour/cuisinier</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.tiroir.app/pour/cuisinier"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.tiroir.app/en/pour/cuisinier"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.tiroir.app/de/pour/cuisinier"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.tiroir.app/es/pour/cuisinier"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.tiroir.app/pour/cuisinier"/>
+  </url>
+  <url>
+    <loc>https://www.tiroir.app/pour/famille</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.tiroir.app/pour/famille"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.tiroir.app/en/pour/famille"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.tiroir.app/de/pour/famille"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.tiroir.app/es/pour/famille"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.tiroir.app/pour/famille"/>
+  </url>
+  <url>
+    <loc>https://www.tiroir.app/en/pour/famille</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.tiroir.app/pour/famille"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.tiroir.app/en/pour/famille"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.tiroir.app/de/pour/famille"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.tiroir.app/es/pour/famille"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.tiroir.app/pour/famille"/>
+  </url>
+  <url>
+    <loc>https://www.tiroir.app/de/pour/famille</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.tiroir.app/pour/famille"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.tiroir.app/en/pour/famille"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.tiroir.app/de/pour/famille"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.tiroir.app/es/pour/famille"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.tiroir.app/pour/famille"/>
+  </url>
+  <url>
+    <loc>https://www.tiroir.app/es/pour/famille</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.tiroir.app/pour/famille"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.tiroir.app/en/pour/famille"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.tiroir.app/de/pour/famille"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.tiroir.app/es/pour/famille"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.tiroir.app/pour/famille"/>
+  </url>
+  <url>
+    <loc>https://www.tiroir.app/pour/musicien</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.tiroir.app/pour/musicien"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.tiroir.app/en/pour/musicien"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.tiroir.app/de/pour/musicien"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.tiroir.app/es/pour/musicien"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.tiroir.app/pour/musicien"/>
+  </url>
+  <url>
+    <loc>https://www.tiroir.app/en/pour/musicien</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.tiroir.app/pour/musicien"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.tiroir.app/en/pour/musicien"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.tiroir.app/de/pour/musicien"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.tiroir.app/es/pour/musicien"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.tiroir.app/pour/musicien"/>
+  </url>
+  <url>
+    <loc>https://www.tiroir.app/de/pour/musicien</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.tiroir.app/pour/musicien"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.tiroir.app/en/pour/musicien"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.tiroir.app/de/pour/musicien"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.tiroir.app/es/pour/musicien"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.tiroir.app/pour/musicien"/>
+  </url>
+  <url>
+    <loc>https://www.tiroir.app/es/pour/musicien</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.tiroir.app/pour/musicien"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.tiroir.app/en/pour/musicien"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.tiroir.app/de/pour/musicien"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.tiroir.app/es/pour/musicien"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.tiroir.app/pour/musicien"/>
+  </url>
+  <url>
+    <loc>https://www.tiroir.app/pour/decoratrice</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.tiroir.app/pour/decoratrice"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.tiroir.app/en/pour/decoratrice"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.tiroir.app/de/pour/decoratrice"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.tiroir.app/es/pour/decoratrice"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.tiroir.app/pour/decoratrice"/>
+  </url>
+  <url>
+    <loc>https://www.tiroir.app/en/pour/decoratrice</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.tiroir.app/pour/decoratrice"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.tiroir.app/en/pour/decoratrice"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.tiroir.app/de/pour/decoratrice"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.tiroir.app/es/pour/decoratrice"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.tiroir.app/pour/decoratrice"/>
+  </url>
+  <url>
+    <loc>https://www.tiroir.app/de/pour/decoratrice</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.tiroir.app/pour/decoratrice"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.tiroir.app/en/pour/decoratrice"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.tiroir.app/de/pour/decoratrice"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.tiroir.app/es/pour/decoratrice"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.tiroir.app/pour/decoratrice"/>
+  </url>
+  <url>
+    <loc>https://www.tiroir.app/es/pour/decoratrice</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.tiroir.app/pour/decoratrice"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.tiroir.app/en/pour/decoratrice"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.tiroir.app/de/pour/decoratrice"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.tiroir.app/es/pour/decoratrice"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.tiroir.app/pour/decoratrice"/>
+  </url>
+  <url>
+    <loc>https://www.tiroir.app/pour/agriculteur</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.tiroir.app/pour/agriculteur"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.tiroir.app/en/pour/agriculteur"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.tiroir.app/de/pour/agriculteur"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.tiroir.app/es/pour/agriculteur"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.tiroir.app/pour/agriculteur"/>
+  </url>
+  <url>
+    <loc>https://www.tiroir.app/en/pour/agriculteur</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.tiroir.app/pour/agriculteur"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.tiroir.app/en/pour/agriculteur"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.tiroir.app/de/pour/agriculteur"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.tiroir.app/es/pour/agriculteur"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.tiroir.app/pour/agriculteur"/>
+  </url>
+  <url>
+    <loc>https://www.tiroir.app/de/pour/agriculteur</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.tiroir.app/pour/agriculteur"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.tiroir.app/en/pour/agriculteur"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.tiroir.app/de/pour/agriculteur"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.tiroir.app/es/pour/agriculteur"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.tiroir.app/pour/agriculteur"/>
+  </url>
+  <url>
+    <loc>https://www.tiroir.app/es/pour/agriculteur</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.tiroir.app/pour/agriculteur"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.tiroir.app/en/pour/agriculteur"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.tiroir.app/de/pour/agriculteur"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.tiroir.app/es/pour/agriculteur"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.tiroir.app/pour/agriculteur"/>
+  </url>
+  <url>
+    <loc>https://www.tiroir.app/pour/ecole</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.tiroir.app/pour/ecole"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.tiroir.app/en/pour/ecole"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.tiroir.app/de/pour/ecole"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.tiroir.app/es/pour/ecole"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.tiroir.app/pour/ecole"/>
+  </url>
+  <url>
+    <loc>https://www.tiroir.app/en/pour/ecole</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.tiroir.app/pour/ecole"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.tiroir.app/en/pour/ecole"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.tiroir.app/de/pour/ecole"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.tiroir.app/es/pour/ecole"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.tiroir.app/pour/ecole"/>
+  </url>
+  <url>
+    <loc>https://www.tiroir.app/de/pour/ecole</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.tiroir.app/pour/ecole"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.tiroir.app/en/pour/ecole"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.tiroir.app/de/pour/ecole"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.tiroir.app/es/pour/ecole"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.tiroir.app/pour/ecole"/>
+  </url>
+  <url>
+    <loc>https://www.tiroir.app/es/pour/ecole</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.tiroir.app/pour/ecole"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.tiroir.app/en/pour/ecole"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.tiroir.app/de/pour/ecole"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.tiroir.app/es/pour/ecole"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.tiroir.app/pour/ecole"/>
+  </url>
 </urlset>

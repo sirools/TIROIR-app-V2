@@ -36,7 +36,8 @@ export type SaleSheet = {
   sold: boolean
 }
 
-const CONDITION_KEY = /^(etat|état|condition|usure|usage|utilisation)/i
+// « tat » : « état » dont l'app a perdu la lettre accentuée (lib/listing.ts, TRUNCATED).
+const CONDITION_KEY = /^(etat|état|condition|usure|usage|utilisation)|^tat$/i
 
 function monthYear(iso: string | null | undefined): string | null {
   if (!iso) return null
@@ -45,7 +46,8 @@ function monthYear(iso: string | null | undefined): string | null {
   return d.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })
 }
 
-function currencyOf(raw: string | null | undefined): string {
+/** Code ISO de la devise d'un objet (« € » → EUR) ; EUR par défaut. */
+export function currencyOf(raw: string | null | undefined): string {
   const c = raw ?? 'EUR'
   if (c === '€') return 'EUR'
   if (c === '$') return 'USD'

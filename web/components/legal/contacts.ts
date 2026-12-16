@@ -12,3 +12,10 @@ export const PRIVACY_EMAIL = 'privacy@tiroir.app'
 export const BUSINESS_EMAIL = 'clement.ougier@gmail.com'
 export const BUSINESS_SUBJECT = 'Tiroir Business'
 export const BUSINESS_MAILTO = `mailto:${BUSINESS_EMAIL}?subject=${encodeURIComponent(BUSINESS_SUBJECT)}`
+
+/**
+ * Médiateur de la consommation (Code de la consommation, L612-1) : à
+ * désigner avant l'ouverture des paiements en ligne en production. Tant
+ * qu'il est vide, les conditions des ventes ne le nomment pas.
+ */
+export const MEDIATOR: { name: string; url: string } | null = null

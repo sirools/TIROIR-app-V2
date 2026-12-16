@@ -5,6 +5,7 @@ import React from 'react'
 import { supabase, signOutEverywhere } from '../../lib/supabase'
 import { appStoreUrlFor, playStoreUrlFor } from '../../lib/appLinks'
 import { useCopy } from '../../locales'
+import AccountMenu from './AccountMenu'
 
 function UserIcon({ size = 18 }: { size?: number }) {
   return (
@@ -210,11 +211,15 @@ export default function HeaderTiroirWeb() {
           <nav className="ti-actions">
             {navItems}
             {isLoggedIn ? (
-              // Connecté : une seule porte vers l'espace personnel (HeaderApp y
-              // porte le profil, l'abonnement, les réglages et la déconnexion).
-              <Link href="/accueil" legacyBehavior passHref>
-                <a className="btn btn-primary" style={{ textDecoration: 'none' }}>{t.myTiroir}</a>
-              </Link>
+              // Connecté : « Mon Tiroir » mène à l'espace personnel, et l'avatar à
+              // sa droite porte le même menu que dans cet espace (profil,
+              // abonnement, réglages, déconnexion) — on se déconnecte d'ici aussi.
+              <>
+                <Link href="/accueil" legacyBehavior passHref>
+                  <a className="btn btn-primary" style={{ textDecoration: 'none' }}>{t.myTiroir}</a>
+                </Link>
+                <AccountMenu />
+              </>
             ) : (
               <>
                 {/* Comme sur mobile : se connecter d'abord, créer un compte

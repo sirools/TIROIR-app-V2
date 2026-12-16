@@ -20,7 +20,7 @@ import { HTML_PRESENTATION } from '../_shared/emailPresentation.ts'
 import { PRESENTATION_TEXTS } from '../_shared/emailCopy.generated.ts'
 
 const CAMPAGNE = 'presentation'
-const EXPEDITEUR = 'Clément de Tiroir <clement@tiroir.app>'
+const EXPEDITEUR = 'Clément de Tiroir <hello@tiroir.app>'
 // Textes : design/i18n/email/ (seule source). Le message part en français :
 // la langue de chaque compte (profiles.locale) n'est pas encore en base.
 const TEXTES = PRESENTATION_TEXTS.fr!

@@ -35,6 +35,11 @@ type Props = {
   totals: { paid_count: number; paid_cents: number; unattributed_count: number; other_count: number }
   counts: { prelaunch_failed: number; thanks_sent: number; thanks_failed: number; stuck: number }
   byKind: Record<EmailKind, { sent: number; failed: number; to_send: number }>
+  /** Invitation des inscrits au labyrinthe ; null tant que sa migration n'est pas appliquée. */
+  labyrinthe: {
+    sent: number; failed: number; to_send: number
+    ecartes: { desinscrit: number; relais_apple: number; rebond: number; contributeur: number; message_recent: number }
+  } | null
   recent: Recent[]
 }
 
@@ -61,6 +66,8 @@ export const getServerSideProps: GetServerSideProps<Props> = async (ctx) => {
     db.rpc('get_ulule_dashboard'),
     db.from('app_settings').select('email_postal_address').eq('id', 1).single(),
   ])
+  // Des nombres seulement, aucune adresse (labyrinthe_email_counts).
+  const { data: labyrinthe } = await db.rpc('labyrinthe_email_counts')
   if (!campaign || !dash) throw new Error('Tables de la campagne Ulule illisibles : migration appliquée ?')
   const milestonesCents: number[] = campaign.milestones_cents?.length ? campaign.milestones_cents : DEFAULT_MILESTONES_CENTS
   const launched = Date.now() >= new Date(campaign.launch_at).getTime()
@@ -80,6 +87,7 @@ export const getServerSideProps: GetServerSideProps<Props> = async (ctx) => {
       totals: dash.totals,
       counts: dash.email_counts,
       byKind: dash.by_kind,
+      labyrinthe: labyrinthe ?? null,
       recent: dash.recent,
     },
   }
@@ -299,6 +307,37 @@ export default function Ulule(p: Props) {
           </div>
         )
       })}
+
+      <h2>Invitation au labyrinthe</h2>
+      <p className="note">« Un labyrinthe t’attend, avec un cadeau au bout » : à chaque inscrit de Tiroir, avec son lien personnel vers le labyrinthe Torix 360°. Une seule fois par adresse. Le test t’envoie ton propre lien : tu peux jouer avec.</p>
+      {p.labyrinthe ? (
+        <div className="mail">
+          <h3>Un labyrinthe t’attend</h3>
+          <p className="note">
+            À qui : les comptes à l’adresse confirmée. Déjà envoyés : {p.labyrinthe.sent}. Mis à l’écart : {p.labyrinthe.ecartes.desinscrit} désinscrit(s),{' '}
+            {p.labyrinthe.ecartes.relais_apple} adresse(s) relais d’Apple, {p.labyrinthe.ecartes.rebond} rebond(s) ou signalement(s),{' '}
+            {p.labyrinthe.ecartes.contributeur} contributeur(s) Ulule (ils ont déjà leur accès),{' '}
+            {p.labyrinthe.ecartes.message_recent} compte(s) qui ont reçu un message il y a moins de 30 jours.
+          </p>
+          <div className="row">
+            <button disabled={busy} onClick={() => run(async () => {
+              const r = await call({ action: 'send-test', kind: 'labyrinthe' })
+              return `Test « Un labyrinthe t’attend » envoyé à ${r.to}.`
+            })}>M’envoyer un test</button>
+            <button className="primary" disabled={busy || !p.labyrinthe.to_send || !p.hasPostalAddress} onClick={() => {
+              if (window.confirm(`Envoyer l’invitation au labyrinthe à ${p.labyrinthe!.to_send} inscrit(s) ?`)) run(() => drain('labyrinthe'))
+            }}>Envoyer à {p.labyrinthe.to_send} inscrit(s)</button>
+            {p.labyrinthe.failed > 0 && (
+              <button disabled={busy} onClick={() => run(async () => {
+                await call({ action: 'retry-failed', kind: 'labyrinthe' })
+                return `Échecs remis en file : renvoie quand tu veux.`
+              })}>Remettre {p.labyrinthe.failed} échec(s) en file</button>
+            )}
+          </div>
+        </div>
+      ) : (
+        <p className="note">La migration de l’invitation au labyrinthe n’est pas encore appliquée : rien à envoyer.</p>
+      )}
 
       <h2>Contributions</h2>
       <p className="note">Dans le back-office Ulule, exporte tes contributeurs en CSV, puis dépose le fichier ici. Rien n’est écrit ni envoyé avant ta confirmation. Tu peux réimporter le même fichier sans risque : chacun ne reçoit le merci qu’une fois.</p>

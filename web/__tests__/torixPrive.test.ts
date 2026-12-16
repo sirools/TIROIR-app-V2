@@ -22,7 +22,7 @@ describe('Torix reste privé', () => {
     expect(existsSync(path.resolve(__dirname, '..', 'public/savoir.md'))).toBe(false)
   })
 
-  test.each(['pages/admin/torix-lab.tsx', 'pages/admin.tsx'])('%s n’importe aucun savoir de Torix', file => {
+  test.each(['pages/admin/torix-lab.tsx', 'pages/admin/torix-voix.tsx', 'pages/admin.tsx'])('%s n’importe aucun savoir de Torix', file => {
     const imports = clientImports(web(file))
     for (const p of PRIVATE) expect(imports.some(i => i.includes(p)), `${file} importe ${p}`).toBe(false)
   })
@@ -37,5 +37,16 @@ describe('Torix reste privé', () => {
     const api = web('pages/api/torix/ask.ts')
     expect(api).toContain('requireTorixOwnerApi(req, res)')
     expect(api.indexOf('requireTorixOwnerApi(req, res)')).toBeLessThan(api.indexOf('answerQuestion('))
+  })
+
+  test('la voix de Torix passe par la garde, et sa clé reste sur le serveur', () => {
+    const api = web('pages/api/torix/voix.ts')
+    expect(api.indexOf('requireTorixOwnerApi(req, res)')).toBeGreaterThan(0)
+    expect(api.indexOf('requireTorixOwnerApi(req, res)')).toBeLessThan(api.indexOf('await googleTtsAuth()'))
+    const page = web('pages/admin/torix-voix.tsx')
+    expect(page).toContain('requireTorixOwnerPage(ctx)')
+    expect(page).not.toContain('GOOGLE_TTS_')
+    expect(page).not.toContain('googleServiceAccount')
+    expect(page).not.toContain('texttospeech.googleapis.com')
   })
 })

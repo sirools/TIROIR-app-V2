@@ -30,6 +30,21 @@ export const OFFERS_V4 = {
   business: { seatMonthly: 39 },
 } as const
 
+/**
+ * Paiement en ligne des ventes entre particuliers (Tiroir Market, lib/market/) :
+ * décisions du fondateur du 16/12/2026. Seule source : ne jamais réécrire ces
+ * nombres ailleurs.
+ *   · commission Tiroir : 5 % du prix de vente, TVA COMPRISE, prélevée au
+ *     vendeur (sur 3 000 € : 150 €, dont 25 € de TVA ; le vendeur reçoit
+ *     2 850 €). Rien pour l'acheteur : il paie le prix (et le port) ;
+ *   · les frais Stripe sont payés par Tiroir, sur ses 5 % ;
+ *   · une vente payée en ligne va de 20 € à 5 000 € ;
+ *   · le port n'entre pas dans l'assiette de la commission.
+ */
+export const MARKETPLACE_FEE_RATE = 0.05
+export const MARKETPLACE_MIN_EUR = 20
+export const MARKETPLACE_MAX_EUR = 5000
+
 /** TVA française appliquée quand l'EI est assujettie (BILLING_VAT_MODE). */
 export const VAT_RATE = 0.2
 

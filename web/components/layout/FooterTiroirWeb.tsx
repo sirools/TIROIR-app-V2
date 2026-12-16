@@ -104,6 +104,9 @@ export default function FooterTiroirWeb() {
             <Link href="/privacy" legacyBehavior passHref>
               <a>{t.privacy}</a>
             </Link>
+            <Link href="/conditions-ventes" legacyBehavior passHref>
+              <a>{t.salesTerms}</a>
+            </Link>
           </nav>
         </div>
 

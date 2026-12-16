@@ -16,11 +16,15 @@ export type AiFeature =
 
 export type AiSpend = {
   ok: boolean
-  source?: 'quota' | 'credits'
+  source?: 'quota' | 'credits' | 'student'
   spend_id?: string
   units: number
-  /** Refus : quota épuisé et crédits insuffisants, ou fonction réservée. */
-  reason?: 'QUOTA_EXCEEDED' | 'NOT_PREMIUM'
+  /**
+   * Refus : quota épuisé et crédits insuffisants, ou fonction réservée.
+   * STUDENT_* : compte de l'espace étudiant (supabase/drafts/espace_etudiant.sql),
+   * qui ne paie jamais rien — ni crédits, ni abonnement.
+   */
+  reason?: 'QUOTA_EXCEEDED' | 'NOT_PREMIUM' | 'STUDENT_QUOTA' | 'STUDENT_BUDGET' | 'STUDENT_CLOSED' | 'STUDENT_NOT_INCLUDED'
   credits?: number
   cost?: number
   /** Dépense faite par l'ancien quota (SQL pas encore appliqué). */
@@ -97,10 +101,29 @@ export async function refundAi(
 }
 
 /** Codes de refus d'une dépense IA, renvoyés tels quels à l'app. */
-export type RefusalCode = 'PREMIUM_REQUIRED' | 'QUOTA_EXCEEDED'
+export type RefusalCode = 'PREMIUM_REQUIRED' | 'QUOTA_EXCEEDED' | 'STUDENT_QUOTA_EXCEEDED' | 'STUDENT_SPACE_CLOSED'
 
 /** Réponse de refus : statut HTTP, code et message. */
 export function refusal(spend: AiSpend | null): { status: number; code: RefusalCode; message: string } {
+  // Espace étudiant : jamais de pack de crédits ni d'abonnement proposé.
+  if (spend?.reason === 'STUDENT_QUOTA' || spend?.reason === 'STUDENT_BUDGET') {
+    return {
+      status: 429,
+      code: 'STUDENT_QUOTA_EXCEEDED',
+      message: spend.reason === 'STUDENT_QUOTA'
+        ? 'Tu as utilisé toutes tes demandes à l’IA pour ce TP. Rien n’est facturé.'
+        : 'La promotion a utilisé toutes ses demandes à l’IA. Rien n’est facturé.',
+    }
+  }
+  if (spend?.reason === 'STUDENT_CLOSED' || spend?.reason === 'STUDENT_NOT_INCLUDED') {
+    return {
+      status: 403,
+      code: 'STUDENT_SPACE_CLOSED',
+      message: spend.reason === 'STUDENT_CLOSED'
+        ? 'L’espace étudiant est fermé.'
+        : 'Cette fonction ne fait pas partie de l’espace étudiant.',
+    }
+  }
   if (spend?.reason === 'NOT_PREMIUM') {
     return {
       status: 403,

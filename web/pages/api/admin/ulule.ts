@@ -65,7 +65,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
       case 'send-test': {
         if (!isKind(body.kind) || !user.email) return res.status(400).json({ error: 'Envoi invalide.' })
-        const result = await sendTest(db, body.kind, user.email, 'Clément')
+        const result = await sendTest(db, body.kind, user.email, 'Clément', user.id)
         return result.ok
           ? res.status(200).json({ to: user.email })
           : res.status(502).json({ error: result.error })

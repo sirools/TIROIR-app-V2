@@ -21,7 +21,7 @@ import { asLocale } from '../../../lib/localeRouting'
 import { parseBody, parseEmail, parsePseudo } from '../../../lib/messaging'
 import { clientIp, contactSeller, originOf } from '../../../lib/messagingServer'
 
-const STATUS = { OWN_LISTING: 403, RATE_LIMITED: 429, PSEUDO_REQUIRED: 400, PSEUDO_TAKEN: 409, DB: 500 } as const
+const STATUS = { OWN_LISTING: 403, RATE_LIMITED: 429, PSEUDO_REQUIRED: 400, PSEUDO_TAKEN: 409, EMAIL_FAILED: 503, DB: 500 } as const
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   if (req.method !== 'POST') {

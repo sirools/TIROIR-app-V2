@@ -13,41 +13,15 @@
 //   État lu en base, pour la page de confirmation (qui attend le webhook).
 import type { NextApiRequest, NextApiResponse } from 'next'
 import { createServerSupabaseClient } from '@supabase/auth-helpers-nextjs'
-import { consumerInvoiceFooter, envPriceId, missingVatConfig, siteUrl, stripeEnv, stripeTaxRates, subscriptionPlanFor, type StripeEnv } from '../../../lib/stripeConfig'
-import { priceIdFor, stripeClient, type StripeCall } from '../../../lib/stripe/api'
+import { envPriceId, missingVatConfig, siteUrl, stripeEnv, stripeTaxRates, subscriptionPlanFor, type StripeEnv } from '../../../lib/stripeConfig'
+import { priceIdFor, stripeClient } from '../../../lib/stripe/api'
+import { customerFor } from '../../../lib/stripe/customer'
 import { adminSupabase } from '../../../lib/supabase'
 import { asLocale, localePrefix } from '../../../lib/localeRouting'
 import { checkoutReturnPaths } from '../../../lib/subscribeFlow'
 import { CONSENT_TEXT_VERSION, consentParams } from '../../../lib/checkoutConsent'
-
-type Admin = ReturnType<typeof adminSupabase>
-
-/** Client Stripe du compte : celui déjà rattaché (même mode), sinon un nouveau. */
-async function customerFor(db: Admin, stripe: StripeCall, env: StripeEnv, user: { id: string; email?: string }): Promise<string> {
-  const { data: profile, error } = await db.from('profiles')
-    .select('stripe_customer_id, stripe_livemode').eq('id', user.id).maybeSingle()
-  if (error) throw new Error(`profiles : ${error.message}`)
-  const livemode = env.mode === 'live'
-  if (profile?.stripe_customer_id && profile.stripe_livemode === livemode) {
-    // Mentions de l'EI tenues à jour (client créé avant la TVA, adresse changée…).
-    await stripe('POST', `/v1/customers/${profile.stripe_customer_id}`, { invoice_settings: { footer: consumerInvoiceFooter() } })
-      .catch(e => console.warn('[stripe/subscription] pied de facture', (e as Error).message))
-    return profile.stripe_customer_id
-  }
-
-  const customer = await stripe<{ id: string }>('POST', '/v1/customers', {
-    email: user.email,
-    metadata: { user_id: user.id },
-    // Mentions de l'EI sur toutes les factures du client (échéances comprises).
-    invoice_settings: { footer: consumerInvoiceFooter() },
-  }, { idempotencyKey: `tiroir-customer-${env.mode}-${user.id}` })
-  // Deux onglets en même temps : la base garde le premier client posé.
-  const { data: kept, error: setError } = await db.rpc('set_stripe_customer', {
-    p_user_id: user.id, p_customer_id: customer.id, p_livemode: livemode,
-  })
-  if (setError) throw new Error(`set_stripe_customer : ${setError.message}`)
-  return String(kept)
-}
+import { promoFor } from '../../../lib/promoNoel'
+import { PRIX_CADEAU, promotionDuCadeau } from '../../../lib/labyrintheCadeau'
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   res.setHeader('Cache-Control', 'private, no-store')
@@ -87,6 +61,10 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   if (gate === 'WEB') return res.status(409).json({ error: 'ALREADY_SUBSCRIBED' })
   if (gate === 'OTHER') return res.status(409).json({ error: 'PAID_ELSEWHERE' })
 
+  // Code promo (lib/promoNoel.ts) : hors offre ou expiré, refusé avant Stripe.
+  const promo = req.body?.code ? promoFor(req.body.code, plan.tier, Date.now(), plan.period) : null
+  if (req.body?.code && !promo) return res.status(409).json({ error: 'PROMO' })
+
   const locale = asLocale(req.body?.locale)
   const { success, cancel } = checkoutReturnPaths(plan.tier, plan.period)
   const base = `${siteUrl()}${localePrefix(locale)}`
@@ -95,6 +73,23 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     const stripe = stripeClient(env)
     const customer = await customerFor(db, stripe, env, user)
     const tax = stripeTaxRates().exclusive
+    // Le code client Stripe (créé par scripts/stripe-setup.mjs) applique le
+    // coupon ; Stripe vérifie encore lui-même produit, date et validité.
+    let discounts: { promotion_code: string }[] | undefined
+    if (promo?.kind === 'labyrinthe') {
+      // Code personnel du labyrinthe : seulement pour le compte qui l'a reçu
+      // (lib/labyrintheCadeau.ts). Stripe refuse lui-même un code déjà servi.
+      // Le coupon n'est pas restreint dans Stripe : seul Premium annuel passe.
+      if (plan.lookupKey !== PRIX_CADEAU) return res.status(409).json({ error: 'PROMO' })
+      const id = await promotionDuCadeau(db, user.id, promo.code, env.mode === 'live')
+      if (!id) return res.status(409).json({ error: 'PROMO' })
+      discounts = [{ promotion_code: id }]
+    } else if (promo) {
+      const found = await stripe<{ data: { id: string }[] }>('GET', '/v1/promotion_codes', { code: promo.code, active: true, limit: 1 })
+      const id = found.data[0]?.id
+      if (!id) return res.status(409).json({ error: 'PROMO' })
+      discounts = [{ promotion_code: id }]
+    }
     const session = await stripe<{ url: string }>('POST', '/v1/checkout/sessions', {
       mode: 'subscription',
       // Tiroir vend en son nom (EI, franchise de TVA, factures à son nom) :
@@ -105,11 +100,15 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       client_reference_id: user.id,
       // Prix HT + TVA 20 % (assujetti) : HT, TVA et TTC au Checkout et sur la facture.
       line_items: [{ price: envPriceId(plan) ?? await priceIdFor(stripe, plan.lookupKey), quantity: 1, ...(tax ? { tax_rates: [tax] } : {}) }],
+      ...(discounts ? { discounts } : {}),
+      // Année offerte (labyrinthe) : rien à payer, donc pas de carte demandée.
+      // Sans moyen de paiement, l'abonnement s'arrête de lui-même au bout d'un an.
+      ...(promo?.kind === 'labyrinthe' ? { payment_method_collection: 'if_required' } : {}),
       // Adresse de facturation obligatoire, n° de TVA facultatif (clients pros).
       billing_address_collection: 'required',
       tax_id_collection: { enabled: true },
       customer_update: { address: 'auto', name: 'auto' },
-      metadata: { kind: 'subscription', user_id: user.id, plan: plan.key, consent_version: CONSENT_TEXT_VERSION },
+      metadata: { kind: 'subscription', user_id: user.id, plan: plan.key, consent_version: CONSENT_TEXT_VERSION, ...(promo ? { promo: promo.kind === 'labyrinthe' ? 'labyrinthe' : promo.code } : {}) },
       // Recopiées sur l'abonnement : le webhook retrouve le compte même
       // sans la session (renouvellement, changement dans le portail).
       subscription_data: { metadata: { kind: 'individual', user_id: user.id, plan: plan.key } },

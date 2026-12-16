@@ -1,0 +1,192 @@
+/* Scène de Noël (tiroir.app/merci-noel). Couleurs : design/tokens.json
+   (colorNoel → --noel-*). Animations : transform et opacity seulement, et
+   stroke-dashoffset pour la traînée. L'état sans animation est l'état
+   final (forêt illuminée, titre visible). */
+
+.scene {
+  position: relative;
+  background: var(--noel-ciel-haut);
+  color: var(--noel-neige);
+  overflow: hidden;
+}
+
+/* Portrait sur téléphone (cadre 900 × 1240), paysage sur ordinateur
+   (1600 × 960). Le bas du dessin (le téléphone) n'est jamais coupé :
+   s'il faut rogner, c'est le haut du ciel qui part. */
+.stage {
+  position: relative;
+  width: 100%;
+  height: min(137.8vw, 92svh);
+  min-height: 440px;
+}
+@media (min-width: 760px) {
+  .stage { height: min(60vw, 86svh); min-height: 560px; }
+}
+
+.visuel { position: absolute; inset: 0; }
+.visuel svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.portrait { display: block; }
+.paysage { display: none !important; }
+@media (min-width: 760px) {
+  .portrait { display: none !important; }
+  .paysage { display: block !important; }
+}
+
+/* ── Le titre, en HTML, au-dessus de la forêt ─────────────────────── */
+.titre {
+  position: absolute;
+  inset: 0 0 auto;
+  padding: clamp(20px, 5vw, 44px) 20px 0;
+  text-align: center;
+  z-index: 2;
+}
+
+/* ── Le comptage ──────────────────────────────────────────────────── */
+.sapin .halo,
+.sapin .lumieres,
+.sapin .chiffre,
+.ecranAllume,
+.lueur {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+.sapin .halo { animation: allume 0.9s ease-out var(--t) both; }
+.sapin .lumieres {
+  animation:
+    allume 0.6s ease-out var(--t) both,
+    scintille 2.6s ease-in-out calc(7.2s + var(--scint)) infinite alternate;
+}
+.sapin .chiffre {
+  fill: var(--noel-dore-clair);
+  font-family: var(--font-body);
+  font-weight: 700;
+  paint-order: stroke;
+  stroke: var(--noel-ciel-haut);
+  stroke-width: 6px;
+  stroke-linejoin: round;
+  animation: chiffre 0.6s cubic-bezier(.2,.8,.3,1.3) calc(var(--t) + 0.1s) both;
+}
+
+@keyframes allume {
+  from { opacity: 0; transform: scale(0.7); }
+}
+@keyframes chiffre {
+  from { opacity: 0; transform: translateY(14px) scale(0.6); }
+}
+@keyframes scintille {
+  to { opacity: 0.62; }
+}
+
+/* ── La traînée ───────────────────────────────────────────────────── */
+.trainee {
+  opacity: 0;
+  animation: voile 1.1s ease-in calc(var(--t0) + var(--duree)) both;
+}
+.trainee path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1 2;
+  stroke-dashoffset: 0;
+  animation: trace var(--duree) cubic-bezier(.45,.05,.55,.95) var(--t0) both;
+}
+.traineeLarge { stroke: var(--noel-dore); stroke-width: 16; stroke-opacity: 0.28; }
+.traineeCoeur { stroke: var(--noel-dore-clair); stroke-width: 4.5; }
+
+@keyframes trace {
+  from { stroke-dashoffset: 1; }
+}
+@keyframes voile {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+/* ── L'étincelle ──────────────────────────────────────────────────── */
+.ecranAllume { animation: ecran 0.8s ease-out 0.9s both; }
+.lueur { opacity: 0.85; animation: lueur 1.4s ease-out 1.1s both; }
+@keyframes ecran {
+  from { opacity: 0; }
+}
+@keyframes lueur {
+  from { opacity: 0; transform: scale(0.4); }
+  45% { opacity: 1; transform: scale(1.08); }
+}
+
+/* ── Le merci ─────────────────────────────────────────────────────── */
+.scene[data-mode='css'] .titre { animation: merci 0.9s ease-out 6.3s both; }
+@keyframes merci {
+  from { opacity: 0; transform: translateY(16px); }
+}
+
+/* ── La neige : 30 flocons au plus ────────────────────────────────── */
+.neige { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.flocon {
+  position: absolute;
+  top: 0;
+  height: 100% !important; /* le flocon est en haut d'une colonne pleine hauteur */
+  background: none;
+  transform: translateY(var(--y));
+  animation: tombe var(--duree) linear var(--delai) infinite;
+  will-change: transform;
+}
+.flocon::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--noel-neige);
+}
+@keyframes tombe {
+  from { transform: translate3d(0, -2%, 0); }
+  to { transform: translate3d(var(--derive), 100%, 0); }
+}
+
+/* ── Lottie (temps 2) ─────────────────────────────────────────────── */
+.lottie { position: absolute; inset: 0; display: none; }
+.lottie svg { position: absolute; inset: 0; }
+.scene[data-mode='attente'] .lottie,
+.scene[data-mode='lottie'] .lottie { display: block; }
+.scene[data-mode='attente'] .vivant,
+.scene[data-mode='lottie'] .vivant { display: none; }
+.scene[data-mode='lottie'] .titre { transition: opacity 0.9s ease-out, transform 0.9s ease-out; }
+.scene[data-mode='attente'] .titre,
+.scene[data-mode='lottie']:not([data-merci]) .titre { opacity: 0; transform: translateY(16px); }
+
+/* État fixe (Lottie prévu mais pas encore lancé) : la forêt allumée, sans
+   mouvement. La neige continue de tomber. */
+.scene[data-mode='fixe'] .vivant *,
+.scene[data-mode='fixe'] .titre { animation: none !important; }
+
+/* ── Rejouer ──────────────────────────────────────────────────────── */
+.rejouer {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 16px;
+  border-radius: 12px;
+  border: 1px solid color-mix(in srgb, var(--noel-neige) 45%, transparent);
+  background: color-mix(in srgb, var(--noel-ciel-haut) 72%, transparent);
+  color: var(--noel-neige);
+  font: 600 15px/1 var(--font-body);
+  cursor: pointer;
+}
+.rejouer:hover { background: var(--noel-ciel-haut); border-color: var(--noel-neige); }
+.rejouer:focus-visible { outline: 3px solid var(--noel-dore); outline-offset: 3px; }
+.rejouer:disabled { opacity: 0.5; cursor: default; }
+
+/* Mouvement réduit : la forêt illuminée et le titre, tout de suite, sans
+   mouvement. La neige reste posée dans l'air, rien ne rejoue. */
+@media (prefers-reduced-motion: reduce) {
+  .scene *,
+  .scene *::after { animation: none !important; transition: none !important; }
+  .scene .titre { opacity: 1 !important; transform: none !important; }
+  .rejouer { display: none; }
+}

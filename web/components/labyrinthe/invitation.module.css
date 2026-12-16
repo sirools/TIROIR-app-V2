@@ -1,0 +1,47 @@
+/* Invitation au labyrinthe sur l'accueil : la nuit d'hiver et le doré de la
+   page de Noël (design/tokens.json, --noel-*). */
+.invitation {
+  position: relative;
+  display: flex;
+  gap: 12px;
+  margin: 0 0 24px;
+  padding: 22px 56px 22px 22px;
+  border-radius: 16px;
+  background: linear-gradient(160deg, var(--noel-ciel-haut), var(--noel-ciel-bas));
+  color: var(--noel-neige);
+  font-family: var(--font-body);
+}
+.texte h2 {
+  margin: 0 0 8px;
+  font-size: 22px;
+  line-height: 1.2;
+  font-weight: 700;
+  color: var(--noel-dore-clair);
+}
+.texte p { margin: 0 0 16px; max-width: 46rem; font-size: 16px; line-height: 1.5; }
+.entrer {
+  display: inline-block;
+  padding: 12px 18px;
+  border-radius: 12px;
+  background: var(--noel-dore);
+  color: var(--noel-ciel-haut);
+  font-size: 16px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.entrer:focus-visible, .fermer:focus-visible { outline: 3px solid var(--noel-neige); outline-offset: 3px; }
+.fermer {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--noel-neige);
+  cursor: pointer;
+}
+.fermer:hover { background: color-mix(in srgb, var(--noel-neige) 14%, transparent); }

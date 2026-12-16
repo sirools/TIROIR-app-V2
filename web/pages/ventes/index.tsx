@@ -1,34 +1,81 @@
 // pages/ventes/index.tsx — l'onglet Ventes : les objets du compte déclarés
 // « en vente » (annonces Leboncoin préparées sur le site, ou statut posé à
 // la main) et ceux qui sont « vendus », avec la date et le prix connus.
-// La salle des ventes (enchères privées) viendra s'y ajouter.
+// Au-dessus, le tableau du vendeur : offres reçues sur la fiche de vente
+// (en attente de réponse), ventes aux enchères en cours, à remettre en main
+// propre, terminées ; et les ventes où le compte a enchéri.
+// Pour les comptes ouverts au Market (lib/market/access.ts) : « Recevoir les
+// paiements en ligne » — activation du compte vendeur Stripe (Express) et son
+// état (pas activé / incomplet / en vérification / actif), avec la commission.
 import type { GetServerSidePropsContext } from 'next'
 import Head from 'next/head'
 import Link from 'next/link'
+import { useState } from 'react'
 import HeaderApp from '../../components/layout/HeaderApp'
 import FooterTiroirWeb from '../../components/layout/FooterTiroirWeb'
 import { normCurrency } from '../../lib/inventory'
 import { loadSales, requireOwner, type SaleRow } from '../../lib/inventoryServer'
 import { auctionsEnabled, timeLeft } from '../../lib/auction'
 import { listAuctions, type AuctionSummary } from '../../lib/auctionServer'
+import { listPendingOffers, type PendingOffer } from '../../lib/messagingServer'
 import { fill, intlLocale, useCopy } from '../../locales'
+import { marketAllowed } from '../../lib/market/access'
+import { marketConfig, marketStripeEnv } from '../../lib/market/config'
+import { loadSeller, syncSeller } from '../../lib/market/server'
+import { sellerStatus, type SellerStatus } from '../../lib/market/stripe'
+import { ordersOf } from '../../lib/market/sales'
+import { stripeClient } from '../../lib/stripe/api'
+import { MARKETPLACE_FEE_RATE, MARKETPLACE_MAX_EUR, MARKETPLACE_MIN_EUR } from '../../lib/offers'
+import { orderAmounts, snapshotOf } from '../../lib/market/fees'
 
-type Props = { sales: SaleRow[]; auctions: AuctionSummary[]; auctionsOn: boolean }
+/** Bloc « paiement en ligne » : null si le compte n'a pas accès au Market. */
+type Payments = { status: SellerStatus; testMode: boolean; example: { price: number; fee: number; net: number } }
+type OrderLine = { id: string; title: string; role: 'buyer' | 'seller'; status: string; totalCents: number }
+type Props = { sales: SaleRow[]; auctions: AuctionSummary[]; auctionsOn: boolean; offers: PendingOffer[]; payments: Payments | null; orders: OrderLine[] }
+
+async function loadOrders(admin: Parameters<typeof marketAllowed>[0], userId: string): Promise<OrderLine[]> {
+  if (!marketStripeEnv()) return []
+  return (await ordersOf(admin, userId)).map(o => ({
+    id: o.id, title: o.title ?? 'Tiroir', role: o.buyer_id === userId ? 'buyer' : 'seller', status: o.status,
+    totalCents: o.buyer_id === userId ? o.buyer_total_cents ?? o.price_cents + o.shipping_cents : o.price_cents + o.shipping_cents,
+  }))
+}
+
+async function loadPayments(admin: Parameters<typeof marketAllowed>[0], userId: string): Promise<Payments | null> {
+  const env = marketStripeEnv()
+  if (!env || !(await marketAllowed(admin, userId))) return null
+  let seller = await loadSeller(admin, userId, env.mode)
+  // Au retour de Stripe (ou tant qu'il n'est pas actif), l'état est relu chez Stripe ;
+  // le webhook account.updated le tient aussi à jour.
+  if (seller && sellerStatus(seller) !== 'active') {
+    try { seller = await syncSeller(admin, stripeClient(env), seller.stripe_account_id) } catch (e) { console.error('[ventes] stripe', (e as Error).message) }
+  }
+  const a = orderAmounts(300_000, 0, snapshotOf(marketConfig()))
+  return {
+    status: sellerStatus(seller), testMode: env.mode === 'test',
+    example: { price: a.priceCents / 100, fee: (a.sellerFeeHtCents + a.sellerFeeVatCents) / 100, net: a.sellerNetCents / 100 },
+  }
+}
 
 export async function getServerSideProps(ctx: GetServerSidePropsContext) {
   const gate = await requireOwner(ctx)
   if ('redirect' in gate) return gate
   const on = auctionsEnabled()
-  const [sales, listed] = await Promise.all([
+  const [sales, listed, offers, payments, orders] = await Promise.all([
     loadSales(gate.owner),
     on ? listAuctions(gate.owner.admin, gate.owner.userId) : Promise.resolve({ auctions: [], ready: false }),
+    listPendingOffers(gate.owner.admin, gate.owner.userId).catch(() => []),
+    loadPayments(gate.owner.admin, gate.owner.userId).catch(e => { console.error('[ventes] paiements', (e as Error).message); return null }),
+    loadOrders(gate.owner.admin, gate.owner.userId).catch(() => []),
   ])
   // Sans les tables d'enchères en base, l'onglet garde ses annonces et ne montre pas la salle des ventes.
-  return { props: { sales, auctions: listed.auctions, auctionsOn: on && listed.ready } }
+  return { props: { sales, auctions: listed.auctions, auctionsOn: on && listed.ready, offers, payments, orders } }
 }
 
-export default function SalesPage({ sales, auctions, auctionsOn }: Props) {
-  const { t: { inventory: { sales: t, auction: ta } }, locale } = useCopy()
+export default function SalesPage({ sales, auctions, auctionsOn, offers, payments, orders }: Props) {
+  const { t: { inventory: { sales: t, auction: ta }, auctions: { board: tb }, sales: tp }, locale } = useCopy()
+  const amountOf = (n: number, currency: string) =>
+    n.toLocaleString(intlLocale(locale), { style: 'currency', currency, maximumFractionDigits: n % 1 ? 2 : 0 })
   const money = (n: number, o: SaleRow) =>
     n.toLocaleString(intlLocale(locale), { style: 'currency', currency: normCurrency(o.value_currency), maximumFractionDigits: n % 1 ? 2 : 0 })
   const day = (iso: string) => new Date(iso).toLocaleDateString(intlLocale(locale), { day: 'numeric', month: 'long', year: 'numeric' })
@@ -64,6 +111,19 @@ export default function SalesPage({ sales, auctions, auctionsOn }: Props) {
     ].filter(Boolean).join(' · ')
   }
 
+  const [payBusy, setPayBusy] = useState(false)
+  const [payError, setPayError] = useState(false)
+  async function goStripe(action: 'onboard' | 'dashboard') {
+    setPayBusy(true); setPayError(false)
+    try {
+      const res = await fetch('/api/market/seller', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action, locale, back: 'ventes' }) })
+      const data = await res.json().catch(() => ({})) as { url?: string }
+      if (res.ok && data.url) { window.location.href = data.url; return }
+    } catch { /* réseau */ }
+    setPayError(true); setPayBusy(false)
+  }
+  const eur = (n: number) => amountOf(n, 'EUR')
+
   const groups = [
     { key: 'for_sale', title: t.forSale, items: sales.filter(o => o.status === 'for_sale') },
     { key: 'sold', title: t.sold, items: sales.filter(o => o.status === 'sold') },
@@ -82,6 +142,78 @@ export default function SalesPage({ sales, auctions, auctionsOn }: Props) {
           <h1 className="page-title">{t.title}</h1>
           <p className="intro">{t.intro}</p>
 
+          {payments && (
+            <section className="pay" aria-labelledby="pay-title">
+              <div className="pay-head">
+                <h2 id="pay-title">{tb.payTitle}</h2>
+                <span className={`pill pay-${payments.status}`}>{tb.payStatus[payments.status]}</span>
+              </div>
+              <p className="pay-hint">{tb.payStatusHint[payments.status]}</p>
+              <p className="pay-text">{fill(tb.payIntro, { min: eur(MARKETPLACE_MIN_EUR), max: eur(MARKETPLACE_MAX_EUR) })}</p>
+              <p className="pay-example">{fill(tb.payExample, {
+                price: eur(payments.example.price),
+                rate: `${(MARKETPLACE_FEE_RATE * 100).toLocaleString(intlLocale(locale))} %`,
+                fee: eur(payments.example.fee), net: eur(payments.example.net),
+              })}</p>
+              <p className="pay-note">{tb.payExampleNote}</p>
+              <p className="pay-note"><Link href="/conditions-ventes" legacyBehavior passHref><a>{tb.payTerms}</a></Link></p>
+              {payments.testMode && <p className="pay-note">{tb.payTest}</p>}
+              {payError && <p className="pay-error" role="alert">{tb.payError}</p>}
+              <div className="pay-actions">
+                {payments.status !== 'active' && payments.status !== 'review' && (
+                  <button type="button" className="primary-btn" disabled={payBusy} onClick={() => goStripe('onboard')}>
+                    {payments.status === 'none' ? tb.payStart : tb.payResume}
+                  </button>
+                )}
+                {payments.status !== 'none' && (
+                  <button type="button" className="ghost-btn" disabled={payBusy} onClick={() => goStripe('dashboard')}>{tb.payDashboard}</button>
+                )}
+              </div>
+            </section>
+          )}
+
+          {orders.length > 0 && (
+            <div className="group">
+              <h2>{tp.board.title} <span>{orders.length}</span></h2>
+              <ul className="list">
+                {orders.map(o => (
+                  <li key={o.id}>
+                    <Link href={`/achats/${o.id}`} legacyBehavior passHref>
+                      <a className="row">
+                        <span className="text">
+                          <span className="title">{o.title}</span>
+                          <span className="facts">{o.role === 'buyer' ? tp.board.buying : tp.board.selling} · {amountOf(o.totalCents / 100, 'EUR')}</span>
+                        </span>
+                        <span className={`pill order-${o.status}`}>{((o.role === 'buyer' ? tp.order.statusBuyer : tp.order.statusSeller) as Record<string, string>)[o.status] ?? o.status}</span>
+                      </a>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {offers.length > 0 && (
+            <div className="group">
+              <h2>{tb.offers} <span>{offers.length}</span></h2>
+              <ul className="list">
+                {offers.map(o => (
+                  <li key={o.threadId}>
+                    <Link href={`/messages/${o.threadId}`} legacyBehavior passHref>
+                      <a className="row">
+                        <span className="text">
+                          <span className="title">{o.title}</span>
+                          <span className="facts">{fill(tb.offerLine, { name: o.from, amount: amountOf(o.amount, o.currency) })} · {day(o.at)}</span>
+                        </span>
+                        <span className="pill pill-open">{tb.openOffer}</span>
+                      </a>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
           {auctionsOn && (
             <div className="group">
               <h2>{ta.sectionTitle}</h2>
@@ -90,7 +222,9 @@ export default function SalesPage({ sales, auctions, auctionsOn }: Props) {
                 <p className="none">{ta.noneYet}</p>
               ) : (
                 [
-                  { key: 'seller', title: ta.mine, items: auctions.filter(a => a.role === 'seller') },
+                  { key: 'live', title: tb.live, items: auctions.filter(a => a.role === 'seller' && a.state === 'open') },
+                  { key: 'hand', title: tb.toHandOver, items: auctions.filter(a => a.role === 'seller' && a.state === 'won') },
+                  { key: 'ended', title: tb.ended, items: auctions.filter(a => a.role === 'seller' && !['open', 'won'].includes(a.state)) },
                   { key: 'bidder', title: ta.joined, items: auctions.filter(a => a.role === 'bidder') },
                 ].filter(g => g.items.length > 0).map(g => (
                   <div key={g.key} className="sub">
@@ -102,7 +236,7 @@ export default function SalesPage({ sales, auctions, auctionsOn }: Props) {
                             <a className="row">
                               <span className="text">
                                 <span className="title">{a.title}</span>
-                                <span className="facts">{auctionFacts(a)}</span>
+                                <span className="facts">{auctionFacts(a)}{g.key === 'hand' ? ` · ${tb.handOverHint}` : ''}</span>
                               </span>
                               <span className={`pill pill-${a.state}`}>{ta.state[a.state]}</span>
                             </a>
@@ -160,6 +294,26 @@ export default function SalesPage({ sales, auctions, auctionsOn }: Props) {
         .empty-title { color: var(--ink); font-weight: 700; }
         .ghost-btn { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1.5px solid var(--orange); color: var(--orange-700); font-size: 14px; font-weight: 700; text-decoration: none; }
         .group { margin-bottom: 28px; }
+        .pay { background: var(--white); border: 1px solid var(--border-light); border-radius: var(--radius); padding: 18px 20px; margin-bottom: 28px; }
+        .pay-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+        .pay-head h2 { margin: 0; }
+        .pay p { margin: 8px 0 0; font-size: 14px; line-height: 1.5; max-width: 70ch; }
+        .pay-hint { font-weight: 600; }
+        .pay-text, .pay-note { color: var(--muted); }
+        .pay-note { font-size: 13px !important; }
+        .pay-example { font-weight: 700; font-variant-numeric: tabular-nums; }
+        .pay-error { color: #991B1B; }
+        .pay-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+        .primary-btn { min-height: 44px; padding: 0 18px; border-radius: 10px; border: 0; background: var(--orange); color: var(--white); font-size: 14px; font-weight: 700; cursor: pointer; font-family: inherit; }
+        button.ghost-btn { background: none; cursor: pointer; font-family: inherit; }
+        .primary-btn:disabled, button.ghost-btn:disabled { opacity: .6; cursor: default; }
+        .primary-btn:focus-visible, button.ghost-btn:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
+        .pay-none, .pay-incomplete { background: #FFFBEB; color: #92400E; }
+        .pay-review { background: var(--beige); }
+        .pay-active { background: #F0FDF4; color: #166534; }
+        .order-paye, .order-en_attente_paiement { background: #FFFBEB; color: #92400E; }
+        .order-fonds_verses, .order-recu { background: #F0FDF4; color: #166534; }
+        .order-litige { background: #FEF2F2; color: #991B1B; }
         h2 { font-size: 15px; font-weight: 700; margin: 0 0 12px; display: flex; align-items: baseline; gap: 8px; }
         h2 span { font-size: 13px; font-weight: 400; color: var(--muted); }
         /* display : la remise à zéro du site met les listes en ligne. */

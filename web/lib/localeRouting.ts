@@ -4,7 +4,10 @@
 // l'espagnol ne couvrent que les pages de TRANSLATED_PATHS :
 // toute autre page demandée dans ces langues renvoie vers sa version
 // anglaise (redirection temporaire, le temps de la traduire). Module sans
-// dépendance, appelé par middleware.ts, testé à part.
+// dépendance (hors lib/usages.ts, lui-même sans dépendance), appelé par
+// middleware.ts, testé à part.
+
+import { USAGES_PATH } from './usages'
 
 export const LOCALES = ['fr', 'en', 'de', 'es', 'pt'] as const
 export type Locale = (typeof LOCALES)[number]
@@ -26,10 +29,15 @@ export const TRANSLATED_PATHS: readonly string[] = [
   '/login', '/inscription', '/mot-de-passe-oublie', '/nouveau-mot-de-passe',
   '/email-confirme', '/bienvenue', '/merci', '/desinscription',
   '/mon-compte', '/profil', '/mes-partages',
+  // « Mon abonnement » d'un abonné ; le tunnel de paiement, lui, renvoie
+  // vers l'anglais depuis la page (pages/abonnement/index.tsx).
+  '/abonnement',
   // Inventaire du propriétaire connecté (inventory, dans web/locales)
   '/mes-collections', '/accueil', '/ventes', '/messages',
   // À propos et pages juridiques (web/locales/about, web/locales/legal)
-  '/about', '/cgu', '/privacy',
+  '/about', '/cgu', '/privacy', '/conditions-ventes',
+  // Pages d'entrée par cible (web/locales/usages), et leur liste
+  USAGES_PATH,
 ]
 
 /** Familles de pages traduites (pages de partage, web/locales/share). */
@@ -40,7 +48,14 @@ export const TRANSLATED_PREFIXES: readonly string[] = ['/s/', '/share/o/']
  * de TRANSLATED_PREFIXES, qui désigne aussi les pages des destinataires
  * (servies dans la langue du navigateur) : ici la langue reste celle choisie.
  */
-export const OWNER_PREFIXES: readonly string[] = ['/mes-collections/', '/ventes/', '/messages/']
+export const OWNER_PREFIXES: readonly string[] = ['/mes-collections/', '/ventes/', '/messages/', '/achats/']
+
+/**
+ * Pages d'entrée par cible (/pour/<cible>, lib/usages.ts), traduites dans
+ * toutes les langues. Par préfixe : une cible inconnue répond 404 dans la
+ * langue demandée, sans détour par l'anglais.
+ */
+export const USAGES_PREFIX = `${USAGES_PATH}/`
 
 /** La page existe-t-elle dans cette langue ? */
 export function isTranslated(locale: Locale, pathname: string): boolean {
@@ -51,6 +66,7 @@ export function isTranslated(locale: Locale, pathname: string): boolean {
     || TRANSLATED_PATHS.includes(path)
     || TRANSLATED_PREFIXES.some(prefix => path.startsWith(prefix))
     || OWNER_PREFIXES.some(prefix => path.startsWith(prefix))
+    || path.startsWith(USAGES_PREFIX)
 }
 
 export function asLocale(raw: string | undefined | null): Locale {

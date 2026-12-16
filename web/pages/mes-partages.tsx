@@ -1,21 +1,17 @@
 import type { GetServerSideProps } from 'next'
 import Head from 'next/head'
 import { useState } from 'react'
-import { supabase, serverSupabase, adminSupabase } from '../lib/supabase'
+import { serverSupabase, adminSupabase } from '../lib/supabase'
 import HeaderApp from '../components/layout/HeaderApp'
 import FooterTiroirWeb from '../components/layout/FooterTiroirWeb'
 import { asLocale, localePrefix } from '../lib/localeRouting'
 import { fill, intlLocale, useCopy } from '../locales'
+import ShareMosaic from '../components/share/ShareMosaic'
+import { loadShareMosaics } from '../lib/inventoryServer'
+import { publicShareOptions, type PublicShareOptions } from '../lib/shareSettings'
 
-interface ShareOptions {
-  password_protected?: boolean
-  password_hash?: string | null
-  allow_download?: boolean
-  include_documents?: boolean
-  contact_name?: string | null
-  contact_email?: string | null
-  contact_phone?: string | null
-}
+/** Jamais l'empreinte du mot de passe : seulement ce qui s'affiche (lib/shareSettings). */
+type ShareOptions = PublicShareOptions
 
 interface ShareLinkCard {
   id: string
@@ -29,16 +25,12 @@ interface ShareLinkCard {
   isArchived: boolean
   /** Ouvertures du lien (share_links.view_count). */
   views: number
+  /** Photos de la vignette (adresses signées une heure), vide si aucun objet n'a de photo. */
+  photos: string[]
 }
 
 interface Props {
   shares: ShareLinkCard[]
-}
-
-async function sha256Hex(value: string) {
-  const encoded = new TextEncoder().encode(value)
-  const hashBuffer = await crypto.subtle.digest('SHA-256', encoded)
-  return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, '0')).join('')
 }
 
 // ── Modale de paramètres ────────────────────────────────────────────────────────
@@ -72,22 +64,21 @@ function ShareSettingsModal({
 
     setSaving(true)
     try {
-      const nextOptions: ShareOptions = { ...share.options, password_protected: isPrivate }
-      if (isPrivate && trimmed.length >= 4) {
-        nextOptions.password_hash = await sha256Hex(trimmed)
-      }
+      // Enregistré côté serveur : il garde l'empreinte existante si aucun
+      // nouveau mot de passe n'est saisi (lib/shareSettings, mergeShareOptions).
+      const res = await fetch('/api/shares/settings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: share.id, isPrivate, isArchived, password: isPrivate && trimmed ? trimmed : null }),
+      }).catch(() => null)
+      const data = res ? await res.json().catch(() => null) : null
 
-      const { error: updateError } = await supabase
-        .from('share_links')
-        .update({ options: nextOptions, is_archived: isArchived })
-        .eq('id', share.id)
-
-      if (updateError) {
-        setError('saveError')
+      if (!res?.ok || !data?.options) {
+        setError(data?.error === 'PASSWORD_REQUIRED' ? 'passwordRequired' : 'saveError')
         return
       }
 
-      onSaved({ isArchived, options: nextOptions })
+      onSaved({ isArchived: !!data.isArchived, options: data.options as ShareOptions })
     } finally {
       setSaving(false)
     }
@@ -293,7 +284,7 @@ export default function MesPartages({ shares: initialShares }: Props) {
                   href={`${localePrefix(locale)}/s/${share.token}`}
                   className={`card ${isUnavailable ? 'expired' : ''}`}
                 >
-                  <div className="card-icon">🔗</div>
+                  <ShareMosaic photos={share.photos} more={Math.max(0, share.objectCount - share.photos.length)} />
                   <div className="card-body">
                     <h2 className="card-title">{share.title ?? t.untitled}</h2>
                     <p className="card-meta">
@@ -390,10 +381,10 @@ export default function MesPartages({ shares: initialShares }: Props) {
 
         .card {
           position: relative;
-          display: flex; align-items: flex-start; gap: 14px;
+          display: flex; flex-direction: column;
           background: #fff; border: 1px solid rgba(0,0,0,0.06); border-radius: 16px;
           box-shadow: 0 6px 20px rgba(0,0,0,0.06);
-          padding: 20px;
+          overflow: hidden;
           text-decoration: none; color: inherit;
           transition: box-shadow 0.15s, transform 0.15s;
           min-width: 0;
@@ -401,12 +392,7 @@ export default function MesPartages({ shares: initialShares }: Props) {
         .card:hover { box-shadow: 0 10px 28px rgba(0,0,0,0.1); transform: translateY(-2px); }
         .card.expired { opacity: 0.55; }
 
-        .card-icon {
-          width: 40px; height: 40px; border-radius: 10px;
-          background: #FFF4E6; display: grid; place-items: center;
-          font-size: 18px; flex-shrink: 0;
-        }
-        .card-body { min-width: 0; flex: 1; padding-right: 64px; }
+        .card-body { min-width: 0; flex: 1; padding: 14px 18px 18px; }
         .card-title {
           font-size: 15px; font-weight: 700; color: var(--ink);
           white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
@@ -427,11 +413,12 @@ export default function MesPartages({ shares: initialShares }: Props) {
         .settings-btn {
           position: absolute; top: 14px; right: 14px;
           width: 30px; height: 30px; border-radius: 9px; border: 0;
-          background: var(--beige-2); font-size: 14px; cursor: pointer;
+          background: var(--white); font-size: 14px; cursor: pointer;
           display: grid; place-items: center; flex-shrink: 0;
+          box-shadow: 0 1px 4px rgba(0,0,0,0.15);
           transition: background 0.15s;
         }
-        .settings-btn:hover { background: var(--border-light); }
+        .settings-btn:hover { background: var(--beige-2); }
         .copy-btn { right: 52px; }
         .filter { display: inline-flex; margin-bottom: 20px; border: 1px solid rgba(0,0,0,0.1); border-radius: 999px; overflow: hidden; background: #fff; }
         .filter button { padding: 9px 16px; border: 0; background: none; font: inherit; font-size: 13px; font-weight: 600; color: #4A443E; cursor: pointer; }
@@ -471,6 +458,8 @@ export const getServerSideProps: GetServerSideProps = async (ctx) => {
     .eq('user_id', session.user.id)
     .order('created_at', { ascending: false })
 
+  const mosaics = await loadShareMosaics(admin, session.user.id, links ?? [])
+
   const shares: ShareLinkCard[] = (links ?? []).map(l => ({
     id: l.id,
     token: l.token,
@@ -478,9 +467,10 @@ export const getServerSideProps: GetServerSideProps = async (ctx) => {
     objectCount: Array.isArray(l.object_ids) ? l.object_ids.length : 0,
     createdAt: l.created_at,
     expiresAt: l.expires_at,
-    options: l.options ?? {},
+    options: publicShareOptions(l.options),
     isArchived: !!l.is_archived,
     views: l.view_count ?? 0,
+    photos: mosaics[l.id] ?? [],
   }))
 
   return { props: { shares } }

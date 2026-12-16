@@ -7,7 +7,7 @@ import type { GetServerSideProps } from 'next'
 import Head from 'next/head'
 import { requireMarketingPage } from '../../lib/adminAuth'
 import { adminSupabase } from '../../lib/supabase'
-import { parseAcquisition, signupsBySource, type SourceRow } from '../../lib/attribution'
+import { campaignRows, parseAcquisition, signupsBySource, type CampaignRow, type SourceRow } from '../../lib/attribution'
 import { adminNavFor, type AdminNav } from '../../lib/adminNav'
 
 type Props = {
@@ -21,6 +21,7 @@ type Props = {
   paying: number
   signups: SourceRow[]
   signups30d: SourceRow[]
+  campaigns30d: CampaignRow[]
 }
 
 const pct = (a: number, b: number) => (b ? `${Math.round((a / b) * 100)} %` : '—')
@@ -57,6 +58,27 @@ export default function Marketing(p: Props) {
         La source est celle du premier passage sur le site : un lien de campagne
         (<code>?utm_source=instagram&amp;utm_campaign=rentree</code>) ou, à défaut, le site d’où
         l’on arrive. « app ou inconnue » : comptes créés dans l’app (stores) ou avant ce suivi.
+      </p>
+
+      <h2>Campagnes — 30 derniers jours</h2>
+      {p.campaigns30d.length ? (
+        <table>
+          <thead><tr><th>Campagne</th><th>Visiteurs</th><th>Pages vues</th><th>Inscriptions</th><th>Activés</th><th>Taux</th></tr></thead>
+          <tbody>
+            {p.campaigns30d.map(r => (
+              <tr key={r.campaign}>
+                <td>{r.campaign}</td><td>{fmt(r.visiteurs)}</td><td>{fmt(r.visites)}</td>
+                <td>{fmt(r.comptes)}</td><td>{fmt(r.actives)}</td><td>{r.comptes ? `${r.taux} %` : '—'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      ) : <p className="note">Aucune visite ni inscription par un lien de campagne sur la période.</p>}
+      <p className="note">
+        Une ligne par <code>utm_campaign</code> : les pages d’entrée par cible
+        (<code>tiroir.app/pour/mecano?utm_source=instagram&amp;utm_campaign=usage-mecano</code>) ont
+        chacune la leur. Visiteurs et pages vues : arrivées par un lien de la campagne. Inscriptions :
+        comptes créés dans les 30 jours dont le premier passage sur le site portait la campagne.
       </p>
 
       <h2>Visites par source — 30 derniers jours</h2>
@@ -128,8 +150,22 @@ export const getServerSideProps: GetServerSideProps<Props & { adminNav: AdminNav
   const admin = adminSupabase()
   const since30d = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000)
 
+  // Pages vues par tranches de 1000 : l'API de la base n'en rend pas plus
+  // d'un coup, et un mois de visites dépasse vite ce nombre.
+  const loadViews = async () => {
+    const rows: { source: string | null; path: string | null; visitor_id: string | null; ip_hash: string | null }[] = []
+    for (let from = 0; from < 200_000; from += 1000) {
+      const { data, error } = await admin.from('site_pageviews').select('source, path, visitor_id, ip_hash')
+        .gte('created_at', since30d.toISOString()).order('created_at', { ascending: false }).range(from, from + 999)
+      if (error || !data?.length) break
+      rows.push(...data)
+      if (data.length < 1000) break
+    }
+    return { data: rows }
+  }
+
   const [{ data: views }, { data: objects }, { count: paying }] = await Promise.all([
-    admin.from('site_pageviews').select('source, visitor_id, ip_hash').gte('created_at', since30d.toISOString()),
+    loadViews(),
     admin.from('objects').select('user_id'),
     admin.from('profiles').select('*', { count: 'exact', head: true }).neq('plan', 'free'),
   ])
@@ -166,6 +202,7 @@ export const getServerSideProps: GetServerSideProps<Props & { adminNav: AdminNav
       paying: paying ?? 0,
       signups: signupsBySource(users, activeIds),
       signups30d: signupsBySource(recent, activeIds),
+      campaigns30d: campaignRows(views ?? [], recent, activeIds),
     },
   }
 }

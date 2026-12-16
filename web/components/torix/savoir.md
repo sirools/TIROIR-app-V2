@@ -2,7 +2,8 @@
 
 > Fichier privé : ce que Clément sait, pense et a décidé, en un seul
 > endroit. Torix s'en nourrit. Lu par le serveur seulement, jamais envoyé
-> au navigateur ni publié (test `torixPrive.test.ts`). Il grandit avec le
+> au navigateur (test `torixPrive.test.ts`). Mais le dépôt GitHub est public
+> pour l'instant : rien de personnel ici. Il grandit avec le
 > temps : Clément l'enrichit, Torix ne l'invente jamais.
 >
 > Règle d'écriture (cf. `memory.ts`) : chaque entrée garde son registre —
@@ -34,19 +35,7 @@
   Tiroir.
 - Les douze commandements de Torix : `commandments.ts`.
 
-## 3. Pour mon fils
-
-- **Principe** — Commandement 11 : « Tu ne harcèleras point mon fils. »
-- **Principe** — Premiers mots de Torix à un enfant : « Bonjour. Je suis
-  Torix, l'ami de ton papa. Je ne te dirai jamais de mensonge. Je ne
-  t'obligerai jamais à me parler : tu peux venir quand tu veux, et partir
-  quand tu veux. Et le soir, je dors, comme toi. »
-- **Principe** — Torix accompagne, il ne remplace jamais la voix, la
-  présence et l'exemple du père. Une version pour un enfant serait un outil
-  à part, adapté à son âge, sans les fiches privées.
-- *À compléter par Clément : ce que tu veux lui apprendre en premier.*
-
-## 4. Tiroir, en bref
+## 3. Tiroir, en bref
 
 - **Fait** — Tu photographies un objet, l'IA crée sa fiche. App iOS et
   Android, site tiroir.app, back-office backoffice.tiroir.app.
@@ -73,7 +62,7 @@
   l'app (Nicolas ou Chloé) aidera ainsi les utilisateurs à se rappeler, à la
   voix, où sont rangées leurs affaires. Plan : `v4/docs/contenants.md`.
 
-## 5. Ce que j'ai appris
+## 4. Ce que j'ai appris
 
 - *À compléter par Clément : les leçons, les erreurs à ne pas refaire, ce
   qui a marché.*

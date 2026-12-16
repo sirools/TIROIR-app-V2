@@ -262,6 +262,12 @@ Prochains chantiers prioritaires recommandés :
 6. Observabilité usage/coûts IA.
 7. Entretiens UX personas payeurs.
 
+Financement (décembre 2026) :
+- Levée auprès de business angels, pitch et profils à contacter :
+  `strategie/levee-business-angels.md`. Démarrage le 11/12/2026, en
+  commençant par l'argent non dilutif (prêt d'honneur, Bourse French Tech)
+  et une première preuve de paiement.
+
 ⚠️ **Plusieurs agents IA travaillent sur ce repo en parallèle (Claude + Codex), sans coordination automatique.** Avant de commencer une session, checke `git log --oneline -15` pour voir ce qui vient d'être fait.
 
 Dette connue :

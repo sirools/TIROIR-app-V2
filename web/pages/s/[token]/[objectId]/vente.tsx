@@ -1,23 +1,36 @@
-// pages/s/[token]/[objectId]/vente.tsx — PROTOTYPE de fiche de vente (V4,
+// pages/s/[token]/[objectId]/vente.tsx — fiche de vente (V4,
 // v4/docs/vente.md) : un objet déjà partagé, présenté pour la vente — le
 // produit, son propriétaire, son histoire, son état, un prix « à débattre »
-// et « Faire une offre ». Aucune offre n'est envoyée : c'est un aperçu.
+// et « Faire une offre ». L'offre part dans la messagerie privée du
+// vendeur (pages/api/offers, lib/offerServer.ts), avec ou sans compte ;
+// tant que la base n'a pas les tables des offres, la page reste un aperçu.
+// Paiement et remise en main propre, entre les deux personnes.
 //
 // Mêmes règles que la fiche du partage : lien valide, mot de passe si le
 // partage en a un, objet inclus dans le partage, et ce que le partage masque
 // n'est pas chargé. Jamais le prix d'achat (lib/saleSheet.ts).
+import PayBox from '../../../../components/sales/PayBox'
+import ShippingSetting from '../../../../components/sales/ShippingSetting'
+import { payBoxData, salesPayments, sellerPayable, shippingOf, type PayBoxData } from '../../../../lib/market/sales'
 import type { GetServerSidePropsContext } from 'next'
 import Head from 'next/head'
 import Link from 'next/link'
 import { useState, type FormEvent } from 'react'
 import { createClient } from '@supabase/supabase-js'
+import { serverSupabase } from '../../../../lib/supabase'
+import { PSEUDO_MAX } from '../../../../lib/messaging'
+import { OFFER_NOTE_MAX, promisedAtAuction } from '../../../../lib/offerServer'
+import { offersReady, pseudoOf, reservationOf } from '../../../../lib/messagingServer'
 import HeaderTiroirWeb from '../../../../components/layout/HeaderTiroirWeb'
 import FooterTiroirWeb from '../../../../components/layout/FooterTiroirWeb'
 import { hasSignedCookie } from '../../../../lib/shareCookieSignature'
+import { auctionsEnabled } from '../../../../lib/auction'
 import { firstNameOf } from '../../../../lib/suggestions'
 import { buildSaleSheet, parseOffer, type SaleInput, type SaleSheet } from '../../../../lib/saleSheet'
-import type { Locale } from '../../../../lib/localeRouting'
-import { fill, intlLocale, useCopy } from '../../../../locales'
+import { asLocale, localePrefix, type Locale } from '../../../../lib/localeRouting'
+import { COPIES, fill, intlLocale, useCopy } from '../../../../locales'
+import { oneLineDescription, saleImagePath, siteOrigin, type LinkPreview } from '../../../../lib/linkPreview'
+import PreviewTags from '../../../../components/share/PreviewTags'
 import PhotoZoomViewer from '../../../../components/share/PhotoZoomViewer'
 import { hasPhotoZoom, zoomPaths, zoomUrls } from '../../../../lib/photoZoom'
 
@@ -37,7 +50,29 @@ type Props = {
    */
   facts?: { since: string | null; bought: string | null; lot: number | null }
   error?: 'not_found' | 'expired' | 'gated'
+  /** Balises d'aperçu (Facebook, messageries) : adresse de la page et de l'image, description. */
+  preview?: LinkPreview
+  /** La base a les tables des offres : « Faire une offre » envoie vraiment. Sinon, aperçu. */
+  offersLive?: boolean
+  viewer?: 'owner' | 'member' | 'guest'
+  /** Compte connecté sans pseudo : il en choisit un avec sa première offre. */
+  needsPseudo?: boolean
+  /** Une offre a été acceptée : réservé, plus d'offre nouvelle. */
+  reserved?: boolean
+  /** Le propriétaire peut mettre l'objet aux enchères depuis la fiche. */
+  canAuction?: boolean
+  /** « Acheter maintenant » au prix affiché, payé en ligne (vendeur au compte Stripe actif). */
+  buyBox?: PayBoxData | null
+  /** Propriétaire qui reçoit les paiements en ligne : son port pour l'envoi postal. */
+  ownerShipping?: { cents: number | null } | null
 }
+
+type Sent =
+  | { kind: 'preview'; amount: number }
+  | { kind: 'sent'; amount: number; threadId: string | null; notified: boolean }
+  | { kind: 'pending'; amount: number }
+  | { kind: 'bid'; amount: number; auction: string }
+  | { kind: 'auction'; auction: string }
 
 type Fields = { values: boolean; attributes: boolean; description: boolean }
 
@@ -53,14 +88,18 @@ function monthYear(locale: Locale, iso: string | null | undefined): string | nul
   return d.toLocaleDateString(intlLocale(locale), { month: 'long', year: 'numeric' })
 }
 
-const empty = (token: string, objectId: string, error: Props['error']): { props: Props } => ({
-  props: { token, objectId, title: null, description: null, images: [], owner: '', sheet: null, error },
+const empty = (token: string, objectId: string, error: Props['error'], preview?: Props['preview']): { props: Props } => ({
+  props: { token, objectId, title: null, description: null, images: [], owner: '', sheet: null, error, ...(preview ? { preview } : {}) },
 })
 
 export async function getServerSideProps(ctx: GetServerSidePropsContext) {
   ctx.res.setHeader('X-Robots-Tag', 'noindex, nofollow')
   const token = String(ctx.params?.token ?? '').trim()
   const objectId = String(ctx.params?.objectId ?? '').trim()
+  const locale = asLocale(ctx.locale)
+  // L'adresse telle qu'elle a été collée : c'est elle que Facebook affiche.
+  const origin = siteOrigin(ctx.req.headers.host)
+  const pageUrl = `${origin}${localePrefix(locale)}/s/${encodeURIComponent(token)}/${encodeURIComponent(objectId)}/vente`
   const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
     auth: { persistSession: false },
   })
@@ -72,7 +111,10 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
     .single()
   if (!link) return empty(token, objectId, 'not_found')
   if (link.is_archived || (link.expires_at && new Date(link.expires_at) < new Date())) return empty(token, objectId, 'expired')
-  if (link.options?.password_protected && !hasSignedCookie(token, ctx.req, link.options?.password_hash)) return empty(token, objectId, 'gated')
+  // Protégé : l'aperçu ne montre ni photo ni prix.
+  if (link.options?.password_protected && !hasSignedCookie(token, ctx.req, link.options?.password_hash)) {
+    return empty(token, objectId, 'gated', { url: pageUrl, image: null, description: null })
+  }
   const ids: string[] = Array.isArray(link.object_ids) ? link.object_ids : []
   if (!ids.includes(objectId)) return empty(token, objectId, 'not_found')
 
@@ -109,11 +151,46 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
   }
 
   const owner = firstNameOf(profile?.display_name)
+  const sheet = buildSaleSheet(o, owner)
+  // Prix indicatif et état, jamais le prix d'achat (lib/saleSheet.ts). Un partage qui masque les prix n'en montre pas.
+  const tm = COPIES[locale].share.meta
+  const price = sheet.askingPrice ? formatMoney(locale, sheet.askingPrice, sheet.currency) : COPIES[locale].share.sale.priceToDiscuss
+  const condition = sheet.condition[0]?.value
+  const preview: Props['preview'] = {
+    url: pageUrl,
+    // Partage protégé : pas de photo (déjà écarté plus haut). Sans photo : l'image neutre de la route.
+    image: `${origin}${saleImagePath(token, objectId)}`,
+    description: oneLineDescription(fill(condition ? tm.ogSale : tm.ogSaleNoCondition, { price, condition: condition ?? '', owner })),
+  }
+  let userId: string | null = null
+  try {
+    const { data } = await serverSupabase(ctx).auth.getUser()
+    userId = data.user?.id ?? null
+  } catch {
+    userId = null
+  }
+  const [offersLive, pseudo] = await Promise.all([
+    offersReady(admin),
+    userId && userId !== link.user_id ? pseudoOf(admin, userId) : Promise.resolve(null),
+  ])
+  const reserved = offersLive
+    ? (await reservationOf(admin, objectId)) !== null || (await promisedAtAuction(admin, link.user_id, objectId))
+    : false
+  const viewer: Props['viewer'] = !userId ? 'guest' : userId === link.user_id ? 'owner' : 'member'
+  const pay = salesPayments()
+  const [buyBox, ownerShipping] = await Promise.all([
+    viewer !== 'owner' && !reserved ? payBoxData(admin, { source: 'fixed', shareToken: token, objectId }, userId) : Promise.resolve(null),
+    viewer === 'owner' && pay && (await sellerPayable(admin, pay.env, link.user_id))
+      ? shippingOf(admin, objectId).then(cents => ({ cents })) : Promise.resolve(null),
+  ])
   return {
     props: {
-      token, objectId, images, zoomImages, owner,
+      token, objectId, images, zoomImages, owner, offersLive, viewer, reserved, buyBox, ownerShipping,
+      canAuction: viewer === 'owner' && auctionsEnabled(),
+      needsPseudo: viewer === 'member' && !pseudo,
       title: o.title, description: o.description,
-      sheet: buildSaleSheet(o, owner),
+      sheet,
+      preview,
       facts: {
         since: o.created_at ?? null,
         bought: o.purchase_date ?? null,
@@ -123,8 +200,11 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
   }
 }
 
-export default function SalePrototype({ token, objectId, title, description, images, zoomImages, owner, sheet, facts, error }: Props) {
-  const { t: { share: t }, locale } = useCopy()
+export default function SalePage({
+  token, objectId, title, description, images, zoomImages, owner, sheet, facts, error, preview, offersLive = false, viewer = 'guest', needsPseudo = false,
+  reserved = false, canAuction = false, buyBox = null, ownerShipping = null,
+}: Props) {
+  const { t: { share: t, inventory: { auction: { action: tAuction } } }, locale } = useCopy()
   const ts = t.sale
   const money = (n: number, currency: string) => formatMoney(locale, n, currency)
   const [active, setActive] = useState(0)
@@ -132,8 +212,16 @@ export default function SalePrototype({ token, objectId, title, description, ima
   const [offerOpen, setOfferOpen] = useState(false)
   const [amount, setAmount] = useState(sheet?.suggestedOffer ? String(sheet.suggestedOffer) : '')
   const [message, setMessage] = useState('')
-  const [sent, setSent] = useState<number | null>(null)
+  const [name, setName] = useState('')
+  const [email, setEmail] = useState('')
+  const [website, setWebsite] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [failure, setFailure] = useState<string | null>(null)
+  const [sent, setSent] = useState<Sent | null>(null)
   const offer = parseOffer(amount)
+  const isGuest = viewer === 'guest'
+  const askPseudo = isGuest || needsPseudo
+  const tc = useCopy().t.messages.contact
 
   if (error || !sheet || !title) {
     const text = error === 'gated'
@@ -141,7 +229,11 @@ export default function SalePrototype({ token, objectId, title, description, ima
       : error === 'expired' ? ts.errorExpired : ts.errorNotFound
     return (
       <>
-        <Head><title>{t.meta.sale}</title><meta name="robots" content="noindex,nofollow" /></Head>
+        <Head>
+          <title>{t.meta.sale}</title>
+          <meta name="robots" content="noindex,nofollow" />
+          <PreviewTags title={error === 'gated' ? t.meta.protected : t.meta.sale} preview={preview} imageAlt="" />
+        </Head>
         <HeaderTiroirWeb />
         <main className="wrap"><p className="muted">{text}</p>
           <Link href={`/s/${token}`} legacyBehavior passHref><a className="link">← {t.common.backToShare}</a></Link>
@@ -152,10 +244,38 @@ export default function SalePrototype({ token, objectId, title, description, ima
     )
   }
 
-  function submit(e: FormEvent) {
+  async function submit(e: FormEvent) {
     e.preventDefault()
-    if (offer) setSent(offer)
+    if (!offer || busy) return
+    if (!offersLive) {
+      setSent({ kind: 'preview', amount: offer })
+      return
+    }
+    setBusy(true)
+    setFailure(null)
+    try {
+      const res = await fetch('/api/offers', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          token, objectId, amount: String(offer), body: message, website, locale,
+          ...(isGuest ? { name, email } : needsPseudo ? { pseudo: name } : {}),
+        }),
+      })
+      const data = await res.json().catch(() => ({})) as Record<string, unknown>
+      const auction = typeof data.auction === 'string' ? data.auction : null
+      if (res.ok && data.bid && auction) setSent({ kind: 'bid', amount: offer, auction })
+      else if (res.ok && data.pending) setSent({ kind: 'pending', amount: offer })
+      else if (res.ok) {
+        setSent({ kind: 'sent', amount: offer, threadId: typeof data.threadId === 'string' ? data.threadId : null, notified: data.notified !== false })
+      } else if (data.error === 'IN_AUCTION' && auction) setSent({ kind: 'auction', auction })
+      else setFailure((ts.errors as Record<string, string>)[String(data.error ?? '')] ?? ts.errors.generic)
+    } catch {
+      setFailure(ts.errors.generic)
+    }
+    setBusy(false)
   }
+
+  const canSubmit = !!offer && !busy && (!askPseudo || !!name.trim()) && (!isGuest || !!email.trim())
 
   const price = sheet.askingPrice
   // Son histoire : mêmes faits que sheet.story, rédigés dans la langue du site.
@@ -173,11 +293,16 @@ export default function SalePrototype({ token, objectId, title, description, ima
       <Head>
         <title>{fill(t.meta.saleItem, { title })}</title>
         <meta name="robots" content="noindex,nofollow" />
+        <PreviewTags
+          title={price ? `${title} — ${money(price, sheet.currency)}` : title}
+          preview={preview}
+          imageAlt={fill(t.meta.ogImageAlt, { title })}
+        />
       </Head>
       <HeaderTiroirWeb />
 
       <main className="wrap">
-        <p className="proto">{ts.prototype}</p>
+        {!offersLive && <p className="proto">{ts.prototype}</p>}
 
         <Link href={`/s/${token}/${objectId}`} legacyBehavior passHref>
           <a className="link">{ts.backToSheet}</a>
@@ -228,8 +353,9 @@ export default function SalePrototype({ token, objectId, title, description, ima
             <>
               <div className="price-row">
                 <span className="price">{price ? money(price, sheet.currency) : ts.priceToDiscuss}</span>
-                <span className="chip">{ts.negotiable}</span>
+                <span className="chip">{reserved ? ts.reserved : ts.negotiable}</span>
               </div>
+              {reserved && <p className="small reserved">{fill(ts.reservedText, { owner })}</p>}
               <p className="muted small">
                 {sheet.priceOrigin === 'vendeur' && fill(ts.originSeller, { owner })}
                 {sheet.priceOrigin === 'estimation' && ts.originEstimate}
@@ -237,6 +363,9 @@ export default function SalePrototype({ token, objectId, title, description, ima
               </p>
               {sheet.range && (
                 <p className="muted small">{fill(ts.range, { min: money(sheet.range.min, sheet.currency), max: money(sheet.range.max, sheet.currency) })}</p>
+              )}
+              {buyBox && !reserved && (
+                <PayBox data={buyBox} buyNow loginHref={viewer === 'guest' ? `/login?next=${encodeURIComponent(`/s/${token}/${objectId}/vente`)}` : null} />
               )}
             </>
           )}
@@ -287,13 +416,29 @@ export default function SalePrototype({ token, objectId, title, description, ima
             <p><span className="n">2</span>{fill(ts.step2, { owner })}</p>
             <p><span className="n">3</span>{ts.step3}</p>
           </div>
+          <p className="muted small">{ts.handInPerson}</p>
         </section>
       </main>
       <FooterTiroirWeb />
 
-      {!sheet.sold && (
+      {!sheet.sold && viewer === 'owner' && offersLive && (
+        <div className="bar owner-bar">
+          <p className="muted small">{ts.ownObject}</p>
+          <Link href="/messages" legacyBehavior passHref><a className="link strong">{ts.openMessages}</a></Link>
+          {canAuction && (
+            <Link
+              href={`/ventes/nouvelle?ids=${encodeURIComponent(objectId)}&from=${encodeURIComponent(`/s/${token}/${objectId}/vente`)}`}
+              legacyBehavior passHref
+            >
+              <a className="link strong">{tAuction}</a>
+            </Link>
+          )}
+          {ownerShipping && <ShippingSetting objectId={objectId} cents={ownerShipping.cents} />}
+        </div>
+      )}
+      {!sheet.sold && !reserved && (viewer !== 'owner' || !offersLive) && (
         <div className="bar">
-          <button type="button" className="cta" onClick={() => { setSent(null); setOfferOpen(true) }}>{ts.makeOffer}</button>
+          <button type="button" className="cta" onClick={() => { setSent(null); setFailure(null); setOfferOpen(true) }}>{ts.makeOffer}</button>
         </div>
       )}
 
@@ -301,22 +446,77 @@ export default function SalePrototype({ token, objectId, title, description, ima
         <div className="backdrop" onClick={() => setOfferOpen(false)}>
           <div className="sheet" role="dialog" aria-modal="true" aria-labelledby="offer-title" onClick={e => e.stopPropagation()}>
             {sent !== null ? (
-              <>
-                <h2 id="offer-title">{fill(ts.offerReady, { amount: money(sent, sheet.currency) })}</h2>
-                <p className="text">
-                  {fill(message.trim() ? ts.sentTextWithMessage : ts.sentText, { owner })}
-                </p>
+              <div role="status" aria-live="polite">
+                {sent.kind === 'preview' && (
+                  <>
+                    <h2 id="offer-title">{fill(ts.offerReady, { amount: money(sent.amount, sheet.currency) })}</h2>
+                    <p className="text">{fill(message.trim() ? ts.sentTextWithMessage : ts.sentText, { owner })}</p>
+                  </>
+                )}
+                {sent.kind === 'sent' && (
+                  <>
+                    <h2 id="offer-title">{fill(ts.offerSentTitle, { amount: money(sent.amount, sheet.currency), owner })}</h2>
+                    <p className="text">{fill(ts.offerSentText, { owner })}</p>
+                    {!sent.notified && <p className="muted small">{fill(ts.offerSentNoEmail, { owner })}</p>}
+                    {sent.threadId && <Link href={`/messages/${sent.threadId}`} legacyBehavior passHref><a className="link strong">{tc.openThread}</a></Link>}
+                  </>
+                )}
+                {sent.kind === 'pending' && (
+                  <>
+                    <h2 id="offer-title">{fill(ts.offerReady, { amount: money(sent.amount, sheet.currency) })}</h2>
+                    <p className="text">{fill(ts.offerCheckEmail, { owner })}</p>
+                  </>
+                )}
+                {sent.kind === 'bid' && (
+                  <>
+                    <h2 id="offer-title">{fill(ts.bidPlaced, { amount: money(sent.amount, sheet.currency) })}</h2>
+                    <Link href={`/ventes/${sent.auction}`} legacyBehavior passHref><a className="link strong">{ts.inAuctionLink}</a></Link>
+                  </>
+                )}
+                {sent.kind === 'auction' && (
+                  <>
+                    <h2 id="offer-title">{ts.inAuction}</h2>
+                    <Link href={`/ventes/${sent.auction}`} legacyBehavior passHref><a className="link strong">{ts.inAuctionLink}</a></Link>
+                  </>
+                )}
                 <button type="button" className="cta" onClick={() => setOfferOpen(false)}>{t.common.close}</button>
-              </>
+              </div>
             ) : (
-              <form onSubmit={submit}>
+              <form onSubmit={submit} noValidate>
                 <h2 id="offer-title">{fill(ts.offerTitle, { owner })}</h2>
                 {price && <p className="muted small">{fill(ts.indicativePrice, { amount: money(price, sheet.currency) })}</p>}
                 <label className="label" htmlFor="offer-amount">{ts.yourPrice}</label>
                 <input id="offer-amount" className="input" inputMode="decimal" value={amount} onChange={e => setAmount(e.target.value)} placeholder={ts.amountPlaceholder} />
+                {offersLive && askPseudo && (
+                  <>
+                    <label className="label" htmlFor="offer-name">{tc.name}</label>
+                    <input
+                      id="offer-name" className="input" type="text" autoComplete="nickname" autoCapitalize="none" spellCheck={false}
+                      maxLength={PSEUDO_MAX} value={name} onChange={e => setName(e.target.value)} required aria-describedby="offer-name-hint"
+                    />
+                    <p className="muted small" id="offer-name-hint">{fill(isGuest ? tc.pseudoHint : tc.pseudoMember, { name: owner })}</p>
+                  </>
+                )}
+                {offersLive && isGuest && (
+                  <>
+                    <label className="label" htmlFor="offer-email">{tc.email}</label>
+                    <input
+                      id="offer-email" className="input" type="email" autoComplete="email" inputMode="email" maxLength={254}
+                      value={email} onChange={e => setEmail(e.target.value)} required aria-describedby="offer-email-hint"
+                    />
+                    <p className="muted small" id="offer-email-hint">{fill(tc.emailHint, { name: owner })}</p>
+                    {/* Piège à robots : invisible et hors tabulation pour un humain. */}
+                    <div className="trap" aria-hidden="true">
+                      <label htmlFor="offer-website">Website</label>
+                      <input id="offer-website" type="text" tabIndex={-1} autoComplete="off" value={website} onChange={e => setWebsite(e.target.value)} />
+                    </div>
+                  </>
+                )}
                 <label className="label" htmlFor="offer-msg">{ts.note}</label>
-                <textarea id="offer-msg" className="input area" value={message} maxLength={500} onChange={e => setMessage(e.target.value)} placeholder={fill(ts.notePlaceholder, { owner })} />
-                <button type="submit" className="cta" disabled={!offer}>{fill(ts.propose, { amount: offer ? money(offer, sheet.currency) : '' })}</button>
+                <textarea id="offer-msg" className="input area" value={message} maxLength={OFFER_NOTE_MAX} onChange={e => setMessage(e.target.value)} placeholder={fill(ts.notePlaceholder, { owner })} />
+                {offersLive && <p className="muted small">{fill(tc.private, { name: owner })}</p>}
+                <div role="status" aria-live="polite">{failure && <p className="alert">{failure}</p>}</div>
+                <button type="submit" className="cta" disabled={!canSubmit}>{busy ? tc.sending : fill(ts.propose, { amount: offer ? money(offer, sheet.currency) : '' })}</button>
                 <button type="button" className="ghost" onClick={() => setOfferOpen(false)}>{t.common.cancel}</button>
               </form>
             )}
@@ -348,6 +548,7 @@ const styles = `
   .price-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
   .price { font-size: 28px; font-weight: 800; }
   .chip { font-size: 12px; font-weight: 700; color: var(--orange-700); background: var(--white); border: 1px solid var(--border); border-radius: 999px; padding: 4px 10px; }
+  .reserved { font-weight: 700; color: var(--orange-700); }
   .sold { margin: 0; font-weight: 700; color: var(--muted); }
   .owner { display: flex; align-items: center; gap: 12px; padding: 12px 0 16px; border-bottom: 1px solid var(--border-light); }
   .avatar { width: 44px; height: 44px; border-radius: 50%; background: var(--orange); color: var(--white); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 18px; flex: none; }
@@ -373,5 +574,11 @@ const styles = `
   .label { display: block; font-size: 13px; font-weight: 600; margin: 14px 0 6px; }
   .input { width: 100%; box-sizing: border-box; padding: 12px; border-radius: 10px; border: 1px solid var(--border); font-size: 16px; font-family: inherit; }
   .area { min-height: 84px; resize: vertical; }
-  form .cta { margin-top: 16px; }
+  form .cta, [role='status'] .cta { margin-top: 16px; }
+  .strong { font-weight: 700; color: var(--orange-700); margin: 8px 0 0; }
+  .owner-bar { flex-direction: column; align-items: center; gap: 4px; text-align: center; }
+  .owner-bar p { margin: 0; max-width: 560px; }
+  .trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  .alert { margin: 12px 0 0; padding: 10px 14px; border-radius: 10px; border: 1.5px solid var(--orange); font-size: 14px; }
+  .sheet { max-height: 92vh; overflow-y: auto; }
 `

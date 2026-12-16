@@ -9,7 +9,10 @@
       "objectNotFound": "Objet introuvable — TiROiR",
       "protected": "Partage protégé — TiROiR",
       "sale": "Fiche de vente — Tiroir",
-      "saleItem": "{title} — à vendre sur Tiroir"
+      "saleItem": "{title} — à vendre sur Tiroir",
+      "ogSale": "{price} · {condition}. Fais une offre à {owner} sur Tiroir : vente entre particuliers, paiement et remise en main propre.",
+      "ogSaleNoCondition": "{price}. Fais une offre à {owner} sur Tiroir : vente entre particuliers, paiement et remise en main propre.",
+      "ogImageAlt": "Photo de « {title} »"
     },
     "common": {
       "backToShare": "Retour au partage",
@@ -48,7 +51,8 @@
       "condition": "État",
       "size": "Taille",
       "weight": "Poids",
-      "year": "Année"
+      "year": "Année",
+      "edition": "Édition"
     },
     "password": {
       "title": "Partage protégé",
@@ -199,7 +203,36 @@
       "amountPlaceholder": "Montant",
       "note": "Un mot (facultatif)",
       "notePlaceholder": "Bonjour {owner}, …",
-      "propose": "Proposer {amount}"
+      "propose": "Proposer {amount}",
+      "handInPerson": "Paiement et remise en main propre, entre vous deux : Tiroir ne touche pas à l’argent de cette vente.",
+      "offerSentTitle": "Ton offre de {amount} a été envoyée à {owner}",
+      "offerSentText": "{owner} peut l’accepter, la refuser ou te proposer un autre prix. Tu as reçu une copie par e-mail, et la réponse arrivera de la même façon.",
+      "offerSentNoEmail": "{owner} la verra en ouvrant Tiroir : l’e-mail pour le ou la prévenir n’a pas pu partir.",
+      "offerCheckEmail": "Presque fini : ouvre l’e-mail que Tiroir vient de t’envoyer et clique sur le lien. Ton offre partira aussitôt à {owner}.",
+      "offerMessage": "Offre de {amount} pour « {title} ».",
+      "bidPlaced": "Ton enchère de {amount} est enregistrée.",
+      "inAuction": "Cet objet est mis aux enchères : fais ton offre sur la page de la vente.",
+      "inAuctionLink": "Voir la vente aux enchères",
+      "ownObject": "C’est ton objet : partage ce lien pour recevoir des offres. Elles arriveront dans ta messagerie.",
+      "openMessages": "Ouvrir mes messages",
+      "errors": {
+        "INVALID_AMOUNT": "Indique un montant valable.",
+        "INVALID_NAME": "Choisis un pseudo de 3 à 24 caractères : lettres, chiffres, point, tiret ou tiret bas.",
+        "INVALID_EMAIL": "Cette adresse e-mail ne semble pas valide.",
+        "INVALID_MESSAGE": "Ton mot est trop long (1 500 caractères au plus).",
+        "RATE_LIMITED": "Trop d’offres en peu de temps. Réessaie dans une heure.",
+        "OWN_LISTING": "C’est ton propre objet.",
+        "CLOSED": "Cet objet n’est plus en vente.",
+        "BID_TOO_LOW": "Offre trop basse pour l’enchère en cours : regarde l’offre minimale sur la page de la vente.",
+        "PASSWORD_REQUIRED": "Ce partage est protégé : rouvre-le et saisis son mot de passe.",
+        "EMAIL_FAILED": "L’e-mail de confirmation n’a pas pu partir. Réessaie dans un moment.",
+        "PSEUDO_REQUIRED": "Choisis un pseudo de 3 à 24 caractères : lettres, chiffres, point, tiret ou tiret bas.",
+        "PSEUDO_TAKEN": "Ce pseudo est déjà pris. Choisis-en un autre.",
+        "generic": "L’offre n’est pas partie. Réessaie.",
+        "RESERVED": "Cet objet vient d’être réservé."
+      },
+      "reserved": "Réservé",
+      "reservedText": "{owner} a accepté une offre : l’objet est réservé."
     },
     "$listing": "« Préparer une annonce » (web/pages/s/[token]/annonces.tsx) : réservé au propriétaire, paliers Pro et Business — vouvoiement.",
     "listing": {
@@ -544,6 +577,52 @@
       "photo": "Photo de profil",
       "close": "Fermer"
     },
+    "subscription": {
+      "$comment": "Page « Mon abonnement » (/abonnement) d’un compte déjà abonné : offre en cours, statut, échéance, ce qu’elle comprend, résiliation. Vouvoiement (abonnés Premium et Pro).",
+      "metaTitle": "Mon abonnement — Tiroir",
+      "title": "Mon abonnement",
+      "signedInAs": "Connecté avec {email}",
+      "planLabel": "Votre offre",
+      "statusLabel": "Statut",
+      "statusActive": "Actif",
+      "statusCancelled": "Résiliation prévue",
+      "statusPastDue": "Paiement en retard",
+      "renewsOn": "Prochaine échéance le {date}. Votre abonnement se renouvelle automatiquement.",
+      "endsOn": "Résiliation prévue le {date}. Votre offre reste active jusque-là, puis votre compte repasse en gratuit.",
+      "validUntil": "Valable jusqu’au {date}.",
+      "pastDue": "Le dernier paiement a échoué. Votre offre reste active pendant les nouvelles tentatives : mettez à jour votre carte.",
+      "sourceWeb": "Abonnement pris sur tiroir.app.",
+      "sourceApple": "Abonnement pris dans l’app, facturé par l’App Store.",
+      "sourceGoogle": "Abonnement pris dans l’app, facturé par Google Play.",
+      "sourceApp": "Abonnement pris dans l’app, facturé par l’App Store ou Google Play.",
+      "sourceInvoice": "Offre réglée sur facture, ou incluse dans votre équipe Business.",
+      "includesTitle": "Ce que comprend votre offre",
+      "manageTitle": "Gérer ou résilier",
+      "manageWeb": "La carte bancaire et le changement d’offre se gèrent dans votre espace de paiement sécurisé (Stripe).",
+      "manageCta": "Gérer ma carte ou changer d’offre",
+      "opening": "Ouverture…",
+      "manageStore": "Un abonnement pris dans l’app se résilie auprès du store qui le facture, pas sur le site. Il reste actif jusqu’à la fin de la période déjà payée.",
+      "manageApple": "Résilier sur l’App Store",
+      "manageGoogle": "Résilier sur Google Play",
+      "manageInvoice": "Cette offre ne se renouvelle pas automatiquement : vous n’avez rien à résilier. Pour la modifier, écrivez-nous à {email}.",
+      "portalError": "Impossible d’ouvrir la gestion de l’abonnement. Réessayez dans un instant.",
+      "invoices": "Voir mes factures",
+      "$cancelCta": "Résiliation d’un abonnement du site, sur la page même (POST /api/stripe/cancel) : toujours à la fin de la période payée, après confirmation, et réversible tant que la période court.",
+      "cancelCta": "Résilier mon abonnement",
+      "cancelNote": "La résiliation prend effet à la fin de la période déjà payée.",
+      "cancelConfirmTitle": "Résilier Tiroir {tier} ?",
+      "cancelConfirmText": "Votre offre reste active jusqu’au {date}, sans nouveau prélèvement. Ensuite, votre compte repasse en gratuit ; vos objets et vos collections sont conservés.",
+      "cancelConfirmTextNoDate": "Votre offre reste active jusqu’à la fin de la période déjà payée, sans nouveau prélèvement. Ensuite, votre compte repasse en gratuit ; vos objets et vos collections sont conservés.",
+      "cancelConfirm": "Confirmer la résiliation",
+      "cancelKeep": "Garder mon abonnement",
+      "cancelling": "Résiliation…",
+      "cancelDone": "Résiliation enregistrée. Vous ne serez plus prélevé.",
+      "resumeText": "Vous avez changé d’avis ? Tant que la période en cours n’est pas terminée, vous pouvez reprendre votre abonnement : il se renouvellera normalement.",
+      "resumeCta": "Reprendre mon abonnement",
+      "resuming": "Reprise…",
+      "resumeDone": "Votre abonnement est repris : il se renouvellera normalement.",
+      "cancelError": "L’opération n’a pas abouti et rien n’a été modifié. Réessayez dans un instant."
+    },
     "myShares": {
       "metaTitle": "Mes partages — TiROiR",
       "title": "Mes partages",
@@ -691,7 +770,12 @@
       "description": "Politique de confidentialité de l'application Tiroir.",
       "heading": "Politique de confidentialité"
     },
-    "$comment": "Textes legal en français — référence de structure pour en, de, es\n(type LegalCopy). Importé par ../fr.ts sous la clé « legal ».\nLe corps des documents vit dans components/legal/{cgu,privacy}/."
+    "$comment": "Textes legal en français — référence de structure pour en, de, es\n(type LegalCopy). Importé par ../fr.ts sous la clé « legal ».\nLe corps des documents vit dans components/legal/{cgu,privacy}/.",
+    "ventes": {
+      "title": "Conditions des ventes — Tiroir",
+      "description": "Conditions des ventes entre membres de Tiroir : paiement en ligne, commission, remise, remboursements, litiges.",
+      "heading": "Conditions des ventes entre membres"
+    }
   },
   "layout": {
     "pricing": "Tarifs",
@@ -730,7 +814,8 @@
     "menuProfile": "Profil",
     "menuSubscription": "Abonnement",
     "menuSettings": "Réglages",
-    "backToSite": "Site Tiroir"
+    "backToSite": "Site Tiroir",
+    "salesTerms": "Conditions des ventes"
   },
   "home": {
     "meta": {
@@ -1268,6 +1353,10 @@
       "recapTitle": "Votre offre",
       "billedMonthly": "Facturé {price} chaque mois",
       "billedYearly": "Facturé {price} chaque année",
+      "recapPromo": "Code {code} : −{percent} % sur la première échéance",
+      "recapGift": "Code {code} : un an de Premium offert",
+      "billedFirstMonthly": "Facturé {price} le premier mois, puis {full} chaque mois",
+      "billedFirstYearly": "Facturé {price} la première année, puis {full} chaque année",
       "renewal": "Renouvellement automatique, résiliable à tout moment depuis votre compte.",
       "change": "Changer d’offre",
       "signedInAs": "Connecté avec {email}",
@@ -1280,6 +1369,11 @@
       "elsewhere": "Votre compte a déjà une offre payante (dans l’app, ou sur facture). Pour la modifier, passez par l’app ou écrivez-nous.",
       "closed": "Le paiement en ligne ouvre très bientôt.",
       "error": "Le paiement n’a pas pu démarrer. Réessayez dans un instant.",
+      "promoApplied": "Code {code} : −{percent} % sur votre première échéance, valable jusqu’au {date}.",
+      "promoThen": "Puis {price} à chaque échéance.",
+      "giftApplied": "Code {code} : votre année de Premium est offerte, sans carte bancaire. Valable une fois, jusqu’au {date}.",
+      "giftThen": "Au bout d’un an, l’abonnement s’arrête de lui-même, sauf si vous ajoutez un moyen de paiement.",
+      "promoInvalid": "Ce code n’est plus valable. Vous pouvez payer au prix normal.",
       "accountFirst": "Créez votre compte (ou connectez-vous) : vous passez ensuite directement au paiement.",
       "successMetaTitle": "Merci — Tiroir",
       "successTitle": "Merci !",
@@ -1304,6 +1398,130 @@
       "invoicePaid": "payée",
       "invoiceOpen": "à payer",
       "consentNote": "Sur la page de paiement Stripe, une case vous demande de confirmer l’accès immédiat à votre abonnement et le renoncement à votre droit de rétractation de 14 jours."
+    }
+  },
+  "students": {
+    "$comment": "Espace étudiant (/etudiants, /etudiants/atelier) : TP d'une promotion,\nentrée par code, sans paiement. Français seulement (section optionnelle,\nweb/locales/students/index.ts). Grand public : tutoiement.",
+    "metaTitle": "Espace étudiant — Tiroir",
+    "entry": {
+      "eyebrow": "Espace étudiant",
+      "title": "Bienvenue dans l’espace de TP",
+      "intro": "Ton enseignant t’a donné un code de promotion. Avec ce code et ton adresse e-mail, tu reçois un lien de connexion : pas de mot de passe, pas de paiement.",
+      "codeLabel": "Code de promotion",
+      "codePlaceholder": "ex. DIJON-7KQ2",
+      "emailLabel": "Adresse e-mail",
+      "emailPlaceholder": "prenom.nom@etu.exemple.fr",
+      "consent": "J’ai lu la mention d’information ci-dessous.",
+      "submit": "Recevoir mon lien de connexion",
+      "checking": "Vérification…",
+      "already": "Tu es déjà connecté avec un compte étudiant.",
+      "alreadyCta": "Ouvrir l’atelier",
+      "sent": {
+        "title": "Regarde ta boîte mail",
+        "body": "Un lien de connexion vient de partir vers {email}. Ouvre-le sur cet appareil. Pense à regarder dans les indésirables.",
+        "codeLabel": "Tu as reçu un code à 6 chiffres ? Saisis-le ici, c’est plus simple si le mail arrive sur un autre appareil.",
+        "codeSubmit": "Valider le code",
+        "otherEmail": "Utiliser une autre adresse"
+      },
+      "errors": {
+        "code": "Ce code n’ouvre aucune promotion. Vérifie-le auprès de ton enseignant.",
+        "ferme": "Cette promotion est fermée.",
+        "complet": "Cette promotion est complète.",
+        "compte": "Cette adresse a déjà un compte Tiroir. Pour le TP, utilise une autre adresse, par exemple celle de ton école.",
+        "email": "Cette adresse e-mail n’a pas l’air valide.",
+        "consent": "Coche la case pour confirmer que tu as lu la mention d’information.",
+        "indisponible": "Le service ne répond pas. Réessaie dans un instant.",
+        "send": "Le lien n’a pas pu partir. Attends une minute puis réessaie.",
+        "otp": "Ce code ne fonctionne pas, ou il a expiré."
+      }
+    },
+    "connect": {
+      "opening": "Connexion en cours…",
+      "invalid": "Ce lien ne fonctionne plus : il a déjà servi ou il a expiré. Demande un nouveau lien.",
+      "back": "Revenir à l’entrée"
+    },
+    "notice": {
+      "title": "Tes données, en clair",
+      "collected": "Ce qui est collecté : ton adresse e-mail, rien d’autre sur toi. Puis ce que tu crées pendant le TP : les photos d’objets, leurs fiches, le nombre de demandes faites à l’IA, et tes réponses au questionnaire.",
+      "purpose": "Pour quoi : te connecter, cataloguer tes objets, limiter et mesurer l’usage de l’IA de la promotion, et améliorer Tiroir grâce à tes retours. Les photos sont envoyées à Claude (Anthropic), le modèle d’IA qui propose les fiches. Rien n’est vendu, aucun e-mail publicitaire : le seul e-mail que tu reçois est ton lien de connexion.",
+      "teacher": "Ce que voit ton enseignant : des chiffres pour la promotion et pour ton groupe (inscrits, demandes faites à l’IA, réponses au questionnaire) et les commentaires laissés dans le questionnaire. Jamais ton nom, ni ton adresse, ni tes photos.",
+      "deletion": "Quand tout est supprimé : à la fin de la promotion, ton compte, tes photos et tes fiches sont effacés. Tes réponses au questionnaire sont gardées, sans lien avec ton adresse.",
+      "rules": "Ne photographie que des objets : ni personnes, ni documents personnels, ni écrans affichant des données privées.",
+      "privacy": "Politique de confidentialité"
+    },
+    "atelier": {
+      "metaTitle": "Atelier — Espace étudiant Tiroir",
+      "signOut": "Se déconnecter",
+      "until": "Promotion {cohort} · ouverte jusqu’au {date}",
+      "remaining": "Il te reste {analyses} analyses et {estimates} estimations.",
+      "newTitle": "Cataloguer un objet",
+      "newHelp": "Prends l’objet en photo, bien cadré, sur un fond simple. Torix propose sa fiche.",
+      "pick": "Prendre ou choisir une photo",
+      "remove": "Retirer",
+      "analyze": "Lancer l’analyse",
+      "steps": {
+        "prepare": "Préparation des photos…",
+        "upload": "Envoi des photos…",
+        "analyze": "Torix regarde l’objet…",
+        "save": "Enregistrement de la fiche…"
+      },
+      "elapsed": "Fiche proposée en {s} s.",
+      "proposal": "Proposition de Torix",
+      "titleLabel": "Nom de l’objet",
+      "descriptionLabel": "Description",
+      "attributes": "Caractéristiques",
+      "saveCorrection": "Enregistrer ma correction",
+      "saved": "Correction enregistrée.",
+      "estimate": "Estimer sa valeur",
+      "estimating": "Recherche d’annonces comparables…",
+      "estimateResult": "Valeur estimée : {value} (fourchette {min} – {max})",
+      "estimateNone": "Pas assez d’annonces comparables pour estimer une valeur.",
+      "confidence": {
+        "low": "confiance faible",
+        "medium": "confiance moyenne",
+        "high": "confiance élevée"
+      },
+      "sources": "Sources",
+      "another": "Cataloguer un autre objet",
+      "listTitle": "Mes objets",
+      "listEmpty": "Aucun objet pour l’instant.",
+      "valueShort": "{value}",
+      "errors": {
+        "quota": "Tu as utilisé toutes tes demandes à l’IA pour ce TP. Rien n’est facturé : l’IA s’arrête, c’est tout.",
+        "closed": "L’espace étudiant est fermé : l’IA ne répond plus.",
+        "error": "L’analyse n’a pas abouti. Ta demande t’a été rendue si l’IA n’a rien produit ; réessaie.",
+        "photo": "Cette image n’a pas pu être lue. Essaie une photo JPEG ou PNG.",
+        "objects": "Tu as atteint le nombre maximal d’objets pour ce compte."
+      }
+    },
+    "feedback": {
+      "title": "Ton avis, en 1 minute",
+      "intro": "Trois questions et un champ libre, à remplir en fin de séance.",
+      "ease": "1. La prise en main t’a paru facile ?",
+      "accuracy": "2. Les fiches proposées par l’IA étaient justes ?",
+      "scale": "1 = pas du tout, 5 = tout à fait",
+      "wouldUse": "3. Utiliserais-tu Tiroir pour tes propres objets ?",
+      "wouldUseOptions": {
+        "oui": "Oui",
+        "peut-etre": "Peut-être",
+        "non": "Non"
+      },
+      "comment": "Ce que tu améliorerais en priorité (facultatif)",
+      "submit": "Envoyer mon avis",
+      "missing": "Réponds aux trois questions.",
+      "thanks": "Merci, ton avis est bien arrivé. Tu peux le modifier tant que l’espace est ouvert.",
+      "error": "L’envoi a échoué. Réessaie.",
+      "ulule": "Tiroir se finance en ce moment sur Ulule. Si le projet te plaît, tu peux le soutenir.",
+      "ululeCta": "Voir la campagne"
+    },
+    "closed": {
+      "title": "L’espace étudiant est fermé",
+      "body": "Cette promotion est terminée ou suspendue. Les comptes et les objets du TP sont supprimés à la fin de la promotion."
+    },
+    "notStudent": {
+      "title": "Ce compte n’est pas un compte étudiant",
+      "body": "Tu es connecté avec un compte Tiroir ordinaire. Pour le TP, déconnecte-toi et entre avec le code de ta promotion.",
+      "cta": "Revenir à l’entrée"
     }
   },
   "inventory": {
@@ -1433,7 +1651,14 @@
       "salesTitle": "Ventes en cours",
       "salesOne": "{n} objet en vente",
       "salesOther": "{n} objets en vente",
-      "seeSales": "Voir mes ventes"
+      "seeSales": "Voir mes ventes",
+      "labyrinthe": {
+        "$comment": "Invitation au labyrinthe Torix 360° sur l’accueil de l’espace connecté (décembre 2026) : chaque compte y trouve son lien personnel, sans e-mail. Tutoiement. Disparaît après Noël (web/lib/labyrintheInvitation.ts).",
+        "title": "Un labyrinthe t’attend",
+        "text": "Pour Noël, j’ai caché un cadeau au bout d’un labyrinthe : six mondes, des fioles de couleur à suivre, une porte dorée à ouvrir. Cette entrée est la tienne, jusqu’à Noël.",
+        "cta": "Entrer dans le labyrinthe",
+        "close": "Masquer l’invitation"
+      }
     },
     "sales": {
       "metaTitle": "Ventes — Tiroir",
@@ -1546,7 +1771,8 @@
         "NOT_OWNED": "Ces objets ne sont pas dans ton Tiroir.",
         "NOT_AVAILABLE": "Un de ces objets est déjà vendu, donné ou perdu.",
         "ALREADY_IN_AUCTION": "Un de ces objets est déjà dans une vente en cours.",
-        "generic": "La vente n’a pas pu être ouverte. Réessaie."
+        "generic": "La vente n’a pas pu être ouverte. Réessaie.",
+        "endsAt": "Choisis une date de fin entre une heure et 30 jours à partir de maintenant."
       },
       "metaTitle": "{title} — Vente privée Tiroir",
       "privateSale": "Vente privée",
@@ -1565,7 +1791,8 @@
         "AUCTION_CLOSED": "La vente est terminée.",
         "OWN_AUCTION": "Tu ne peux pas enchérir sur ta propre vente.",
         "PASSWORD_REQUIRED": "Saisis d’abord le mot de passe du lien.",
-        "generic": "L’offre n’est pas partie. Réessaie."
+        "generic": "L’offre n’est pas partie. Réessaie.",
+        "RATE_LIMITED": "Trop d’enchères en peu de temps. Réessaie dans une heure."
       },
       "signInToBid": "Connecte-toi pour enchérir",
       "signInHint": "Il faut un compte Tiroir pour enchérir. C’est gratuit.",
@@ -1598,7 +1825,118 @@
       "withdrawUnsold": "Remettre l’objet dans mon Tiroir",
       "manageFailed": "L’action n’a pas abouti. Réessaie.",
       "notFoundTitle": "Vente introuvable",
-      "notFoundText": "Ce lien n’existe pas ou plus."
+      "notFoundText": "Ce lien n’existe pas ou plus.",
+      "ogOpen": "Enchère en cours : {price} · {bids} · fin le {end}. Offre minimale : {min}. Paiement et remise en main propre.",
+      "ogClosed": "Vente aux enchères privée sur Tiroir, entre particuliers.",
+      "ogProtected": "Vente privée protégée par un mot de passe."
+    },
+    "channels": {
+      "$comment": "Vendre ailleurs : diffuser un objet sur eBay et Nextdoor depuis sa fiche (web/lib/channels, drapeau MULTI_CHANNEL_SELLING). Ouvert à tous les membres — tutoiement.",
+      "title": "Vendre ailleurs",
+      "intro": "Diffuse cet objet sur d’autres plateformes. Tiroir garde la fiche ; tu valides chaque publication.",
+      "testMode": "Mode test",
+      "testModeHint": "Faux eBay : rien n’est publié pour de vrai.",
+      "ebayConnected": "Compte eBay relié",
+      "ebayNotConnected": "Relie ton compte eBay pour publier. Indique d’où l’objet partira.",
+      "cityLabel": "Ville d’expédition",
+      "postalLabel": "Code postal",
+      "connect": "Connecter eBay",
+      "disconnect": "Délier eBay",
+      "disconnectConfirm": "Délier ton compte eBay ? Tiroir efface ses accès. Les annonces déjà publiées restent sur eBay.",
+      "disconnectFailed": "Impossible de délier le compte pour l’instant.",
+      "publish": "Publier sur eBay",
+      "nextdoor": "Partager sur Nextdoor",
+      "nextdoorHint": "Nextdoor s’ouvre avec ton texte prêt : tu publies toi-même, connecté à ton compte Nextdoor.",
+      "forSale": "À vendre",
+      "formatAuction": "Enchères",
+      "formatFixed": "Prix fixe",
+      "titleLabel": "Titre de l’annonce",
+      "titleCount": "{n}/80",
+      "categoryLabel": "Catégorie eBay",
+      "categorySearch": "Suggérer",
+      "categoryLoading": "Recherche…",
+      "categoryNone": "Aucune catégorie trouvée : reformule le titre.",
+      "categoryFailed": "eBay ne répond pas : réessaie.",
+      "conditionLabel": "État",
+      "conditions": {
+        "NEW": "Neuf",
+        "NEW_OTHER": "Neuf, autre (sans emballage d’origine)",
+        "LIKE_NEW": "Comme neuf",
+        "USED_EXCELLENT": "Occasion — excellent état",
+        "USED_VERY_GOOD": "Occasion — très bon état",
+        "USED_GOOD": "Occasion — bon état",
+        "USED_ACCEPTABLE": "Occasion — état correct",
+        "FOR_PARTS_OR_NOT_WORKING": "Pour pièces ou ne fonctionne pas"
+      },
+      "startLabel": "Prix de départ",
+      "reserveLabel": "Prix de réserve",
+      "reserveHint": "Facultatif. En dessous, l’objet n’est pas vendu. eBay peut facturer cette option.",
+      "buyNowLabel": "Achat immédiat",
+      "buyNowHint": "Facultatif, au-dessus du prix de départ.",
+      "priceLabel": "Prix",
+      "durationLabel": "Durée",
+      "durationDays": "{n} jours",
+      "photosLabel": "Photos envoyées : {n}",
+      "fees": "eBay prélève ses propres frais quand l’objet se vend, et parfois pour certaines options. Consulte le barème sur ebay.fr avant de publier.",
+      "submit": "Publier l’annonce",
+      "submitTest": "Publier en mode test",
+      "publishing": "Publication…",
+      "cancel": "Annuler",
+      "published": "Annonce publiée sur eBay.",
+      "formErrors": {
+        "format": "Choisis Enchères ou Prix fixe.",
+        "title": "Un titre de 1 à 80 caractères.",
+        "category": "Choisis une catégorie eBay.",
+        "condition": "Choisis un état.",
+        "startPrice": "Indique un prix de départ supérieur à 0.",
+        "reservePrice": "Le prix de réserve doit dépasser le prix de départ.",
+        "buyNowPrice": "Montant d’Achat immédiat invalide.",
+        "buyNowBelowStart": "L’Achat immédiat doit dépasser le prix de départ.",
+        "price": "Indique un prix supérieur à 0.",
+        "days": "Choisis une durée."
+      },
+      "errors": {
+        "NOT_CONNECTED": "Ton compte eBay n’est plus relié : reconnecte-le.",
+        "NOT_AVAILABLE": "Cet objet est déjà publié sur eBay, ou n’est plus disponible.",
+        "NO_PHOTO": "Ajoute au moins une photo dans l’app : eBay en exige une.",
+        "NOT_FOUND": "Objet introuvable.",
+        "generic": "La publication a échoué. Réessaie."
+      },
+      "ebayErrors": {
+        "auth": "eBay a refusé l’accès : reconnecte ton compte.",
+        "category": "eBay refuse cette catégorie : choisis-en une autre.",
+        "policies": "Un réglage de ton compte vendeur eBay (livraison, paiement ou retour) pose problème : vérifie-le sur eBay.",
+        "location": "eBay ne reconnaît pas ta ville ou ton code postal.",
+        "pictures": "eBay refuse les photos (format, taille ou adresse).",
+        "condition": "Cet état n’est pas accepté dans cette catégorie.",
+        "price": "eBay refuse ce prix.",
+        "missingField": "Cette catégorie demande des informations en plus (marque, modèle…) : complète la fiche dans l’app.",
+        "sellingLimit": "Tu as atteint ta limite de vente sur eBay.",
+        "account": "Ton compte vendeur eBay est incomplet (coordonnées, paiement, identifiants REP…) : termine-le sur eBay.",
+        "busy": "eBay est indisponible : réessaie dans quelques minutes.",
+        "network": "eBay ne répond pas : réessaie dans quelques minutes.",
+        "generic": "eBay a refusé la publication."
+      },
+      "connectStatus": {
+        "connected": "Compte eBay relié.",
+        "declined": "Connexion eBay annulée.",
+        "location": "Indique une ville et un code postal à 5 chiffres."
+      },
+      "listingsTitle": "Diffusions",
+      "listingStatus": {
+        "draft": "Brouillon",
+        "published": "Publiée",
+        "error": "Erreur",
+        "ended": "Terminée"
+      },
+      "listingFormat": {
+        "AUCTION": "Enchères",
+        "FIXED_PRICE": "Prix fixe",
+        "SHARE": "Partage"
+      },
+      "listingOpen": "Voir l’annonce",
+      "listingStart": "départ {price}",
+      "listingUpdated": "le {date}"
     }
   },
   "express": {
@@ -1720,7 +2058,40 @@
       "unreadable": "Message illisible",
       "expiredTitle": "Ce lien n’est plus valable",
       "expiredText": "Ouvre le lien du dernier e-mail que Tiroir t’a envoyé pour cette conversation (il vaut 7 jours), ou connecte-toi.",
-      "signIn": "Se connecter"
+      "signIn": "Se connecter",
+      "offerMine": "Ton offre : {amount}",
+      "offerTheirs": "Offre de {name} : {amount}",
+      "notNotified": "L’e-mail pour prévenir {name} n’a pas pu partir (quota d’envoi atteint) : la conversation reste à jour ici.",
+      "accept": "Accepter",
+      "decline": "Refuser",
+      "counter": "Contre-proposer",
+      "counterLabel": "Ton prix",
+      "counterSend": "Proposer {amount}",
+      "cancel": "Annuler",
+      "acceptConfirm": "Accepter {amount} ? L’objet sera réservé pour {name}, et les autres personnes qui ont fait une offre seront prévenues.",
+      "waiting": "En attente de la réponse de {name}.",
+      "acceptedMine": "Offre acceptée : {amount}. L’objet est réservé pour toi.",
+      "acceptedTheirs": "Tu as accepté {amount}. L’objet est réservé pour {name}.",
+      "reservedHint": "Convenez ici du jour et du lieu de la remise en main propre. Le paiement se fait entre vous deux.",
+      "declined": "Offre refusée : {amount}.",
+      "markSold": "Marquer comme vendu à {amount}",
+      "markSoldConfirm": "Marquer l’objet comme vendu à {amount} ? Il passera « vendu » dans ton inventaire.",
+      "sold": "Vendu à {amount}.",
+      "lineAccepted": "J’accepte ton offre de {amount}.",
+      "lineDeclined": "Je refuse l’offre de {amount}.",
+      "lineCounter": "Contre-proposition : {amount}.",
+      "reservedAuto": "Message automatique : « {title} » vient d’être réservé par une autre personne. Merci pour ton offre ; si la vente ne se fait pas, je reviendrai vers toi ici.",
+      "answerNotNotified": "C’est enregistré, mais l’e-mail pour prévenir {name} n’a pas pu partir : la réponse l’attend ici.",
+      "offerErrors": {
+        "NOT_OPEN": "Cette offre n’est plus en cours.",
+        "RESERVED": "L’objet est déjà réservé pour une autre offre.",
+        "INVALID_AMOUNT": "Indique un montant valable.",
+        "RATE_LIMITED": "Trop d’actions en peu de temps. Réessaie dans une heure.",
+        "generic": "Ça n’a pas marché. Réessaie."
+      },
+      "release": "Annuler la réservation",
+      "releaseConfirm": "Annuler la réservation à {amount} ? {name} sera prévenu, et l’objet pourra recevoir d’autres offres.",
+      "lineReleased": "Réservation annulée : l’objet est de nouveau disponible."
     },
     "email": {
       "greeting": "Bonjour {name},",
@@ -1738,7 +2109,784 @@
       "newLinkBody": "Tes anciens liens pour la conversation avec {name} à propos de « {title} » sont bloqués. Voici ton nouveau lien :",
       "newLinkButton": "Ouvrir la conversation",
       "footer": "Ton adresse e-mail n’est jamais montrée à ton interlocuteur. Ne réponds pas à cet e-mail : la conversation se poursuit sur Tiroir.",
-      "reportSubject": "Conversation signalée"
+      "reportSubject": "Conversation signalée",
+      "verifyOfferSubject": "Confirme ton offre à {seller}",
+      "verifyOfferBody": "Tu viens de proposer {amount} à {seller} sur Tiroir pour « {title} ». Clique sur ce bouton pour envoyer ton offre :",
+      "verifyOfferButton": "Envoyer mon offre",
+      "offerSubject": "{name} te propose {amount} pour « {title} »",
+      "offerBody": "{name} te fait une offre de {amount} sur Tiroir pour « {title} ». Tu peux l’accepter, la refuser ou faire une contre-proposition dans la conversation.",
+      "offerButton": "Voir l’offre et répondre",
+      "offerCopySubject": "Ton offre de {amount} pour « {title} » est partie",
+      "offerCopyBody": "Ton offre de {amount} pour « {title} » a bien été envoyée à {name}. Tu recevras un e-mail dès sa réponse.",
+      "offerCopyButton": "Voir la conversation",
+      "handInPerson": "Paiement et remise en main propre, entre vous deux : Tiroir ne touche pas à l’argent de la vente.",
+      "acceptedSubject": "{name} a accepté ton offre de {amount} pour « {title} »",
+      "acceptedBody": "{name} a accepté ton offre de {amount} pour « {title} ». L’objet est réservé : convenez ensemble de la remise en main propre dans la conversation.",
+      "declinedSubject": "{name} a refusé l’offre de {amount} pour « {title} »",
+      "declinedBody": "{name} a refusé l’offre de {amount} pour « {title} ». Tu peux proposer un autre prix dans la conversation.",
+      "counterSubject": "{name} te fait une contre-proposition : {amount} pour « {title} »",
+      "counterBody": "{name} te propose {amount} pour « {title} ». Tu peux accepter, refuser ou proposer un autre prix dans la conversation.",
+      "releasedSubject": "Réservation annulée pour « {title} »",
+      "releasedBody": "{name} a annulé la réservation de « {title} » à {amount}. L’objet est de nouveau disponible : tu peux lui faire une nouvelle offre."
     }
+  },
+  "usages": {
+    "$comment": "Pages d’entrée par cible, tiroir.app/pour/<cible> (web/pages/pour/[cible].tsx) : une par flyer de la série de décembre 2026, pour les campagnes Instagram. Français : textes des flyers mot pour mot (marketing/flyers/personas.json). Flyers 1 et 2 validés, 3 à 11 à valider. Autres langues : traductions à relire. Jamais « IA », « intelligence artificielle » ni « Torix » ; ne promettre que ce que l’app fait (marketing/flyers/VERIFICATIONS.md). Grand public : tutoiement.",
+    "$commun": "Communs à toutes les cibles. « photo » remplace, sur ces pages, les textes du bloc « Une photo, c’est tout » de la page d’accueil qui nomment Torix ou l’IA.",
+    "commun": {
+      "cta": "Créer mon compte gratuit",
+      "free": "Gratuit, sans carte bancaire.",
+      "pictosTitle": "Ce que Tiroir fait pour toi",
+      "photo": {
+        "sub": "Tiroir reconnaît ton objet et remplit sa fiche. Toi, tu choisis juste le tiroir.",
+        "steps": [
+          {
+            "title": "Tu prends la photo",
+            "text": "Un objet, une photo. Aucun formulaire à remplir."
+          },
+          {
+            "title": "Tiroir remplit la fiche",
+            "text": "Nom, catégorie, état : tout s’écrit tout seul. Tu corriges si tu veux."
+          },
+          {
+            "title": "C’est rangé",
+            "text": "Tu choisis le tiroir pendant l’analyse. Ensuite, tu retrouves tout en un instant."
+          }
+        ],
+        "reassure": "Gratuit, sans carte bancaire. {n} analyses par mois incluses."
+      }
+    },
+    "$liste": "Page tiroir.app/pour : la liste des cibles (lien de la bio Instagram).",
+    "liste": {
+      "meta": {
+        "title": "Tiroir, pour ton métier",
+        "description": "Brocanteur, mécano, costumière, crèche… Choisis ton métier et découvre ce que Tiroir fait pour toi. Gratuit, sans carte bancaire."
+      },
+      "titre": "Tiroir, pour ton métier",
+      "sub": "Choisis le tien."
+    },
+    "$cibles": "Une entrée par cible, dans l’ordre des flyers. La clé est l’adresse (/pour/<clé>) et le nom de l’image (web/public/usages/<clé>.jpg). meta.description = texte + « Gratuit, sans carte bancaire. ».",
+    "cibles": {
+      "brocanteur": {
+        "nom": "Brocanteur",
+        "pour": "Pour les brocanteurs",
+        "meta": {
+          "title": "Tiroir pour les brocanteurs — Perdu dans ton stock ?",
+          "description": "Prends tes objets en photo. Je les range, je les retrouve pour toi, et je te dis ce qu’ils valent. Gratuit, sans carte bancaire."
+        },
+        "titre": "Perdu dans ton stock ?",
+        "texte": "Prends tes objets en photo. Je les range, je les retrouve pour toi, et je te dis ce qu’ils valent.",
+        "alt": "Un brocanteur photographie une pendule en laiton avec son téléphone, derrière son étal de marché aux puces.",
+        "pictos": [
+          {
+            "verbe": "Inventorier",
+            "ligne": "une photo, et c’est rangé"
+          },
+          {
+            "verbe": "Retrouver",
+            "ligne": "tu sais où est chaque objet"
+          },
+          {
+            "verbe": "Vendre",
+            "ligne": "tu connais son prix avant de l’afficher"
+          }
+        ]
+      },
+      "reparateur": {
+        "nom": "Réparateur",
+        "pour": "Pour les réparateurs",
+        "meta": {
+          "title": "Tiroir pour les réparateurs — Perdu dans ton stock ?",
+          "description": "Prends en photo ce que tu dois réparer. Je le range, je le retrouve pour toi, et je te dis ce que ça vaut. Gratuit, sans carte bancaire."
+        },
+        "titre": "Perdu dans ton stock ?",
+        "texte": "Prends en photo ce que tu dois réparer. Je le range, je le retrouve pour toi, et je te dis ce que ça vaut.",
+        "alt": "Un réparateur photographie un amplificateur ouvert sur son établi, dans son atelier.",
+        "pictos": [
+          {
+            "verbe": "Inventorier",
+            "ligne": "une photo, et c’est rangé"
+          },
+          {
+            "verbe": "Réparer",
+            "ligne": "tu retrouves la pièce, tu t’y mets"
+          },
+          {
+            "verbe": "Vendre",
+            "ligne": "tu connais son prix avant de l’afficher"
+          }
+        ]
+      },
+      "costumiere": {
+        "nom": "Costumière",
+        "pour": "Pour les costumières",
+        "meta": {
+          "title": "Tiroir pour les costumières — Qui a encore ce costume ?",
+          "description": "Prends tes costumes en photo. Je les range, je les retrouve pour toi, et je garde la trace de qui les a empruntés. Gratuit, sans carte bancaire."
+        },
+        "titre": "Qui a encore ce costume ?",
+        "texte": "Prends tes costumes en photo. Je les range, je les retrouve pour toi, et je garde la trace de qui les a empruntés.",
+        "alt": "Une costumière photographie une redingote en velours, entre deux portants de costumes.",
+        "pictos": [
+          {
+            "verbe": "Inventorier",
+            "ligne": "une photo, et c’est rangé"
+          },
+          {
+            "verbe": "Retrouver",
+            "ligne": "tu sais sur quel portant il est"
+          },
+          {
+            "verbe": "Habiller",
+            "ligne": "tu sais qui l’a, et quand il revient"
+          }
+        ]
+      },
+      "videaste": {
+        "nom": "Vidéaste",
+        "pour": "Pour les vidéastes",
+        "meta": {
+          "title": "Tiroir pour les vidéastes — Il manque quoi dans le sac ?",
+          "description": "Prends ton matériel en photo. Je le range, je le retrouve pour toi, et je garde la trace de ce que tu prêtes. Gratuit, sans carte bancaire."
+        },
+        "titre": "Il manque quoi dans le sac ?",
+        "texte": "Prends ton matériel en photo. Je le range, je le retrouve pour toi, et je garde la trace de ce que tu prêtes.",
+        "alt": "Une vidéaste photographie ses objectifs dans une valise ouverte, son matériel aligné devant elle.",
+        "pictos": [
+          {
+            "verbe": "Inventorier",
+            "ligne": "une photo, et c’est rangé"
+          },
+          {
+            "verbe": "Retrouver",
+            "ligne": "tu sais dans quelle valise est chaque câble"
+          },
+          {
+            "verbe": "Tourner",
+            "ligne": "tu sais ce qui est prêté, et à qui"
+          }
+        ]
+      },
+      "mecano": {
+        "nom": "Mécano",
+        "pour": "Pour les mécanos",
+        "meta": {
+          "title": "Tiroir pour les mécanos — Elle est où, cette pièce ?",
+          "description": "Prends tes pièces en photo. Je les range, je les retrouve pour toi, et je te dis ce qu’elles valent. Gratuit, sans carte bancaire."
+        },
+        "titre": "Elle est où, cette pièce ?",
+        "texte": "Prends tes pièces en photo. Je les range, je les retrouve pour toi, et je te dis ce qu’elles valent.",
+        "alt": "Un mécanicien photographie un alternateur dans son garage, devant des étagères de pièces.",
+        "pictos": [
+          {
+            "verbe": "Inventorier",
+            "ligne": "une photo, et c’est rangé"
+          },
+          {
+            "verbe": "Retrouver",
+            "ligne": "tu sais sur quelle étagère est chaque pièce"
+          },
+          {
+            "verbe": "Réparer",
+            "ligne": "la bonne pièce en main, tu t’y mets"
+          }
+        ]
+      },
+      "cuisinier": {
+        "nom": "Cuisinier",
+        "pour": "Pour les cuisiniers",
+        "meta": {
+          "title": "Tiroir pour les cuisiniers — Tu cherches encore ce moule ?",
+          "description": "Prends ton matériel en photo. Je le range, je le retrouve pour toi, et je te dis ce qu’il vaut. Gratuit, sans carte bancaire."
+        },
+        "titre": "Tu cherches encore ce moule ?",
+        "texte": "Prends ton matériel en photo. Je le range, je le retrouve pour toi, et je te dis ce qu’il vaut.",
+        "alt": "Un cuisinier photographie un moule à tarte dans la cuisine de son restaurant.",
+        "pictos": [
+          {
+            "verbe": "Inventorier",
+            "ligne": "une photo, et c’est rangé"
+          },
+          {
+            "verbe": "Retrouver",
+            "ligne": "tu sais dans quel placard est chaque ustensile"
+          },
+          {
+            "verbe": "Cuisiner",
+            "ligne": "moins à chercher, plus aux fourneaux"
+          }
+        ]
+      },
+      "famille": {
+        "nom": "Famille",
+        "pour": "Pour les familles",
+        "meta": {
+          "title": "Tiroir pour les familles — Les objets d’une vie, rangés en famille.",
+          "description": "Prends en photo les objets de la famille. Je les range, je garde leur histoire, et toute la famille voit la même liste. Gratuit, sans carte bancaire."
+        },
+        "titre": "Les objets d’une vie, rangés en famille.",
+        "texte": "Prends en photo les objets de la famille. Je les range, je garde leur histoire, et toute la famille voit la même liste.",
+        "alt": "Une grand-mère tend une montre ancienne que sa fille photographie, son petit-fils à leurs côtés.",
+        "pictos": [
+          {
+            "verbe": "Inventorier",
+            "ligne": "une photo, et c’est rangé"
+          },
+          {
+            "verbe": "Partager",
+            "ligne": "un lien privé, protégé par mot de passe"
+          },
+          {
+            "verbe": "Transmettre",
+            "ligne": "chacun sait d’où vient chaque objet"
+          }
+        ]
+      },
+      "musicien": {
+        "nom": "Musicien",
+        "pour": "Pour les musiciens",
+        "meta": {
+          "title": "Tiroir pour les musiciens — Tu sais ce que vaut ton matos ?",
+          "description": "Prends tes instruments en photo. Je les range, je garde leurs factures, et je te dis ce qu’ils valent. Gratuit, sans carte bancaire."
+        },
+        "titre": "Tu sais ce que vaut ton matos ?",
+        "texte": "Prends tes instruments en photo. Je les range, je garde leurs factures, et je te dis ce qu’ils valent.",
+        "alt": "Un musicien photographie sa guitare électrique dans son local de répétition.",
+        "pictos": [
+          {
+            "verbe": "Inventorier",
+            "ligne": "une photo, et c’est rangé"
+          },
+          {
+            "verbe": "Assurer",
+            "ligne": "photos et factures, prêtes pour l’assureur"
+          },
+          {
+            "verbe": "Revendre",
+            "ligne": "tu connais son prix avant de l’afficher"
+          }
+        ]
+      },
+      "decoratrice": {
+        "nom": "Décoratrice",
+        "pour": "Pour les décoratrices",
+        "meta": {
+          "title": "Tiroir pour les décoratrices — Il est dans quel carton, ce lustre ?",
+          "description": "Prends tes accessoires en photo. Je les range, je les retrouve pour toi, et je garde la trace de ce que tu prêtes. Gratuit, sans carte bancaire."
+        },
+        "titre": "Il est dans quel carton, ce lustre ?",
+        "texte": "Prends tes accessoires en photo. Je les range, je les retrouve pour toi, et je garde la trace de ce que tu prêtes.",
+        "alt": "Une décoratrice photographie un petit lustre en cristal dans un entrepôt d’accessoires.",
+        "pictos": [
+          {
+            "verbe": "Inventorier",
+            "ligne": "une photo, et c’est rangé"
+          },
+          {
+            "verbe": "Retrouver",
+            "ligne": "tu sais dans quel carton est chaque pièce"
+          },
+          {
+            "verbe": "Décorer",
+            "ligne": "tu choisis tes pièces sans tout déballer"
+          }
+        ]
+      },
+      "agriculteur": {
+        "nom": "Agriculteur",
+        "pour": "Pour les agriculteurs",
+        "meta": {
+          "title": "Tiroir pour les agriculteurs — Combien de bêtes, et dans quel pré ?",
+          "description": "Prends tes bêtes en photo. Je les répertorie, je garde leurs papiers, et tu sais dans quel pré est chacune. Gratuit, sans carte bancaire."
+        },
+        "titre": "Combien de bêtes, et dans quel pré ?",
+        "texte": "Prends tes bêtes en photo. Je les répertorie, je garde leurs papiers, et tu sais dans quel pré est chacune.",
+        "alt": "Une agricultrice photographie une poule sur une botte de foin, à l’entrée de sa grange.",
+        "pictos": [
+          {
+            "verbe": "Inventorier",
+            "ligne": "une photo, et la bête a sa fiche"
+          },
+          {
+            "verbe": "Compter",
+            "ligne": "tes poules en lot, sur une seule fiche"
+          },
+          {
+            "verbe": "Suivre",
+            "ligne": "papiers et factures du véto, avec chaque bête"
+          }
+        ]
+      },
+      "ecole": {
+        "nom": "École et crèche",
+        "pour": "Pour les écoles et les crèches",
+        "meta": {
+          "title": "Tiroir pour les écoles et les crèches — Il reste combien de feutres ?",
+          "description": "Prends les jouets et le matériel en photo. Je les range, je les compte, et tu sais dans quelle armoire est chacun. Gratuit, sans carte bancaire."
+        },
+        "titre": "Il reste combien de feutres ?",
+        "texte": "Prends les jouets et le matériel en photo. Je les range, je les compte, et tu sais dans quelle armoire est chacun.",
+        "alt": "Une maîtresse photographie une caisse de jeux de construction dans une salle de jeux vide.",
+        "pictos": [
+          {
+            "verbe": "Inventorier",
+            "ligne": "une photo, et c’est rangé"
+          },
+          {
+            "verbe": "Compter",
+            "ligne": "tu vois ce qu’il reste avant de commander"
+          },
+          {
+            "verbe": "Prêter",
+            "ligne": "tu sais quel jeu est parti, et chez qui"
+          }
+        ]
+      }
+    }
+  },
+  "auctions": {
+    "$comment": "Salle des ventes, suite (étape 4 du brief du 16/12/2026) : fin libre, e-mails d’enchère, clôture, tableau du vendeur. Tutoiement : grand public.",
+    "form": {
+      "endModeDays": "Durée",
+      "endModeDate": "Date précise",
+      "endAtLabel": "Fin le",
+      "endAtHint": "À l’heure de ton appareil. Entre une heure et 30 jours à partir de maintenant.",
+      "suggested": "Prix conseillé par Tiroir : {amount}.",
+      "asking": "Ton prix affiché : {amount}."
+    },
+    "handInPerson": "Paiement et remise en main propre, entre vous deux : Tiroir ne touche pas à l’argent de la vente.",
+    "wonAuto": "Message automatique : la vente est terminée, ton enchère de {amount} l’emporte. Convenons ici du jour et du lieu de la remise en main propre ; le paiement se fait à la remise.",
+    "email": {
+      "newBidSubject": "Nouvelle enchère : {amount} pour « {title} »",
+      "newBidBody": "{name} a enchéri {amount} sur « {title} ». {bids}, fin le {end}.",
+      "viewButton": "Voir la vente",
+      "outbidSubject": "Quelqu’un a offert plus pour « {title} »",
+      "outbidBody": "Une enchère de {amount} vient de dépasser la tienne sur « {title} ». Pour repasser en tête, l’offre minimale est maintenant de {min}. Fin le {end}.",
+      "bidAgainButton": "Enchérir à nouveau",
+      "wonSubject": "Tu as remporté « {title} » pour {amount}",
+      "wonBody": "Bravo : ton enchère de {amount} l’emporte. Une conversation avec {seller} est ouverte dans Tiroir pour convenir de la remise en main propre ; le paiement se fait entre vous deux, à la remise.",
+      "soldSubject": "Vente terminée : « {title} » part à {amount}",
+      "soldBody": "La vente est terminée : {name} l’emporte avec {amount}. Une conversation avec {name} est ouverte dans Tiroir pour convenir de la remise en main propre. Une fois l’objet remis, clique sur « Marquer remis » sur la page de la vente.",
+      "unsoldSubject": "Vente terminée sans acheteur : « {title} »",
+      "unsoldBody": "La vente « {title} » est terminée sans enchère suffisante. Tu peux la remettre en vente, ou retirer l’objet de la vente depuis sa page.",
+      "openThread": "Ouvrir la conversation",
+      "footer": "Tu reçois cet e-mail parce que tu participes à une vente aux enchères sur Tiroir. Ton adresse n’est jamais montrée aux autres participants."
+    },
+    "board": {
+      "live": "En cours",
+      "offers": "Offres reçues",
+      "toHandOver": "À remettre",
+      "ended": "Terminées",
+      "offerLine": "{name} propose {amount}",
+      "openOffer": "Répondre",
+      "handOverHint": "Vendu — à remettre en main propre.",
+      "emptyOffers": "Aucune offre en attente.",
+      "payTitle": "Recevoir les paiements en ligne",
+      "payIntro": "L'acheteur paie sur Tiroir et tu reçois l'argent sur ton compte bancaire, une fois l'objet remis. Stripe, notre prestataire de paiement, vérifie ton identité et ton RIB : Tiroir ne voit ni tes papiers ni ton RIB. Ventes de {min} à {max}.",
+      "payExample": "Prix {price} · Commission Tiroir {rate} : {fee} · Tu reçois : {net}",
+      "payExampleNote": "L'acheteur paie le prix affiché, sans frais en plus. La commission est TVA comprise.",
+      "payStart": "Recevoir les paiements en ligne",
+      "payResume": "Terminer avec Stripe",
+      "payDashboard": "Mes versements (Stripe)",
+      "payError": "Stripe ne répond pas. Réessaie dans un instant.",
+      "payTest": "Mode test : aucun vrai paiement.",
+      "payStatus": {
+        "none": "Pas activé",
+        "incomplete": "Incomplet",
+        "review": "En vérification",
+        "active": "Actif"
+      },
+      "payStatusHint": {
+        "none": "Tant que ce n'est pas activé, tes ventes se règlent en main propre.",
+        "incomplete": "Stripe attend encore des informations. Tes ventes se règlent en main propre en attendant.",
+        "review": "Stripe vérifie tes informations, en général en quelques minutes. Tes ventes se règlent en main propre en attendant.",
+        "active": "Les acheteurs peuvent te payer en ligne."
+      },
+      "payTerms": "Conditions des ventes"
+    }
+  },
+  "market": {
+    "$comment": "Tiroir Market : ventes privées entre membres, paiement conservé par Stripe jusqu'à réception (strategie/tiroir-market.md). Offre gratuite : tutoiement.",
+    "title": "Tiroir Market",
+    "tagline": "Ventes privées entre membres de Tiroir. Pour vendre au grand public sur le web, publie sur leboncoin depuis la fiche de l'objet.",
+    "testMode": "Mode test : aucun vrai paiement.",
+    "nav": {
+      "home": "Market",
+      "orders": "Mes commandes",
+      "seller": "Compte vendeur"
+    },
+    "objectButton": "Mettre en vente sur Tiroir Market",
+    "home": {
+      "open": "Ventes ouvertes aux membres",
+      "mine": "Mes ventes",
+      "bidding": "Mes enchères et invitations",
+      "empty": "Aucune vente pour le moment.",
+      "sellHint": "Pour vendre, ouvre la fiche d'un objet de ton inventaire et choisis « Mettre en vente sur Tiroir Market ».",
+      "bids": "{n} enchère(s)",
+      "endsIn": "Fin dans {time}",
+      "leading": "Tu es en tête",
+      "invitation": "Sur invitation"
+    },
+    "time": {
+      "days": "{n} j",
+      "hours": "{n} h",
+      "minutes": "{n} min",
+      "seconds": "{n} s"
+    },
+    "status": {
+      "live": "En cours",
+      "ended_unsold": "Close sans vente",
+      "awaiting_payment": "En attente de paiement",
+      "sold": "Vendue",
+      "cancelled": "Retirée"
+    },
+    "orderStatus": {
+      "en_attente_paiement": "En attente de paiement",
+      "paye": "Payée, à expédier",
+      "expedie": "Expédiée",
+      "recu": "Reçue",
+      "fonds_verses": "Fonds versés au vendeur",
+      "rembourse": "Remboursée",
+      "litige": "Litige en cours",
+      "expire": "Paiement non reçu"
+    },
+    "seller": {
+      "title": "Ton compte vendeur",
+      "intro": "Pour vendre sur Tiroir Market, Stripe, notre prestataire de paiement, vérifie ton identité et enregistre le RIB sur lequel tu recevras tes ventes. Tiroir ne voit ni tes papiers ni ton RIB.",
+      "start": "Créer mon compte vendeur",
+      "resume": "Reprendre la vérification",
+      "ready": "Ton compte vendeur est prêt : tu peux mettre tes objets en vente.",
+      "pending": "Stripe n'a pas encore fini la vérification.",
+      "requirements": "Il manque encore {n} information(s) à donner à Stripe.",
+      "dashboard": "Mes versements (Stripe)",
+      "back": "Revenir à la mise en vente"
+    },
+    "form": {
+      "title": "Mettre en vente sur Tiroir Market",
+      "intro": "Vente privée entre membres de Tiroir, par enchères. Tiroir conserve le paiement de l'acheteur jusqu'à la réception, puis te le verse.",
+      "photos": "Photos de l'annonce",
+      "titleLabel": "Titre",
+      "description": "Description",
+      "startPrice": "Prix de départ (€)",
+      "estimate": "Estimation Torix : {price}",
+      "reserve": "Prix de réserve (€, facultatif)",
+      "reserveHint": "En dessous de ce prix, la vente se termine sans acheteur. Il n'est jamais montré aux membres.",
+      "ends": "Fin de la vente",
+      "endsPreset": "Dans {n} jours",
+      "shipping": "Frais de port (€)",
+      "shippingHint": "Tu expédies toi-même, dans les {days} jours après le paiement.",
+      "handDelivery": "Remise en main propre (pas de port)",
+      "mode": "Qui peut enchérir ?",
+      "modeOpen": "Tous les membres du Market",
+      "modeInvite": "Seulement les membres que j'invite (lien privé ou pseudo)",
+      "recap": "Si l'objet part au prix de départ, tu recevras {net}.",
+      "recapDetail": "{price} + port {shipping} − commission Tiroir {fee} TTC",
+      "recapFee": "Commission vendeur : {pct} % HT du prix de vente (minimum {min} HT), TVA en sus. Le port n'est pas commissionné.",
+      "submit": "Publier la vente",
+      "sellerFirst": "Avant ta première vente, crée ton compte vendeur : Stripe vérifie ton identité et ton RIB.",
+      "errors": {
+        "objectId": "Objet introuvable.",
+        "title": "Donne un titre (100 caractères au plus).",
+        "description": "Description trop longue (4 000 caractères au plus).",
+        "photos": "Choisis au plus 12 photos de l'objet.",
+        "startPrice": "Prix de départ : {min} au moins.",
+        "reservePrice": "Le prix de réserve doit être au moins égal au prix de départ.",
+        "shipping": "Indique les frais de port (0 si offerts), ou choisis la remise en main propre.",
+        "endsAt": "La fin doit tomber entre 1 heure et 14 jours à partir de maintenant.",
+        "mode": "Choisis qui peut enchérir.",
+        "NOT_OWNED": "Cet objet n'est pas dans ton inventaire.",
+        "NOT_AVAILABLE": "Cet objet est déjà vendu, donné ou perdu.",
+        "ALREADY_LISTED": "Cet objet est déjà en vente sur le Market.",
+        "PHOTOS": "Une photo ne correspond pas à l'objet.",
+        "SELLER_NOT_READY": "Termine d'abord ton compte vendeur.",
+        "generic": "La vente n'a pas pu être publiée. Réessaie."
+      }
+    },
+    "listing": {
+      "seller": "Vendu par {name}",
+      "startPrice": "Prix de départ",
+      "currentBid": "Enchère actuelle",
+      "nextBid": "Enchère minimale : {amount}",
+      "bidLabel": "Ton enchère (€)",
+      "bid": "Enchérir",
+      "total": "Si tu gagnes à {amount}, tu paieras {total} : {amount} + port {shipping} + frais de service Tiroir {fee} TTC.",
+      "cardNeeded": "Pour enchérir, enregistre d'abord une carte. Elle n'est pas débitée : si tu gagnes, tu paies toi-même dans les {hours} h.",
+      "saveCard": "Enregistrer une carte",
+      "cardSaved": "Carte enregistrée : tu peux enchérir.",
+      "reserveNotMet": "Prix de réserve non atteint",
+      "reserveMet": "Prix de réserve atteint",
+      "history": "Historique des enchères",
+      "noBids": "Aucune enchère pour l'instant.",
+      "you": "toi",
+      "endsAt": "Fin le {date}",
+      "endsIn": "Fin dans {time}",
+      "extended": "Prolongée par une enchère de dernière minute.",
+      "antiSnipe": "Une enchère dans les 2 dernières minutes prolonge la vente de 2 minutes.",
+      "ownListing": "C'est ta vente : tu ne peux pas enchérir.",
+      "yourReserve": "Ton prix de réserve : {amount}",
+      "handDelivery": "Remise en main propre",
+      "shipping": "Port : {amount}",
+      "bidPlaced": "Enchère enregistrée.",
+      "won": "Tu as remporté cette vente.",
+      "lost": "Vente terminée.",
+      "invite": {
+        "title": "Inviter des membres",
+        "link": "Lien privé à envoyer",
+        "copy": "Copier le lien",
+        "copied": "Lien copié",
+        "pseudo": "Pseudo d'un membre",
+        "add": "Inviter",
+        "added": "Invitation envoyée.",
+        "notFound": "Aucun membre du Market avec ce pseudo.",
+        "list": "Invités : {names}"
+      },
+      "cancel": "Retirer la vente",
+      "cancelConfirm": "Retirer cette vente ? L'objet redevient disponible dans ton inventaire.",
+      "relist": "Relancer la vente",
+      "viewOrder": "Voir la commande",
+      "errors": {
+        "LISTING_NOT_FOUND": "Vente introuvable.",
+        "LISTING_CLOSED": "Cette vente est terminée.",
+        "OWN_LISTING": "Tu ne peux pas enchérir sur ta propre vente.",
+        "NOT_INVITED": "Cette vente est sur invitation.",
+        "NO_PAYMENT_METHOD": "Enregistre d'abord une carte pour enchérir.",
+        "ALREADY_LEADING": "Tu es déjà le meilleur enchérisseur.",
+        "BID_TOO_LOW": "Enchère trop basse : {min} au moins.",
+        "AMOUNT": "Montant invalide.",
+        "generic": "L'enchère n'a pas pu être enregistrée. Réessaie."
+      }
+    },
+    "orders": {
+      "title": "Mes commandes",
+      "purchases": "Mes achats",
+      "sales": "Mes ventes",
+      "empty": "Aucune commande pour le moment.",
+      "buyer": "Acheteur : {name}",
+      "seller": "Vendeur : {name}",
+      "pay": "Payer {total}",
+      "payBy": "À payer avant le {date}, sinon la vente sera proposée à un autre membre.",
+      "paidThanks": "Paiement reçu, merci ! Le vendeur a jusqu'au {date} pour expédier.",
+      "paymentProcessing": "Paiement en cours de confirmation par Stripe. Recharge la page dans un instant.",
+      "held": "Ton paiement est conservé par Stripe jusqu'à ce que tu confirmes la réception. Sans expédition dans le délai, tu es remboursé en totalité.",
+      "shipBy": "À expédier avant le {date}. Sans expédition déclarée, l'acheteur est remboursé.",
+      "address": "Adresse de livraison",
+      "ship": {
+        "title": "Déclarer l'expédition",
+        "carrier": "Transporteur (Colissimo, Mondial Relay…)",
+        "tracking": "Numéro de suivi",
+        "label": "Photo du bordereau (facultatif)",
+        "submit": "J'ai expédié le colis",
+        "hand": "J'ai remis l'objet en main propre"
+      },
+      "tracking": "Suivi : {carrier} {number}",
+      "trackingLink": "Suivre le colis",
+      "label": "Bordereau",
+      "received": "J'ai bien reçu le colis",
+      "receivedConfirm": "Confirmer la réception ? Les fonds seront versés au vendeur, sans retour possible.",
+      "releaseAuto": "Sans litige, les fonds seront versés au vendeur le {date}.",
+      "released": "Fonds versés au vendeur le {date}.",
+      "refunded": "Remboursée le {date}.",
+      "dispute": {
+        "open": "Signaler un problème",
+        "reason": "Motif",
+        "not_received": "Colis non reçu",
+        "not_as_described": "Objet non conforme à l'annonce",
+        "body": "Explique ce qui s'est passé",
+        "photos": "Photos (facultatif)",
+        "submit": "Ouvrir un litige",
+        "opened": "Litige ouvert le {date}. Le versement au vendeur est suspendu : Tiroir examine ta demande.",
+        "decided_release": "Litige clos : les fonds ont été versés au vendeur.",
+        "decided_refund": "Litige clos : l'acheteur a été remboursé."
+      },
+      "amounts": {
+        "price": "Prix",
+        "shipping": "Port",
+        "buyerFee": "Frais de service Tiroir (TTC)",
+        "total": "Total payé",
+        "sellerFee": "Commission Tiroir (TTC)",
+        "net": "Tu reçois"
+      },
+      "invoice": "Facture Tiroir",
+      "errors": {
+        "BAD_STATUS": "Cette action n'est plus possible pour cette commande.",
+        "PAYMENT_EXPIRED": "Le délai de paiement est passé.",
+        "carrier": "Indique le transporteur.",
+        "tracking": "Numéro de suivi invalide.",
+        "reason": "Choisis un motif.",
+        "body": "Explique le problème (4 000 caractères au plus).",
+        "upload": "La photo n'a pas pu être envoyée.",
+        "generic": "L'action n'a pas pu aboutir. Réessaie."
+      }
+    },
+    "email": {
+      "hello": "Bonjour,",
+      "open": "Ouvrir dans Tiroir",
+      "footer": "Tiroir Market — ventes privées entre membres de Tiroir.",
+      "outbid": {
+        "subject": "On a surenchéri sur « {title} »",
+        "body": "Un autre membre a fait une meilleure enchère sur « {title} ». Tu peux encore enchérir tant que la vente est ouverte."
+      },
+      "won": {
+        "subject": "Tu as remporté « {title} »",
+        "body": "Bravo, tu as remporté « {title} ». Tu as {hours} heures pour payer, sinon la vente sera proposée à un autre membre."
+      },
+      "second_chance": {
+        "subject": "« {title} » peut être à toi",
+        "body": "Le gagnant de « {title} » n'a pas payé. La vente t'est proposée à ta meilleure enchère : tu as {hours} heures pour payer."
+      },
+      "ended_sold": {
+        "subject": "« {title} » a trouvé preneur",
+        "body": "Ta vente « {title} » est terminée avec un gagnant. Tu seras prévenu dès qu'il aura payé."
+      },
+      "ended_unsold": {
+        "subject": "« {title} » : vente terminée sans acheteur",
+        "body": "Ta vente « {title} » s'est terminée sans enchère suffisante. Tu peux la relancer depuis le Market."
+      },
+      "payment_expired": {
+        "subject": "Délai de paiement passé pour « {title} »",
+        "body": "Le délai pour payer « {title} » est passé : la vente a été proposée à un autre membre ou close."
+      },
+      "paid_buyer": {
+        "subject": "Paiement reçu pour « {title} »",
+        "body": "Ton paiement pour « {title} » est bien reçu. Il est conservé par Stripe jusqu'à ce que tu confirmes la réception."
+      },
+      "paid_seller": {
+        "subject": "« {title} » est payé : à toi d'expédier",
+        "body": "L'acheteur a payé « {title} ». Tu as {days} jours pour expédier et déclarer l'envoi ; son adresse est dans la commande."
+      },
+      "shipped": {
+        "subject": "« {title} » est en route",
+        "body": "Le vendeur a expédié « {title} ». Le suivi est dans la commande. Confirme la réception dès que tu l'as."
+      },
+      "received_seller": {
+        "subject": "« {title} » est bien arrivé",
+        "body": "L'acheteur a confirmé la réception de « {title} ». Le versement est en route vers ton compte."
+      },
+      "funds_released": {
+        "subject": "Versement pour « {title} »",
+        "body": "Les fonds de « {title} » ont été versés sur ton compte vendeur Stripe, qui les vire ensuite sur ton RIB. Ta facture de commission est dans la commande."
+      },
+      "refunded_buyer": {
+        "subject": "Remboursement de « {title} »",
+        "body": "Ta commande « {title} » a été remboursée en totalité, frais de service compris. Le remboursement apparaît sous quelques jours sur ton relevé."
+      },
+      "refunded_seller": {
+        "subject": "« {title} » : l'acheteur est remboursé",
+        "body": "La commande « {title} » a été remboursée à l'acheteur. Ton objet redevient disponible : tu peux le remettre en vente."
+      },
+      "dispute_seller": {
+        "subject": "Litige sur « {title} »",
+        "body": "Un litige a été ouvert sur « {title} ». Le versement est suspendu le temps que Tiroir examine la situation."
+      },
+      "dispute_decided": {
+        "subject": "Litige clos sur « {title} »",
+        "body": "Le litige sur « {title} » est clos. Le détail de la décision est dans la commande."
+      }
+    }
+  },
+  "sales": {
+    "pay": "Payer {amount}",
+    "buyNow": "Acheter maintenant · {amount}",
+    "loginToPay": "Se connecter pour payer",
+    "payOnline": "Payer en ligne",
+    "deliveryHand": "Remise en main propre",
+    "deliveryPost": "Envoi par la poste (+ {amount} de port)",
+    "total": "Total : {amount}",
+    "noFees": "Paiement sécurisé par Stripe. Rien en plus du prix et du port.",
+    "payBefore": "À payer avant le {date}.",
+    "seeOrder": "Voir ma commande",
+    "checkoutShipping": "Port (envoi postal)",
+    "linePaidHand": "Paiement reçu en ligne : {amount}. Il ne reste qu'à se retrouver pour la remise en main propre.",
+    "linePaidPost": "Paiement reçu en ligne : {amount}. L'objet est à envoyer à l'adresse indiquée dans la commande.",
+    "errors": {
+      "LOGIN": "Connecte-toi pour payer.",
+      "NOT_AVAILABLE": "Cette vente n'est plus disponible.",
+      "NOT_BUYER": "Cette vente est réservée à un autre membre.",
+      "OWN_SALE": "C'est ta propre vente.",
+      "SELLER_INACTIVE": "Le vendeur ne reçoit pas encore de paiement en ligne : réglez en main propre.",
+      "TOO_LOW": "Le paiement en ligne commence à 20 € : réglez en main propre.",
+      "TOO_HIGH": "Le paiement en ligne s'arrête à 5 000 € : réglez en main propre.",
+      "CURRENCY": "Le paiement en ligne se fait en euros seulement.",
+      "NO_SHIPPING": "Le vendeur ne propose pas d'envoi : choisis la remise en main propre.",
+      "DELIVERY": "Choisis un mode de remise.",
+      "EXPIRED": "Le délai pour payer est passé.",
+      "PAID": "Cette commande est déjà payée.",
+      "STRIPE": "Stripe ne répond pas. Réessaie dans un instant.",
+      "generic": "Ça n'a pas marché. Réessaie dans un instant.",
+      "REASON": "Choisis le problème.",
+      "BODY": "Explique ce qui s'est passé.",
+      "BAD_STATUS": "Cette étape n'est plus possible pour cette commande."
+    },
+    "order": {
+      "metaTitle": "Commande · Tiroir",
+      "title": "Ta commande",
+      "titleSeller": "Ta vente",
+      "statusBuyer": {
+        "en_attente_paiement": "À payer",
+        "paye": "Payé – à remettre",
+        "expedie": "Envoyé",
+        "recu": "Reçu",
+        "fonds_verses": "Terminé",
+        "rembourse": "Remboursé",
+        "litige": "Litige en cours",
+        "expire": "Délai passé"
+      },
+      "statusSeller": {
+        "en_attente_paiement": "En attente du paiement",
+        "paye": "Vendu – à remettre",
+        "expedie": "Remis ou envoyé",
+        "recu": "Reçu par l'acheteur",
+        "fonds_verses": "Versé",
+        "rembourse": "Remboursé",
+        "litige": "Litige en cours",
+        "expire": "Délai passé"
+      },
+      "price": "Prix",
+      "shipping": "Port",
+      "total": "Total",
+      "hand": "Remise en main propre",
+      "post": "Envoi postal",
+      "address": "Adresse de livraison",
+      "breakdown": "Prix {price} · Commission Tiroir {rate} : {fee} · Tu reçois : {net}",
+      "handed": "J'ai remis l'objet",
+      "shipped": "J'ai envoyé le colis",
+      "received": "J'ai bien reçu l'objet",
+      "receivedConfirm": "Tu confirmes avoir reçu l'objet ? Le vendeur sera payé tout de suite.",
+      "heldSeller": "L'argent est gardé par Stripe. Il t'est versé dès que l'acheteur confirme la réception, ou {days} jours après la remise sans litige.",
+      "heldBuyer": "Ton paiement est gardé par Stripe jusqu'à ce que tu confirmes avoir reçu l'objet.",
+      "waitingBuyer": "L'acheteur a jusqu'au {date} pour payer. Sinon, la vente te revient.",
+      "thanks": "Merci ! Ton paiement est en cours de confirmation, cette page se met à jour dans un instant.",
+      "expiredText": "Le délai pour payer est passé : la vente est revenue au vendeur.",
+      "messages": "Messages",
+      "testMode": "Mode test : aucun vrai paiement.",
+      "report": "Signaler un problème",
+      "reportReason": "Quel est le problème ?",
+      "reasonNotReceived": "Je n'ai pas reçu l'objet",
+      "reasonNotAsDescribed": "L'objet ne correspond pas à l'annonce",
+      "reportPlaceholder": "Explique ce qui s'est passé (date, état de l'objet, échanges avec le vendeur).",
+      "reportSend": "Envoyer",
+      "reportCancel": "Annuler",
+      "disputeBuyer": "Tu as signalé un problème. Le paiement reste bloqué : Tiroir regarde la situation et te répond par e-mail. Le vendeur peut aussi te rembourser directement.",
+      "disputeSeller": "L'acheteur a signalé un problème. Le versement est suspendu le temps que Tiroir regarde la situation. Tu peux lui écrire, ou le rembourser si tu lui donnes raison.",
+      "refund": "Rembourser l'acheteur",
+      "refundConfirm": "Rembourser l'acheteur ? Il récupère la totalité de son paiement (prix et port) et la vente est annulée. Ça ne peut pas être défait.",
+      "refundedBuyer": "Tu as été remboursé de la totalité. Selon ta banque, l'argent revient sous 5 à 10 jours.",
+      "refundedSeller": "L'acheteur a été remboursé : la vente est annulée et l'objet est de nouveau à vendre. Aucune commission n'est retenue.",
+      "taxNote": "Les revenus de tes ventes peuvent être à déclarer. Pour savoir si c'est ton cas : impots.gouv.fr et urssaf.fr ; voir aussi les"
+    },
+    "shipping": {
+      "label": "Envoi par la poste",
+      "hint": "Port payé par l'acheteur, en plus du prix. Laisse vide pour la remise en main propre seulement.",
+      "save": "Enregistrer",
+      "saved": "Enregistré",
+      "invalid": "Montant de port invalide (0 à 1 000 €)."
+    },
+    "board": {
+      "title": "Paiements en ligne",
+      "buying": "Achat",
+      "selling": "Vente"
+    },
+    "termsBefore": "En payant, tu acceptes les",
+    "termsLink": "conditions des ventes"
   }
 }

@@ -68,11 +68,52 @@ export default function FrBody() {
         <p>Chaque service est lié par un contrat de traitement des données conforme au RGPD.</p>
       </LegalSection>
 
-      <LegalSection title="9. Mineurs">
+      <LegalSection title="9. Vente sur d'autres plateformes (eBay, Nextdoor)">
+        <p>Cette fonction est facultative : rien n'est transmis tant que vous ne l'utilisez pas.</p>
+        <p><strong>eBay.</strong> Quand vous reliez votre compte eBay, eBay remet à TiROiR des jetons d'accès qui lui permettent de publier des annonces en votre nom. Nous ne recevons jamais votre mot de passe eBay. Nous conservons :</p>
+        <ul>
+          <li>ces jetons, chiffrés (AES-256) avant leur enregistrement, et leur date d'expiration ;</li>
+          <li>les identifiants de vos politiques vendeur eBay (paiement, retour, livraison) ;</li>
+          <li>la ville et le code postal d'expédition que vous indiquez ;</li>
+          <li>l'historique de vos annonces : plateforme, format, prix, statut, lien, et le détail d'une éventuelle erreur renvoyée par eBay.</li>
+        </ul>
+        <p>Quand vous publiez, nous transmettons à eBay le titre, la description, l'état, les caractéristiques de l'objet (jamais son numéro de série, son prix d'achat ni son emplacement) et ses photos, par des liens valables 7 jours.</p>
+        <p>Finalité : publier les annonces que vous demandez. Base légale : l'exécution du service que vous avez choisi d'utiliser (article 6.1.b du RGPD).</p>
+        <p>Conservation : les jetons sont effacés dès que vous déliez votre compte eBay dans TiROiR, ou à la suppression de votre compte TiROiR. Vous pouvez aussi retirer cet accès depuis les paramètres de votre compte eBay. L'historique des annonces est supprimé avec la fiche de l'objet. Les annonces déjà publiées restent sur eBay, qui les traite selon sa propre politique de confidentialité.</p>
+        <p><strong>Nextdoor.</strong> Le bouton « Partager sur Nextdoor » ouvre le site Nextdoor avec un texte pré-rempli (titre, prix, courte description, lien). TiROiR n'envoie rien à Nextdoor et ne reçoit aucune donnée de votre compte Nextdoor ; nous notons seulement que vous avez ouvert le partage.</p>
+      </LegalSection>
+
+      <LegalSection title="10. Messagerie, offres et ventes entre particuliers">
+        <p>Quand vous écrivez à un vendeur ou lui faites une offre (fiche de vente, vente aux enchères), l'échange passe par la messagerie privée de TiROiR. Si vous n'avez pas de compte, nous vous demandons un pseudo et une adresse e-mail.</p>
+        <ul>
+          <li>Votre adresse e-mail n'est <strong>jamais montrée au vendeur</strong>, ni à aucun autre utilisateur : il ne voit que votre pseudo. Elle est chiffrée (AES-256) avant son enregistrement.</li>
+          <li>Elle sert uniquement à confirmer qu'elle est bien la vôtre, à vous envoyer une copie de votre offre et à vous prévenir des réponses, par l'intermédiaire de notre prestataire d'envoi d'e-mails (Resend).</li>
+          <li>Les messages sont chiffrés en base. Les e-mails de notification donnent le pseudo de l'autre partie, le titre de l'objet, le montant d'une offre et un lien, jamais le texte des messages.</li>
+          <li>Nous gardons le montant des offres et leur suite (acceptée, refusée, contre-proposition), et une empreinte de l'adresse IP pour limiter les abus.</li>
+          <li>Aux enchères, les participants voient le prénom et la photo de profil de chaque enchérisseur, et le montant de chaque enchère. Le vendeur est prévenu par e-mail des nouvelles enchères, un enchérisseur quand il est dépassé ; à la fin, le gagnant et le vendeur sont mis en relation dans la messagerie, et chacun reçoit un e-mail avec le pseudo de l'autre.</li>
+        </ul>
+        <p>Finalité : mettre en relation acheteur et vendeur. Base légale : l'exécution du service que vous demandez (article 6.1.b du RGPD) et, pour la lutte contre les abus, notre intérêt légitime (article 6.1.f).</p>
+        <p>Conservation : une conversation, ses offres et l'adresse d'un invité sont supprimées 12 mois après le dernier message ; un message jamais confirmé, au bout de 30 jours. Chacun peut supprimer une conversation de sa messagerie à tout moment.</p>
+        <p>Sauf paiement en ligne (section 10 bis), TiROiR n'intervient ni dans le paiement ni dans la remise de l'objet, qui se font directement entre l'acheteur et le vendeur.</p>
+      </LegalSection>
+
+      <LegalSection title="10 bis. Ventes payées en ligne">
+        <p>Quand un vendeur a activé les paiements en ligne, l'acheteur peut payer sur TiROiR (voir les <a href="/conditions-ventes">conditions des ventes</a>). Le paiement est traité par <strong>Stripe</strong>, qui agit en responsable de traitement distinct pour les données de carte, la lutte contre la fraude et la vérification d'identité des vendeurs, selon sa propre politique de confidentialité. TiROiR ne voit jamais les numéros de carte ni l'IBAN.</p>
+        <ul>
+          <li><strong>Acheteur</strong> : nous conservons la commande (objet, montants, dates, étapes) et, pour un envoi postal, le nom et l'adresse de livraison saisis chez Stripe. Cette adresse n'est montrée qu'au vendeur de cette commande, et effacée 90 jours après la fin de la vente (versement ou remboursement).</li>
+          <li><strong>Vendeur</strong> : Stripe recueille son identité, sa date de naissance, son adresse et ses coordonnées bancaires ; TiROiR ne conserve que l'identifiant de son compte Stripe et son état (actif ou non).</li>
+          <li><strong>Problème signalé</strong> : le motif et le message de l'acheteur sont lus par TiROiR pour trancher, puis conservés avec la commande.</li>
+          <li><strong>Déclaration fiscale (DAC7)</strong> : pour les vendeurs qui dépassent 30 ventes ou 2 000 € dans l'année, TiROiR obtient de Stripe ou demande nom, date de naissance, adresse, numéro fiscal et IBAN, et les transmet à l'administration fiscale française, qui peut les échanger avec les autres États de l'Union européenne.</li>
+        </ul>
+        <p>Finalités et bases légales : exécuter la vente et le paiement (article 6.1.b du RGPD) ; obligations légales comptables et fiscales (article 6.1.c) ; lutte contre la fraude (intérêt légitime, article 6.1.f).</p>
+        <p>Conservation : les commandes et factures, 10 ans (obligation comptable) ; les données DAC7, 10 ans après l'année déclarée (article L102 AG du livre des procédures fiscales) ; l'adresse de livraison, 90 jours après la fin de la vente.</p>
+      </LegalSection>
+
+      <LegalSection title="11. Mineurs">
         <p>TiROiR n'est pas destiné aux personnes de moins de 13 ans. Nous ne collectons pas sciemment de données personnelles concernant des enfants.</p>
       </LegalSection>
 
-      <LegalSection title="10. Modifications">
+      <LegalSection title="12. Modifications">
         <p>Toute modification substantielle de cette politique vous sera notifiée par e-mail et dans l'application au moins 30 jours avant son entrée en vigueur.</p>
       </LegalSection>
 

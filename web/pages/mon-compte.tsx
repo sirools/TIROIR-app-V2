@@ -18,16 +18,11 @@ import { fill, formatEur, intlLocale, useCopy } from '../locales'
 import { useBillingCopy } from '../locales/billing'
 import { tierName } from '../components/billing/OfferRecap'
 import { stripeEnv } from '../lib/stripeConfig'
+import { PROFILE_COLUMNS, subscriptionFromProfile, type ProfileRow, type SubscriptionState } from '../lib/subscriptionState'
 import { stripeClient } from '../lib/stripe/api'
 
 /** Palier du compte et abonnement du site (Stripe), lus côté serveur. */
-type Subscription = {
-  plan: 'free' | 'premium' | 'pro'
-  source: 'web' | 'app' | 'invoice' | null
-  status: string | null
-  periodEnd: string | null
-  cancelAtPeriodEnd: boolean
-  canManage: boolean
+type Subscription = SubscriptionState & {
   /** Factures Stripe du compte (abonnements, crédits), les plus récentes d'abord. */
   invoices: InvoiceLine[]
 }
@@ -290,19 +285,12 @@ export const getServerSideProps: GetServerSideProps = async (ctx) => {
 async function readSubscription(userId: string): Promise<Subscription | null> {
   const db = adminSupabase()
   const { data, error } = await db.from('profiles')
-    .select('plan, pro_expires_at, pro_invoice_ref, plan_source, subscription_status, subscription_period_end, subscription_cancel_at_period_end, stripe_customer_id, stripe_livemode')
+    .select(PROFILE_COLUMNS)
     .eq('id', userId).maybeSingle()
   // Base pas encore migrée (stripe_subscriptions.sql) : carte masquée.
   if (error || !data) return null
-  const expired = data.plan === 'pro' && data.pro_expires_at && data.pro_expires_at < new Date().toISOString().slice(0, 10)
-  const plan = (expired ? 'free' : data.plan) as Subscription['plan']
   return {
-    plan,
-    source: plan === 'free' ? null : data.plan_source === 'web' ? 'web' : data.pro_invoice_ref ? 'invoice' : 'app',
-    status: data.subscription_status,
-    periodEnd: data.subscription_period_end,
-    cancelAtPeriodEnd: !!data.subscription_cancel_at_period_end,
-    canManage: !!data.stripe_customer_id,
+    ...subscriptionFromProfile(data as unknown as ProfileRow, new Date().toISOString().slice(0, 10)),
     invoices: await readInvoices(data.stripe_customer_id, data.stripe_livemode),
   }
 }

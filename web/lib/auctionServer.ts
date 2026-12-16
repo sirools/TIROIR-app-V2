@@ -10,6 +10,8 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { publicAttributes } from './listing'
 import { outcome, minNextBid, type AuctionRow, type AuctionState, type BidRow, type NewAuction } from './auction'
 import { loadAuthors } from './shareSuggestions'
+import { ebayClient } from './channels/config'
+import { withdrawAfterStatus } from './channels/server'
 
 export type AuctionRecord = AuctionRow & {
   id: string
@@ -150,6 +152,15 @@ export async function loadAuctionView(admin: SupabaseClient, auction: AuctionRec
   }
 }
 
+/** Au plus 30 enchères par heure et par compte : contre les rafales (et les e-mails qu'elles déclenchent). */
+export const BIDS_PER_HOUR = 30
+
+export async function bidAllowed(admin: SupabaseClient, bidderId: string, now: number = Date.now()): Promise<boolean> {
+  const { count } = await admin.from('auction_bids').select('id', { count: 'exact', head: true })
+    .eq('bidder_id', bidderId).gt('created_at', new Date(now - 3_600_000).toISOString())
+  return (count ?? 0) < BIDS_PER_HOUR
+}
+
 export type CreateError = 'NOT_OWNED' | 'NOT_AVAILABLE' | 'ALREADY_IN_AUCTION' | 'DB'
 
 /** Ouvre une vente sur des objets du compte, et les passe « en vente ». */
@@ -173,7 +184,9 @@ export async function createAuction(
     user_id: userId, token, title: input.title, object_ids: input.ids,
     start_price: input.startPrice, reserve_price: input.reservePrice, currency,
     password_hash: input.password ? hashPassword(input.password) : null,
-    ends_at: new Date(now.getTime() + input.days * 86_400_000).toISOString(),
+    ends_at: input.endsAt ?? new Date(now.getTime() + input.days * 86_400_000).toISOString(),
+    // Colonne ajoutée par 20261216130000_encheres_cloture.sql : écrite seulement quand elle sert.
+    ...(input.endsAt ? { ends_custom: true } : {}),
   })
   if (error) {
     console.error('createAuction', error.message)
@@ -218,6 +231,8 @@ export async function manageAuction(
   await admin.from('objects')
     .update({ status: 'sold', sold_at: now, sold_price: auction.object_ids.length === 1 ? result.winner.amount : null })
     .in('id', auction.object_ids).eq('user_id', auction.user_id)
+  // Vendu en vente privée Tiroir : l'annonce eBay éventuelle est retirée.
+  await withdrawAfterStatus({ admin, userId: auction.user_id }, auction.object_ids, ebayClient)
   return { ok: true }
 }
 

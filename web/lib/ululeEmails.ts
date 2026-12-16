@@ -2,6 +2,7 @@
 // (section ulule). Volontairement sobre : un message d'une personne à une autre.
 import { ULULE_EMAIL_TEXTS as T } from '../locales/ulule.generated'
 import { CROWDFUNDING } from './crowdfunding'
+import { NOEL } from './noelTokens.generated'
 import { formatEuros, PARIS } from './ulule'
 
 export type RenderedEmail = { subject: string; html: string; text: string }
@@ -149,6 +150,73 @@ export function renderCampaign(kind: CampaignKind, v: CampaignValues): RenderedE
       ...t.closing.flatMap(s => [x(s), '']),
       x(t.signature), '', '--',
       x(footer),
+      ...(v.adresse ? [v.adresse] : []),
+    ].join('\n'),
+  }
+}
+
+// ── Invitation des inscrits au labyrinthe Torix 360° ──────────────
+
+type LabyrintheValues = {
+  prenom: string
+  /** Lien personnel du joueur (lib/labyrintheJoueur.ts). */
+  lien: string
+  /** La collecte Ulule est ouverte : la phrase qui en parle reste. */
+  collecteOuverte: boolean
+  desinscription: string
+  adresse: string
+}
+
+export function renderLabyrinthe(v: LabyrintheValues): RenderedEmail {
+  const t = T.labyrinthe
+  const asText: Record<string, string> = { prenom: v.prenom, lien: v.lien, fin: COLLECTE.fin, desinscription: v.desinscription }
+  const asHtml: Record<string, string> = {
+    prenom: esc(v.prenom), lien: link(v.lien, t.linkLabel), fin: COLLECTE.fin,
+    desinscription: link(v.desinscription, T.prelaunch.unsubscribeLabel),
+  }
+  // Le paragraphe « {collecte} » : la phrase de la collecte, ou rien une fois close.
+  const body = t.body.filter(s => s !== '{collecte}' || v.collecteOuverte).map(s => (s === '{collecte}' ? t.collecte : s))
+  const greeting = v.prenom ? t.greeting : t.greetingAnonymous
+  const h = (s: string) => fill(esc(s), asHtml)
+  const x = (s: string) => fill(s, asText)
+  const adresseHtml = v.adresse ? `<br>${esc(v.adresse)}` : ''
+
+  // Aux couleurs du jeu (palette colorNoel de design/tokens.json) : nuit
+  // d'hiver, texte neige, une seule couleur chaude, le doré de la porte.
+  // Tableaux et styles en ligne : ce que lisent Gmail, Outlook et Apple Mail.
+  const p = (html: string, style = '') =>
+    `<p style="margin:0 0 16px;font-size:16px;line-height:1.6;color:${NOEL.neige};${style}">${html}</p>`
+  const bouton =
+    `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 24px"><tr>` +
+    `<td bgcolor="${NOEL.dore}" style="border-radius:999px">` +
+    `<a href="${esc(v.lien)}" style="display:inline-block;padding:14px 28px;font-size:16px;font-weight:bold;` +
+    `color:${NOEL.cielHaut};text-decoration:none;border-radius:999px">${esc(t.linkLabel)}</a>` +
+    `</td></tr></table>`
+  const html =
+    `<!doctype html><html lang="fr"><head><meta charset="utf-8">` +
+    `<meta name="color-scheme" content="dark"><meta name="supported-color-schemes" content="dark"></head>` +
+    `<body style="margin:0;padding:0;background:${NOEL.cielHaut}">` +
+    `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${NOEL.cielHaut}" style="background:${NOEL.cielHaut}"><tr><td align="center" style="padding:32px 16px">` +
+    `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;font-family:Helvetica,Arial,sans-serif">` +
+    `<tr><td style="padding:0 4px 16px;font-size:12px;letter-spacing:3px;text-transform:uppercase;color:${NOEL.dore}">${esc(t.eyebrow)}</td></tr>` +
+    `<tr><td bgcolor="${NOEL.sapin}" style="background:${NOEL.sapin};border:1px solid ${NOEL.moufle};border-radius:16px;padding:32px 28px">` +
+    p(h(greeting)) + body.map(s => p(h(s))).join('') + bouton +
+    t.closing.map(s => p(h(s))).join('') +
+    p(h(t.signature), `color:${NOEL.doreClair};font-weight:bold`) +
+    `</td></tr>` +
+    `<tr><td style="padding:20px 4px 0;font-size:13px;line-height:1.5;color:${NOEL.texteDoux}">${h(t.footer).replace('<a href=', `<a style="color:${NOEL.doreClair}" href=`)}${adresseHtml}</td></tr>` +
+    `</table></td></tr></table></body></html>`
+
+  return {
+    subject: t.subject,
+    html,
+    text: [
+      x(greeting), '',
+      ...body.flatMap(s => [x(s), '']),
+      `${t.entryLabel} : ${v.lien}`, '',
+      ...t.closing.flatMap(s => [x(s), '']),
+      x(t.signature), '', '--',
+      x(t.footer),
       ...(v.adresse ? [v.adresse] : []),
     ].join('\n'),
   }

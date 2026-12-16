@@ -198,6 +198,7 @@ Réglage : `BUSINESS.proration` dans `web/lib/stripeConfig.ts`.
 | 4. Confirmation : attend le webhook (n'active rien), annonce l'offre, renvoie vers l'app | `/abonnement/merci` (lit `GET /api/stripe/subscription`) |
 | 5. Abandon : retour aux tarifs, message neutre, offre resélectionnée | `/pricing?offre=…&periode=…&paiement=annule` |
 | Gestion : « Gérer mon abonnement » (carte, changement d'offre, résiliation, factures) | `/mon-compte`, `POST /api/stripe/portal` → portail client Stripe |
+| Résiliation sur le site : « Résilier mon abonnement », après confirmation, toujours à la fin de la période déjà payée ; « Reprendre mon abonnement » tant que la période court | `/abonnement` (« Mon abonnement »), `POST /api/stripe/cancel` (`lib/stripe/cancel.ts`) → `cancel_at_period_end` chez Stripe, état appliqué par `apply_stripe_subscription` comme le webhook |
 
 **Journal multi-sources** : table `subscriptions` (user_id, source
 `stripe` | `apple` | `google`, palier, période, statut, fin de période),

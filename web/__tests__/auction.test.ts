@@ -65,9 +65,17 @@ describe('enchères : formulaires', () => {
   const ok = { ids: [ID], title: '  Lot   d’amplis ', startPrice: '50', reservePrice: '', days: 7, password: '' }
   test('mise aux enchères valide', () => {
     expect(parseNewAuction(ok)).toEqual({
-      ok: true, value: { ids: [ID], title: 'Lot d’amplis', startPrice: 50, reservePrice: null, days: 7, password: null },
+      ok: true, value: { ids: [ID], title: 'Lot d’amplis', startPrice: 50, reservePrice: null, days: 7, endsAt: null, password: null },
     })
     expect(parseNewAuction({ ...ok, reservePrice: '80', password: 'secret' })).toMatchObject({ ok: true, value: { reservePrice: 80, password: 'secret' } })
+  })
+  test('date de fin libre : le 21/12 à 20 h, entre une heure et 30 jours', () => {
+    const now = Date.parse('2026-12-16T10:00:00Z')
+    expect(parseNewAuction({ ...ok, days: undefined, endsAt: '2026-12-21T19:00:00Z' }, now))
+      .toMatchObject({ ok: true, value: { endsAt: '2026-12-21T19:00:00.000Z' } })
+    expect(parseNewAuction({ ...ok, endsAt: '2026-12-16T10:30:00Z' }, now)).toEqual({ ok: false, error: 'endsAt' })
+    expect(parseNewAuction({ ...ok, endsAt: '2027-02-01T10:00:00Z' }, now)).toEqual({ ok: false, error: 'endsAt' })
+    expect(parseNewAuction({ ...ok, endsAt: 'demain' }, now)).toEqual({ ok: false, error: 'endsAt' })
   })
   test('refus : chaque champ', () => {
     expect(parseNewAuction({ ...ok, ids: [] })).toEqual({ ok: false, error: 'ids' })

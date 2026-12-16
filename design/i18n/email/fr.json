@@ -190,6 +190,28 @@
         "Si tu as la moindre question, réponds simplement à ce message : c’est moi qui lis."
       ],
       "signature": "Clément"
+    },
+    "labyrinthe": {
+      "$comment": "Invitation des inscrits de Tiroir au labyrinthe Torix 360° (décision du 06/12/2026, relance de tous les inscrits décidée le 15/12/2026). Mise en page aux couleurs du jeu (palette colorNoel). Tutoiement (grand public). Marqueurs : {prenom}, {lien} (lien personnel du joueur), {fin} (dernier jour de la collecte, jour de fermeture du labyrinthe), {desinscription}. Le paragraphe « {collecte} » devient la phrase collecte tant que la collecte Ulule est ouverte, puis disparaît. On « soutient » Tiroir, on n’« achète » rien.",
+      "subject": "Un labyrinthe t’attend : un an de Tiroir Premium derrière la porte dorée",
+      "greeting": "Bonjour {prenom},",
+      "greetingAnonymous": "Bonjour,",
+      "body": [
+        "J’ai caché un cadeau au bout d’un labyrinthe. C’est un jeu en ligne que j’ai créé : six mondes à traverser en 360°, et à la fin du sixième, une porte dorée à trouver dans le décor.",
+        "Derrière la porte, ton cadeau : un an de Tiroir Premium offert. Connecte-toi à ton compte Tiroir en arrivant devant la porte, et ton code personnel s’affiche. Si tu as déjà un abonnement, tu reçois à la place des entrées à offrir à tes proches.",
+        "Les fioles de couleur cachent aussi un secret, pour les plus curieux. Mais pas besoin de le trouver pour gagner.",
+        "Attention, le labyrinthe se referme le {fin} à 23 h 59. Ce lien est le tien : il n’ouvre le labyrinthe qu’à toi.",
+        "{collecte}"
+      ],
+      "collecte": "Le labyrinthe a aussi une autre porte : elle mène à la collecte Ulule de Tiroir, ouverte jusqu’au {fin}.",
+      "linkLabel": "Entrer dans le labyrinthe",
+      "closing": [
+        "Bonne chance, et joyeux Noël."
+      ],
+      "signature": "Clément",
+      "footer": "Tu reçois ce message parce que tu as un compte sur tiroir.app. Tu ne veux plus recevoir ces messages ? {desinscription}",
+      "eyebrow": "Labyrinthe Torix 360°",
+      "entryLabel": "Ton entrée personnelle"
     }
   }
 }

@@ -1,110 +1,14 @@
 // Les parcours de la messagerie de bout en bout, sur une base simulée en
 // mémoire (mêmes contraintes d'unicité que la migration) et un Resend
 // simulé : ce que reçoit chacun, ce qu'un tiers ne peut pas faire.
-import { randomUUID } from 'node:crypto'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import type { SupabaseClient } from '@supabase/supabase-js'
+import { fakeDb } from './support/fakeDb'
 import { RATE } from '../lib/messaging'
 import { decryptEmail, emailHash, readGuestToken } from '../lib/messagingCrypto'
 import {
   clearThread, contactSeller, deliverPending, listThreads, loadThread, loadThreadView, messagingReady, reply, report, revokeGuestLinks, setPseudo,
 } from '../lib/messagingServer'
-
-type Row = Record<string, unknown>
-const UNIQUE: Record<string, string[][]> = { threads: [['dedupe_key']], thread_participants: [['thread_id', 'user_id']] }
-const DEFAULTS: Record<string, Row> = {
-  threads: { reported_at: null },
-  thread_participants: {
-    user_id: null, guest_name: null, guest_email: null, guest_email_hash: null, guest_verified_at: null, guest_link_epoch: 0,
-    locale: null, last_read_at: null, cleared_at: null,
-  },
-  thread_messages: { delivered_at: null, ip_hash: null },
-}
-
-/** Ce qu'il faut du client Supabase pour lib/messagingServer.ts, en mémoire. */
-function fakeDb(seed: Record<string, Row[]>, emails: Record<string, string>) {
-  const tables: Record<string, Row[]> = { threads: [], thread_participants: [], thread_messages: [], auction_bids: [], object_images: [], ...seed }
-  class Query {
-    private filters: ((r: Row) => boolean)[] = []
-    private op: 'select' | 'insert' | 'upsert' | 'update' | 'delete' = 'select'
-    private payload: Row[] = []
-    private patch: Row = {}
-    private ignore = false
-    private conflict: string[] = []
-    private sort: { col: string; asc: boolean } | null = null
-    private max = Infinity
-    private head = false
-    private one: 'single' | 'maybe' | null = null
-    constructor(private table: string) {}
-    select(_cols?: string, opts?: { head?: boolean }) { this.head = !!opts?.head; return this }
-    insert(rows: Row | Row[]) { this.op = 'insert'; this.payload = ([] as Row[]).concat(rows); return this }
-    upsert(rows: Row | Row[], opts: { onConflict: string; ignoreDuplicates?: boolean }) {
-      this.op = 'upsert'; this.payload = ([] as Row[]).concat(rows); this.ignore = !!opts.ignoreDuplicates; this.conflict = opts.onConflict.split(','); return this
-    }
-    update(patch: Row) { this.op = 'update'; this.patch = patch; return this }
-    delete() { this.op = 'delete'; return this }
-    eq(col: string, v: unknown) { this.filters.push(r => r[col] === v); return this }
-    in(col: string, vs: unknown[]) { this.filters.push(r => vs.includes(r[col])); return this }
-    is(col: string, v: null) { this.filters.push(r => r[col] === v); return this }
-    not(col: string, _op: 'is', v: null) { this.filters.push(r => r[col] !== v); return this }
-    gt(col: string, v: string) { this.filters.push(r => String(r[col]) > v); return this }
-    order(col: string, opts?: { ascending?: boolean }) { this.sort = { col, asc: opts?.ascending !== false }; return this }
-    limit(n: number) { this.max = n; return this }
-    single() { this.one = 'single'; return this }
-    maybeSingle() { this.one = 'maybe'; return this }
-    private clash(row: Row, keys: string[]) {
-      return tables[this.table].find(r => keys.every(k => r[k] !== null && r[k] !== undefined && r[k] === row[k]))
-    }
-    private run(): { data: unknown; error: { message: string; code?: string } | null; count?: number } {
-      const all = tables[this.table] ?? (tables[this.table] = [])
-      let rows: Row[]
-      if (this.op === 'insert' || this.op === 'upsert') {
-        rows = []
-        for (const input of this.payload) {
-          const row: Row = { id: randomUUID(), created_at: new Date().toISOString(), last_message_at: new Date().toISOString(), ...DEFAULTS[this.table], ...input }
-          const keys = this.op === 'upsert' ? [this.conflict] : UNIQUE[this.table] ?? []
-          if (keys.some(k => this.clash(row, k))) {
-            if (this.op === 'upsert' && this.ignore) continue
-            return { data: null, error: { message: 'duplicate key value violates unique constraint' } }
-          }
-          all.push(row)
-          rows.push(row)
-        }
-      } else {
-        rows = all.filter(r => this.filters.every(f => f(r)))
-        // Index unique de la migration : profiles.pseudo_key.
-        const wanted = this.table === 'profiles' && typeof this.patch.pseudo_key === 'string' ? this.patch.pseudo_key : null
-        if (this.op === 'update' && wanted && all.some(r => !rows.includes(r) && r.pseudo_key === wanted)) {
-          return { data: null, error: { message: 'duplicate key value violates unique constraint "profiles_pseudo_key_unique"', code: '23505' } }
-        }
-        if (this.op === 'update') rows.forEach(r => Object.assign(r, this.patch))
-        if (this.op === 'delete') {
-          tables[this.table] = all.filter(r => !rows.includes(r))
-          // ON DELETE CASCADE d'un fil.
-          if (this.table === 'threads') {
-            const ids = new Set(rows.map(r => r.id))
-            for (const child of ['thread_participants', 'thread_messages']) tables[child] = tables[child].filter(r => !ids.has(r.thread_id))
-          }
-        }
-      }
-      if (this.sort) {
-        const { col, asc } = this.sort
-        rows = [...rows].sort((a, b) => String(a[col]).localeCompare(String(b[col])) * (asc ? 1 : -1))
-      }
-      if (this.head) return { data: null, error: null, count: rows.length }
-      rows = rows.slice(0, this.max).map(r => ({ ...r }))
-      if (this.one) return rows.length ? { data: rows[0], error: null } : { data: null, error: this.one === 'single' ? { message: 'no rows' } : null }
-      return { data: rows, error: null }
-    }
-    then<T>(resolve: (v: ReturnType<Query['run']>) => T) { return Promise.resolve(this.run()).then(resolve) }
-  }
-  const client = {
-    from: (table: string) => new Query(table),
-    auth: { admin: { getUserById: async (id: string) => ({ data: { user: emails[id] ? { email: emails[id], user_metadata: {} } : null } }) } },
-    storage: { from: () => ({ createSignedUrls: async () => ({ data: [] }) }) },
-  }
-  return { admin: client as unknown as SupabaseClient, tables }
-}
 
 const SELLER = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
 const BUYER = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'
@@ -202,7 +106,7 @@ describe('messagerie : un visiteur sans compte écrit au vendeur', () => {
     tick()
     const view = (await loadThreadView(db.admin, threadId, { userId: SELLER, guest: null }))!
     expect(view.messages.map(m => [m.body, m.mine])).toEqual([['Toujours disponible ?', false]])
-    expect(view.listing).toMatchObject({ token: '24953a59b49e', title: 'Kit de DJing', price: 450, currency: 'EUR' })
+    expect(view.listing).toMatchObject({ href: '/ventes/24953a59b49e', title: 'Kit de DJing', price: 450, currency: 'EUR' })
     expect(JSON.stringify(view)).not.toContain(GUEST_EMAIL)
     expect((await listThreads(db.admin, SELLER)).unread).toBe(0)
 

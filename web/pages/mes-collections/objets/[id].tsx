@@ -1,7 +1,8 @@
 // pages/mes-collections/objets/[id].tsx — la fiche d'un objet du
 // propriétaire connecté : photos, valeur (la sienne, l'estimation et sa
 // fourchette, le prix de vente), statut modifiable, caractéristiques, et
-// « Mettre en vente sur Leboncoin » (Pro, Business). La fiche se modifie
+// « Mettre en vente sur Leboncoin » (Pro, Business), et « Vendre ailleurs »
+// (eBay, Nextdoor : components/channels, drapeau MULTI_CHANNEL_SELLING). La fiche se modifie
 // dans l'app ; ici, seul le statut change.
 import type { GetServerSidePropsContext } from 'next'
 import Head from 'next/head'
@@ -12,22 +13,43 @@ import FooterTiroirWeb from '../../../components/layout/FooterTiroirWeb'
 import { NO_COLLECTION, normCurrency, STATUSES, STATUS_COLOR, type Status } from '../../../lib/inventory'
 import { loadObject, requireOwner, type ObjectDetail } from '../../../lib/inventoryServer'
 import { auctionsEnabled } from '../../../lib/auction'
+import { channelsEnabledFor, ebayEnv } from '../../../lib/channels/config'
+import { suggestCondition } from '../../../lib/channels/ebayMapping'
+import { canonicalAttributeKey } from '../../../lib/listing'
+import { loadChannels } from '../../../lib/channels/server'
+import SellElsewhere, { type SellElsewhereProps } from '../../../components/channels/SellElsewhere'
 import { fill, intlLocale, useCopy } from '../../../locales'
 
-type Props = { object: ObjectDetail; canList: boolean; canAuction: boolean }
+type Props = {
+  object: ObjectDetail
+  canList: boolean
+  canAuction: boolean
+  /** Bloc « Vendre ailleurs » (MULTI_CHANNEL_SELLING) ; null s'il est fermé à ce compte. */
+  channels: Pick<SellElsewhereProps, 'state' | 'condition'> | null
+}
 
 export async function getServerSideProps(ctx: GetServerSidePropsContext) {
   const gate = await requireOwner(ctx)
   if ('redirect' in gate) return gate
   const object = await loadObject(gate.owner, String(ctx.params?.id ?? ''))
   if (!object) return { notFound: true as const }
-  return { props: { object, canList: gate.owner.canList, canAuction: auctionsEnabled() } }
+  const { owner } = gate
+  let channels: Props['channels'] = null
+  if (channelsEnabledFor({ email: owner.email, email_confirmed_at: owner.emailConfirmedAt })) {
+    try {
+      channels = { state: await loadChannels(owner, object.id, ebayEnv()), condition: suggestCondition(object.attributes) }
+    } catch (e) {
+      // Tables pas encore créées : la fiche s'affiche sans le bloc.
+      console.error('objets/[id] channels', e instanceof Error ? e.message : 'failed')
+    }
+  }
+  return { props: { object, canList: owner.canList, canAuction: auctionsEnabled(), channels } }
 }
 
 /** Attributs de service (prêt), montrés ailleurs ou pas du tout. */
 const HIDDEN_ATTRS = ['loaned_to', 'loan_return_date']
 
-export default function InventoryObjectPage({ object: o, canList, canAuction }: Props) {
+export default function InventoryObjectPage({ object: o, canList, canAuction, channels }: Props) {
   const { t: { inventory: ti, share }, locale } = useCopy()
   const t = ti.object
   const [status, setStatus] = useState<string | null>(o.status)
@@ -43,7 +65,7 @@ export default function InventoryObjectPage({ object: o, canList, canAuction }: 
     iso ? new Date(iso).toLocaleDateString(intlLocale(locale), { day: 'numeric', month: 'long', year: 'numeric' }) : ''
   const labelOf = (s: string | null) => (s ? (share.status as Record<string, string>)[s] ?? s : '')
   const attrLabel = (key: string) =>
-    (share.attrs as Record<string, string>)[key] ?? key.charAt(0).toUpperCase() + key.slice(1).replace(/_/g, ' ')
+    (share.attrs as Record<string, string>)[canonicalAttributeKey(key)] ?? key.charAt(0).toUpperCase() + key.slice(1).replace(/_/g, ' ')
 
   const back = `/mes-collections/${o.collection_id ?? NO_COLLECTION}`
   const salePrice = o.sale_price_lot ?? (o.sale_price !== null ? o.sale_price * qty : null)
@@ -168,6 +190,13 @@ export default function InventoryObjectPage({ object: o, canList, canAuction }: 
                 >
                   <a className="ghost-btn">{ti.auction.action}</a>
                 </Link>
+              )}
+
+              {channels && !['sold', 'given', 'lost'].includes(status ?? '') && (
+                <SellElsewhere
+                  objectId={o.id} title={o.title} description={o.description} photoCount={o.photos.length}
+                  suggestedPrice={salePrice ?? o.user_value ?? o.market_value} condition={channels.condition} state={channels.state}
+                />
               )}
 
               {o.description && (

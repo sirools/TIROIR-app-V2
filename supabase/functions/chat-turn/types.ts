@@ -51,6 +51,9 @@ export type ChatTurnErrorCode =
   | 'CLAUDE_ERROR'
   | 'QUOTA_EXCEEDED'
   | 'PREMIUM_REQUIRED'
+  // Espace étudiant (_shared/aiSpend.ts, refusal)
+  | 'STUDENT_QUOTA_EXCEEDED'
+  | 'STUDENT_SPACE_CLOSED'
   | 'INTERNAL_ERROR'
 
 // ── Données proposées par l'IA ───────────────────────────────────

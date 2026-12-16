@@ -67,11 +67,52 @@ export default function DeBody() {
         <p>Jeder Dienst ist durch einen DSGVO-konformen Auftragsverarbeitungsvertrag gebunden.</p>
       </LegalSection>
 
-      <LegalSection title="9. Minderjährige">
+      <LegalSection title="9. Verkauf auf anderen Plattformen (eBay, Nextdoor)">
+        <p>Diese Funktion ist freiwillig: Es wird nichts übermittelt, solange Sie sie nicht nutzen.</p>
+        <p><strong>eBay.</strong> Wenn Sie Ihr eBay-Konto verknüpfen, übergibt eBay TiROiR Zugriffstoken, mit denen Angebote in Ihrem Namen veröffentlicht werden können. Ihr eBay-Passwort erhalten wir nie. Wir speichern:</p>
+        <ul>
+          <li>diese Token, vor dem Speichern verschlüsselt (AES-256), und ihr Ablaufdatum;</li>
+          <li>die Kennungen Ihrer eBay-Verkäuferrichtlinien (Zahlung, Rücknahme, Versand);</li>
+          <li>den Versandort und die Postleitzahl, die Sie angeben;</li>
+          <li>den Verlauf Ihrer Angebote: Plattform, Format, Preis, Status, Link und die Einzelheiten eines etwaigen von eBay gemeldeten Fehlers.</li>
+        </ul>
+        <p>Wenn Sie veröffentlichen, übermitteln wir eBay Titel, Beschreibung, Zustand, Merkmale des Gegenstands (nie seine Seriennummer, seinen Kaufpreis oder seinen Standort) und seine Fotos, über Links, die 7 Tage gültig sind.</p>
+        <p>Zweck: Veröffentlichung der von Ihnen gewünschten Angebote. Rechtsgrundlage: Erfüllung des Dienstes, den Sie nutzen möchten (Art. 6 Abs. 1 lit. b DSGVO).</p>
+        <p>Speicherdauer: Die Token werden gelöscht, sobald Sie Ihr eBay-Konto in TiROiR trennen oder Ihr TiROiR-Konto löschen. Sie können diesen Zugriff auch in den Einstellungen Ihres eBay-Kontos widerrufen. Der Angebotsverlauf wird zusammen mit dem Datenblatt des Gegenstands gelöscht. Bereits veröffentlichte Angebote bleiben auf eBay, das sie nach seiner eigenen Datenschutzerklärung verarbeitet.</p>
+        <p><strong>Nextdoor.</strong> Die Schaltfläche „Auf Nextdoor teilen“ öffnet die Nextdoor-Website mit einem vorausgefüllten Text (Titel, Preis, kurze Beschreibung, Link). TiROiR sendet nichts an Nextdoor und erhält keine Daten aus Ihrem Nextdoor-Konto; wir vermerken nur, dass Sie das Teilen geöffnet haben.</p>
+      </LegalSection>
+
+      <LegalSection title="10. Nachrichten, Angebote und Verkäufe unter Privatpersonen">
+        <p>Wenn Sie einer verkaufenden Person schreiben oder ihr ein Angebot machen (Verkaufsseite, Auktion), läuft der Austausch über die privaten Nachrichten von TiROiR. Ohne Konto fragen wir nach einem Nutzernamen und einer E-Mail-Adresse.</p>
+        <ul>
+          <li>Ihre E-Mail-Adresse wird der verkaufenden Person <strong>nie angezeigt</strong>, auch keiner anderen Person: Sichtbar ist nur Ihr Nutzername. Sie wird vor dem Speichern verschlüsselt (AES-256).</li>
+          <li>Sie dient nur dazu, zu bestätigen, dass sie Ihnen gehört, Ihnen eine Kopie Ihres Angebots zu senden und Sie über Antworten zu informieren, über unseren E-Mail-Versanddienst (Resend).</li>
+          <li>Nachrichten werden verschlüsselt gespeichert. Benachrichtigungs-E-Mails nennen den Nutzernamen der anderen Seite, den Titel des Gegenstands, den Betrag eines Angebots und einen Link, nie den Text der Nachrichten.</li>
+          <li>Wir speichern den Betrag der Angebote und ihren Ausgang (angenommen, abgelehnt, Gegenangebot) sowie einen Fingerabdruck der IP-Adresse, um Missbrauch zu begrenzen.</li>
+          <li>Bei Auktionen sehen die Teilnehmenden den Vornamen und das Profilbild jeder bietenden Person sowie den Betrag jedes Gebots. Die verkaufende Person wird per E-Mail über neue Gebote informiert, eine bietende Person, wenn sie überboten wird; am Ende werden Gewinner und Verkäufer in der Nachrichtenfunktion in Kontakt gebracht, und beide erhalten eine E-Mail mit dem Pseudonym der anderen Seite.</li>
+        </ul>
+        <p>Zweck: Käufer und Verkäufer in Kontakt bringen. Rechtsgrundlage: die Erfüllung des von Ihnen gewünschten Dienstes (Art. 6 Abs. 1 lit. b DSGVO) und, zur Missbrauchsabwehr, unser berechtigtes Interesse (Art. 6 Abs. 1 lit. f DSGVO).</p>
+        <p>Speicherdauer: Eine Unterhaltung, ihre Angebote und die Adresse eines Gasts werden 12 Monate nach der letzten Nachricht gelöscht; eine nie bestätigte Nachricht nach 30 Tagen. Jede Person kann eine Unterhaltung jederzeit aus ihren Nachrichten löschen.</p>
+        <p>Außer bei Online-Zahlung (Abschnitt 10 bis) ist TiROiR weder an der Bezahlung noch an der Übergabe des Gegenstands beteiligt; beides geschieht direkt zwischen Käufer und Verkäufer.</p>
+      </LegalSection>
+
+      <LegalSection title="10 bis. Online bezahlte Verkäufe">
+        <p>Hat eine verkaufende Person Online-Zahlungen aktiviert, kann die kaufende Person auf TiROiR bezahlen (siehe die <a href="/conditions-ventes">Verkaufsbedingungen</a>). Die Zahlung wird von <strong>Stripe</strong> abgewickelt, das für Kartendaten, Betrugsbekämpfung und die Identitätsprüfung der Verkäufer als eigenständiger Verantwortlicher handelt, nach seiner eigenen Datenschutzerklärung. TiROiR sieht niemals Kartennummern oder IBAN.</p>
+        <ul>
+          <li><strong>Käufer</strong>: Wir speichern die Bestellung (Gegenstand, Beträge, Daten, Schritte) und, bei Postversand, den bei Stripe eingegebenen Namen und die Lieferadresse. Diese Adresse wird nur der verkaufenden Person dieser Bestellung angezeigt und 90 Tage nach Abschluss des Verkaufs (Auszahlung oder Erstattung) gelöscht.</li>
+          <li><strong>Verkäufer</strong>: Stripe erhebt Identität, Geburtsdatum, Adresse und Bankverbindung; TiROiR speichert nur die Kennung des Stripe-Kontos und dessen Status (aktiv oder nicht).</li>
+          <li><strong>Gemeldetes Problem</strong>: Grund und Nachricht der kaufenden Person werden von TiROiR zur Entscheidung gelesen und anschließend mit der Bestellung gespeichert.</li>
+          <li><strong>Steuermeldung (DAC7)</strong>: Für Verkäufer mit mehr als 30 Verkäufen oder 2.000 € im Jahr erhält TiROiR von Stripe oder erfragt Name, Geburtsdatum, Adresse, Steuernummer und IBAN und übermittelt sie an die französische Steuerverwaltung, die sie mit den anderen Staaten der Europäischen Union austauschen kann.</li>
+        </ul>
+        <p>Zwecke und Rechtsgrundlagen: Durchführung des Verkaufs und der Zahlung (Art. 6 Abs. 1 lit. b DSGVO); gesetzliche Buchführungs- und Steuerpflichten (Art. 6 Abs. 1 lit. c DSGVO); Betrugsbekämpfung (berechtigtes Interesse, Art. 6 Abs. 1 lit. f DSGVO).</p>
+        <p>Speicherdauer: Bestellungen und Rechnungen 10 Jahre (Buchführungspflicht); DAC7-Daten 10 Jahre nach dem gemeldeten Jahr (Artikel L102 AG des französischen livre des procédures fiscales); die Lieferadresse 90 Tage nach Abschluss des Verkaufs.</p>
+      </LegalSection>
+
+      <LegalSection title="11. Minderjährige">
         <p>TiROiR richtet sich nicht an Personen unter 13 Jahren. Wir erheben wissentlich keine personenbezogenen Daten von Kindern.</p>
       </LegalSection>
 
-      <LegalSection title="10. Änderungen">
+      <LegalSection title="12. Änderungen">
         <p>Jede wesentliche Änderung dieser Erklärung wird Ihnen mindestens 30 Tage vor ihrem Inkrafttreten per E-Mail und in der App mitgeteilt.</p>
       </LegalSection>
 

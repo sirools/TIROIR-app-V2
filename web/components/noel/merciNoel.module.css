@@ -1,0 +1,120 @@
+/* Page tiroir.app/merci-noel : le texte sous la scène, sur la nuit.
+   Couleurs : design/tokens.json (--noel-*, --orange…). Contraste AA :
+   neige et texte-doux sur ciel-haut (> 10:1), boutons en grand texte gras
+   (blanc sur orange : 3,1:1, seuil AA du grand texte). */
+
+.page {
+  min-height: 100svh;
+  background: var(--noel-ciel-haut);
+  color: var(--noel-neige);
+  font-family: var(--font-body);
+  overflow-x: hidden;
+}
+
+/* ── Titre (dans la scène) ────────────────────────────────────────── */
+.surtitre {
+  margin: 0 0 10px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--noel-dore-clair);
+}
+.titre {
+  margin: 0;
+  font-size: clamp(36px, 10.5vw, 76px);
+  line-height: 1.05;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--noel-neige);
+  text-shadow: 0 2px 18px var(--noel-ciel-haut);
+  overflow-wrap: anywhere;
+}
+.soustitre {
+  margin: 12px auto 0;
+  max-width: 30ch;
+  font-size: clamp(16px, 4.4vw, 21px);
+  line-height: 1.4;
+  color: var(--noel-texte-doux);
+  text-shadow: 0 1px 10px var(--noel-ciel-haut);
+  text-wrap: balance;
+}
+@media (min-width: 760px) {
+  .soustitre { max-width: 46ch; }
+}
+
+/* ── Texte ────────────────────────────────────────────────────────── */
+.corps {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 36px 20px 24px;
+  font-size: 17px;
+  line-height: 1.6;
+}
+.corps p { margin: 0; }
+.message { font-size: 18px; color: var(--noel-neige); }
+
+.contrepartie {
+  margin-top: 28px;
+  padding: 20px;
+  border-radius: var(--radius);
+  border: 1px solid color-mix(in srgb, var(--noel-dore) 45%, transparent);
+  background: color-mix(in srgb, var(--noel-dore) 8%, var(--noel-ciel-haut));
+  color: var(--noel-neige);
+}
+.contrepartie .bouton { margin-top: 16px; }
+
+.partage { margin-top: 36px; }
+.partage h2 {
+  margin: 0 0 8px;
+  font-size: 24px;
+  line-height: 1.25;
+  font-weight: 700;
+  color: var(--noel-dore-clair);
+}
+.partage p { color: var(--noel-texte-doux); }
+
+.boutons { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 18px; }
+
+/* Les boutons de la landing (.btn, .btn-primary, .btn-secondary de
+   _app.tsx), en grand texte gras pour le contraste sur l'orange. */
+.bouton {
+  min-height: 52px;
+  font-size: 19px;
+  text-decoration: none;
+  max-width: 100%;
+  text-align: center;
+}
+.bouton:focus-visible { outline: 3px solid var(--noel-dore); outline-offset: 3px; }
+@media (max-width: 420px) {
+  .boutons .bouton { width: 100%; }
+}
+
+.statut { min-height: 1.6em; margin-top: 10px !important; color: var(--noel-dore-clair) !important; }
+.lien { user-select: all; overflow-wrap: anywhere; color: var(--noel-neige); }
+
+.fin {
+  margin-top: 36px !important;
+  font-size: 19px;
+  color: var(--noel-dore-clair);
+}
+
+.signature {
+  margin-top: 36px !important;
+  font-style: italic;
+  color: var(--noel-texte-doux);
+}
+
+.pied {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 28px 20px 40px;
+  color: var(--noel-texte-doux);
+  font-size: 15px;
+}
+.pied img { border-radius: 9px; }
+.pied p { margin: 0; }
+.pied a { color: var(--noel-neige); text-underline-offset: 3px; }
+.pied a:focus-visible { outline: 3px solid var(--noel-dore); outline-offset: 3px; border-radius: 4px; }

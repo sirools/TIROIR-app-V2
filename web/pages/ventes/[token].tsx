@@ -24,15 +24,25 @@ import { adminSupabase, serverSupabase } from '../../lib/supabase'
 import { hasSignedCookie } from '../../lib/shareCookieSignature'
 import { auctionsEnabled, timeLeft } from '../../lib/auction'
 import { auctionCookieKey, loadAuctionByToken, loadAuctionView, type AuctionView, type Person } from '../../lib/auctionServer'
-import { messagingNames, messagingReady, pseudoOf } from '../../lib/messagingServer'
-import { fill, intlLocale, useCopy } from '../../locales'
+import { messagingNames, messagingReady, originOf, pseudoOf } from '../../lib/messagingServer'
+import { closeAuction } from '../../lib/auctionClose'
+import { COPIES, fill, intlLocale, useCopy } from '../../locales'
+import { asLocale, localePrefix } from '../../lib/localeRouting'
+import { auctionImagePath, oneLineDescription, siteOrigin, type LinkPreview } from '../../lib/linkPreview'
+import PreviewTags from '../../components/share/PreviewTags'
+import PayBox from '../../components/sales/PayBox'
+import { payBoxData, type PayBoxData } from '../../lib/market/sales'
 
 type Props = {
+  /** Gagnant (ou membre suivant) : payer en ligne, si le vendeur le reçoit. */
+  payBox: PayBoxData | null
   token: string; view: AuctionView | null; gated: boolean; loggedIn: boolean; canContact: boolean
   /** Pseudo du vendeur dans la messagerie (à défaut, son prénom). */
   sellerPseudo: string
   /** Le visiteur connecté n'a pas encore de pseudo. */
   needsPseudo: boolean
+  /** Balises d'aperçu (Facebook, messageries). */
+  preview?: LinkPreview
 }
 
 export async function getServerSideProps(ctx: GetServerSidePropsContext) {
@@ -42,6 +52,10 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
   const admin = adminSupabase()
   const auction = await loadAuctionByToken(admin, token)
   if (!auction) return { notFound: true as const }
+  // Première visite après la fin : la vente est close ici si le cron n'est pas encore passé (une seule fois).
+  if (!auction.cancelled_at && new Date(auction.ends_at).getTime() <= Date.now()) {
+    await closeAuction(admin, auction, originOf(ctx.req)).catch(e => console.error('[enchères] clôture à la visite', e))
+  }
 
   let viewerId: string | null = null
   try {
@@ -51,10 +65,17 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
     viewerId = null
   }
 
+  const locale = asLocale(ctx.locale)
+  const origin = siteOrigin(ctx.req.headers.host)
+  const url = `${origin}${localePrefix(locale)}/ventes/${encodeURIComponent(token)}`
+  const ta = COPIES[locale].inventory.auction
+
   // Lien protégé : rien de la vente n'est chargé avant le mot de passe (le vendeur en est dispensé).
+  // L'aperçu d'un lien protégé ne montre ni photo ni prix.
   const cookieKey = auctionCookieKey(token)
   if (viewerId !== auction.user_id && auction.password_hash && !hasSignedCookie(cookieKey, ctx.req, auction.password_hash)) {
-    return { props: { token, view: null, gated: true, loggedIn: viewerId !== null, canContact: false, sellerPseudo: '', needsPseudo: false } }
+    const preview: LinkPreview = { url, image: null, description: ta.ogProtected }
+    return { props: { token, view: null, gated: true, loggedIn: viewerId !== null, canContact: false, sellerPseudo: '', needsPseudo: false, preview, payBox: null } }
   }
   // Sans les tables de la messagerie en base, la vente s'affiche sans « Contacter le vendeur ».
   const [view, canContact] = await Promise.all([loadAuctionView(admin, auction, viewerId), messagingReady(admin)])
@@ -68,7 +89,24 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
     sellerPseudo = names.get(auction.user_id) || sellerPseudo
     needsPseudo = !mine
   }
-  return { props: { token, view, gated: false, loggedIn: viewerId !== null, canContact, sellerPseudo, needsPseudo } }
+  // Enchère en cours : prix, nombre d'offres, fin, offre minimale. Jamais le prix de réserve.
+  const money = (n: number) => n.toLocaleString(intlLocale(locale), { style: 'currency', currency: view.currency, maximumFractionDigits: n % 1 ? 2 : 0 })
+  const top = view.bids.reduce((m, b) => Math.max(m, b.amount), 0)
+  const end = new Date(view.endsAt).toLocaleString(intlLocale(locale), { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris' })
+  const description = view.state === 'open'
+    ? fill(ta.ogOpen, {
+      price: money(top || view.startPrice),
+      bids: view.bids.length ? fill(view.bids.length === 1 ? ta.bidsOne : ta.bidsOther, { n: view.bids.length }) : ta.noBid,
+      end, min: money(view.nextBid),
+    })
+    : ta.ogClosed
+  const preview: LinkPreview = {
+    url,
+    image: auction.password_hash ? null : `${origin}${auctionImagePath(token)}`,
+    description: oneLineDescription(description),
+  }
+  const payBox = viewerId && viewerId !== auction.user_id && view.state === 'won' ? await payBoxData(admin, { source: 'auction', token }, viewerId) : null
+  return { props: { token, view, gated: false, loggedIn: viewerId !== null, canContact, sellerPseudo, needsPseudo, preview, payBox } }
 }
 
 function Avatar({ who }: { who: Person }) {
@@ -81,9 +119,9 @@ function Avatar({ who }: { who: Person }) {
     )
 }
 
-export default function AuctionPage({ token, view, gated, loggedIn, canContact, sellerPseudo, needsPseudo }: Props) {
+export default function AuctionPage({ token, view, gated, loggedIn, canContact, sellerPseudo, needsPseudo, preview, payBox }: Props) {
   const router = useRouter()
-  const { t: { inventory: { auction: t }, share, layout, messages: { contact: tm } }, locale } = useCopy()
+  const { t: { inventory: { auction: t }, auctions: ta, share, layout, messages: { contact: tm } }, locale } = useCopy()
   const [password, setPassword] = useState('')
   const [passwordWrong, setPasswordWrong] = useState(false)
   const [amount, setAmount] = useState('')
@@ -167,6 +205,7 @@ export default function AuctionPage({ token, view, gated, loggedIn, canContact, 
         <Head>
           <title>{`${t.passwordTitle} — Tiroir`}</title>
           <meta name="robots" content="noindex,nofollow" />
+          <PreviewTags title={`${t.passwordTitle} — Tiroir`} preview={preview} imageAlt="" />
           <meta name="viewport" content="width=device-width, initial-scale=1" />
         </Head>
         <div className="root">
@@ -220,6 +259,7 @@ export default function AuctionPage({ token, view, gated, loggedIn, canContact, 
       <Head>
         <title>{fill(t.metaTitle, { title: view.title })}</title>
         <meta name="robots" content="noindex,nofollow" />
+        <PreviewTags title={view.title} preview={preview} imageAlt={fill(share.meta.ogImageAlt, { title: view.title })} />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
       </Head>
       <div className="root">
@@ -276,12 +316,15 @@ export default function AuctionPage({ token, view, gated, loggedIn, canContact, 
                   <div className="result">
                     <p>{view.winner.mine ? fill(t.youWon, { amount: money(view.winner.amount) }) : fill(t.wonBy, { name: view.winner.who.firstName, amount: money(view.winner.amount) })}</p>
                     {(view.winner.mine || isSeller) && <p className="hint">{t.wonHint}</p>}
+                    {(view.winner.mine || isSeller) && <Link href="/messages" legacyBehavior passHref><a className="hint">{share.sale.openMessages}</a></Link>}
+                    {payBox && <PayBox data={payBox} loginHref={null} />}
                   </div>
                 )}
                 {view.state === 'handed' && <p className="result">{t.handedText}</p>}
                 {view.state === 'unsold' && <p className="result">{t.unsoldText}</p>}
                 {view.state === 'cancelled' && <p className="result">{t.cancelledText}</p>}
 
+                {open && <p className="hint">{ta.handInPerson}</p>}
                 {open && view.viewer === 'guest' && (
                   <form onSubmit={bid} className="bid">
                     <label htmlFor="auction-bid">{t.yourBid}</label>

@@ -19,4 +19,18 @@
   --radius: 16px;
   --shadow: 0 6px 20px rgba(0,0,0,0.06);
   --max: 1440px;
+  --noel-ciel-haut: #0A1730;
+  --noel-ciel-bas: #2A4A7F;
+  --noel-colline: #1B355C;
+  --noel-neige: #E9F1FB;
+  --noel-neige-ombre: #9FB5D6;
+  --noel-sapin-loin: #1E3858;
+  --noel-sapin: #12283F;
+  --noel-sapin-clair: #1F4256;
+  --noel-moufle: #2B4C7E;
+  --noel-telephone: #2F3A35;
+  --noel-ecran: #0E1A22;
+  --noel-dore: #F5C65A;
+  --noel-dore-clair: #FFE6A6;
+  --noel-texte-doux: #C3D1E8;
 }

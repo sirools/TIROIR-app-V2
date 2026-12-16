@@ -44,6 +44,7 @@ const pt: Copy = {
     menuSubscription: 'Assinatura',
     menuSettings: 'Configurações',
     backToSite: 'Site do Tiroir',
+    salesTerms: 'Condições de venda',
   },
   home: {
     meta: {
