@@ -339,6 +339,10 @@ export async function createSaleCheckout(stripe: StripeCall, p: {
   if (order.shipping_cents > 0) lines.push(line(p.labels.shipping, order.shipping_cents))
   return stripe<{ id: string; url: string }>('POST', '/v1/checkout/sessions', {
     mode: 'payment',
+    // « Managed Payments » est activé par défaut sur le compte Stripe : il refuse
+    // payment_method_types. Carte seulement (un moyen asynchrone, SEPA, ne se
+    // prête pas au transfert depuis la charge), donc désactivé ici.
+    managed_payments: { enabled: false },
     payment_method_types: ['card'],
     line_items: lines,
     customer_email: p.email ?? undefined,
