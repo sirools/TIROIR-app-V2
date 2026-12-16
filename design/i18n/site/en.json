@@ -2826,7 +2826,7 @@
     "whoTag": "Tiroir’s AI",
     "who": "I search the web for the groups and communities where your buyers are — Facebook, Nextdoor, eBay, forums — then tell you how to pitch your item to them.",
     "whoBuyer": "I’ve put together what to check before buying this item.",
-    "ask": "Find my buyers",
+    "ask": "Find buyers",
     "thinking": "Searching…",
     "searchQ": "{q}",
     "places": "Where to post",
@@ -2851,6 +2851,16 @@
     "errors": {
       "quota": "You’ve used all your estimates for this month.",
       "failed": "I couldn’t reach a conclusion this time. Try again in a moment."
-    }
+    },
+    "entryTitle": "Where are your buyers?",
+    "entryText": "Facebook groups, Nextdoor, eBay, forums: Tiroir finds where to post your listing.",
+    "cancel": "Cancel search",
+    "cancelHint": "Closing the window cancels the search, without using your quota.",
+    "stepsLabel": "Steps",
+    "stepSearch": "Search",
+    "stepPlaces": "Where to post",
+    "stepTips": "Advice",
+    "close": "Close",
+    "done": "Done"
   }
 }
