@@ -485,6 +485,7 @@ const es: Copy = {
       editInApp: 'Para modificar esta ficha, abre la app.',
       statusLabel: 'Estado',
       addedOn: 'Añadido el {date}',
+      sellShort: 'Preparar mi anuncio',
     },
     home: {
       metaTitle: 'Inicio — Tiroir',
@@ -804,6 +805,8 @@ const es: Copy = {
       listingOpen: 'Ver el anuncio',
       listingStart: 'salida {price}',
       listingUpdated: 'el {date}',
+      publishShort: 'Publicar el anuncio',
+      nextdoorShort: 'Compartir con el barrio',
     },
   },
   express: {
@@ -1496,6 +1499,17 @@ const es: Copy = {
       privacy: 'Cifrados, leídos solo para la declaración a la administración tributaria, conservados 10 años.',
       terms: 'Condiciones de las ventas',
     },
+  },
+  shareOut: {
+    title: 'Haz ver tu anuncio',
+    hint: 'Comparte tu página de venta donde están tus amigos y vecinos: verán la foto, el precio y el botón para hacer una oferta.',
+    text: 'En venta en Tiroir: {title}',
+    copy: 'Copiar el enlace',
+    copied: 'Enlace copiado',
+    copiedHint: 'Enlace copiado: pégalo donde quieras, en un grupo, un foro, una mensajería.',
+    more: 'Otras apps',
+    newWindow: '(nueva ventana)',
+    safe: 'El enlace muestra el anuncio, nunca tu dirección ni el resto de tu cajón.',
   },
 }
 

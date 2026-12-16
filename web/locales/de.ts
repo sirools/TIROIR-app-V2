@@ -485,6 +485,7 @@ const de: Copy = {
       editInApp: 'Um diesen Eintrag zu bearbeiten, öffne die App.',
       statusLabel: 'Status',
       addedOn: 'Hinzugefügt am {date}',
+      sellShort: 'Meine Anzeige vorbereiten',
     },
     home: {
       metaTitle: 'Start — Tiroir',
@@ -804,6 +805,8 @@ const de: Copy = {
       listingOpen: 'Angebot ansehen',
       listingStart: 'ab {price}',
       listingUpdated: 'am {date}',
+      publishShort: 'Anzeige veröffentlichen',
+      nextdoorShort: 'Mit der Nachbarschaft teilen',
     },
   },
   express: {
@@ -1496,6 +1499,17 @@ const de: Copy = {
       privacy: 'Verschlüsselt, nur für die Meldung an die Steuerverwaltung gelesen, 10 Jahre aufbewahrt.',
       terms: 'Verkaufsbedingungen',
     },
+  },
+  shareOut: {
+    title: 'Zeig deine Anzeige',
+    hint: 'Teile deine Verkaufsseite dort, wo deine Freunde und Nachbarn sind: Sie sehen das Foto, den Preis und den Button für ein Angebot.',
+    text: 'Zu verkaufen auf Tiroir: {title}',
+    copy: 'Link kopieren',
+    copied: 'Link kopiert',
+    copiedHint: 'Link kopiert: Füge ihn ein, wo du willst, in einer Gruppe, einem Forum, einem Messenger.',
+    more: 'Andere Apps',
+    newWindow: '(öffnet ein neues Fenster)',
+    safe: 'Der Link zeigt die Anzeige, nie deine Adresse oder den Rest deiner Schublade.',
   },
 }
 

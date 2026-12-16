@@ -9,6 +9,7 @@ import type { EbayCategory, EbayCondition } from '../../lib/channels/ebayClient'
 import { EBAY_CONDITIONS } from '../../lib/channels/ebayClient'
 import { AUCTION_DAYS, EBAY_TITLE_MAX, ebayTitle, parseEbayForm, type EbayFormError } from '../../lib/channels/ebayMapping'
 import { nextdoorShareUrl } from '../../lib/channels/nextdoor'
+import PartnerButton from '../share/PartnerButton'
 import type { ChannelListingView, ChannelsState } from '../../lib/channels/server'
 
 export type SellElsewhereProps = {
@@ -121,7 +122,7 @@ export default function SellElsewhere({ objectId, title, description, photoCount
       )}
 
       {connected && !ebayLive && !open && (
-        <button type="button" className="primary-btn" onClick={() => { setOpen(true); setNotice(null); setAlert(null) }}>{t.publish}</button>
+        <PartnerButton partner="ebay" emphasis onClick={() => { setOpen(true); setNotice(null); setAlert(null) }}>{t.publishShort}</PartnerButton>
       )}
 
       {connected && open && (
@@ -138,7 +139,7 @@ export default function SellElsewhere({ objectId, title, description, photoCount
         />
       )}
 
-      <a className="ghost-btn" href={nextdoorHref} target="_blank" rel="noopener noreferrer" onClick={shareNextdoor}>{t.nextdoor}</a>
+      <PartnerButton partner="nextdoor" href={nextdoorHref} onClick={shareNextdoor} newWindowLabel={t.nextdoor}>{t.nextdoorShort}</PartnerButton>
       <p className="note small">{t.nextdoorHint}</p>
 
       {listings.length > 0 && (

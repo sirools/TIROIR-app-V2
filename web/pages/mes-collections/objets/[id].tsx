@@ -18,6 +18,7 @@ import { suggestCondition } from '../../../lib/channels/ebayMapping'
 import { canonicalAttributeKey } from '../../../lib/listing'
 import { loadChannels } from '../../../lib/channels/server'
 import SellElsewhere, { type SellElsewhereProps } from '../../../components/channels/SellElsewhere'
+import PartnerButton from '../../../components/share/PartnerButton'
 import { fill, intlLocale, useCopy } from '../../../locales'
 
 type Props = {
@@ -175,12 +176,9 @@ export default function InventoryObjectPage({ object: o, canList, canAuction, ch
               )}
 
               {canList && (
-                <Link
-                  href={`/mes-collections/annonces?ids=${encodeURIComponent(o.id)}&from=${encodeURIComponent(`/mes-collections/objets/${o.id}`)}`}
-                  legacyBehavior passHref
-                >
-                  <a className="primary-btn">{t.sell}</a>
-                </Link>
+                <PartnerButton partner="leboncoin" emphasis internal href={`/mes-collections/annonces?ids=${encodeURIComponent(o.id)}&from=${encodeURIComponent(`/mes-collections/objets/${o.id}`)}`}>
+                  {t.sellShort}
+                </PartnerButton>
               )}
 
               {canAuction && !['sold', 'given', 'lost'].includes(status ?? '') && (

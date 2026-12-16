@@ -32,6 +32,7 @@ import { COPIES, fill, intlLocale, useCopy } from '../../../../locales'
 import { oneLineDescription, saleImagePath, siteOrigin, type LinkPreview } from '../../../../lib/linkPreview'
 import PreviewTags from '../../../../components/share/PreviewTags'
 import PhotoZoomViewer from '../../../../components/share/PhotoZoomViewer'
+import ShareOut from '../../../../components/share/ShareOut'
 import { hasPhotoZoom, zoomPaths, zoomUrls } from '../../../../lib/photoZoom'
 
 type Props = {
@@ -406,6 +407,12 @@ export default function SalePage({
             <dl className="dl">
               {sheet.details.map(c => (<div key={c.label}><dt>{c.label}</dt><dd>{c.value}</dd></div>))}
             </dl>
+          </section>
+        )}
+
+        {!sheet.sold && viewer === 'owner' && (
+          <section className="block">
+            <ShareOut url={preview?.url ?? `/s/${token}/${objectId}/vente`} title={title ?? owner} />
           </section>
         )}
 
