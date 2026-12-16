@@ -121,3 +121,23 @@ export function recipientLocale(acceptLanguage: string | null | undefined): Loca
 
 /** Pages de partage, ouvertes par des destinataires depuis un lien. */
 export const isRecipientPage = (pathname: string) => TRANSLATED_PREFIXES.some(p => pathname.startsWith(p))
+
+/**
+ * Pages légales : l'app et les e-mails y renvoient par un lien sans langue
+ * (tiroir.app/cgu). Elles sont servies dans la langue du navigateur, comme
+ * les pages de partage.
+ */
+export const LEGAL_PATHS: readonly string[] = ['/cgu', '/privacy', '/conditions-ventes']
+export const isLegalPage = (pathname: string) => LEGAL_PATHS.includes(pathname.replace(/\/$/, ''))
+
+/**
+ * Langue d'une page légale ouverte sans langue. Comme recipientLocale, mais
+ * un navigateur dans une langue absente du site (portugais, italien,
+ * japonais…) lit l'anglais plutôt que le français. null = français.
+ */
+export function legalPageLocale(acceptLanguage: string | null | undefined): Locale | null {
+  const lang = recipientLocale(acceptLanguage)
+  if (lang) return lang
+  const first = acceptLanguage?.split(',')[0]?.trim().toLowerCase().split(/[-;]/)[0]
+  return first && first !== 'fr' && first !== '*' ? 'en' : null
+}
