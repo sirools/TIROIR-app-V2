@@ -1,8 +1,10 @@
 // pages/achats/[id].tsx — une vente de Tiroir payée en ligne, vue par
 // l'acheteur ou par le vendeur (et personne d'autre : 404).
-//   · acheteur : payer (s'il est encore temps), puis « J'ai bien reçu » ;
+//   · acheteur : payer (s'il est encore temps), puis « J'ai bien reçu », ou
+//     « Signaler un problème » (litige : versement gelé, Tiroir tranche) ;
 //   · vendeur  : état, ce qu'il reçoit (prix − 5 % TTC), adresse d'envoi
-//     (envoi postal seulement), « J'ai remis l'objet » / « J'ai envoyé le colis ».
+//     (envoi postal seulement), « J'ai remis l'objet » / « J'ai envoyé le colis »,
+//     « Rembourser l'acheteur » tant que rien ne lui a été versé.
 // L'argent reste chez Stripe jusqu'à la réception confirmée, ou quelques
 // jours après la remise sans litige (lib/market/engine.ts).
 import type { GetServerSidePropsContext } from 'next'
@@ -93,12 +95,19 @@ export default function OrderPage(p: Props) {
     return () => clearTimeout(timer)
   }, [p.justPaid, p.status, router])
 
-  async function act(action: 'handed' | 'received') {
+  const [reporting, setReporting] = useState(false)
+  const [reason, setReason] = useState<'not_received' | 'not_as_described' | ''>('')
+  const [text, setText] = useState('')
+
+  async function act(action: 'handed' | 'received' | 'refund' | 'dispute') {
     if (action === 'received' && !window.confirm(t.order.receivedConfirm)) return
+    if (action === 'refund' && !window.confirm(t.order.refundConfirm)) return
     setBusy(true); setError(null)
-    const res = await fetch(`/api/sales/orders/${p.id}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action }) }).catch(() => null)
-    if (res?.ok) { void router.replace(router.asPath); setBusy(false); return }
-    setError(t.errors.generic); setBusy(false)
+    const payload = action === 'dispute' ? { action, reason, body: text } : { action }
+    const res = await fetch(`/api/sales/orders/${p.id}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) }).catch(() => null)
+    if (res?.ok) { setReporting(false); void router.replace(router.asPath); setBusy(false); return }
+    const code = res ? ((await res.json().catch(() => ({}))) as { error?: string }).error : undefined
+    setError((code && (t.errors as Record<string, string>)[code]) || t.errors.generic); setBusy(false)
   }
 
   return (
@@ -144,6 +153,27 @@ export default function OrderPage(p: Props) {
           {p.role === 'buyer' && p.payBox && p.status === 'en_attente_paiement' && <PayBox data={p.payBox} loginHref={null} />}
           {p.role === 'buyer' && ['paye', 'expedie'].includes(p.status) && <p className="note">{t.order.heldBuyer}</p>}
           {p.role === 'seller' && ['paye', 'expedie', 'recu'].includes(p.status) && <p className="note">{fill(t.order.heldSeller, { days: p.releaseDays })}</p>}
+          {p.status === 'litige' && <p className="note">{p.role === 'buyer' ? t.order.disputeBuyer : t.order.disputeSeller}</p>}
+          {p.status === 'rembourse' && <p className="note">{p.role === 'buyer' ? t.order.refundedBuyer : t.order.refundedSeller}</p>}
+
+          {reporting && (
+            <form className="card report" onSubmit={e => { e.preventDefault(); void act('dispute') }}>
+              <fieldset>
+                <legend className="label">{t.order.reportReason}</legend>
+                {(['not_received', 'not_as_described'] as const).map(r => (
+                  <label key={r} className="radio">
+                    <input type="radio" name="reason" value={r} checked={reason === r} onChange={() => setReason(r)} />
+                    {r === 'not_received' ? t.order.reasonNotReceived : t.order.reasonNotAsDescribed}
+                  </label>
+                ))}
+              </fieldset>
+              <textarea value={text} onChange={e => setText(e.target.value)} maxLength={4000} rows={5} placeholder={t.order.reportPlaceholder} aria-label={t.order.reportPlaceholder} />
+              <div className="actions">
+                <button type="submit" className="primary" disabled={busy || !reason || !text.trim()}>{t.order.reportSend}</button>
+                <button type="button" className="ghost" disabled={busy} onClick={() => setReporting(false)}>{t.order.reportCancel}</button>
+              </div>
+            </form>
+          )}
 
           {error && <p className="error" role="alert">{error}</p>}
           <div className="actions">
@@ -152,6 +182,12 @@ export default function OrderPage(p: Props) {
             )}
             {p.role === 'buyer' && ['paye', 'expedie'].includes(p.status) && (
               <button type="button" className="primary" disabled={busy} onClick={() => act('received')}>{t.order.received}</button>
+            )}
+            {p.role === 'buyer' && ['paye', 'expedie'].includes(p.status) && !reporting && (
+              <button type="button" className="ghost" disabled={busy} onClick={() => setReporting(true)}>{t.order.report}</button>
+            )}
+            {p.role === 'seller' && ['paye', 'expedie', 'litige'].includes(p.status) && (
+              <button type="button" className="ghost" disabled={busy} onClick={() => act('refund')}>{t.order.refund}</button>
             )}
             <Link href="/messages" legacyBehavior passHref><a className="ghost">{t.order.messages}</a></Link>
           </div>
@@ -184,6 +220,13 @@ export default function OrderPage(p: Props) {
         .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
         .primary { min-height: 46px; padding: 0 18px; border-radius: 10px; border: 0; background: var(--orange); color: var(--white); font-size: 15px; font-weight: 700; cursor: pointer; font-family: inherit; }
         .primary:disabled { opacity: .6; }
+        .report fieldset { border: 0; padding: 0; margin: 0 0 10px; }
+        .radio { display: flex; align-items: center; gap: 8px; padding: 6px 0; font-size: 15px; cursor: pointer; }
+        textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--border-light); border-radius: 10px; font: inherit; font-size: 15px; resize: vertical; }
+        textarea:focus-visible { outline: 2px solid var(--orange); outline-offset: 1px; }
+        .pill-rembourse, .pill-expire { background: var(--beige); color: var(--muted); }
+        .ghost { background: none; cursor: pointer; font-family: inherit; }
+        .ghost:disabled { opacity: .6; }
         .ghost { display: inline-flex; align-items: center; min-height: 46px; padding: 0 16px; border-radius: 10px; border: 1.5px solid var(--orange); color: var(--orange-700); font-size: 14px; font-weight: 700; text-decoration: none; }
         .primary:focus-visible, .ghost:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
       `}</style>

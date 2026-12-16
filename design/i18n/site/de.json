@@ -2427,7 +2427,10 @@
       "EXPIRED": "Die Zahlungsfrist ist abgelaufen.",
       "PAID": "Diese Bestellung ist schon bezahlt.",
       "STRIPE": "Stripe antwortet nicht. Versuch es gleich noch einmal.",
-      "generic": "Das hat nicht geklappt. Versuch es gleich noch einmal."
+      "generic": "Das hat nicht geklappt. Versuch es gleich noch einmal.",
+      "REASON": "Wähl das Problem aus.",
+      "BODY": "Erzähl, was passiert ist.",
+      "BAD_STATUS": "Dieser Schritt ist für diese Bestellung nicht mehr möglich."
     },
     "order": {
       "metaTitle": "Bestellung · Tiroir",
@@ -2470,7 +2473,20 @@
       "thanks": "Danke! Deine Zahlung wird bestätigt; diese Seite aktualisiert sich gleich.",
       "expiredText": "Die Zahlungsfrist ist abgelaufen: der Verkauf ging an den Verkäufer zurück.",
       "messages": "Nachrichten",
-      "testMode": "Testmodus: keine echten Zahlungen."
+      "testMode": "Testmodus: keine echten Zahlungen.",
+      "report": "Problem melden",
+      "reportReason": "Was ist das Problem?",
+      "reasonNotReceived": "Ich habe den Artikel nicht erhalten",
+      "reasonNotAsDescribed": "Der Artikel entspricht nicht der Anzeige",
+      "reportPlaceholder": "Erzähl, was passiert ist (Datum, Zustand des Artikels, Nachrichten mit dem Verkäufer).",
+      "reportSend": "Senden",
+      "reportCancel": "Abbrechen",
+      "disputeBuyer": "Du hast ein Problem gemeldet. Die Zahlung bleibt blockiert: Tiroir prüft die Lage und antwortet dir per E-Mail. Der Verkäufer kann dir auch direkt erstatten.",
+      "disputeSeller": "Der Käufer hat ein Problem gemeldet. Deine Auszahlung ist angehalten, während Tiroir die Lage prüft. Du kannst ihm schreiben oder ihm erstatten, wenn du ihm recht gibst.",
+      "refund": "Käufer erstatten",
+      "refundConfirm": "Käufer erstatten? Er bekommt seine ganze Zahlung zurück (Preis und Versand) und der Verkauf wird storniert. Das lässt sich nicht rückgängig machen.",
+      "refundedBuyer": "Du hast den vollen Betrag zurückerhalten. Je nach Bank ist das Geld in 5 bis 10 Tagen zurück.",
+      "refundedSeller": "Der Käufer wurde erstattet: Der Verkauf ist storniert und der Artikel wieder zu verkaufen. Es wird keine Provision einbehalten."
     },
     "shipping": {
       "label": "Versand per Post",

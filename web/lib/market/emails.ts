@@ -17,7 +17,7 @@ import { sendEmail } from '../ululeServer'
 import type { MarketConfig } from './config'
 import type { NotificationKind } from './engine'
 
-const FROM = 'Tiroir Market <hello@tiroir.app>'
+export const MARKET_FROM = 'Tiroir Market <hello@tiroir.app>'
 type MarketCopy = Copy['market']
 
 export function renderMarketEmail(t: MarketCopy, lang: Locale, kind: NotificationKind, v: { title: string; link: string; hours: number; days: number }): RenderedEmail {
@@ -75,7 +75,7 @@ export async function flushNotifications(admin: SupabaseClient, origin: string, 
         title: about.title, link: linkFor(origin, locale, row.payload ?? {}, about.sale),
         hours: cfg.paymentHours, days: cfg.shipDays,
       })
-      const result = await sendEmail({ to: email, from: FROM, email: rendered, idempotencyKey: `market-notification-${row.id}` })
+      const result = await sendEmail({ to: email, from: MARKET_FROM, email: rendered, idempotencyKey: `market-notification-${row.id}` })
       if (!result.ok) throw new Error(result.error ?? 'envoi')
       await admin.from('market_notifications').update({ sent_at: new Date().toISOString(), attempts: row.attempts + 1, error: null }).eq('id', row.id)
       sent++

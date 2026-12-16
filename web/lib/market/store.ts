@@ -70,6 +70,8 @@ export function supabaseMarketStore(db: SupabaseClient): MarketStore {
           await db.from('objects').update({ status: 'for_sale', sold_at: null, sold_price: null })
             .in('id', ids).eq('user_id', order.seller_id).eq('listing_platform', 'tiroir')
         }
+        // L'offre acceptée ne réserve plus l'objet.
+        if (o.sale_offer_id) await db.from('sale_offers').update({ status: 'closed' }).eq('id', o.sale_offer_id).eq('status', 'accepted')
         return
       }
       const { data: listing } = await db.from('market_listings').select('object_id').eq('id', order.listing_id).maybeSingle()

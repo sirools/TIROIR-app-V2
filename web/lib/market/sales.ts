@@ -22,7 +22,9 @@ import { COPIES } from '../../locales'
 import { localePrefix, type Locale } from '../localeRouting'
 import { marketAllowed } from './access'
 import { marketConfig, marketStripeEnv, type MarketConfig, type MarketStripeEnv } from './config'
-import { amountsOf, type OrderRecord } from './engine'
+import { amountsOf, markDisputed, MarketError, type EngineDeps, type OrderRecord } from './engine'
+import { alertFounder } from './alerts'
+import { DISPUTE_MAX, isDisputeReason } from './rules'
 import { orderAmounts, snapshotOf } from './fees'
 import { loadSeller } from './server'
 import { sellerStatus, checkoutExpiry } from './stripe'
@@ -481,3 +483,26 @@ export async function expireSaleOrder(admin: SupabaseClient, cfg: MarketConfig, 
 
 /** Lien de la page de commande, pour les e-mails. */
 export const orderLink = (origin: string, locale: Locale, orderId: string) => `${origin}${localePrefix(locale)}/achats/${orderId}`
+
+/**
+ * L'acheteur signale un problème (objet pas reçu, pas conforme) : la commande
+ * passe en litige, le versement automatique est suspendu, le vendeur est
+ * prévenu et le fondateur reçoit un e-mail (il tranche depuis le back-office :
+ * verser au vendeur ou rembourser). Possible jusqu'au versement.
+ */
+export async function openSaleDispute(admin: SupabaseClient, d: EngineDeps, order: SaleOrder, buyerId: string, reason: unknown, body: unknown): Promise<void> {
+  if (order.buyer_id !== buyerId) throw new MarketError('NOT_BUYER')
+  if (!isDisputeReason(reason)) throw new MarketError('REASON')
+  const text = typeof body === 'string' ? body.trim() : ''
+  if (!text || text.length > DISPUTE_MAX) throw new MarketError('BODY')
+  if (!['paye', 'expedie'].includes(order.status)) throw new MarketError('BAD_STATUS')
+  const { error } = await admin.from('market_disputes').insert({ order_id: order.id, opened_by: buyerId, reason, body: text })
+  if (error) throw new MarketError('BAD_STATUS')
+  await markDisputed(d, order, buyerId)
+  await alertFounder(`Litige ouvert — ${order.title ?? 'vente'} (${order.id.slice(0, 8)})`, [
+    `Commande : ${order.id}`,
+    `Motif : ${reason === 'not_received' ? 'objet pas reçu' : 'objet pas conforme'}`,
+    `Montant : ${((order.buyer_total_cents ?? order.price_cents) / 100).toFixed(2)} €, ${order.hand_delivery ? 'main propre' : 'envoi postal'}`,
+    'Le message de l’acheteur est dans le back-office. Versement gelé jusqu’à ta décision.',
+  ])
+}

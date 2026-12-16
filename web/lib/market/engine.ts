@@ -333,6 +333,42 @@ export async function tick(d: EngineDeps): Promise<TickReport> {
 }
 
 // ── Décisions de l'admin ────────────────────────────────────────────
+/**
+ * Le vendeur rembourse lui-même l'acheteur (objet introuvable, abîmé, ou il
+ * donne raison à l'acheteur pendant un litige) : tant que rien ne lui a été
+ * versé. Remboursement intégral (prix + port) ; Tiroir rend sa commission.
+ */
+export async function sellerRefund(d: EngineDeps, order: OrderRecord, sellerId: string): Promise<'refunded' | 'already'> {
+  if (order.seller_id !== sellerId) throw new MarketError('NOT_SELLER')
+  if (order.status === 'rembourse') return 'already'
+  if (!['paye', 'expedie', 'litige'].includes(order.status)) throw new MarketError('BAD_STATUS')
+  return refundOrder(d, order, 'seller', 'remboursé par le vendeur')
+}
+
+/**
+ * Remboursement fait hors de Tiroir (tableau de bord Stripe) : noté sur la
+ * commande, et si le vendeur avait déjà été payé, son versement est repris
+ * (Tiroir ne paie pas deux fois : 3 000 € rendus à l'acheteur, 2 850 € repris
+ * au vendeur, la commission de 150 € rendue avec). Objet de nouveau en vente,
+ * e-mails aux deux.
+ */
+export async function noteExternalRefund(d: EngineDeps, order: OrderRecord, refundId: string | null): Promise<'noted' | 'already' | 'ignored'> {
+  if (order.status === 'rembourse') return 'already'
+  if (!['paye', 'expedie', 'recu', 'litige', 'fonds_verses'].includes(order.status)) return 'ignored'
+  if (order.transfer_id) await reverseTransfer(d.stripe, order.id, order.transfer_id)
+  const now = nowOf(d)
+  const ok = await d.store.updateOrder(order.id, order.status, {
+    status: 'rembourse', refund_id: order.refund_id ?? refundId, refunded_at: iso(now),
+    purge_after: iso(now + d.cfg.addressRetentionDays * 86_400_000),
+  }, 'stripe', 'remboursé depuis le tableau de bord Stripe')
+  if (!ok) return 'already'
+  if (order.status === 'litige') await d.store.closeOpenDisputes(order.id, 'refund', null, 'remboursé depuis Stripe')
+  await d.store.listingBackToSeller(order)
+  await d.store.enqueue({ key: `refunded_buyer:${order.id}`, userId: order.buyer_id, kind: 'refunded_buyer', payload: { orderId: order.id } })
+  await d.store.enqueue({ key: `refunded_seller:${order.id}`, userId: order.seller_id, kind: 'refunded_seller', payload: { orderId: order.id } })
+  return 'noted'
+}
+
 export async function adminDecide(d: EngineDeps, orderId: string, decision: 'release' | 'refund', note: string): Promise<string> {
   const order = await d.store.getOrder(orderId)
   if (!order) throw new MarketError('NOT_FOUND')
