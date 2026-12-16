@@ -100,3 +100,72 @@ export function renderNewLink(t: EmailCopy, lang: string, v: { name: string; oth
     text: [fill(t.greeting, { name: v.name }), '', fill(t.newLinkBody, vars), '', v.link, '', t.personalLink].join('\n'),
   }
 }
+
+// ── Offres (fiche de vente d'un objet partagé) ─────────────────────
+// Le montant est dans l'e-mail : c'est l'objet même de la notification,
+// pas le texte d'un message. Le mot libre de l'acheteur, lui, n'y est pas.
+
+/** À l'invité : « confirme ton adresse pour que ton offre parte ». Sert aussi de copie de son offre. */
+export function renderVerifyOffer(
+  t: EmailCopy, lang: string, v: { name: string; seller: string; title: string; amount: string; link: string },
+): RenderedEmail {
+  const vars = { name: v.name, seller: v.seller, title: v.title, amount: v.amount }
+  const html = { name: esc(v.name), seller: esc(v.seller), title: esc(v.title), amount: esc(v.amount) }
+  return {
+    subject: oneLine(fill(t.verifyOfferSubject, vars)),
+    html: layout(lang, [
+      para(fill(esc(t.greeting), html)),
+      para(fill(esc(t.verifyOfferBody), html)),
+      button(v.link, t.verifyOfferButton),
+      fallback(t, v.link),
+      small(esc(t.handInPerson)),
+      small(esc(t.personalLink)),
+      small(esc(t.verifyIgnore)),
+    ]),
+    text: [
+      fill(t.greeting, vars), '', fill(t.verifyOfferBody, vars), '', v.link, '', t.handInPerson, t.personalLink, t.verifyIgnore,
+    ].join('\n'),
+  }
+}
+
+/** Au vendeur : qui propose combien, pour quoi, et le lien vers la conversation. */
+export function renderNewOffer(
+  t: EmailCopy, lang: string, v: { from: string; title: string; amount: string; link: string; personal: boolean },
+): RenderedEmail {
+  const vars = { name: v.from, title: v.title, amount: v.amount }
+  const html = { name: esc(v.from), title: esc(v.title), amount: esc(v.amount) }
+  return {
+    subject: oneLine(fill(t.offerSubject, vars)),
+    html: layout(lang, [
+      para(fill(esc(t.offerBody), html)),
+      button(v.link, t.offerButton),
+      fallback(t, v.link),
+      small(esc(t.handInPerson)),
+      ...(v.personal ? [small(esc(t.personalLink))] : []),
+      small(esc(t.footer)),
+    ]),
+    text: [
+      fill(t.offerBody, vars), '', `${t.offerButton} : ${v.link}`, '', t.handInPerson,
+      ...(v.personal ? [t.personalLink] : []), '', '--', t.footer,
+    ].join('\n'),
+  }
+}
+
+/** À l'acheteur connecté : la copie de son offre. */
+export function renderOfferCopy(
+  t: EmailCopy, lang: string, v: { seller: string; title: string; amount: string; link: string },
+): RenderedEmail {
+  const vars = { name: v.seller, title: v.title, amount: v.amount }
+  const html = { name: esc(v.seller), title: esc(v.title), amount: esc(v.amount) }
+  return {
+    subject: oneLine(fill(t.offerCopySubject, vars)),
+    html: layout(lang, [
+      para(fill(esc(t.offerCopyBody), html)),
+      button(v.link, t.offerCopyButton),
+      fallback(t, v.link),
+      small(esc(t.handInPerson)),
+      small(esc(t.footer)),
+    ]),
+    text: [fill(t.offerCopyBody, vars), '', `${t.offerCopyButton} : ${v.link}`, '', t.handInPerson, '', '--', t.footer].join('\n'),
+  }
+}

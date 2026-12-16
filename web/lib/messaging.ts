@@ -59,6 +59,17 @@ export function listingKey(auctionId: string, buyer: Buyer): string {
     : `annonce:${auctionId}:h:${buyer.emailHash}`
 }
 
+/**
+ * Clé d'unicité d'un fil d'offre sur la fiche de vente d'un objet partagé
+ * (/s/<jeton>/<objet>/vente) : une conversation par couple objet + acheteur,
+ * quel que soit le partage par lequel il est arrivé.
+ */
+export function offerKey(objectId: string, buyer: Buyer): string {
+  return 'userId' in buyer
+    ? `offre:${objectId}:u:${buyer.userId}`
+    : `offre:${objectId}:h:${buyer.emailHash}`
+}
+
 /** Clé d'unicité d'un fil direct (phase 2) : la même dans les deux sens. */
 export function directKey(a: string, b: string): string {
   return `direct:${[a, b].sort().join(':')}`

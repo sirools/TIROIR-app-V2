@@ -186,6 +186,8 @@ export default function ThreadPage({ view, loggedIn, justSent, loginHref }: Prop
 
   const day = (iso: string) => new Date(iso).toLocaleDateString(intlLocale(locale), { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })
   const listing = view.listing
+  // La proposition en cours : la plus récente encore ouverte.
+  const offer = view.offers.find(o => o.status === 'open') ?? null
   const money = (n: number, currency: string) => n.toLocaleString(intlLocale(locale), { style: 'currency', currency, maximumFractionDigits: n % 1 ? 2 : 0 })
 
   return (
@@ -203,16 +205,27 @@ export default function ThreadPage({ view, loggedIn, justSent, loginHref }: Prop
           <h1>{fill(t.with, { name: view.other.name })}</h1>
 
           {listing && (
-            <Link href={`/ventes/${listing.token}`} legacyBehavior passHref>
+            <Link href={listing.href} legacyBehavior passHref>
               <a className="listing">
                 <span className="photo">{listing.photo ? <img src={listing.photo} alt="" /> : <span aria-hidden="true">📦</span>}</span>
                 <span className="listing-body">
                   <span className="listing-title">{listing.title}</span>
-                  <span className="listing-price">{t.price} · {money(listing.price, listing.currency)}</span>
+                  {listing.price !== null && <span className="listing-price">{t.price} · {money(listing.price, listing.currency)}</span>}
                 </span>
                 <span className="listing-link">{t.viewListing}</span>
               </a>
             </Link>
+          )}
+
+          {offer && (
+            <div className="offer">
+              <p className="offer-amount">
+                {offer.mine
+                  ? fill(t.offerMine, { amount: money(offer.amount, offer.currency) })
+                  : fill(t.offerTheirs, { name: view.other.name, amount: money(offer.amount, offer.currency) })}
+              </p>
+              {offer.mine && !offer.notified && <p className="hint">{fill(t.notNotified, { name: view.other.name })}</p>}
+            </div>
           )}
 
           <div role="status" aria-live="polite">
@@ -268,6 +281,8 @@ export default function ThreadPage({ view, loggedIn, justSent, loginHref }: Prop
         .listing-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
         .listing-title { font-size: 15px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .listing-price { font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
+        .offer { padding: 12px 14px; margin-bottom: 14px; background: var(--white); border: 1.5px solid var(--orange); border-radius: var(--radius); }
+        .offer-amount { margin: 0; font-size: 17px; font-weight: 800; font-variant-numeric: tabular-nums; }
         .listing-link { flex: none; font-size: 14px; font-weight: 700; color: var(--orange-700); }
         .notice { margin: 0 0 14px; padding: 12px 14px; border-radius: 10px; background: var(--white); border: 1.5px solid var(--orange); font-size: 15px; font-weight: 600; line-height: 1.45; }
         .thread { background: var(--white); border: 1px solid var(--border-light); border-radius: var(--radius); padding: 16px; margin-bottom: 14px; }
