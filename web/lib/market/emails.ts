@@ -37,23 +37,24 @@ export function renderMarketEmail(t: MarketCopy, lang: Locale, kind: Notificatio
   return { subject, html, text }
 }
 
-/** Lien de l'e-mail : la commande si elle existe, sinon l'annonce. */
-function linkFor(origin: string, locale: Locale, payload: Record<string, unknown>): string {
+/** Lien de l'e-mail : la commande si elle existe, sinon l'annonce. Vente de Tiroir : /achats/<commande>. */
+function linkFor(origin: string, locale: Locale, payload: Record<string, unknown>, sale: boolean): string {
   const base = `${origin}${localePrefix(locale)}/market`
-  if (typeof payload.orderId === 'string') return `${base}/commandes/${payload.orderId}`
+  if (typeof payload.orderId === 'string') return sale ? `${origin}${localePrefix(locale)}/achats/${payload.orderId}` : `${base}/commandes/${payload.orderId}`
   if (typeof payload.listingId === 'string') return `${base}/${payload.listingId}`
   return base
 }
 
-async function titleFor(admin: SupabaseClient, payload: Record<string, unknown>): Promise<string> {
+async function titleFor(admin: SupabaseClient, payload: Record<string, unknown>): Promise<{ title: string; sale: boolean }> {
   let listingId = typeof payload.listingId === 'string' ? payload.listingId : null
   if (!listingId && typeof payload.orderId === 'string') {
-    const { data } = await admin.from('market_orders').select('listing_id').eq('id', payload.orderId).maybeSingle()
+    const { data } = await admin.from('market_orders').select('listing_id, source, title').eq('id', payload.orderId).maybeSingle()
+    if (data && data.source !== 'market') return { title: (data.title as string | null) ?? 'Tiroir', sale: true }
     listingId = (data?.listing_id as string | undefined) ?? null
   }
-  if (!listingId) return 'Tiroir Market'
+  if (!listingId) return { title: 'Tiroir Market', sale: false }
   const { data } = await admin.from('market_listings').select('title').eq('id', listingId).maybeSingle()
-  return (data?.title as string | undefined) ?? 'Tiroir Market'
+  return { title: (data?.title as string | undefined) ?? 'Tiroir Market', sale: false }
 }
 
 /** Envoie les e-mails en attente (au plus `limit` par passage). */
@@ -69,8 +70,9 @@ export async function flushNotifications(admin: SupabaseClient, origin: string, 
       const locale = accountLocale(data.user?.user_metadata?.locale) ?? 'fr'
       const t = COPIES[locale].market
       if (!t.email[row.kind]) throw new Error(`type inconnu ${row.kind}`)
+      const about = await titleFor(admin, row.payload ?? {})
       const rendered = renderMarketEmail(t, locale, row.kind, {
-        title: await titleFor(admin, row.payload ?? {}), link: linkFor(origin, locale, row.payload ?? {}),
+        title: about.title, link: linkFor(origin, locale, row.payload ?? {}, about.sale),
         hours: cfg.paymentHours, days: cfg.shipDays,
       })
       const result = await sendEmail({ to: email, from: FROM, email: rendered, idempotencyKey: `market-notification-${row.id}` })

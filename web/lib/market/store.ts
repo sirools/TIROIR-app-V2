@@ -3,8 +3,12 @@
 // inscriptible par la clé publique.
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { Actor, MarketStore, OrderRecord } from './engine'
+import { marketConfig } from './config'
+import { expireSaleOrder, saleSold, type SaleOrder } from './sales'
 
-export const ORDER_COLUMNS = 'id, listing_id, buyer_id, seller_id, stripe_mode, rank, status, hand_delivery, fee_snapshot, price_cents, shipping_cents, buyer_total_cents, seller_net_cents, payment_intent_id, charge_id, transfer_id, refund_id, card_dispute_id, pay_by, paid_at, ship_by, shipped_at, release_at, released_at'
+const isSale = (o: OrderRecord) => !!o.source && o.source !== 'market'
+
+export const ORDER_COLUMNS = 'id, source, object_id, sale_offer_id, auction_id, title, listing_id, buyer_id, seller_id, stripe_mode, rank, status, hand_delivery, fee_snapshot, price_cents, shipping_cents, buyer_total_cents, seller_net_cents, payment_intent_id, charge_id, transfer_id, refund_id, card_dispute_id, pay_by, paid_at, ship_by, shipped_at, release_at, released_at'
 
 const fail = (what: string, error: { message: string } | null) => {
   if (error) throw new Error(`${what} : ${error.message}`)
@@ -48,6 +52,7 @@ export function supabaseMarketStore(db: SupabaseClient): MarketStore {
       return (data?.stripe_customer_id as string | undefined) ?? null
     },
     async listingSold(order, at) {
+      if (isSale(order)) return saleSold(db, order as SaleOrder, at)
       const { data: listing } = await db.from('market_listings').select('object_id').eq('id', order.listing_id).maybeSingle()
       await db.from('market_listings').update({ status: 'sold', updated_at: at }).eq('id', order.listing_id)
       if (listing?.object_id) {
@@ -56,6 +61,17 @@ export function supabaseMarketStore(db: SupabaseClient): MarketStore {
       }
     },
     async listingBackToSeller(order) {
+      if (isSale(order)) {
+        // Remboursé : l'objet redevient « en vente » chez le vendeur.
+        const o = order as SaleOrder
+        const { data: a } = o.auction_id ? await db.from('auctions').select('object_ids').eq('id', o.auction_id).maybeSingle() : { data: null }
+        const ids = Array.isArray(a?.object_ids) ? a!.object_ids as string[] : o.object_id ? [o.object_id] : []
+        if (ids.length) {
+          await db.from('objects').update({ status: 'for_sale', sold_at: null, sold_price: null })
+            .in('id', ids).eq('user_id', order.seller_id).eq('listing_platform', 'tiroir')
+        }
+        return
+      }
       const { data: listing } = await db.from('market_listings').select('object_id').eq('id', order.listing_id).maybeSingle()
       await db.from('market_listings').update({ status: 'ended_unsold', updated_at: new Date().toISOString() }).eq('id', order.listing_id)
       if (listing?.object_id) {
@@ -79,6 +95,8 @@ export function supabaseMarketStore(db: SupabaseClient): MarketStore {
       return (data ?? []) as { listing_id: string; order_id: string | null; outcome: 'won' | 'unsold' }[]
     },
     async expireOrder(id, paymentHours) {
+      const { data: row } = await db.from('market_orders').select(ORDER_COLUMNS).eq('id', id).maybeSingle()
+      if (row && isSale(row as OrderRecord)) return expireSaleOrder(db, { ...marketConfig(), paymentHours }, row as SaleOrder)
       const { data, error } = await db.rpc('market_expire_order', { p_order: id, p_payment_hours: paymentHours })
       fail('market_expire_order', error)
       const r = (data ?? {}) as { expired?: boolean; next_order?: string | null }

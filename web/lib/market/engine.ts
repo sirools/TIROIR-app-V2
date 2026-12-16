@@ -25,7 +25,10 @@ export type Actor = 'buyer' | 'seller' | 'admin' | 'cron' | 'stripe' | 'system'
 
 export type OrderRecord = {
   id: string
-  listing_id: string
+  /** Nul pour une vente de Tiroir payée en ligne (offre, enchère, prix affiché : lib/market/sales.ts). */
+  listing_id: string | null
+  /** 'market' (annonce du Market) ou la vente d'où vient la commande. Absent des anciens tests. */
+  source?: 'market' | 'offer' | 'auction' | 'fixed'
   buyer_id: string
   seller_id: string
   stripe_mode: 'test' | 'live'
@@ -90,6 +93,9 @@ export type EngineDeps = {
   now?: () => number
 }
 
+/** Vente de Tiroir payée en ligne et remise en main propre : délai pour se retrouver, en jours. */
+export const HAND_DAYS = 14
+
 const nowOf = (d: EngineDeps) => (d.now ? d.now() : Date.now())
 const iso = (ms: number) => new Date(ms).toISOString()
 
@@ -136,7 +142,8 @@ export async function markPaid(d: EngineDeps, paid: PaidSession): Promise<string
     amount_paid_cents: paid.amountTotal,
     shipping_address: paid.shippingAddress,
     paid_at: iso(now),
-    ship_by: shipByFrom(now, d.cfg),
+    // Remise en main propre : le temps de se retrouver (14 jours) ; envoi postal : shipDays.
+    ship_by: order.hand_delivery && order.source && order.source !== 'market' ? iso(now + HAND_DAYS * 86_400_000) : shipByFrom(now, d.cfg),
   }, 'stripe')
   if (!ok) return 'déjà traité'
   await d.store.listingSold(order, iso(now))
@@ -267,7 +274,13 @@ export async function refundOrder(d: EngineDeps, order: OrderRecord, actor: Acto
 export type TickReport = { closed: number; won: number; expired: number; refunded: number; released: number; purged: number; errors: string[] }
 
 /** Notifications d'une clôture : gagnant, vendeur, enchérisseurs. */
-async function notifyClosing(d: EngineDeps, listingId: string, orderId: string | null): Promise<void> {
+async function notifyClosing(d: EngineDeps, listingId: string | null, orderId: string | null): Promise<void> {
+  if (!listingId) {
+    // Vente de Tiroir : seul le membre suivant est prévenu (« la vente peut être à toi »).
+    const next = orderId ? await d.store.getOrder(orderId) : null
+    if (next) await d.store.enqueue({ key: `won:${next.id}`, userId: next.buyer_id, kind: 'second_chance', payload: { orderId: next.id } })
+    return
+  }
   const info = await d.store.listingInfo(listingId)
   if (!info) return
   if (!orderId) {

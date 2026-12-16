@@ -19,9 +19,9 @@ describe('configuration du Market', () => {
   it('franchise de TVA : aucune TVA sur les commissions', () => {
     expect(marketConfig({}).vatBps).toBe(0)
   })
-  it('délais par défaut : 48 h, 5 j, 10 j, anti-sniping 2 min', () => {
+  it('délais par défaut : 48 h, 5 j, 7 j (brief du 16/12), anti-sniping 2 min', () => {
     const c = marketConfig({})
-    expect([c.paymentHours, c.shipDays, c.releaseDays, c.antiSnipeSeconds]).toEqual([48, 5, 10, 120])
+    expect([c.paymentHours, c.shipDays, c.releaseDays, c.antiSnipeSeconds]).toEqual([48, 5, 7, 120])
   })
 })
 

@@ -30,8 +30,12 @@ import { COPIES, fill, intlLocale, useCopy } from '../../locales'
 import { asLocale, localePrefix } from '../../lib/localeRouting'
 import { auctionImagePath, oneLineDescription, siteOrigin, type LinkPreview } from '../../lib/linkPreview'
 import PreviewTags from '../../components/share/PreviewTags'
+import PayBox from '../../components/sales/PayBox'
+import { payBoxData, type PayBoxData } from '../../lib/market/sales'
 
 type Props = {
+  /** Gagnant (ou membre suivant) : payer en ligne, si le vendeur le reçoit. */
+  payBox: PayBoxData | null
   token: string; view: AuctionView | null; gated: boolean; loggedIn: boolean; canContact: boolean
   /** Pseudo du vendeur dans la messagerie (à défaut, son prénom). */
   sellerPseudo: string
@@ -71,7 +75,7 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
   const cookieKey = auctionCookieKey(token)
   if (viewerId !== auction.user_id && auction.password_hash && !hasSignedCookie(cookieKey, ctx.req, auction.password_hash)) {
     const preview: LinkPreview = { url, image: null, description: ta.ogProtected }
-    return { props: { token, view: null, gated: true, loggedIn: viewerId !== null, canContact: false, sellerPseudo: '', needsPseudo: false, preview } }
+    return { props: { token, view: null, gated: true, loggedIn: viewerId !== null, canContact: false, sellerPseudo: '', needsPseudo: false, preview, payBox: null } }
   }
   // Sans les tables de la messagerie en base, la vente s'affiche sans « Contacter le vendeur ».
   const [view, canContact] = await Promise.all([loadAuctionView(admin, auction, viewerId), messagingReady(admin)])
@@ -101,7 +105,8 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
     image: auction.password_hash ? null : `${origin}${auctionImagePath(token)}`,
     description: oneLineDescription(description),
   }
-  return { props: { token, view, gated: false, loggedIn: viewerId !== null, canContact, sellerPseudo, needsPseudo, preview } }
+  const payBox = viewerId && viewerId !== auction.user_id && view.state === 'won' ? await payBoxData(admin, { source: 'auction', token }, viewerId) : null
+  return { props: { token, view, gated: false, loggedIn: viewerId !== null, canContact, sellerPseudo, needsPseudo, preview, payBox } }
 }
 
 function Avatar({ who }: { who: Person }) {
@@ -114,7 +119,7 @@ function Avatar({ who }: { who: Person }) {
     )
 }
 
-export default function AuctionPage({ token, view, gated, loggedIn, canContact, sellerPseudo, needsPseudo, preview }: Props) {
+export default function AuctionPage({ token, view, gated, loggedIn, canContact, sellerPseudo, needsPseudo, preview, payBox }: Props) {
   const router = useRouter()
   const { t: { inventory: { auction: t }, auctions: ta, share, layout, messages: { contact: tm } }, locale } = useCopy()
   const [password, setPassword] = useState('')
@@ -312,6 +317,7 @@ export default function AuctionPage({ token, view, gated, loggedIn, canContact, 
                     <p>{view.winner.mine ? fill(t.youWon, { amount: money(view.winner.amount) }) : fill(t.wonBy, { name: view.winner.who.firstName, amount: money(view.winner.amount) })}</p>
                     {(view.winner.mine || isSeller) && <p className="hint">{t.wonHint}</p>}
                     {(view.winner.mine || isSeller) && <Link href="/messages" legacyBehavior passHref><a className="hint">{share.sale.openMessages}</a></Link>}
+                    {payBox && <PayBox data={payBox} loginHref={null} />}
                   </div>
                 )}
                 {view.state === 'handed' && <p className="result">{t.handedText}</p>}

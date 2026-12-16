@@ -9,6 +9,9 @@
 // Mêmes règles que la fiche du partage : lien valide, mot de passe si le
 // partage en a un, objet inclus dans le partage, et ce que le partage masque
 // n'est pas chargé. Jamais le prix d'achat (lib/saleSheet.ts).
+import PayBox from '../../../../components/sales/PayBox'
+import ShippingSetting from '../../../../components/sales/ShippingSetting'
+import { payBoxData, salesPayments, sellerPayable, shippingOf, type PayBoxData } from '../../../../lib/market/sales'
 import type { GetServerSidePropsContext } from 'next'
 import Head from 'next/head'
 import Link from 'next/link'
@@ -58,6 +61,10 @@ type Props = {
   reserved?: boolean
   /** Le propriétaire peut mettre l'objet aux enchères depuis la fiche. */
   canAuction?: boolean
+  /** « Acheter maintenant » au prix affiché, payé en ligne (vendeur au compte Stripe actif). */
+  buyBox?: PayBoxData | null
+  /** Propriétaire qui reçoit les paiements en ligne : son port pour l'envoi postal. */
+  ownerShipping?: { cents: number | null } | null
 }
 
 type Sent =
@@ -170,9 +177,15 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
     ? (await reservationOf(admin, objectId)) !== null || (await promisedAtAuction(admin, link.user_id, objectId))
     : false
   const viewer: Props['viewer'] = !userId ? 'guest' : userId === link.user_id ? 'owner' : 'member'
+  const pay = salesPayments()
+  const [buyBox, ownerShipping] = await Promise.all([
+    viewer !== 'owner' && !reserved ? payBoxData(admin, { source: 'fixed', shareToken: token, objectId }, userId) : Promise.resolve(null),
+    viewer === 'owner' && pay && (await sellerPayable(admin, pay.env, link.user_id))
+      ? shippingOf(admin, objectId).then(cents => ({ cents })) : Promise.resolve(null),
+  ])
   return {
     props: {
-      token, objectId, images, zoomImages, owner, offersLive, viewer, reserved,
+      token, objectId, images, zoomImages, owner, offersLive, viewer, reserved, buyBox, ownerShipping,
       canAuction: viewer === 'owner' && auctionsEnabled(),
       needsPseudo: viewer === 'member' && !pseudo,
       title: o.title, description: o.description,
@@ -189,7 +202,7 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
 
 export default function SalePage({
   token, objectId, title, description, images, zoomImages, owner, sheet, facts, error, preview, offersLive = false, viewer = 'guest', needsPseudo = false,
-  reserved = false, canAuction = false,
+  reserved = false, canAuction = false, buyBox = null, ownerShipping = null,
 }: Props) {
   const { t: { share: t, inventory: { auction: { action: tAuction } } }, locale } = useCopy()
   const ts = t.sale
@@ -351,6 +364,9 @@ export default function SalePage({
               {sheet.range && (
                 <p className="muted small">{fill(ts.range, { min: money(sheet.range.min, sheet.currency), max: money(sheet.range.max, sheet.currency) })}</p>
               )}
+              {buyBox && !reserved && (
+                <PayBox data={buyBox} buyNow loginHref={viewer === 'guest' ? `/login?next=${encodeURIComponent(`/s/${token}/${objectId}/vente`)}` : null} />
+              )}
             </>
           )}
         </section>
@@ -417,6 +433,7 @@ export default function SalePage({
               <a className="link strong">{tAuction}</a>
             </Link>
           )}
+          {ownerShipping && <ShippingSetting objectId={objectId} cents={ownerShipping.cents} />}
         </div>
       )}
       {!sheet.sold && !reserved && (viewer !== 'owner' || !offersLive) && (

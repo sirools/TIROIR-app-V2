@@ -2712,5 +2712,91 @@
         "body": "Le litige sur « {title} » est clos. Le détail de la décision est dans la commande."
       }
     }
+  },
+  "sales": {
+    "pay": "Payer {amount}",
+    "buyNow": "Acheter maintenant · {amount}",
+    "loginToPay": "Se connecter pour payer",
+    "payOnline": "Payer en ligne",
+    "deliveryHand": "Remise en main propre",
+    "deliveryPost": "Envoi par la poste (+ {amount} de port)",
+    "total": "Total : {amount}",
+    "noFees": "Paiement sécurisé par Stripe. Rien en plus du prix et du port.",
+    "payBefore": "À payer avant le {date}.",
+    "seeOrder": "Voir ma commande",
+    "checkoutShipping": "Port (envoi postal)",
+    "linePaidHand": "Paiement reçu en ligne : {amount}. Il ne reste qu'à se retrouver pour la remise en main propre.",
+    "linePaidPost": "Paiement reçu en ligne : {amount}. L'objet est à envoyer à l'adresse indiquée dans la commande.",
+    "errors": {
+      "LOGIN": "Connecte-toi pour payer.",
+      "NOT_AVAILABLE": "Cette vente n'est plus disponible.",
+      "NOT_BUYER": "Cette vente est réservée à un autre membre.",
+      "OWN_SALE": "C'est ta propre vente.",
+      "SELLER_INACTIVE": "Le vendeur ne reçoit pas encore de paiement en ligne : réglez en main propre.",
+      "TOO_LOW": "Le paiement en ligne commence à 20 € : réglez en main propre.",
+      "TOO_HIGH": "Le paiement en ligne s'arrête à 5 000 € : réglez en main propre.",
+      "CURRENCY": "Le paiement en ligne se fait en euros seulement.",
+      "NO_SHIPPING": "Le vendeur ne propose pas d'envoi : choisis la remise en main propre.",
+      "DELIVERY": "Choisis un mode de remise.",
+      "EXPIRED": "Le délai pour payer est passé.",
+      "PAID": "Cette commande est déjà payée.",
+      "STRIPE": "Stripe ne répond pas. Réessaie dans un instant.",
+      "generic": "Ça n'a pas marché. Réessaie dans un instant."
+    },
+    "order": {
+      "metaTitle": "Commande · Tiroir",
+      "title": "Ta commande",
+      "titleSeller": "Ta vente",
+      "statusBuyer": {
+        "en_attente_paiement": "À payer",
+        "paye": "Payé – à remettre",
+        "expedie": "Envoyé",
+        "recu": "Reçu",
+        "fonds_verses": "Terminé",
+        "rembourse": "Remboursé",
+        "litige": "Litige en cours",
+        "expire": "Délai passé"
+      },
+      "statusSeller": {
+        "en_attente_paiement": "En attente du paiement",
+        "paye": "Vendu – à remettre",
+        "expedie": "Remis ou envoyé",
+        "recu": "Reçu par l'acheteur",
+        "fonds_verses": "Versé",
+        "rembourse": "Remboursé",
+        "litige": "Litige en cours",
+        "expire": "Délai passé"
+      },
+      "price": "Prix",
+      "shipping": "Port",
+      "total": "Total",
+      "hand": "Remise en main propre",
+      "post": "Envoi postal",
+      "address": "Adresse de livraison",
+      "breakdown": "Prix {price} · Commission Tiroir {rate} : {fee} · Tu reçois : {net}",
+      "handed": "J'ai remis l'objet",
+      "shipped": "J'ai envoyé le colis",
+      "received": "J'ai bien reçu l'objet",
+      "receivedConfirm": "Tu confirmes avoir reçu l'objet ? Le vendeur sera payé tout de suite.",
+      "heldSeller": "L'argent est gardé par Stripe. Il t'est versé dès que l'acheteur confirme la réception, ou {days} jours après la remise sans litige.",
+      "heldBuyer": "Ton paiement est gardé par Stripe jusqu'à ce que tu confirmes avoir reçu l'objet.",
+      "waitingBuyer": "L'acheteur a jusqu'au {date} pour payer. Sinon, la vente te revient.",
+      "thanks": "Merci ! Ton paiement est en cours de confirmation, cette page se met à jour dans un instant.",
+      "expiredText": "Le délai pour payer est passé : la vente est revenue au vendeur.",
+      "messages": "Messages",
+      "testMode": "Mode test : aucun vrai paiement."
+    },
+    "shipping": {
+      "label": "Envoi par la poste",
+      "hint": "Port payé par l'acheteur, en plus du prix. Laisse vide pour la remise en main propre seulement.",
+      "save": "Enregistrer",
+      "saved": "Enregistré",
+      "invalid": "Montant de port invalide (0 à 1 000 €)."
+    },
+    "board": {
+      "title": "Paiements en ligne",
+      "buying": "Achat",
+      "selling": "Vente"
+    }
   }
 }
