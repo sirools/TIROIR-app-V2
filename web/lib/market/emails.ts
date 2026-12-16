@@ -20,9 +20,9 @@ import type { NotificationKind } from './engine'
 export const MARKET_FROM = 'Tiroir Market <hello@tiroir.app>'
 type MarketCopy = Copy['market']
 
-export function renderMarketEmail(t: MarketCopy, lang: Locale, kind: NotificationKind, v: { title: string; link: string; hours: number; days: number }): RenderedEmail {
+export function renderMarketEmail(t: MarketCopy, lang: Locale, kind: NotificationKind, v: { title: string; link: string; hours: number; days: number; extra?: Record<string, string> }): RenderedEmail {
   const e = t.email[kind]
-  const vars = { title: v.title.replace(/[\r\n]+/g, ' ').trim(), hours: String(v.hours), days: String(v.days) }
+  const vars = { ...v.extra, title: v.title.replace(/[\r\n]+/g, ' ').trim(), hours: String(v.hours), days: String(v.days) }
   const subject = fill(e.subject, vars)
   const body = fill(e.body, vars)
   const p = (html: string, style = '') => `<p style="margin:0 0 16px;${style}">${html}</p>`
@@ -39,6 +39,7 @@ export function renderMarketEmail(t: MarketCopy, lang: Locale, kind: Notificatio
 
 /** Lien de l'e-mail : la commande si elle existe, sinon l'annonce. Vente de Tiroir : /achats/<commande>. */
 function linkFor(origin: string, locale: Locale, payload: Record<string, unknown>, sale: boolean): string {
+  if (typeof payload.path === 'string' && payload.path.startsWith('/')) return `${origin}${localePrefix(locale)}${payload.path}`
   const base = `${origin}${localePrefix(locale)}/market`
   if (typeof payload.orderId === 'string') return sale ? `${origin}${localePrefix(locale)}/achats/${payload.orderId}` : `${base}/commandes/${payload.orderId}`
   if (typeof payload.listingId === 'string') return `${base}/${payload.listingId}`
@@ -74,6 +75,8 @@ export async function flushNotifications(admin: SupabaseClient, origin: string, 
       const rendered = renderMarketEmail(t, locale, row.kind, {
         title: about.title, link: linkFor(origin, locale, row.payload ?? {}, about.sale),
         hours: cfg.paymentHours, days: cfg.shipDays,
+        // Récapitulatif DAC7 : année, nombre de ventes, montants (déjà mis en forme).
+        extra: Object.fromEntries(Object.entries(row.payload ?? {}).filter((e): e is [string, string] => typeof e[1] === 'string' && e[0] !== 'path')),
       })
       const result = await sendEmail({ to: email, from: MARKET_FROM, email: rendered, idempotencyKey: `market-notification-${row.id}` })
       if (!result.ok) throw new Error(result.error ?? 'envoi')

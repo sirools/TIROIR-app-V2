@@ -2717,6 +2717,22 @@
       "dispute_decided": {
         "subject": "Litige clos sur « {title} »",
         "body": "Le litige sur « {title} » est clos. Le détail de la décision est dans la commande."
+      },
+      "tax_request": {
+        "subject": "Tes informations fiscales pour tes ventes",
+        "body": "Tu approches du seuil au-delà duquel Tiroir doit déclarer tes ventes à l'administration fiscale (30 ventes ou 2 000 € dans l'année, directive européenne DAC7). Donne-nous ton nom, ta date de naissance, ton adresse et ton numéro fiscal dans Mes ventes : ça prend deux minutes."
+      },
+      "tax_reminder": {
+        "subject": "Rappel : tes informations fiscales",
+        "body": "Il nous manque toujours tes informations fiscales pour déclarer tes ventes (DAC7). Sans elles, la loi nous oblige à retenir tes prochains versements jusqu'à ce que tu les donnes."
+      },
+      "tax_held": {
+        "subject": "Tes versements sont en attente",
+        "body": "Malgré deux rappels, il nous manque tes informations fiscales : la loi (DAC7) nous oblige à retenir tes versements. Ils repartent dès que tu les as données dans Mes ventes."
+      },
+      "tax_recap": {
+        "subject": "Tes ventes sur Tiroir en {year}",
+        "body": "Voici le récapitulatif de tes ventes payées en ligne sur Tiroir en {year} : {sales} vente(s), {amount} versés sur ton compte, {fees} de commissions retenues. Par trimestre : {quarters}. Si tu as atteint 30 ventes ou plus de 2 000 €, ces informations sont aussi transmises à l'administration fiscale (DAC7)."
       }
     }
   },
@@ -2823,6 +2839,47 @@
       "selling": "Vente"
     },
     "termsBefore": "En payant, tu acceptes les",
-    "termsLink": "conditions des ventes"
+    "termsLink": "conditions des ventes",
+    "tax": {
+      "title": "Informations fiscales",
+      "status": {
+        "none": "Rien à faire pour l'instant. Si tu approches de 30 ventes ou 2 000 € dans l'année, on te demandera ces informations : la loi (directive européenne DAC7) oblige Tiroir à déclarer ces vendeurs à l'administration fiscale.",
+        "requested": "Tu approches du seuil de 30 ventes ou 2 000 € dans l'année : Tiroir doit déclarer tes ventes à l'administration fiscale (DAC7). Donne-nous tes informations fiscales, ça prend deux minutes.",
+        "held": "Tes versements sont en attente : malgré deux rappels, il nous manque tes informations fiscales, et la loi (DAC7) nous oblige à les retenir. Ils repartent dès que tu les as données.",
+        "complete": "Tes informations fiscales sont enregistrées. Tu peux les mettre à jour si elles changent."
+      },
+      "year": "En {year} : {sales} vente(s) versée(s), {amount}.",
+      "open": "Donner mes informations fiscales",
+      "update": "Mettre à jour",
+      "cancel": "Annuler",
+      "save": "Enregistrer",
+      "saved": "Enregistré, merci.",
+      "optional": "facultatif",
+      "kindLabel": "Tu vends en tant que",
+      "individual": "Particulier",
+      "entity": "Société ou entrepreneur",
+      "fields": {
+        "firstName": "Prénom",
+        "lastName": "Nom",
+        "birthDate": "Date de naissance",
+        "legalName": "Raison sociale",
+        "line1": "Adresse",
+        "line2": "Complément d'adresse",
+        "postalCode": "Code postal",
+        "city": "Ville",
+        "country": "Pays de résidence",
+        "tin": "Numéro fiscal",
+        "tinCountry": "Pays qui a délivré le numéro",
+        "vatNumber": "Numéro de TVA",
+        "iban": "IBAN"
+      },
+      "tinHint": "En France : les 13 chiffres de ton numéro fiscal, en haut de ton avis d'impôt.",
+      "tinHintEntity": "En France : ton numéro SIREN (9 chiffres).",
+      "ibanHint": "Le compte où Stripe te verse tes ventes.",
+      "invalid": "Vérifie : {fields}.",
+      "error": "L'enregistrement n'a pas marché, réessaie dans un instant.",
+      "privacy": "Chiffrées, lues seulement pour la déclaration à l'administration fiscale, conservées 10 ans.",
+      "terms": "Conditions des ventes"
+    }
   }
 }

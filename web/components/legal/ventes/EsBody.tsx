@@ -202,7 +202,7 @@ export default function EsBody() {
         </p>
         <p>
           <strong>Declaración DAC7.</strong> Como cualquier plataforma, Tiroir debe declarar cada año a la
-          administración tributaria a los vendedores que hayan realizado al menos {T.dac7Sales} ventas o al menos{' '}
+          administración tributaria a los vendedores que hayan realizado al menos {T.dac7Sales} ventas o más de{' '}
           {T.dac7Euros.toLocaleString('es-ES')} € de ventas en el año (artículo 1649 ter A del code général des
           impôts, directiva europea «DAC7»). Para ello, Tiroir obtiene de Stripe, o solicita al vendedor,
           su nombre, su fecha de nacimiento, su dirección, su número de identificación fiscal y su IBAN.

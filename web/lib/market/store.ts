@@ -126,6 +126,11 @@ export function supabaseMarketStore(db: SupabaseClient): MarketStore {
       const { data } = await db.from('market_invoices').select('order_id').eq('order_id', orderId).eq('party', party).maybeSingle()
       return !!data
     },
+    async payoutHeld(sellerId) {
+      const { data, error } = await db.from('market_tax_profiles').select('held_at, completed_at').eq('user_id', sellerId).maybeSingle()
+      fail('market_tax_profiles', error)
+      return !!data?.held_at && !data?.completed_at
+    },
     async invoicesToCredit(orderId) {
       const { data, error } = await db.from('market_invoices').select('party, stripe_invoice_id').eq('order_id', orderId).is('credit_note_id', null)
       fail('market_invoices (avoirs)', error)

@@ -209,7 +209,7 @@ export default function DeBody() {
         </p>
         <p>
           <strong>DAC7-Meldung.</strong> Wie jede Plattform muss Tiroir der Steuerverwaltung jährlich die
-          Verkäufer melden, die im Jahr mindestens {T.dac7Sales} Verkäufe oder mindestens{' '}
+          Verkäufer melden, die im Jahr mindestens {T.dac7Sales} Verkäufe oder mehr als{' '}
           {T.dac7Euros.toLocaleString('de-DE')} € Umsatz erzielt haben (Artikel 1649 ter A des französischen code
           général des impôts, EU-Richtlinie „DAC7“). Dafür erhält Tiroir von Stripe oder erfragt beim
           Verkäufer dessen Namen, Geburtsdatum, Adresse, Steuernummer und IBAN. Tiroir schickt jedem

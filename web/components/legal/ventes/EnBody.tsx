@@ -198,7 +198,7 @@ export default function EnBody() {
         </p>
         <p>
           <strong>DAC7 reporting.</strong> Like every platform, Tiroir must report each year to the tax
-          authorities the sellers who made at least {T.dac7Sales} sales or at least{' '}
+          authorities the sellers who made at least {T.dac7Sales} sales or more than{' '}
           €{T.dac7Euros.toLocaleString('en-GB')} in sales during the year (article 1649 ter A of the code
           général des impôts, European &quot;DAC7&quot; directive). To do so, Tiroir obtains from Stripe, or
           asks the seller for, their name, date of birth, address, tax number and IBAN. Before 31 January,

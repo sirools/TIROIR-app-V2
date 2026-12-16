@@ -61,6 +61,7 @@ export type NotificationKind =
   | 'outbid' | 'won' | 'ended_sold' | 'ended_unsold' | 'second_chance' | 'payment_expired'
   | 'paid_buyer' | 'paid_seller' | 'shipped' | 'received_seller' | 'funds_released'
   | 'refunded_buyer' | 'refunded_seller' | 'dispute_seller' | 'dispute_decided'
+  | 'tax_request' | 'tax_reminder' | 'tax_held' | 'tax_recap'
 
 export interface MarketStore {
   getOrder(id: string): Promise<OrderRecord | null>
@@ -90,6 +91,8 @@ export interface MarketStore {
   /** Factures de commission de la commande pas encore annulées par un avoir. */
   invoicesToCredit(orderId: string): Promise<{ party: 'seller' | 'buyer'; stripe_invoice_id: string }[]>
   saveCreditNote(orderId: string, party: 'seller' | 'buyer', note: { id: string; number: string | null; pdfUrl: string | null }): Promise<void>
+  /** DAC7 : versements retenus tant que le vendeur n'a pas donné ses informations fiscales (après deux relances). */
+  payoutHeld(sellerId: string): Promise<boolean>
   purgeAddresses(now: string): Promise<number>
   enqueue(n: Notification): Promise<void>
 }
@@ -193,9 +196,12 @@ export async function markDisputed(d: EngineDeps, order: OrderRecord, buyerId: s
 }
 
 // ── Libération des fonds ────────────────────────────────────────────
-export async function releaseFunds(d: EngineDeps, order: OrderRecord, actor: Actor, note?: string): Promise<'released' | 'already'> {
+export async function releaseFunds(d: EngineDeps, order: OrderRecord, actor: Actor, note?: string): Promise<'released' | 'already' | 'held'> {
   if (order.status === 'fonds_verses') return 'already'
   if (!['expedie', 'recu', 'litige'].includes(order.status)) throw new MarketError('BAD_STATUS')
+  // DAC7 (CGI art. 1649 ter A) : versement retenu, même par l'admin, jusqu'aux
+  // informations fiscales ; la commande reste due et part au passage suivant.
+  if (!order.transfer_id && await d.store.payoutHeld(order.seller_id)) return 'held'
   if (order.status === 'litige' && actor !== 'admin') throw new MarketError('DISPUTED')
   if (order.card_dispute_id && actor !== 'admin') throw new MarketError('CARD_DISPUTE')
   const destination = await d.store.sellerAccount(order.seller_id, order.stripe_mode)
@@ -307,7 +313,7 @@ export async function refundOrder(d: EngineDeps, order: OrderRecord, actor: Acto
 }
 
 // ── Échéances (cron) ────────────────────────────────────────────────
-export type TickReport = { closed: number; won: number; expired: number; refunded: number; released: number; purged: number; errors: string[] }
+export type TickReport = { closed: number; won: number; expired: number; refunded: number; released: number; held: number; purged: number; errors: string[] }
 
 /** Notifications d'une clôture : gagnant, vendeur, enchérisseurs. */
 async function notifyClosing(d: EngineDeps, listingId: string | null, orderId: string | null): Promise<void> {
@@ -330,7 +336,7 @@ async function notifyClosing(d: EngineDeps, listingId: string | null, orderId: s
 }
 
 export async function tick(d: EngineDeps): Promise<TickReport> {
-  const report: TickReport = { closed: 0, won: 0, expired: 0, refunded: 0, released: 0, purged: 0, errors: [] }
+  const report: TickReport = { closed: 0, won: 0, expired: 0, refunded: 0, released: 0, held: 0, purged: 0, errors: [] }
   const fail = (what: string, e: unknown) => report.errors.push(`${what}: ${(e as Error).message}`)
 
   // 1. Clôtures.
@@ -358,7 +364,9 @@ export async function tick(d: EngineDeps): Promise<TickReport> {
       } else if (action === 'refund_not_shipped') {
         if (await refundOrder(d, order, 'cron', 'non expédié dans le délai') === 'refunded') report.refunded++
       } else if (action === 'release') {
-        if (await releaseFunds(d, order, 'cron', 'libération automatique') === 'released') report.released++
+        const r = await releaseFunds(d, order, 'cron', 'libération automatique')
+        if (r === 'released') report.released++
+        else if (r === 'held') report.held++
       }
     } catch (e) { fail(`commande ${order.id}`, e) }
   }
