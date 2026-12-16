@@ -10,6 +10,9 @@ const shareDe: ShareCopy = {
     protected: 'Geschützte Freigabe — TiROiR',
     sale: 'Verkaufsanzeige — Tiroir',
     saleItem: '{title} — zu verkaufen auf Tiroir',
+    ogSale: '{price} · {condition}. Mach {owner} auf Tiroir ein Angebot: Verkauf unter Privatleuten, Bezahlung und Übergabe persönlich.',
+    ogSaleNoCondition: '{price}. Mach {owner} auf Tiroir ein Angebot: Verkauf unter Privatleuten, Bezahlung und Übergabe persönlich.',
+    ogImageAlt: 'Foto von „{title}“',
   },
   common: {
     backToShare: 'Zurück zur Freigabe',

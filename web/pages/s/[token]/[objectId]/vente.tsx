@@ -24,8 +24,10 @@ import { hasSignedCookie } from '../../../../lib/shareCookieSignature'
 import { auctionsEnabled } from '../../../../lib/auction'
 import { firstNameOf } from '../../../../lib/suggestions'
 import { buildSaleSheet, parseOffer, type SaleInput, type SaleSheet } from '../../../../lib/saleSheet'
-import type { Locale } from '../../../../lib/localeRouting'
-import { fill, intlLocale, useCopy } from '../../../../locales'
+import { asLocale, localePrefix, type Locale } from '../../../../lib/localeRouting'
+import { COPIES, fill, intlLocale, useCopy } from '../../../../locales'
+import { oneLineDescription, saleImagePath, siteOrigin, type LinkPreview } from '../../../../lib/linkPreview'
+import PreviewTags from '../../../../components/share/PreviewTags'
 import PhotoZoomViewer from '../../../../components/share/PhotoZoomViewer'
 import { hasPhotoZoom, zoomPaths, zoomUrls } from '../../../../lib/photoZoom'
 
@@ -45,6 +47,8 @@ type Props = {
    */
   facts?: { since: string | null; bought: string | null; lot: number | null }
   error?: 'not_found' | 'expired' | 'gated'
+  /** Balises d'aperçu (Facebook, messageries) : adresse de la page et de l'image, description. */
+  preview?: LinkPreview
   /** La base a les tables des offres : « Faire une offre » envoie vraiment. Sinon, aperçu. */
   offersLive?: boolean
   viewer?: 'owner' | 'member' | 'guest'
@@ -77,14 +81,18 @@ function monthYear(locale: Locale, iso: string | null | undefined): string | nul
   return d.toLocaleDateString(intlLocale(locale), { month: 'long', year: 'numeric' })
 }
 
-const empty = (token: string, objectId: string, error: Props['error']): { props: Props } => ({
-  props: { token, objectId, title: null, description: null, images: [], owner: '', sheet: null, error },
+const empty = (token: string, objectId: string, error: Props['error'], preview?: Props['preview']): { props: Props } => ({
+  props: { token, objectId, title: null, description: null, images: [], owner: '', sheet: null, error, ...(preview ? { preview } : {}) },
 })
 
 export async function getServerSideProps(ctx: GetServerSidePropsContext) {
   ctx.res.setHeader('X-Robots-Tag', 'noindex, nofollow')
   const token = String(ctx.params?.token ?? '').trim()
   const objectId = String(ctx.params?.objectId ?? '').trim()
+  const locale = asLocale(ctx.locale)
+  // L'adresse telle qu'elle a été collée : c'est elle que Facebook affiche.
+  const origin = siteOrigin(ctx.req.headers.host)
+  const pageUrl = `${origin}${localePrefix(locale)}/s/${encodeURIComponent(token)}/${encodeURIComponent(objectId)}/vente`
   const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
     auth: { persistSession: false },
   })
@@ -96,7 +104,10 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
     .single()
   if (!link) return empty(token, objectId, 'not_found')
   if (link.is_archived || (link.expires_at && new Date(link.expires_at) < new Date())) return empty(token, objectId, 'expired')
-  if (link.options?.password_protected && !hasSignedCookie(token, ctx.req, link.options?.password_hash)) return empty(token, objectId, 'gated')
+  // Protégé : l'aperçu ne montre ni photo ni prix.
+  if (link.options?.password_protected && !hasSignedCookie(token, ctx.req, link.options?.password_hash)) {
+    return empty(token, objectId, 'gated', { url: pageUrl, image: null, description: null })
+  }
   const ids: string[] = Array.isArray(link.object_ids) ? link.object_ids : []
   if (!ids.includes(objectId)) return empty(token, objectId, 'not_found')
 
@@ -133,6 +144,17 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
   }
 
   const owner = firstNameOf(profile?.display_name)
+  const sheet = buildSaleSheet(o, owner)
+  // Prix indicatif et état, jamais le prix d'achat (lib/saleSheet.ts). Un partage qui masque les prix n'en montre pas.
+  const tm = COPIES[locale].share.meta
+  const price = sheet.askingPrice ? formatMoney(locale, sheet.askingPrice, sheet.currency) : COPIES[locale].share.sale.priceToDiscuss
+  const condition = sheet.condition[0]?.value
+  const preview: Props['preview'] = {
+    url: pageUrl,
+    // Partage protégé : pas de photo (déjà écarté plus haut). Sans photo : l'image neutre de la route.
+    image: `${origin}${saleImagePath(token, objectId)}`,
+    description: oneLineDescription(fill(condition ? tm.ogSale : tm.ogSaleNoCondition, { price, condition: condition ?? '', owner })),
+  }
   let userId: string | null = null
   try {
     const { data } = await serverSupabase(ctx).auth.getUser()
@@ -152,7 +174,8 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
       canAuction: viewer === 'owner' && auctionsEnabled(),
       needsPseudo: viewer === 'member' && !pseudo,
       title: o.title, description: o.description,
-      sheet: buildSaleSheet(o, owner),
+      sheet,
+      preview,
       facts: {
         since: o.created_at ?? null,
         bought: o.purchase_date ?? null,
@@ -163,7 +186,7 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
 }
 
 export default function SalePage({
-  token, objectId, title, description, images, zoomImages, owner, sheet, facts, error, offersLive = false, viewer = 'guest', needsPseudo = false,
+  token, objectId, title, description, images, zoomImages, owner, sheet, facts, error, preview, offersLive = false, viewer = 'guest', needsPseudo = false,
   reserved = false, canAuction = false,
 }: Props) {
   const { t: { share: t, inventory: { auction: { action: tAuction } } }, locale } = useCopy()
@@ -191,7 +214,11 @@ export default function SalePage({
       : error === 'expired' ? ts.errorExpired : ts.errorNotFound
     return (
       <>
-        <Head><title>{t.meta.sale}</title><meta name="robots" content="noindex,nofollow" /></Head>
+        <Head>
+          <title>{t.meta.sale}</title>
+          <meta name="robots" content="noindex,nofollow" />
+          <PreviewTags title={error === 'gated' ? t.meta.protected : t.meta.sale} preview={preview} imageAlt="" />
+        </Head>
         <HeaderTiroirWeb />
         <main className="wrap"><p className="muted">{text}</p>
           <Link href={`/s/${token}`} legacyBehavior passHref><a className="link">← {t.common.backToShare}</a></Link>
@@ -251,6 +278,11 @@ export default function SalePage({
       <Head>
         <title>{fill(t.meta.saleItem, { title })}</title>
         <meta name="robots" content="noindex,nofollow" />
+        <PreviewTags
+          title={price ? `${title} — ${money(price, sheet.currency)}` : title}
+          preview={preview}
+          imageAlt={fill(t.meta.ogImageAlt, { title })}
+        />
       </Head>
       <HeaderTiroirWeb />
 

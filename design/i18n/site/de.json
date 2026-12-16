@@ -8,7 +8,10 @@
       "objectNotFound": "Objekt nicht gefunden — TiROiR",
       "protected": "Geschützte Freigabe — TiROiR",
       "sale": "Verkaufsanzeige — Tiroir",
-      "saleItem": "{title} — zu verkaufen auf Tiroir"
+      "saleItem": "{title} — zu verkaufen auf Tiroir",
+      "ogSale": "{price} · {condition}. Mach {owner} auf Tiroir ein Angebot: Verkauf unter Privatleuten, Bezahlung und Übergabe persönlich.",
+      "ogSaleNoCondition": "{price}. Mach {owner} auf Tiroir ein Angebot: Verkauf unter Privatleuten, Bezahlung und Übergabe persönlich.",
+      "ogImageAlt": "Foto von „{title}“"
     },
     "common": {
       "backToShare": "Zurück zur Freigabe",
@@ -1444,7 +1447,10 @@
       "withdrawUnsold": "Gegenstand zurück in mein Tiroir",
       "manageFailed": "Die Aktion hat nicht geklappt. Versuch es erneut.",
       "notFoundTitle": "Verkauf nicht gefunden",
-      "notFoundText": "Diesen Link gibt es nicht oder nicht mehr."
+      "notFoundText": "Diesen Link gibt es nicht oder nicht mehr.",
+      "ogOpen": "Laufende Auktion: {price} · {bids} · endet am {end}. Mindestgebot: {min}. Bezahlung und Übergabe persönlich.",
+      "ogClosed": "Private Auktion auf Tiroir, unter Privatleuten.",
+      "ogProtected": "Privater Verkauf, durch ein Passwort geschützt."
     },
     "channels": {
       "title": "Woanders verkaufen",

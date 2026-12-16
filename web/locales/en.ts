@@ -691,6 +691,9 @@ const en: Copy = {
       manageFailed: 'The action did not go through. Try again.',
       notFoundTitle: 'Sale not found',
       notFoundText: 'This link does not exist, or no longer does.',
+      ogOpen: 'Auction under way: {price} · {bids} · ends {end}. Minimum offer: {min}. Payment and hand-over in person.',
+      ogClosed: 'Private auction on Tiroir, between individuals.',
+      ogProtected: 'Private sale protected by a password.',
     },
     channels: {
       title: 'Sell elsewhere',

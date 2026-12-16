@@ -692,6 +692,9 @@ const de: Copy = {
       manageFailed: 'Die Aktion hat nicht geklappt. Versuch es erneut.',
       notFoundTitle: 'Verkauf nicht gefunden',
       notFoundText: 'Diesen Link gibt es nicht oder nicht mehr.',
+      ogOpen: 'Laufende Auktion: {price} · {bids} · endet am {end}. Mindestgebot: {min}. Bezahlung und Übergabe persönlich.',
+      ogClosed: 'Private Auktion auf Tiroir, unter Privatleuten.',
+      ogProtected: 'Privater Verkauf, durch ein Passwort geschützt.',
     },
     channels: {
       title: 'Woanders verkaufen',

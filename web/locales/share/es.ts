@@ -10,6 +10,9 @@ const shareEs: ShareCopy = {
     protected: 'Enlace protegido — TiROiR',
     sale: 'Ficha de venta — Tiroir',
     saleItem: '{title} — a la venta en Tiroir',
+    ogSale: '{price} · {condition}. Hazle una oferta a {owner} en Tiroir: venta entre particulares, pago y entrega en mano.',
+    ogSaleNoCondition: '{price}. Hazle una oferta a {owner} en Tiroir: venta entre particulares, pago y entrega en mano.',
+    ogImageAlt: 'Foto de «{title}»',
   },
   common: {
     backToShare: 'Volver al enlace compartido',

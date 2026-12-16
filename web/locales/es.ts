@@ -692,6 +692,9 @@ const es: Copy = {
       manageFailed: 'La acción no se ha completado. Inténtalo de nuevo.',
       notFoundTitle: 'Venta no encontrada',
       notFoundText: 'Este enlace no existe o ya no existe.',
+      ogOpen: 'Subasta en curso: {price} · {bids} · termina el {end}. Oferta mínima: {min}. Pago y entrega en mano.',
+      ogClosed: 'Subasta privada en Tiroir, entre particulares.',
+      ogProtected: 'Venta privada protegida con contraseña.',
     },
     channels: {
       title: 'Vender en otros sitios',
