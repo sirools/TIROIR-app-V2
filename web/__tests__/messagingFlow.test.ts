@@ -2,6 +2,7 @@
 // mémoire (mêmes contraintes d'unicité que la migration) et un Resend
 // simulé : ce que reçoit chacun, ce qu'un tiers ne peut pas faire.
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
+import type { SupabaseClient } from '@supabase/supabase-js'
 import { fakeDb } from './support/fakeDb'
 import { RATE } from '../lib/messaging'
 import { decryptEmail, emailHash, readGuestToken } from '../lib/messagingCrypto'
