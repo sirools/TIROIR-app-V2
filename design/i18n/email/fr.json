@@ -213,5 +213,24 @@
       "eyebrow": "Labyrinthe Torix 360°",
       "entryLabel": "Ton entrée personnelle"
     }
+  },
+  "auth": {
+    "fallback": "Si le bouton ne fonctionne pas, copie ce lien dans ton navigateur :",
+    "confirmation": {
+      "subject": "Confirme ton adresse email — Tiroir",
+      "title": "Bienvenue sur Tiroir 👋",
+      "text": "Il ne reste qu’une étape : confirme ton adresse email pour activer ton compte et commencer à cataloguer tes objets.",
+      "button": "Confirmer mon adresse",
+      "footer": "Tu reçois cet email parce que tu viens de créer un compte sur Tiroir.",
+      "footerIgnore": "Si ce n’était pas toi, tu peux ignorer ce message."
+    },
+    "recovery": {
+      "subject": "Réinitialise ton mot de passe — Tiroir",
+      "title": "Mot de passe oublié ?",
+      "text": "Pas de panique. Clique sur le bouton ci-dessous pour choisir un nouveau mot de passe.",
+      "button": "Réinitialiser mon mot de passe",
+      "footer": "Tu reçois cet email parce qu’une réinitialisation de mot de passe a été demandée pour ton compte Tiroir.",
+      "footerIgnore": "Si ce n’était pas toi, tu peux ignorer ce message : ton mot de passe reste inchangé."
+    }
   }
 }

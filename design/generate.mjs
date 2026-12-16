@@ -11,6 +11,7 @@ import { readFileSync, writeFileSync, existsSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { i18nOutputs, applyLanguagesToAppJson } from './i18n.mjs'
+import { authEmailOutputs } from './authEmails.mjs'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const tokens = JSON.parse(readFileSync(join(ROOT, 'design/tokens.json'), 'utf8'))
@@ -117,6 +118,7 @@ function appJson() {
 }
 OUTPUTS.push(['mobile/app.json', appJson()])
 OUTPUTS.push(...i18nOutputs(ROOT))
+OUTPUTS.push(...authEmailOutputs(ROOT))
 
 const check = process.argv.includes('--check')
 let stale = 0
