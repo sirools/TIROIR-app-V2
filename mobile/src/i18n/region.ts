@@ -5,9 +5,9 @@
 // vit à Lisbonne peut lire l'app en pt-BR et estimer en euros.
 //
 // Par défaut « auto » : la région de l'appareil si Tiroir sait y estimer,
-// sinon la France — le seul marché que l'estimation couvre aujourd'hui
-// (supabase/functions/estimate-value). Le serveur ne lit pas encore ce
-// réglage : voir V4_PLAN.md, chantier 1.
+// sinon la France. L'écran d'un objet l'envoie à estimate-value, qui
+// cherche les prix sur les sites de cette région et répond dans sa devise
+// (supabase/functions/_shared/valueMarket.ts, mêmes régions qu'ici).
 import { getLocales } from 'expo-localization'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 

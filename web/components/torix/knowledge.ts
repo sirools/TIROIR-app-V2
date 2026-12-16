@@ -67,7 +67,7 @@ export const TOPICS: Topic[] = [
     answer:
       'Deux fournisseurs : Anthropic (Claude) pour le texte et la vision, Google (Gemini) pour les images.\n' +
       '• Haiku 4.5 : analyse de scène, fiches, brouillons, assistant.\n' +
-      '• Sonnet 4.6 + recherche web : estimation de valeur.\n' +
+      '• Sonnet 4.6 + recherche web : estimation de valeur, sur les sites d’annonces de la région choisie dans l’app (douze pays, devise du pays, France par défaut) et résumée dans la langue de l’app.\n' +
       '• Haiku 4.5 + recherche web : conseils de vente (où trouver les acheteurs, quoi vérifier avant d’acheter).\n' +
       '• Sonnet 5 / Opus 5 : scènes des forfaits payants.\n' +
       '• Gemini 2.5 Flash Image : retouche photo et vignettes.\n' +
