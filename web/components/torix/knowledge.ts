@@ -107,7 +107,7 @@ export const TOPICS: Topic[] = [
     answer:
       'Par appel, mesuré : scène 0,74 c en Haiku, 4,2 c en Sonnet, 12,5 c en Opus ; fiche objet 0,15 c.\n' +
       'Image Gemini : 3,9 c. Estimation de valeur : environ 5 à 10 c — pas encore mesurée, c’est une estimation.\n' +
-      'Conseils de vente : environ 2 à 4 c, une fois par vente et par jour au plus, recherches web comprises (1 c chacune) — estimation, pas encore mesurée.\n' +
+      'Conseils de vente : 6,1 c au premier appel mesuré (3 recherches web à 1 c, ~29 000 tokens lus), une fois par vente et par jour au plus.\n' +
       'Les postes les plus chers : les images et l’estimation de valeur.',
   },
   {

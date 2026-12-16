@@ -1599,9 +1599,8 @@ const en: Copy = {
   torixAdvice: {
     sellerTitle: 'Torix’s advice',
     buyerTitle: 'Before you buy: Torix’s advice',
-    intro: 'Torix searches the web for where buyers of your item gather (groups, forums, specialist sites), and tells you who to sell to and how. It also prepares, for buyers, what to check before buying.',
     ask: 'Ask Torix for advice',
-    thinking: 'Torix is searching…',
+    thinking: 'Torix is looking for your buyers…',
     again: 'Ask Torix again',
     againHint: 'At most one new piece of advice per day. Each request counts as an estimate in your AI quota.',
     places: 'Where to find buyers',
@@ -1623,6 +1622,9 @@ const en: Copy = {
       quota: 'You’ve reached your monthly estimate quota.',
       failed: 'Torix couldn’t answer this time. Try again in a moment.',
     },
+    whoName: 'Torix, Tiroir’s AI',
+    who: 'Torix is the AI that runs Tiroir behind the scenes. Here, in one click, Torix searches the web for the Facebook, Nextdoor, eBay and other online communities where your buyers are.',
+    searchQ: 'Searching: “{q}”',
   },
 }
 

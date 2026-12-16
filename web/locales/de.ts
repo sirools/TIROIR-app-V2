@@ -1600,9 +1600,8 @@ const de: Copy = {
   torixAdvice: {
     sellerTitle: 'Torix’ Tipps',
     buyerTitle: 'Vor dem Kauf: Torix’ Tipps',
-    intro: 'Torix sucht im Web, wo sich die Käufer deines Objekts aufhalten (Gruppen, Foren, Fachseiten), und sagt dir, an wen und wie du verkaufst. Für Käufer bereitet er außerdem vor, was man vor dem Kauf prüfen sollte.',
     ask: 'Torix um Rat fragen',
-    thinking: 'Torix sucht…',
+    thinking: 'Torix sucht nach deinen Käufern…',
     again: 'Torix noch einmal fragen',
     againHint: 'Höchstens ein neuer Rat pro Tag. Jede Anfrage zählt als Schätzung in deinem KI-Kontingent.',
     places: 'Wo du Käufer findest',
@@ -1624,6 +1623,9 @@ const de: Copy = {
       quota: 'Dein monatliches Schätzungskontingent ist aufgebraucht.',
       failed: 'Torix konnte diesmal nicht antworten. Versuch es gleich noch einmal.',
     },
+    whoName: 'Torix, die KI von Tiroir',
+    who: 'Torix ist die KI, die Tiroir im Hintergrund antreibt. Hier sucht Torix mit einem Klick im Web nach den Facebook-, Nextdoor-, eBay- und anderen Online-Gruppen, in denen deine Käufer sind.',
+    searchQ: 'Suche: „{q}“',
   },
 }
 

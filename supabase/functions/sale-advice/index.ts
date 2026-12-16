@@ -3,13 +3,17 @@
 //
 // POST /functions/v1/sale-advice   Auth : JWT du vendeur
 // Body : { object_id: string, locale?: 'fr'|'en'|'es'|'de' }
+// Réponse : un flux NDJSON, une ligne par événement, pour que la page
+// remplisse la liste pendant que Torix travaille :
+//   {"e":"search","q":"…"}           une recherche web lancée
+//   {"e":"line","line":{…}}          une idée (lieu, conseil) vérifiée
+//   {"e":"done","advice":{…},"updated_at":"…","cached":bool}
+//   {"e":"error","code":"…"}
 //
-// Un appel Claude Haiku avec recherche web (3 recherches au plus) : où se
-// trouvent les acheteurs (groupes, forums, sites), à qui et comment vendre,
-// et pour l'acheteur, quoi vérifier et quelles questions poser. Gardé dans
-// sale_advice : les acheteurs lisent la même réponse, sans nouvel appel.
-// Refait au plus une fois par jour et par objet. Compté comme une
-// estimation dans le quota du vendeur (même nature : recherche web).
+// Un appel Claude Haiku avec recherche web (3 recherches au plus), en flux.
+// Gardé dans sale_advice : les acheteurs lisent la même réponse, sans
+// nouvel appel. Refait au plus une fois par jour et par objet. Compté comme
+// une estimation dans le quota du vendeur (même nature : recherche web).
 // Règles pures et garde-fou des liens : _shared/saleAdvice.ts.
 // ================================================================
 
@@ -17,8 +21,8 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import { refundAi, refusal, spendAi } from '../_shared/aiSpend.ts'
 import { logAiUsage } from '../_shared/aiUsage.ts'
 import {
-  ADVICE_COOLDOWN_MS, ADVICE_LOCALES, type AdviceLocale,
-  adviceMessage, adviceSystem, parseAdvice, searchedUrls,
+  ADVICE_COOLDOWN_MS, ADVICE_LOCALES, type AdviceLocale, type AdvicePlace,
+  addLine, adviceMessage, adviceSystem, emptyAdvice, parseLine, splitLines,
 } from '../_shared/saleAdvice.ts'
 
 const CORS_HEADERS: Record<string, string> = {
@@ -28,108 +32,151 @@ const CORS_HEADERS: Record<string, string> = {
 const CLAUDE_API_URL = 'https://api.anthropic.com/v1/messages'
 const CLAUDE_MODEL = 'claude-haiku-4-5'
 const ANTHROPIC_VERSION = '2023-06-01'
-const MAX_TURNS = 4
 
 Deno.serve(async (req: Request) => {
   if (req.method === 'OPTIONS') return new Response(null, { headers: CORS_HEADERS })
-  let refundQuota: () => Promise<unknown> = async () => {}
-  try {
-    const authHeader = req.headers.get('Authorization')
-    if (!authHeader) return error(401, 'AUTH_MISSING')
-    const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!)
-    const { data: { user } } = await admin.auth.getUser(authHeader.replace('Bearer ', ''))
-    if (!user) return error(401, 'AUTH_INVALID')
+  const authHeader = req.headers.get('Authorization')
+  if (!authHeader) return error(401, 'AUTH_MISSING')
+  const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!)
+  const { data: { user } } = await admin.auth.getUser(authHeader.replace('Bearer ', ''))
+  if (!user) return error(401, 'AUTH_INVALID')
 
-    const body = await req.json().catch(() => null)
-    const objectId = typeof body?.object_id === 'string' ? body.object_id : ''
-    if (!/^[0-9a-f-]{36}$/i.test(objectId)) return error(400, 'INVALID_INPUT')
-    const locale: AdviceLocale = ADVICE_LOCALES.includes(body?.locale) ? body.locale : 'fr'
+  const body = await req.json().catch(() => null)
+  const objectId = typeof body?.object_id === 'string' ? body.object_id : ''
+  if (!/^[0-9a-f-]{36}$/i.test(objectId)) return error(400, 'INVALID_INPUT')
+  const locale: AdviceLocale = ADVICE_LOCALES.includes(body?.locale) ? body.locale : 'fr'
 
-    const { data: obj } = await admin.from('objects')
-      .select('id, title, description, attributes, quantity, sale_price, sale_price_lot, market_value, value_currency')
-      .eq('id', objectId).eq('user_id', user.id).maybeSingle()
-    if (!obj) return error(404, 'OBJECT_NOT_FOUND')
+  const { data: obj } = await admin.from('objects')
+    .select('id, title, description, attributes, quantity, sale_price, sale_price_lot, market_value, value_currency')
+    .eq('id', objectId).eq('user_id', user.id).maybeSingle()
+  if (!obj) return error(404, 'OBJECT_NOT_FOUND')
 
-    // Une fois par jour : la réponse gardée est rendue, sans rien dépenser.
-    const { data: kept } = await admin.from('sale_advice').select('seller, buyer, locale, updated_at').eq('object_id', objectId).maybeSingle()
-    if (kept && kept.locale === locale && Date.now() - new Date(kept.updated_at).getTime() < ADVICE_COOLDOWN_MS) {
-      return json({ seller: kept.seller, buyer: kept.buyer, updated_at: kept.updated_at, cached: true })
-    }
-
-    const userClient = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_ANON_KEY')!, {
-      global: { headers: { Authorization: authHeader } }, auth: { persistSession: false },
-    })
-    const { spend, error: spendError } = await spendAi(userClient, 'estimate_value')
-    if (spendError || !spend) return error(500, 'INTERNAL_ERROR')
-    if (!spend.ok) { const r = refusal(spend); return error(r.status, r.code) }
-    refundQuota = () => refundAi({ service: admin, user: userClient }, spend)
-
-    const apiKey = Deno.env.get('ANTHROPIC_API_KEY')
-    if (!apiKey) { await refundQuota(); return error(500, 'CONFIG_ERROR') }
-
-    const messages: Array<{ role: string; content: unknown }> = [{
-      role: 'user',
-      content: adviceMessage({
-        title: obj.title, description: obj.description, attributes: obj.attributes, quantity: obj.quantity,
-        price: obj.sale_price_lot ?? obj.sale_price, currency: obj.value_currency === '€' ? 'EUR' : obj.value_currency,
-        marketValue: obj.market_value,
-      }),
-    }]
-    const startedAt = Date.now()
-    const usage = { input_tokens: 0, output_tokens: 0 }
-    let searches = 0
-    const seen: string[] = []
-    let finalText = ''
-
-    // La recherche web tourne chez Anthropic ; une réponse « pause_turn »
-    // se reprend en renvoyant la conversation telle quelle.
-    for (let turn = 0; turn < MAX_TURNS; turn++) {
-      const res = await fetch(CLAUDE_API_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-api-key': apiKey, 'anthropic-version': ANTHROPIC_VERSION },
-        body: JSON.stringify({
-          model: CLAUDE_MODEL, max_tokens: 1500, system: adviceSystem(locale), messages,
-          tools: [{ type: 'web_search_20250305', name: 'web_search', max_uses: 3 }],
-        }),
-      })
-      if (!res.ok) {
-        const e = await res.json().catch(() => ({}))
-        throw new Error(`Claude API ${res.status}: ${e?.error?.message ?? res.statusText}`)
-      }
-      const out = await res.json()
-      usage.input_tokens += out.usage?.input_tokens ?? 0
-      usage.output_tokens += out.usage?.output_tokens ?? 0
-      searches += out.usage?.server_tool_use?.web_search_requests ?? 0
-      seen.push(...searchedUrls(out.content))
-      messages.push({ role: 'assistant', content: out.content })
-      if (out.stop_reason === 'pause_turn') continue
-      finalText = (out.content ?? []).filter((b: { type: string }) => b.type === 'text').map((b: { text: string }) => b.text).join('')
-      break
-    }
-
-    logAiUsage(admin, {
-      userId: user.id, feature: 'sale_advice', model: CLAUDE_MODEL, usage, webSearches: searches,
-      durationMs: Date.now() - startedAt, meta: { object_id: objectId, locale, searches, urls_seen: seen.length },
-    })
-
-    const advice = parseAdvice(finalText, seen)
-    if (!advice) { await refundQuota(); return error(422, 'PARSE_ERROR') }
-
-    const updated_at = new Date().toISOString()
-    const { error: saveError } = await admin.from('sale_advice').upsert({
-      object_id: objectId, user_id: user.id, locale, seller: advice.seller, buyer: advice.buyer, model: CLAUDE_MODEL, updated_at,
-    }, { onConflict: 'object_id' })
-    if (saveError) console.error('[sale-advice] save', saveError.message)
-    return json({ ...advice, updated_at, cached: false })
-  } catch (err) {
-    console.error('[sale-advice]', err)
-    await refundQuota()
-    return error(500, 'INTERNAL_ERROR')
+  // Une fois par jour : la réponse gardée est rendue, sans rien dépenser.
+  const { data: kept } = await admin.from('sale_advice').select('seller, buyer, locale, updated_at').eq('object_id', objectId).maybeSingle()
+  if (kept && kept.locale === locale && Date.now() - new Date(kept.updated_at).getTime() < ADVICE_COOLDOWN_MS) {
+    return ndjson([{ e: 'done', advice: { seller: kept.seller, buyer: kept.buyer }, updated_at: kept.updated_at, cached: true }])
   }
+
+  const userClient = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_ANON_KEY')!, {
+    global: { headers: { Authorization: authHeader } }, auth: { persistSession: false },
+  })
+  const { spend, error: spendError } = await spendAi(userClient, 'estimate_value')
+  if (spendError || !spend) return error(500, 'INTERNAL_ERROR')
+  if (!spend.ok) { const r = refusal(spend); return error(r.status, r.code) }
+  const refundQuota = () => refundAi({ service: admin, user: userClient }, spend)
+
+  const apiKey = Deno.env.get('ANTHROPIC_API_KEY')
+  if (!apiKey) { await refundQuota(); return error(500, 'CONFIG_ERROR') }
+
+  const encoder = new TextEncoder()
+  const stream = new ReadableStream({
+    async start(controller) {
+      const send = (ev: unknown) => controller.enqueue(encoder.encode(`${JSON.stringify(ev)}\n`))
+      const startedAt = Date.now()
+      const usage = { input_tokens: 0, output_tokens: 0 }
+      let searches = 0
+      const seen: string[] = []
+      const advice = emptyAdvice()
+      let raw = ''
+      try {
+        const res = await fetch(CLAUDE_API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-api-key': apiKey, 'anthropic-version': ANTHROPIC_VERSION },
+          body: JSON.stringify({
+            model: CLAUDE_MODEL, max_tokens: 2000, stream: true, system: adviceSystem(locale),
+            tools: [{ type: 'web_search_20250305', name: 'web_search', max_uses: 3 }],
+            messages: [{
+              role: 'user',
+              content: adviceMessage({
+                title: obj.title, description: obj.description, attributes: obj.attributes, quantity: obj.quantity,
+                price: obj.sale_price_lot ?? obj.sale_price, currency: obj.value_currency === '€' ? 'EUR' : obj.value_currency,
+                marketValue: obj.market_value,
+              }),
+            }],
+          }),
+        })
+        if (!res.ok || !res.body) {
+          const e = await res.json().catch(() => ({}))
+          throw new Error(`Claude API ${res.status}: ${e?.error?.message ?? res.statusText}`)
+        }
+
+        // Flux SSE d'Anthropic : recherches (server_tool_use), résultats
+        // (web_search_tool_result, d'un bloc), puis le texte, ligne à ligne.
+        const reader = res.body.pipeThrough(new TextDecoderStream()).getReader()
+        let sse = '', text = '', toolInput = ''
+        let inTool = false
+        const flush = (final: boolean) => {
+          const { lines, rest } = final ? { lines: [text], rest: '' } : splitLines(text)
+          text = rest
+          for (const l of lines) {
+            raw += `${l}\n`
+            const line = parseLine(l, seen)
+            if (line && addLine(advice, line)) send({ e: 'line', line })
+          }
+        }
+        for (;;) {
+          const { value, done } = await reader.read()
+          if (done) break
+          sse += value
+          const events = sse.split('\n\n')
+          sse = events.pop() ?? ''
+          for (const block of events) {
+            const data = block.split('\n').find(l => l.startsWith('data: '))
+            if (!data) continue
+            const ev = JSON.parse(data.slice(6))
+            if (ev.type === 'message_start') usage.input_tokens = ev.message?.usage?.input_tokens ?? 0
+            else if (ev.type === 'content_block_start') {
+              const b = ev.content_block
+              if (b?.type === 'server_tool_use') { inTool = true; toolInput = '' }
+              if (b?.type === 'web_search_tool_result' && Array.isArray(b.content)) {
+                for (const r of b.content) if (typeof r?.url === 'string') seen.push(r.url)
+              }
+            } else if (ev.type === 'content_block_delta') {
+              if (ev.delta?.type === 'input_json_delta') toolInput += ev.delta.partial_json ?? ''
+              if (ev.delta?.type === 'text_delta') { text += ev.delta.text ?? ''; flush(false) }
+            } else if (ev.type === 'content_block_stop' && inTool) {
+              inTool = false
+              try { const q = JSON.parse(toolInput || '{}').query; if (typeof q === 'string') send({ e: 'search', q: q.slice(0, 120) }) } catch { /* recherche sans requête lisible */ }
+            } else if (ev.type === 'message_delta') {
+              usage.output_tokens = ev.usage?.output_tokens ?? usage.output_tokens
+              if (ev.usage?.input_tokens) usage.input_tokens = Math.max(usage.input_tokens, ev.usage.input_tokens)
+              searches = ev.usage?.server_tool_use?.web_search_requests ?? searches
+            }
+          }
+        }
+        flush(true)
+
+        const ok = advice.seller.places.length > 0 || advice.buyer.checks.length > 0
+        logAiUsage(admin, {
+          userId: user.id, feature: 'sale_advice', model: CLAUDE_MODEL, usage, webSearches: searches,
+          durationMs: Date.now() - startedAt,
+          meta: { object_id: objectId, locale, searches, urls_seen: seen.length, places: advice.seller.places.length,
+            verified: advice.seller.places.filter((p: AdvicePlace) => p.verified).length, ...(ok ? {} : { raw: raw.slice(0, 1500) }) },
+        })
+        if (!ok) { await refundQuota(); send({ e: 'error', code: 'PARSE_ERROR' }); controller.close(); return }
+
+        const updated_at = new Date().toISOString()
+        const { error: saveError } = await admin.from('sale_advice').upsert({
+          object_id: objectId, user_id: user.id, locale, seller: advice.seller, buyer: advice.buyer, model: CLAUDE_MODEL, updated_at,
+        }, { onConflict: 'object_id' })
+        if (saveError) console.error('[sale-advice] save', saveError.message)
+        send({ e: 'done', advice, updated_at, cached: false })
+      } catch (err) {
+        console.error('[sale-advice]', err)
+        // Des idées déjà envoyées ne sont pas perdues pour autant : on ne rend le quota que si rien n'est sorti.
+        if (!advice.seller.places.length && !advice.buyer.checks.length) await refundQuota()
+        send({ e: 'error', code: 'INTERNAL_ERROR' })
+      }
+      controller.close()
+    },
+  })
+  return new Response(stream, { status: 200, headers: { ...CORS_HEADERS, 'Content-Type': 'application/x-ndjson; charset=utf-8', 'Cache-Control': 'no-store' } })
 })
 
-function json(body: unknown) {
-  return new Response(JSON.stringify(body), { status: 200, headers: { ...CORS_HEADERS, 'Content-Type': 'application/json' } })
+function ndjson(events: unknown[]) {
+  return new Response(events.map(e => `${JSON.stringify(e)}\n`).join(''), {
+    status: 200, headers: { ...CORS_HEADERS, 'Content-Type': 'application/x-ndjson; charset=utf-8' },
+  })
 }
 function error(status: number, code: string) {
   return new Response(JSON.stringify({ error: { code } }), { status, headers: { ...CORS_HEADERS, 'Content-Type': 'application/json' } })

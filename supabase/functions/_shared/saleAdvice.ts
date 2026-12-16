@@ -9,7 +9,9 @@ export type AdviceLocale = 'fr' | 'en' | 'es' | 'de'
 export const ADVICE_LOCALES: AdviceLocale[] = ['fr', 'en', 'es', 'de']
 export const ADVICE_COOLDOWN_MS = 24 * 3600 * 1000
 
-export type AdvicePlace = { name: string; url: string; why: string; verified: boolean }
+export type Platform = 'facebook' | 'nextdoor' | 'ebay' | 'leboncoin' | 'reddit' | 'discord' | 'forum' | 'site' | 'other'
+export const PLATFORMS: Platform[] = ['facebook', 'nextdoor', 'ebay', 'leboncoin', 'reddit', 'discord', 'forum', 'site', 'other']
+export type AdvicePlace = { platform: Platform; name: string; url: string; why: string; verified: boolean }
 export type SellerAdvice = { places: AdvicePlace[]; audience: string; timing: string; price: string; pitch: string }
 export type BuyerAdvice = { checks: string[]; questions: string[]; price: string }
 export type Advice = { seller: SellerAdvice; buyer: BuyerAdvice }
@@ -26,28 +28,26 @@ export type AdviceObject = {
   marketValue?: number | null
 }
 
+// Une idée par ligne (JSON Lines) : les lieux arrivent un par un chez le
+// vendeur pendant que Torix écrit, et une ligne abîmée n'emporte pas les autres.
 export function adviceSystem(locale: AdviceLocale): string {
-  return `Tu es Torix, la voix de Tiroir, une application d'inventaire et de revente entre particuliers.
+  return `Tu es Torix, l'IA qui fait tourner Tiroir, une application d'inventaire et de revente entre particuliers.
 Tu conseilles à la fois le vendeur et l'acheteur d'un objet d'occasion, honnêtement, sans parti pris.
-Utilise la recherche web pour trouver des communautés RÉELLES et actives où se trouvent les acheteurs de cet objet :
-groupes Facebook, forums, sites d'annonces spécialisés, subreddits. Ne cite jamais un lieu que tu n'as pas vu dans les résultats.
+Utilise la recherche web pour trouver des communautés RÉELLES et actives où se trouvent les acheteurs de cet objet,
+sur plusieurs plateformes : groupes Facebook, Nextdoor, eBay, leboncoin, Reddit, Discord, forums, sites d'annonces spécialisés.
+Ne cite jamais un lieu que tu n'as pas vu dans les résultats, et donne son adresse exacte telle que vue.
 Écris en ${LANG[locale]}, en tutoyant, phrases courtes, sans jargon.
-Retourne UNIQUEMENT un JSON valide :
-{
-  "seller": {
-    "places": [ { "name": "<nom exact du groupe ou du site>", "url": "<adresse vue dans les résultats>", "why": "<pourquoi les acheteurs y sont, 1 phrase>" } ],
-    "audience": "<qui achète ce genre d'objet, 1-2 phrases>",
-    "timing": "<le bon moment pour publier ou relancer, 1 phrase>",
-    "price": "<conseil de prix : prix d'appel, marge de négociation, 1-2 phrases>",
-    "pitch": "<une phrase d'accroche prête à coller dans une annonce>"
-  },
-  "buyer": {
-    "checks": ["<point à vérifier avant d'acheter cet objet précis>"],
-    "questions": ["<question à poser au vendeur>"],
-    "price": "<le prix demandé au regard du marché de l'occasion, 1-2 phrases>"
-  }
-}
-De 3 à 6 lieux, de 3 à 6 vérifications, de 3 à 5 questions. Rien d'autre que ce JSON.`
+
+Réponds UNIQUEMENT par des lignes, une idée par ligne, chaque ligne un objet JSON complet sur une seule ligne,
+sans texte autour, sans liste à puces, sans bloc de code. Dans cet ordre :
+{"t":"place","platform":"facebook|nextdoor|ebay|leboncoin|reddit|discord|forum|site|other","name":"<nom exact>","url":"<adresse vue>","why":"<pourquoi les acheteurs y sont, 1 phrase>"}   (de 3 à 8 lignes)
+{"t":"audience","text":"<qui achète ce genre d'objet>"}
+{"t":"price","text":"<prix d'appel et marge de négociation>"}
+{"t":"timing","text":"<le bon moment pour publier ou relancer>"}
+{"t":"pitch","text":"<une phrase d'accroche prête à coller dans une annonce>"}
+{"t":"check","text":"<point à vérifier par l'acheteur avant d'acheter cet objet précis>"}   (de 3 à 6 lignes)
+{"t":"question","text":"<question que l'acheteur pose au vendeur>"}   (de 3 à 5 lignes)
+{"t":"buyer_price","text":"<le prix demandé au regard du marché de l'occasion>"}`
 }
 
 export function adviceMessage(o: AdviceObject): string {
@@ -94,28 +94,75 @@ export function wasSearched(url: string, seen: string[]): boolean {
 
 export const facebookGroupSearch = (name: string) => `https://www.facebook.com/search/groups/?q=${encodeURIComponent(name)}`
 
-const text = (v: unknown, max = 400) => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, max) : '')
-const list = (v: unknown, n: number) => (Array.isArray(v) ? v.map(x => text(x, 240)).filter(Boolean).slice(0, n) : [])
+/** Lieu jamais vu par la recherche : une recherche à son nom, sur sa plateforme (jamais une adresse inventée). */
+export function searchFallback(platform: Platform, name: string): string {
+  const q = encodeURIComponent(name)
+  switch (platform) {
+    case 'facebook': return facebookGroupSearch(name)
+    case 'nextdoor': return `https://nextdoor.com/search/?query=${q}`
+    case 'ebay': return `https://www.ebay.fr/sch/i.html?_nkw=${q}`
+    case 'leboncoin': return `https://www.leboncoin.fr/recherche?text=${q}`
+    case 'reddit': return `https://www.reddit.com/search/?q=${q}`
+    default: return `https://duckduckgo.com/?q=${q}`
+  }
+}
 
-/** Réponse du modèle → conseils propres ; null si inutilisable. */
-export function parseAdvice(raw: string, seen: string[]): Advice | null {
-  const m = raw.match(/\{[\s\S]*\}/)
+const text = (v: unknown, max = 400) => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, max) : '')
+
+export type AdviceLine =
+  | { t: 'place'; place: AdvicePlace }
+  | { t: 'audience' | 'price' | 'timing' | 'pitch' | 'check' | 'question' | 'buyer_price'; text: string }
+
+const TIPS = ['audience', 'price', 'timing', 'pitch', 'check', 'question', 'buyer_price'] as const
+
+/** Une ligne du modèle → une idée vérifiée ; null si ce n'en est pas une. */
+export function parseLine(line: string, seen: string[]): AdviceLine | null {
+  const m = line.match(/\{.*\}/)
   if (!m) return null
-  let j: { seller?: Record<string, unknown>; buyer?: Record<string, unknown> }
+  let j: Record<string, unknown>
   try { j = JSON.parse(m[0]) } catch { return null }
-  const s = j.seller ?? {}, b = j.buyer ?? {}
-  const places: AdvicePlace[] = []
-  for (const p of (Array.isArray(s.places) ? s.places : []) as Record<string, unknown>[]) {
-    const name = text(p?.name, 120)
-    if (!name) continue
-    const url = text(p?.url, 500)
+  if (j.t === 'place') {
+    const name = text(j.name, 120)
+    if (!name) return null
+    const url = text(j.url, 500)
+    const platform = PLATFORMS.includes(j.platform as Platform) ? j.platform as Platform : 'other'
     const verified = !!url && wasSearched(url, seen)
-    places.push({ name, url: verified ? url : facebookGroupSearch(name), why: text(p?.why, 240), verified })
-    if (places.length === 6) break
+    return { t: 'place', place: { platform, name, url: verified ? url : searchFallback(platform, name), why: text(j.why, 240), verified } }
   }
-  const advice: Advice = {
-    seller: { places, audience: text(s.audience), timing: text(s.timing), price: text(s.price), pitch: text(s.pitch, 280) },
-    buyer: { checks: list(b.checks, 6), questions: list(b.questions, 5), price: text(b.price) },
+  if ((TIPS as readonly unknown[]).includes(j.t)) {
+    const v = text(j.text, j.t === 'pitch' ? 280 : 400)
+    return v ? { t: j.t as typeof TIPS[number], text: v } : null
   }
-  return places.length || advice.buyer.checks.length ? advice : null
+  return null
+}
+
+export const emptyAdvice = (): Advice => ({
+  seller: { places: [], audience: '', timing: '', price: '', pitch: '' },
+  buyer: { checks: [], questions: [], price: '' },
+})
+
+/** Ajoute une idée aux conseils (bornes : 8 lieux, 6 vérifications, 5 questions ; pas deux fois le même lieu). */
+export function addLine(a: Advice, l: AdviceLine): boolean {
+  if (l.t === 'place') {
+    if (a.seller.places.length >= 8 || a.seller.places.some(p => p.name.toLowerCase() === l.place.name.toLowerCase())) return false
+    a.seller.places.push(l.place); return true
+  }
+  if (l.t === 'check') { if (a.buyer.checks.length >= 6) return false; a.buyer.checks.push(l.text); return true }
+  if (l.t === 'question') { if (a.buyer.questions.length >= 5) return false; a.buyer.questions.push(l.text); return true }
+  if (l.t === 'buyer_price') { a.buyer.price = l.text; return true }
+  a.seller[l.t] = l.text; return true
+}
+
+/** Texte entier du modèle → conseils ; null s'il n'en sort rien d'utile. */
+export function parseAdvice(raw: string, seen: string[]): Advice | null {
+  const a = emptyAdvice()
+  for (const line of raw.split('\n')) { const l = parseLine(line, seen); if (l) addLine(a, l) }
+  return a.seller.places.length || a.buyer.checks.length ? a : null
+}
+
+/** Coupe un flux de texte en lignes complètes ; garde la fin incomplète. */
+export function splitLines(buffer: string): { lines: string[]; rest: string } {
+  const parts = buffer.split('\n')
+  const rest = parts.pop() ?? ''
+  return { lines: parts, rest }
 }

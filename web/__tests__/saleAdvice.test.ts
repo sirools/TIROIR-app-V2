@@ -1,9 +1,12 @@
-// Conseils de Torix (fonction sale-advice) : jamais de lien inventé — un
-// lieu n'est gardé avec son adresse que si la recherche web l'a vue, sinon
-// il devient une recherche de groupes Facebook à son nom. Et la partie
-// vendeur ne part jamais vers un acheteur.
+// Conseils de Torix (fonction sale-advice, en flux) : une idée par ligne ;
+// jamais de lien inventé — un lieu ne garde son adresse que si la recherche
+// web l'a vue, sinon il devient une recherche à son nom sur sa plateforme ;
+// une ligne abîmée n'emporte pas les autres ; la partie vendeur ne part
+// jamais vers un acheteur.
 import { describe, expect, test } from 'vitest'
-import { adviceMessage, adviceSystem, facebookGroupSearch, parseAdvice, searchedUrls, wasSearched } from '../../supabase/functions/_shared/saleAdvice'
+import {
+  addLine, adviceSystem, emptyAdvice, facebookGroupSearch, parseAdvice, parseLine, searchFallback, searchedUrls, splitLines, wasSearched,
+} from '../../supabase/functions/_shared/saleAdvice'
 import { loadAdvice } from '../lib/saleAdviceServer'
 
 const seen = [
@@ -11,10 +14,7 @@ const seen = [
   'https://fr.audiofanzine.com/petites-annonces/',
   'https://www.reddit.com/r/vjing/comments/abc',
 ]
-const answer = (places: unknown[]) => `Voici : ${JSON.stringify({
-  seller: { places, audience: 'VJ et artistes immersifs.', timing: 'Avant les fêtes.', price: 'Prix d’appel 2 100 €.', pitch: 'Vision Pro prêt pour la scène.' },
-  buyer: { checks: ['Appareil retiré du compte Apple', 'Verres sans rayure'], questions: ['Combien de cycles de batterie ?'], price: 'Cohérent avec le marché.' },
-})}`
+const L = (o: unknown) => JSON.stringify(o)
 
 describe('liens des lieux de vente', () => {
   test('adresses vues dans les résultats de recherche', () => {
@@ -35,27 +35,58 @@ describe('liens des lieux de vente', () => {
     expect(wasSearched('javascript:alert(1)', seen)).toBe(false)
   })
 
-  test('un lieu jamais vu devient une recherche de groupes à son nom', () => {
-    const a = parseAdvice(answer([
-      { name: 'VJ Equipment', url: 'https://www.facebook.com/groups/vjequipment', why: 'Achat-vente de matériel VJ.' },
-      { name: 'VJ France', url: 'https://www.facebook.com/groups/vjfrance-invente', why: 'Inventé ?' },
-      { name: 'Sans adresse', why: '' },
-    ]), seen)!
-    expect(a.seller.places.map(p => [p.name, p.verified])).toEqual([['VJ Equipment', true], ['VJ France', false], ['Sans adresse', false]])
-    expect(a.seller.places[1].url).toBe(facebookGroupSearch('VJ France'))
-    expect(a.buyer.checks).toHaveLength(2)
+  test('lieu vu : son adresse ; jamais vu : une recherche à son nom, sur sa plateforme', () => {
+    const ok = parseLine(L({ t: 'place', platform: 'facebook', name: 'VJ Equipment', url: 'https://www.facebook.com/groups/vjequipment', why: 'Matériel VJ.' }), seen)
+    expect(ok).toMatchObject({ t: 'place', place: { verified: true, url: 'https://www.facebook.com/groups/vjequipment' } })
+    const fb = parseLine(L({ t: 'place', platform: 'facebook', name: 'VJ France', url: 'https://www.facebook.com/groups/invente' }), seen)
+    expect(fb).toMatchObject({ place: { verified: false, url: facebookGroupSearch('VJ France') } })
+    const nd = parseLine(L({ t: 'place', platform: 'nextdoor', name: 'Paris 11' }), seen)
+    expect(nd).toMatchObject({ place: { verified: false, url: searchFallback('nextdoor', 'Paris 11') } })
+    expect(parseLine(L({ t: 'place', platform: 'inconnue', name: 'X' }), seen)).toMatchObject({ place: { platform: 'other' } })
+  })
+})
+
+describe('une idée par ligne', () => {
+  test('lignes abîmées ou bavardes ignorées, les autres gardées', () => {
+    const raw = [
+      'Je vais chercher les groupes…',
+      L({ t: 'place', platform: 'reddit', name: 'r/vjing', url: 'https://www.reddit.com/r/vjing', why: 'Communauté VJ.' }),
+      '{"t":"place","name":"cassé"',
+      L({ t: 'audience', text: 'Des VJ.' }),
+      L({ t: 'check', text: 'Appareil retiré du compte Apple' }),
+      L({ t: 'question', text: 'Combien de cycles ?' }),
+      L({ t: 'buyer_price', text: 'Cohérent.' }),
+    ].join('\n')
+    const a = parseAdvice(raw, seen)!
+    expect(a.seller.places.map(p => p.name)).toEqual(['r/vjing'])
+    expect(a.seller.audience).toBe('Des VJ.')
+    expect(a.buyer).toEqual({ checks: ['Appareil retiré du compte Apple'], questions: ['Combien de cycles ?'], price: 'Cohérent.' })
   })
 
-  test('réponse inutilisable : null', () => {
+  test('pas deux fois le même lieu ; 8 lieux au plus', () => {
+    const a = emptyAdvice()
+    const place = (name: string) => parseLine(L({ t: 'place', platform: 'site', name }), seen)!
+    expect(addLine(a, place('Audiofanzine'))).toBe(true)
+    expect(addLine(a, place('audiofanzine'))).toBe(false)
+    for (let i = 0; i < 10; i++) addLine(a, place(`Lieu ${i}`))
+    expect(a.seller.places).toHaveLength(8)
+  })
+
+  test('flux coupé au milieu d’une ligne : la fin attend la suite', () => {
+    expect(splitLines('{"a":1}\n{"b":')).toEqual({ lines: ['{"a":1}'], rest: '{"b":' })
+  })
+
+  test('rien d’utile : null', () => {
     expect(parseAdvice('pas de JSON', seen)).toBeNull()
-    expect(parseAdvice('{ "seller": {}, "buyer": {} }', seen)).toBeNull()
   })
 
-  test('consigne : langue, tutoiement, jamais de lieu non vu', () => {
+  test('consigne : Torix, plateformes, langue, tutoiement, une ligne par idée', () => {
+    const fr = adviceSystem('fr')
+    expect(fr).toContain('l\'IA qui fait tourner Tiroir')
+    expect(fr).toContain('Nextdoor')
+    expect(fr).toContain('tutoyant')
+    expect(fr).toContain('une idée par ligne')
     expect(adviceSystem('de')).toContain('Deutsch')
-    expect(adviceSystem('fr')).toContain('tutoyant')
-    expect(adviceSystem('fr')).toContain('Ne cite jamais un lieu')
-    expect(adviceMessage({ title: 'Apple Vision Pro', price: 2000, currency: 'EUR' })).toContain('Prix demandé : 2000 EUR')
   })
 })
 
