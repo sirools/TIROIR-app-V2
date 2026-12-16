@@ -31,6 +31,21 @@ describe('export TVA', () => {
     ])
   })
 
+  test('commission du Market, et avoir en négatif au mois de son émission', () => {
+    const commission = inv({ id: 'in_5', number: 'TIROIR-0005', total: 300, total_excluding_tax: 250, total_tax_amounts: [{ amount: 50 }], subscription: null, subscription_details: null, metadata: { kind: 'market_commission' } })
+    const notes = [
+      { id: 'cn_1', number: 'TIROIR-0005-CN-01', status: 'issued', currency: 'eur', total: 300, total_excluding_tax: 250, created: at('2026-11-20T09:00:00Z'), pdf: 'https://pdf' },
+      { id: 'cn_2', number: 'TIROIR-0006-CN-01', status: 'issued', currency: 'eur', total: 300, total_excluding_tax: 250, created: at('2026-12-02T09:00:00Z'), pdf: null },
+      { id: 'cn_3', number: 'TIROIR-0007-CN-01', status: 'void', currency: 'eur', total: 300, total_excluding_tax: 250, created: at('2026-11-21T09:00:00Z'), pdf: null },
+    ]
+    const rows = vatRows([commission], nov, notes)
+    expect(rows.map(r => [r.number, r.kind, r.ht, r.vat, r.ttc])).toEqual([
+      ['TIROIR-0005', 'commission', 2.5, 0.5, 3],
+      ['TIROIR-0005-CN-01', 'avoir', -2.5, -0.5, -3],
+    ])
+    expect(vatByMonth([commission], ['2026-11'], notes)[0]).toMatchObject({ ht: 0, vat: 0, ttc: 0 })
+  })
+
   test('CSV pour tableur français, avec total', () => {
     const csv = vatCsv(vatRows([inv({ customer_name: 'Dupont; fils' })], nov))
     expect(csv.startsWith('﻿Date de paiement;')).toBe(true)

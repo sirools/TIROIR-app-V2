@@ -4,7 +4,8 @@
 //   A. paiement → remis → « J'ai bien reçu » → transfert au vendeur (prix − 5 %),
 //      puis remboursement décidé au back-office : transfert repris, acheteur remboursé ;
 //   B. paiement → versement → remboursement fait dans Stripe (comme depuis le
-//      tableau de bord) → le webhook de l'aperçu reprend le versement tout seul.
+//      tableau de bord) → le webhook de l'aperçu reprend le versement tout seul ;
+//   et, dans les deux cas, la facture de commission annulée par un avoir.
 // Acheteur de test créé puis supprimé ; objets et commandes de test supprimés.
 //
 //   PREPROD_URL=… PREPROD_SERVICE_KEY=… PREPROD_SELLER_ID=… MARKET_ENABLED=1 MARKET_STRIPE_MODE=test \
@@ -56,6 +57,13 @@ async function main() {
   const p = `vers${Date.now() % 100000}`
   await admin.from('profiles').upsert({ id: buyer, display_name: 'Audit acheteur', pseudo: p, pseudo_key: p })
   const objects: string[] = []
+  const orders: string[] = []
+  async function creditOf(orderId: string) {
+    const { data } = await admin.from('market_invoices').select('credit_note_id, credit_note_number').eq('order_id', orderId).eq('party', 'seller').maybeSingle()
+    if (!data?.credit_note_id) return null
+    const note = await stripe<{ total: number; status: string; invoice: string }>('GET', `/v1/credit_notes/${data.credit_note_id}`)
+    return { number: data.credit_note_number as string, total: note.total, status: note.status }
+  }
 
   async function paidAndReceived(title: string, euros: number) {
     const { data: obj } = await admin.from('objects').insert({ user_id: SELLER, title, status: 'for_sale', sale_price: euros, value_currency: 'EUR' }).select('id').single()
@@ -64,6 +72,7 @@ async function main() {
     await admin.from('share_links').insert({ user_id: SELLER, token: shareToken, object_ids: [obj!.id], options: {} })
     const started = await sales.startSalePayment(admin, { ref: { source: 'fixed', shareToken, objectId: obj!.id }, buyerId: buyer, buyerEmail: null, delivery: 'hand', locale: 'fr', origin: 'https://preprod.invalid' })
     if (!started.ok) throw new Error(`Checkout : ${started.error}`)
+    orders.push(started.orderId)
     const pi = await stripe<{ id: string; latest_charge: string }>('POST', '/v1/payment_intents', {
       amount: String(euros * 100), currency: 'eur', 'automatic_payment_methods[enabled]': 'true', 'automatic_payment_methods[allow_redirects]': 'never',
       payment_method: 'pm_card_visa', confirm: 'true', transfer_group: `market_${started.orderId}`,
@@ -91,6 +100,13 @@ async function main() {
       decided === 'refunded' && tr2.reversed && tr2.amount_reversed === 5_700 && refA.data[0]?.amount === 6_000,
       { reversed: tr2.amount_reversed, refund: refA.data.map(r => [r.amount, r.status]) })
 
+    const cnA = await creditOf(a.orderId)
+    check('avoir émis sur la facture de commission : 3 € TTC', cnA?.total === 300 && cnA.status === 'issued', cnA)
+    await adminDecide(d, a.orderId, 'refund', 'rejoué')
+    const { data: invA } = await admin.from('market_invoices').select('credit_note_id').eq('order_id', a.orderId)
+    const notesA = await stripe<{ data: unknown[] }>('GET', `/v1/credit_notes?invoice=${(await admin.from('market_invoices').select('stripe_invoice_id').eq('order_id', a.orderId).single()).data!.stripe_invoice_id}`)
+    check('remboursement rejoué : toujours un seul avoir', invA?.length === 1 && notesA.data.length === 1)
+
     // ── B. Versement, puis remboursement fait dans Stripe → webhook de l'aperçu ──
     const b = await paidAndReceived('Audit versement B', 40)
     const ob = (await sales.getSaleOrder(admin, b.orderId))!
@@ -101,8 +117,14 @@ async function main() {
     const trB = await stripe<{ reversed: boolean; amount_reversed: number }>('GET', `/v1/transfers/${ob.transfer_id}`)
     check('remboursé dans Stripe : le webhook de l’aperçu note la commande et reprend les 38 €',
       after.status === 'rembourse' && trB.amount_reversed === 3_800, { status: after.status, reversed: trB.amount_reversed })
+    // L'aperçu peut tourner sur un code plus ancien : l'avoir manquant est
+    // rattrapé dès que le remboursement repasse (clic de l'admin, webhook rejoué).
+    if (!(await creditOf(b.orderId))) await adminDecide(d, b.orderId, 'refund', 'rattrapage de l’avoir')
+    const cnB = await creditOf(b.orderId)
+    check('remboursement fait dans Stripe : avoir de 2 € TTC', cnB?.total === 200 && cnB.status === 'issued', cnB)
   } finally {
-    await admin.from('market_orders').delete().in('object_id', objects)
+    await admin.from('market_invoices').delete().in('order_id', orders)
+    await admin.from('market_orders').delete().in('id', orders)
     await admin.from('share_links').delete().eq('user_id', SELLER).like('token', 'auditvers%')
     await admin.from('objects').delete().in('id', objects)
     await admin.auth.admin.deleteUser(buyer)

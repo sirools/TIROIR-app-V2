@@ -37,6 +37,8 @@ function fakeStripe() {
       const ht = 0
       out = { id: path.split('/')[3], number: `TIROIR-${n}`, total: ht, tax: 0, hosted_invoice_url: 'https://invoice', invoice_pdf: null }
     } else if (path.startsWith('/v1/payment_intents/')) out = { id: path.split('/')[3], latest_charge: 'ch_1' }
+    else if (path.endsWith('/lines')) out = { data: [{ id: 'il_1', quantity: 1 }] }
+    else if (path === '/v1/credit_notes') out = { id: `cn_${n}`, number: `AVOIR-${n}`, pdf: null }
     if (opts.idempotencyKey) byKey.set(opts.idempotencyKey, out)
     return out
   }) as StripeCall
@@ -49,6 +51,7 @@ function memoryStore(orders: OrderRecord[]) {
   const notifications = new Map<string, Notification>()
   const disputes = new Map<string, 'open' | 'release' | 'refund'>()
   const invoices = new Set<string>()
+  const credited = new Set<string>()
   const log: { id: string; from: OrderStatus; to: OrderStatus; actor: string }[] = []
   const listing = { sold: 0, back: 0 }
   const store: MarketStore = {
@@ -80,10 +83,12 @@ function memoryStore(orders: OrderRecord[]) {
     async listingInfo() { return { seller_id: 'seller', title: 'Montre', bidders: [] } },
     async saveInvoice(orderId, party) { invoices.add(`${orderId}:${party}`) },
     async hasInvoice(orderId, party) { return invoices.has(`${orderId}:${party}`) },
+    async invoicesToCredit(orderId) { return [...invoices].filter(k => k.startsWith(`${orderId}:`) && !credited.has(k)).map(k => ({ party: k.split(':')[1] as 'seller' | 'buyer', stripe_invoice_id: `in_${k}` })) },
+    async saveCreditNote(orderId, party) { credited.add(`${orderId}:${party}`) },
     async purgeAddresses() { return 0 },
     async enqueue(n) { if (!notifications.has(n.key)) notifications.set(n.key, n) },
   }
-  return { store, map, notifications, disputes, invoices, log, listing }
+  return { store, map, notifications, disputes, invoices, credited, log, listing }
 }
 
 function order(over: Partial<OrderRecord> = {}): OrderRecord {
@@ -254,6 +259,27 @@ describe('remboursement', () => {
     const paths = s.calls.map(c => c.path)
     expect(paths.indexOf('/v1/transfers/tr_9/reversals')).toBeLessThan(paths.indexOf('/v1/refunds'))
     expect(get().status).toBe('rembourse')
+  })
+
+  test('remboursement après versement : la facture de commission est annulée par un avoir, une seule fois', async () => {
+    const { d, get, s, mem } = setup(paidOrder({ status: 'recu' }))
+    await releaseFunds(d, get(), 'buyer')
+    expect(mem.invoices.has(`${order().id}:seller`)).toBe(true)
+    expect(await adminDecide(d, order().id, 'refund', 'colis perdu')).toBe('refunded')
+    const [note] = s.real('/v1/credit_notes')
+    expect(note.params).toMatchObject({ reason: 'order_change', lines: [{ type: 'invoice_line_item', invoice_line_item: 'il_1', quantity: 1 }] })
+    expect(note.key).toBe(`market-credit-seller-${order().id}`)
+    expect(mem.credited.has(`${order().id}:seller`)).toBe(true)
+    expect(get().invoice_error ?? null).toBeNull()
+    // Rejoué (clic ou webhook) : pas de second avoir.
+    expect(await adminDecide(d, order().id, 'refund', 'colis perdu')).toBe('already')
+    expect(s.real('/v1/credit_notes')).toHaveLength(1)
+  })
+
+  test('remboursement avant versement : aucune facture, donc aucun avoir', async () => {
+    const { d, s } = setup(paidOrder())
+    await adminDecide(d, order().id, 'refund', 'annulé')
+    expect(s.real('/v1/credit_notes')).toHaveLength(0)
   })
 
   test('le cron ne rembourse jamais une commande dont les fonds sont versés', async () => {
