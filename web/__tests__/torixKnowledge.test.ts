@@ -101,7 +101,7 @@ describe('les fiches suivent le code', () => {
     expect(model('estimate-value')).toBe('claude-sonnet-4-6')
     expect(model('sale-advice')).toBe('claude-haiku-4-5')
     expect(byId('ia')).toContain('Haiku 4.5 + recherche web : conseils de vente')
-    expect(byId('couts')).toContain('Conseils de vente : environ 2 à 4 c')
+    expect(byId('couts')).toContain('Conseils de vente : 6,1 c au premier appel mesuré')
     expect(model('enhance-object-photo')).toBe('gemini-2.5-flash-image')
     expect(byId('ia')).toContain('Sonnet 4.6 + recherche web')
   })

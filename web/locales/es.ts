@@ -1600,9 +1600,8 @@ const es: Copy = {
   torixAdvice: {
     sellerTitle: 'Los consejos de Torix',
     buyerTitle: 'Antes de comprar: los consejos de Torix',
-    intro: 'Torix busca en la web dónde están los compradores de tu objeto (grupos, foros, sitios especializados) y te dice a quién y cómo venderlo. También prepara, para los compradores, lo que hay que comprobar antes de comprar.',
     ask: 'Pedir consejo a Torix',
-    thinking: 'Torix está buscando…',
+    thinking: 'Torix busca dónde están tus compradores…',
     again: 'Volver a preguntar a Torix',
     againHint: 'Como mucho un consejo nuevo al día. Cada petición cuenta como una estimación en tu cuota de IA.',
     places: 'Dónde encontrar compradores',
@@ -1624,6 +1623,9 @@ const es: Copy = {
       quota: 'Has alcanzado tu cuota de estimaciones del mes.',
       failed: 'Torix no ha podido responder esta vez. Inténtalo de nuevo en un momento.',
     },
+    whoName: 'Torix, la IA de Tiroir',
+    who: 'Torix es la IA que hace funcionar Tiroir entre bastidores. Aquí, con un clic, Torix busca en la web los grupos de Facebook, Nextdoor, eBay, leboncoin y otras comunidades donde están tus compradores.',
+    searchQ: 'Buscando: «{q}»',
   },
 }
 

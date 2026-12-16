@@ -1614,9 +1614,8 @@ const fr = {
   torixAdvice: {
     sellerTitle: 'Les conseils de Torix',
     buyerTitle: 'Avant d’acheter : les conseils de Torix',
-    intro: 'Torix cherche sur le web où se trouvent les acheteurs de ton objet (groupes, forums, sites spécialisés), et te dit à qui et comment le vendre. Il prépare aussi, pour les acheteurs, ce qu’il faut vérifier avant d’acheter.',
     ask: 'Demander conseil à Torix',
-    thinking: 'Torix cherche…',
+    thinking: 'Torix cherche où sont tes acheteurs…',
     again: 'Redemander à Torix',
     againHint: 'Un nouveau conseil par jour au plus. Chaque demande compte comme une estimation dans ton quota IA.',
     places: 'Où trouver des acheteurs',
@@ -1638,6 +1637,9 @@ const fr = {
       quota: 'Ton quota d’estimations du mois est atteint.',
       failed: 'Torix n’a pas pu répondre cette fois. Réessaie dans un moment.',
     },
+    whoName: 'Torix, l’IA de Tiroir',
+    who: 'Torix est l’IA qui fait tourner Tiroir, en coulisses. Ici, en un clic, Torix cherche sur le web les groupes Facebook, Nextdoor, eBay, leboncoin et les autres communautés où se trouvent tes acheteurs.',
+    searchQ: 'Recherche : « {q} »',
   },
 }
 
