@@ -36,6 +36,10 @@ function css() {
     `  --radius: ${px(tokens.radius.default)};`,
     `  --shadow: ${tokens.shadow.default.value};`,
     `  --max: ${px(tokens.layout.max)};`,
+    // Échelles du site (mêmes valeurs que l'app) : rayons, tailles de texte, espacements.
+    ...Object.entries(tokens.radiusScale).filter(([n]) => !n.startsWith('$')).map(([n, v]) => `  --radius-${n}: ${v}px;`),
+    ...Object.entries(tokens.type.size).map(([n, v]) => `  --text-${n}: ${v}px;`),
+    ...Object.entries(tokens.space).filter(([n]) => !n.startsWith('$')).map(([n, v]) => `  --space-${n}: ${v}px;`),
     // Page de Noël : site, et e-mail du labyrinthe (noelTs) ; l'app ne les lit pas.
     ...Object.entries(tokens.colorNoel ?? {}).filter(([n]) => !n.startsWith('$')).map(([n, v]) => {
       if (!HEX.test(v)) throw new Error(`Couleur de Noël « ${n} » invalide : ${v}`)

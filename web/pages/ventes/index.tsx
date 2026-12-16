@@ -29,6 +29,7 @@ import { MARKETPLACE_FEE_RATE, MARKETPLACE_MAX_EUR, MARKETPLACE_MIN_EUR } from '
 import { orderAmounts, snapshotOf } from '../../lib/market/fees'
 import { taxSummaryFor } from '../../lib/market/dac7Server'
 import TaxProfile, { type TaxSummary } from '../../components/sales/TaxProfile'
+import { pillClass } from '../../components/sales/statusPill'
 
 /** Bloc « paiement en ligne » : null si le compte n'a pas accès au Market. */
 type Payments = { status: SellerStatus; testMode: boolean; example: { price: number; fee: number; net: number } }
@@ -158,7 +159,7 @@ export default function SalesPage({ sales, auctions, auctionsOn, offers, payment
             <section className="pay" aria-labelledby="pay-title">
               <div className="pay-head">
                 <h2 id="pay-title">{tb.payTitle}</h2>
-                <span className={`pill pay-${payments.status}`}>{tb.payStatus[payments.status]}</span>
+                <span className={pillClass(payments.status)}>{tb.payStatus[payments.status]}</span>
               </div>
               <p className="pay-hint">{tb.payStatusHint[payments.status]}</p>
               <p className="pay-text">{fill(tb.payIntro, { min: eur(MARKETPLACE_MIN_EUR), max: eur(MARKETPLACE_MAX_EUR) })}</p>
@@ -170,7 +171,7 @@ export default function SalesPage({ sales, auctions, auctionsOn, offers, payment
               <p className="pay-note">{tb.payExampleNote}</p>
               <p className="pay-note"><Link href="/conditions-ventes" legacyBehavior passHref><a>{tb.payTerms}</a></Link></p>
               {payments.testMode && <p className="pay-note">{tb.payTest}</p>}
-              {payError && <p className="pay-error" role="alert">{tb.payError}</p>}
+              {payError && <p className="notice notice-error" role="alert">{tb.payError}</p>}
               <div className="pay-actions">
                 {payments.status !== 'active' && payments.status !== 'review' && (
                   <button type="button" className="primary-btn" disabled={payBusy} onClick={() => goStripe('onboard')}>
@@ -187,7 +188,7 @@ export default function SalesPage({ sales, auctions, auctionsOn, offers, payment
           {tax && <TaxProfile summary={tax} />}
 
           {orders.length > 0 && (
-            <div className="group">
+            <div className="group" id="commandes">
               <h2>{tp.board.title} <span>{orders.length}</span></h2>
               <ul className="list">
                 {orders.map(o => (
@@ -198,7 +199,7 @@ export default function SalesPage({ sales, auctions, auctionsOn, offers, payment
                           <span className="title">{o.title}</span>
                           <span className="facts">{o.role === 'buyer' ? tp.board.buying : tp.board.selling} · {amountOf(o.totalCents / 100, 'EUR')}</span>
                         </span>
-                        <span className={`pill order-${o.status}`}>{((o.role === 'buyer' ? tp.order.statusBuyer : tp.order.statusSeller) as Record<string, string>)[o.status] ?? o.status}</span>
+                        <span className={pillClass(o.status)}>{((o.role === 'buyer' ? tp.order.statusBuyer : tp.order.statusSeller) as Record<string, string>)[o.status] ?? o.status}</span>
                       </a>
                     </Link>
                   </li>
@@ -219,7 +220,7 @@ export default function SalesPage({ sales, auctions, auctionsOn, offers, payment
                           <span className="title">{o.title}</span>
                           <span className="facts">{fill(tb.offerLine, { name: o.from, amount: amountOf(o.amount, o.currency) })} · {day(o.at)}</span>
                         </span>
-                        <span className="pill pill-open">{tb.openOffer}</span>
+                        <span className={pillClass('open')}>{tb.openOffer}</span>
                       </a>
                     </Link>
                   </li>
@@ -252,7 +253,7 @@ export default function SalesPage({ sales, auctions, auctionsOn, offers, payment
                                 <span className="title">{a.title}</span>
                                 <span className="facts">{auctionFacts(a)}{g.key === 'hand' ? ` · ${tb.handOverHint}` : ''}</span>
                               </span>
-                              <span className={`pill pill-${a.state}`}>{ta.state[a.state]}</span>
+                              <span className={pillClass(a.state)}>{ta.state[a.state]}</span>
                             </a>
                           </Link>
                         </li>
@@ -264,7 +265,7 @@ export default function SalesPage({ sales, auctions, auctionsOn, offers, payment
             </div>
           )}
 
-          {sales.length === 0 && (
+          {sales.length === 0 && orders.length === 0 && offers.length === 0 && auctions.length === 0 && (
             <div className="empty">
               <p className="empty-title">{t.empty}</p>
               <p>{t.emptyHint}</p>
@@ -301,12 +302,11 @@ export default function SalesPage({ sales, auctions, auctionsOn, offers, payment
         * { box-sizing: border-box; }
         .root { min-height: 100vh; background: var(--beige-2); font-family: var(--font-body); color: var(--ink); display: flex; flex-direction: column; }
         .main { flex: 1; width: 100%; max-width: 860px; margin: 0 auto; padding: 40px 16px 64px; }
-        .page-title { font-size: 32px; font-weight: 800; letter-spacing: -0.5px; line-height: 1.15; margin: 0 0 8px; }
+        .page-title { font-size: var(--text-xxl); font-weight: 800; letter-spacing: -0.5px; line-height: 1.15; margin: 0 0 8px; }
         .intro { font-size: 15px; color: var(--muted); margin: 0 0 28px; }
         .empty { background: var(--white); border: 1px solid var(--border-light); border-radius: var(--radius); padding: 24px; font-size: 15px; line-height: 1.5; color: var(--muted); }
         .empty p { margin: 0 0 12px; max-width: 60ch; }
         .empty-title { color: var(--ink); font-weight: 700; }
-        .ghost-btn { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1.5px solid var(--orange); color: var(--orange-700); font-size: 14px; font-weight: 700; text-decoration: none; }
         .group { margin-bottom: 28px; }
         .pay { background: var(--white); border: 1px solid var(--border-light); border-radius: var(--radius); padding: 18px 20px; margin-bottom: 28px; }
         .pay-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
@@ -316,26 +316,15 @@ export default function SalesPage({ sales, auctions, auctionsOn, offers, payment
         .pay-text, .pay-note { color: var(--muted); }
         .pay-note { font-size: 13px !important; }
         .pay-example { font-weight: 700; font-variant-numeric: tabular-nums; }
-        .pay-error { color: #991B1B; }
         .pay-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
-        .primary-btn { min-height: 44px; padding: 0 18px; border-radius: 10px; border: 0; background: var(--orange); color: var(--white); font-size: 14px; font-weight: 700; cursor: pointer; font-family: inherit; }
-        button.ghost-btn { background: none; cursor: pointer; font-family: inherit; }
-        .primary-btn:disabled, button.ghost-btn:disabled { opacity: .6; cursor: default; }
-        .primary-btn:focus-visible, button.ghost-btn:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
-        .pay-none, .pay-incomplete { background: #FFFBEB; color: #92400E; }
-        .pay-review { background: var(--beige); }
-        .pay-active { background: #F0FDF4; color: #166534; }
-        .order-paye, .order-en_attente_paiement { background: #FFFBEB; color: #92400E; }
-        .order-fonds_verses, .order-recu { background: #F0FDF4; color: #166534; }
-        .order-litige { background: #FEF2F2; color: #991B1B; }
-        h2 { font-size: 15px; font-weight: 700; margin: 0 0 12px; display: flex; align-items: baseline; gap: 8px; }
+        h2 { font-size: var(--text-md); font-weight: 700; margin: 0 0 12px; display: flex; align-items: baseline; gap: 8px; }
         h2 span { font-size: 13px; font-weight: 400; color: var(--muted); }
         /* display : la remise à zéro du site met les listes en ligne. */
         .list { display: block; list-style: none; margin: 0; padding: 0; background: var(--white); border: 1px solid var(--border-light); border-radius: var(--radius); overflow: hidden; }
         .list li + li { border-top: 1px solid var(--border-light); }
         .row { display: flex; align-items: center; gap: 14px; padding: 10px 14px; text-decoration: none; color: inherit; }
         .row:hover { background: var(--surface-subtle); }
-        .row:focus-visible, .ghost-btn:focus-visible { outline: 2px solid var(--orange); outline-offset: -2px; }
+        .row:focus-visible { outline: 2px solid var(--orange); outline-offset: -2px; }
         .thumb { width: 56px; height: 56px; border-radius: 10px; overflow: hidden; background: var(--beige); flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 22px; }
         .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
         .text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
@@ -346,9 +335,6 @@ export default function SalesPage({ sales, auctions, auctionsOn, offers, payment
         .sub { margin-bottom: 16px; }
         h3 { font-size: 13px; font-weight: 700; color: var(--muted); margin: 0 0 8px; }
         .text { flex: 1; }
-        .pill { flex-shrink: 0; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; background: var(--beige); white-space: nowrap; }
-        .pill-open { background: #F0FDF4; color: #166534; }
-        .pill-won, .pill-handed { background: #FFFBEB; color: #92400E; }
       `}</style>
     </>
   )

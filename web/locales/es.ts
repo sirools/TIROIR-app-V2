@@ -298,6 +298,33 @@ const es: Copy = {
       close: 'Cerrar',
       text: 'La campaña de Tiroir ya está en Ulule — apoya el proyecto hasta el 21 de diciembre →',
     },
+    market: {
+      eyebrow: 'Tiroir Marketplace',
+      beta: 'beta',
+      title: 'Lo que duerme en tu casa hace feliz a tu vecino.',
+      sub: 'Vende tus objetos en línea, de vecino a vecino: pago seguro, entrega en mano o envío. Cada objeto que cambia de manos sigue en circulación en lugar de acabar en la basura.',
+      items: [
+        {
+          title: 'Pago protegido',
+          text: 'El dinero se guarda hasta que el comprador tiene el objeto en sus manos.',
+        },
+        {
+          title: '5 % de comisión, nada más',
+          text: 'Sin suscripción para vender: Tiroir solo gana cuando se vende.',
+        },
+        {
+          title: 'Lo local, y luego la red',
+          text: 'Primero tu barrio, luego Facebook, WhatsApp o leboncoin con un gesto.',
+        },
+      ],
+      animLabel: 'Objetos que pasan de casa en casa alrededor de un cajón: la economía circular.',
+      investors: {
+        title: '¿Invierte usted en marketplaces?',
+        text: 'Tiroir Marketplace está en beta, abierta por invitación. La dirige su fundador junto con Torix, la inteligencia artificial de la casa. Hablemos.',
+        cta: 'Escribir al fundador',
+        subject: 'Tiroir Marketplace — inversión',
+      },
+    },
   },
   pricing: {
     meta: {
@@ -461,7 +488,7 @@ const es: Copy = {
       creating: 'Creando…',
       ready: 'Enlace creado.',
       copy: 'Copiar el enlace',
-      copied: 'Copiado',
+      copied: 'Enlace copiado',
       manage: 'Ajustar este enlace',
       failed: 'No se ha podido crear el enlace. Inténtalo de nuevo.',
       close: 'Cerrar',
@@ -486,6 +513,7 @@ const es: Copy = {
       statusLabel: 'Estado',
       addedOn: 'Añadido el {date}',
       sellShort: 'Preparar mi anuncio',
+      sellTitle: 'Vender este objeto',
     },
     home: {
       metaTitle: 'Inicio — Tiroir',
@@ -1443,6 +1471,7 @@ const es: Copy = {
       refundedBuyer: 'Te hemos reembolsado la totalidad. Según tu banco, el dinero vuelve en 5 a 10 días.',
       refundedSeller: 'El comprador ha sido reembolsado: la venta se cancela y el objeto vuelve a estar a la venta. No se cobra comisión.',
       taxNote: 'Los ingresos de tus ventas pueden tener que declararse. Para saber si es tu caso: impots.gouv.fr y urssaf.fr; consulta también las',
+      back: '← Mis pedidos',
     },
     shipping: {
       label: 'Envío por correo',
@@ -1450,9 +1479,10 @@ const es: Copy = {
       save: 'Guardar',
       saved: 'Guardado',
       invalid: 'Gastos de envío no válidos (0 a 1000 €).',
+      offline: 'Sin conexión: el envío no se ha guardado. Inténtalo de nuevo.',
     },
     board: {
-      title: 'Pagos en línea',
+      title: 'Pedidos',
       buying: 'Compra',
       selling: 'Venta',
     },
@@ -1510,6 +1540,7 @@ const es: Copy = {
     more: 'Otras apps',
     newWindow: '(nueva ventana)',
     safe: 'El enlace muestra el anuncio, nunca tu dirección ni el resto de tu cajón.',
+    copyFailed: 'No se puede copiar aquí: selecciona la dirección y cópiala a mano.',
   },
 }
 

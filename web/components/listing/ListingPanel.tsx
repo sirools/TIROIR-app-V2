@@ -261,10 +261,10 @@ export default function ListingPanel({ items, shareUrl, saleReady, apiUrl, backH
             </div>
           )}
 
-          <div role="status" aria-live="polite">
-            {copyFailed && <p className="alert">{tl.copyFailed}</p>}
-            {downloadFailed && <p className="alert">{tl.downloadFailed}</p>}
-            {saveError && <p className="alert">{saveError}</p>}
+          <div role="alert">
+            {copyFailed && <p className="notice notice-error">{tl.copyFailed}</p>}
+            {downloadFailed && <p className="notice notice-error">{tl.downloadFailed}</p>}
+            {saveError && <p className="notice notice-error">{saveError}</p>}
           </div>
 
           {items.length === 0 && <p className="empty">{tl.empty}</p>}
@@ -461,14 +461,13 @@ export default function ListingPanel({ items, shareUrl, saleReady, apiUrl, backH
         .root { min-height: 100vh; background: var(--beige-2); font-family: var(--font-body); color: var(--ink); display: flex; flex-direction: column; }
         .main { flex: 1; width: 100%; max-width: 760px; margin: 0 auto; padding: 32px 16px 64px; }
         .back-link { display: inline-block; font-size: 14px; color: var(--muted); text-decoration: none; font-weight: 600; margin-bottom: 20px; }
-        .page-title { font-family: var(--font-display, var(--font-body)); font-size: 28px; line-height: 1.2; margin: 0 0 8px; text-wrap: balance; }
+        .page-title { font-family: var(--font-body); font-size: 28px; line-height: 1.2; margin: 0 0 8px; text-wrap: balance; }
         .intro { font-size: 15px; line-height: 1.5; color: var(--muted); margin: 0 0 20px; max-width: 60ch; }
         .top-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
-        .alert { margin: 0 0 16px; padding: 10px 14px; border-radius: 10px; background: var(--white); border: 1.5px solid var(--orange); font-size: 14px; }
         .empty { color: var(--muted); font-size: 15px; }
-        .card { background: var(--white); border-radius: var(--radius, 16px); padding: 20px; margin-bottom: 20px; box-shadow: var(--shadow); }
-        .sold { margin: 0 0 14px; font-size: 13px; font-weight: 700; color: var(--orange-700, var(--orange)); }
-        .options { background: var(--white); border-radius: var(--radius, 16px); padding: 16px 20px; margin-bottom: 20px; box-shadow: var(--shadow); display: flex; flex-wrap: wrap; gap: 16px 40px; }
+        .card { background: var(--white); border-radius: var(--radius); padding: 20px; margin-bottom: 20px; box-shadow: var(--shadow); }
+        .sold { margin: 0 0 14px; font-size: 13px; font-weight: 700; color: var(--orange-700); }
+        .options { background: var(--white); border-radius: var(--radius); padding: 16px 20px; margin-bottom: 20px; box-shadow: var(--shadow); display: flex; flex-wrap: wrap; gap: 16px 40px; }
         fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
         legend { font-size: 13px; font-weight: 700; margin-bottom: 8px; padding: 0; }
         .choice { display: flex; align-items: center; gap: 10px; min-height: 36px; font-size: 15px; font-weight: 400; margin: 0; cursor: pointer; }
@@ -481,7 +480,6 @@ export default function ListingPanel({ items, shareUrl, saleReady, apiUrl, backH
         .sale { margin-top: 16px; padding-top: 16px; border-top: 1.5px solid var(--beige); }
         .sale-state { margin: 0 0 10px; font-size: 14px; font-weight: 700; }
         .sale-form { margin-bottom: 12px; max-width: 280px; }
-        .text-btn { min-height: 44px; padding: 0 8px; border: 0; background: none; cursor: pointer; font: inherit; font-size: 14px; font-weight: 600; color: var(--muted); text-decoration: underline; }
         .field { margin-bottom: 16px; }
         label, .label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 6px; }
         .row { display: flex; gap: 8px; align-items: center; }
@@ -489,25 +487,24 @@ export default function ListingPanel({ items, shareUrl, saleReady, apiUrl, backH
         /* Champs de texte seulement : les cases et boutons radio gardent leur dessin natif. */
         input[type='text'], textarea {
           flex: 1; min-width: 0; width: 100%; padding: 10px 12px; border-radius: 10px;
-          border: 1.5px solid var(--beige); background: var(--white); color: var(--ink);
+          border: 1.5px solid var(--border); background: var(--white); color: var(--ink);
           font: inherit; font-size: 16px; line-height: 1.45;
         }
         textarea { resize: vertical; }
-        input:focus-visible, textarea:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
+        input:focus-visible, textarea:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
         .price-input { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; }
         .price-input span { font-weight: 700; }
         .hint { margin: 6px 0 0; font-size: 13px; line-height: 1.4; color: var(--muted); }
         .hint.warn { color: var(--ink); }
         /* :global — le bouton Copier est rendu par une fonction, hors de la portée de styled-jsx. */
-        .main :global(.copy-btn), .ghost-btn, .primary-btn {
-          flex-shrink: 0; min-height: 44px; padding: 0 16px; border-radius: 10px; cursor: pointer;
+        .main :global(.copy-btn) {
+          flex-shrink: 0; min-height: 44px; padding: 0 16px; border-radius: var(--radius-md); cursor: pointer;
           font: inherit; font-size: 14px; font-weight: 700; text-decoration: none;
           display: inline-flex; align-items: center; justify-content: center;
         }
-        .main :global(.copy-btn) { min-width: 84px; border: 1.5px solid var(--beige); background: var(--beige-2); color: var(--ink); }
-        .ghost-btn { border: 1.5px solid var(--orange); background: transparent; color: var(--orange-700, var(--orange)); }
-        .primary-btn { border: 1.5px solid var(--orange); background: var(--orange); color: var(--white); }
-        button:disabled { opacity: 0.45; cursor: default; }
+        .main :global(.copy-btn) { min-width: 84px; border: 1.5px solid var(--border); background: var(--beige-2); color: var(--ink); }
+        .main :global(.copy-btn:disabled) { opacity: 0.55; cursor: default; }
+        .ghost-btn, .primary-btn { flex-shrink: 0; }
         .thumbs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
         .thumbs img { width: 84px; height: 84px; object-fit: cover; border-radius: 10px; display: block; background: var(--beige); }
         .card-actions { display: flex; flex-wrap: wrap; gap: 12px; padding-top: 4px; }

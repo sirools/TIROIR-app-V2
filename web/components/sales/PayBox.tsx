@@ -8,7 +8,7 @@ import { fill, intlLocale, useCopy } from '../../locales'
 import type { PayBoxData } from '../../lib/market/sales'
 
 export default function PayBox({ data, loginHref, buyNow }: { data: PayBoxData; loginHref: string | null; buyNow?: boolean }) {
-  const { t: { sales: t }, locale } = useCopy()
+  const { t: { sales: t, shareOut: { newWindow } }, locale } = useCopy()
   const [delivery, setDelivery] = useState<'hand' | 'post'>('hand')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -19,7 +19,7 @@ export default function PayBox({ data, loginHref, buyNow }: { data: PayBoxData; 
   if (paidAlready && data.orderId) {
     return (
       <div className="paybox">
-        <Link href={`/achats/${data.orderId}`} legacyBehavior passHref><a className="pay-btn">{t.seeOrder}</a></Link>
+        <Link href={`/achats/${data.orderId}`} legacyBehavior passHref><a className="primary-btn">{t.seeOrder}</a></Link>
         <style jsx>{styles}</style>
       </div>
     )
@@ -50,14 +50,14 @@ export default function PayBox({ data, loginHref, buyNow }: { data: PayBoxData; 
       )}
       <p className="paybox-total">{fill(t.total, { amount: eur(total) })}</p>
       {data.payBy && <p className="paybox-note">{fill(t.payBefore, { date: new Date(data.payBy).toLocaleString(intlLocale(locale), { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) })}</p>}
-      {error && <p className="paybox-error" role="alert">{error}</p>}
+      {error && <p className="notice notice-error" role="alert">{error}</p>}
       {loginHref === null ? (
-        <button type="button" className="pay-btn" disabled={busy} onClick={pay}>{fill(buyNow ? t.buyNow : t.pay, { amount: eur(total) })}</button>
+        <button type="button" className="primary-btn" disabled={busy} aria-busy={busy} onClick={pay}>{fill(buyNow ? t.buyNow : t.pay, { amount: eur(total) })}</button>
       ) : (
-        <Link href={loginHref} legacyBehavior passHref><a className="pay-btn">{t.loginToPay}</a></Link>
+        <Link href={loginHref} legacyBehavior passHref><a className="primary-btn">{t.loginToPay}</a></Link>
       )}
       <p className="paybox-note">{t.noFees}</p>
-      <p className="paybox-note">{t.termsBefore} <Link href="/conditions-ventes" legacyBehavior passHref><a target="_blank">{t.termsLink}</a></Link>.</p>
+      <p className="paybox-note">{t.termsBefore} <Link href="/conditions-ventes" legacyBehavior passHref><a target="_blank" rel="noopener noreferrer">{t.termsLink}<span className="sr"> {newWindow}</span></a></Link>.</p>
       {data.testMode && <p className="paybox-note">{t.order.testMode}</p>}
       <style jsx>{styles}</style>
     </div>
@@ -68,11 +68,8 @@ const styles = `
   .paybox { margin-top: 14px; padding: 16px; border: 1px solid var(--border-light); border-radius: var(--radius); background: var(--white); }
   .paybox-title { margin: 0 0 8px; font-weight: 700; font-size: 15px; }
   fieldset { border: 0; margin: 0 0 8px; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
-  fieldset label { display: flex; gap: 8px; align-items: center; min-height: 32px; }
+  fieldset label { display: flex; gap: 8px; align-items: center; min-height: 44px; cursor: pointer; }
   .paybox-total { margin: 6px 0 10px; font-weight: 800; font-size: 17px; font-variant-numeric: tabular-nums; }
   .paybox-note { margin: 8px 0 0; font-size: 13px; color: var(--muted); }
-  .paybox-error { margin: 0 0 8px; font-size: 14px; color: #991B1B; }
-  .pay-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 20px; border-radius: 10px; border: 0; background: var(--orange); color: var(--white); font-size: 15px; font-weight: 700; cursor: pointer; text-decoration: none; font-family: inherit; }
-  .pay-btn:disabled { opacity: .6; cursor: default; }
-  .pay-btn:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 `

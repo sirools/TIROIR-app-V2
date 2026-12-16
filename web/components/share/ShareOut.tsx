@@ -12,11 +12,19 @@ export default function ShareOut({ url, title }: { url: string; title: string })
   const { t: { shareOut: t } } = useCopy()
   const [copied, setCopied] = useState(false)
   const [native, setNative] = useState(false)
-  useEffect(() => { setNative(typeof navigator !== 'undefined' && typeof navigator.share === 'function') }, [])
+  const [failed, setFailed] = useState(false)
+  // Toujours une adresse complète : un lien relatif ne marche pas hors du site.
+  const [href, setHref] = useState(url)
+  useEffect(() => {
+    setNative(typeof navigator !== 'undefined' && typeof navigator.share === 'function')
+    if (url.startsWith('/')) setHref(window.location.origin + url)
+  }, [url])
+  url = href
   const text = fill(t.text, { title })
 
   async function copy() {
-    try { await navigator.clipboard.writeText(url); setCopied(true); setTimeout(() => setCopied(false), 2500) } catch { /* refusé */ }
+    setFailed(false)
+    try { await navigator.clipboard.writeText(url); setCopied(true); setTimeout(() => setCopied(false), 2500) } catch { setFailed(true) }
   }
   async function more() {
     try { await navigator.share({ title, text, url }) } catch { /* annulé */ }
@@ -32,10 +40,13 @@ export default function ShareOut({ url, title }: { url: string; title: string })
         <PartnerButton partner="lien" onClick={copy}>{copied ? t.copied : t.copy}</PartnerButton>
         {native && <PartnerButton partner="autre" onClick={more}>{t.more}</PartnerButton>}
       </div>
+      {failed && <p className="notice notice-error copy-failed" role="alert">{t.copyFailed} <span className="url">{url}</span></p>}
       <p className="safe" role="status" aria-live="polite">{copied ? t.copiedHint : t.safe}</p>
       <style jsx>{`
         .share-out { margin: 0; }
-        h2 { margin: 0 0 4px; font-size: 18px; }
+        h2 { margin: 0 0 4px; font-size: var(--text-md); }
+        .copy-failed { margin: 12px 0 0; }
+        .url { user-select: all; overflow-wrap: anywhere; font-weight: 600; }
         .hint { margin: 0 0 14px; color: var(--muted); font-size: 14px; line-height: 1.45; }
         .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
         .grid :global(.partner-btn) { width: 100%; }
