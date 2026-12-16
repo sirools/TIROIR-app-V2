@@ -19,6 +19,7 @@ import { canonicalAttributeKey } from '../../../lib/listing'
 import { loadChannels } from '../../../lib/channels/server'
 import SellElsewhere, { type SellElsewhereProps } from '../../../components/channels/SellElsewhere'
 import PartnerButton from '../../../components/share/PartnerButton'
+import PhotoEditor from '../../../components/photos/PhotoEditor'
 import { fill, intlLocale, useCopy } from '../../../locales'
 
 type Props = {
@@ -133,6 +134,7 @@ export default function InventoryObjectPage({ object: o, canList, canAuction, ch
                   ))}
                 </div>
               )}
+              <div className="photo-tools"><PhotoEditor objectId={o.id} /></div>
             </div>
 
             <div className="info">
@@ -237,6 +239,7 @@ export default function InventoryObjectPage({ object: o, canList, canAuction, ch
         .photo img { width: 100%; height: 100%; object-fit: contain; display: block; }
         .no-photo { color: var(--text-tertiary); font-size: 14px; }
         .thumbs { display: flex; gap: 8px; margin-top: 10px; overflow-x: auto; padding-bottom: 4px; }
+        .photo-tools { margin-top: 10px; }
         .thumbs button { flex: none; width: 68px; height: 68px; padding: 0; border: 2px solid transparent; border-radius: 10px; overflow: hidden; background: var(--beige); cursor: pointer; }
         .thumbs button.on { border-color: var(--orange); }
         .thumbs img { width: 100%; height: 100%; object-fit: cover; display: block; }

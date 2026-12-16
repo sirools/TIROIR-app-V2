@@ -33,6 +33,7 @@ import { oneLineDescription, saleImagePath, siteOrigin, type LinkPreview } from 
 import PreviewTags from '../../../../components/share/PreviewTags'
 import PhotoZoomViewer from '../../../../components/share/PhotoZoomViewer'
 import ShareOut from '../../../../components/share/ShareOut'
+import PhotoEditor from '../../../../components/photos/PhotoEditor'
 import { hasPhotoZoom, zoomPaths, zoomUrls } from '../../../../lib/photoZoom'
 
 type Props = {
@@ -355,6 +356,7 @@ export default function SalePage({
           ) : (
             <div className="no-img">{ts.noPhoto}</div>
           )}
+          {viewer === 'owner' && <div className="photo-tools"><PhotoEditor objectId={objectId} /></div>}
         </section>
 
         <h1 className="title">{title}</h1>
@@ -560,6 +562,7 @@ const styles = `
   .main-img { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; border-radius: var(--radius); background: var(--surface-subtle); display: block; }
   .no-img { aspect-ratio: 4 / 3; border-radius: var(--radius); background: var(--surface-subtle); display: flex; align-items: center; justify-content: center; color: var(--text-tertiary); }
   .thumbs { display: flex; gap: 8px; margin-top: 8px; overflow-x: auto; }
+  .photo-tools { margin-top: 10px; }
   .thumb { flex: none; width: 56px; height: 56px; padding: 0; border-radius: 10px; overflow: hidden; border: 2px solid transparent; background: none; cursor: pointer; }
   .thumb.on { border-color: var(--orange); }
   .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }

@@ -32,6 +32,7 @@ import { auctionImagePath, oneLineDescription, siteOrigin, type LinkPreview } fr
 import PreviewTags from '../../components/share/PreviewTags'
 import PayBox from '../../components/sales/PayBox'
 import ShareOut from '../../components/share/ShareOut'
+import PhotoEditor from '../../components/photos/PhotoEditor'
 import { payBoxData, type PayBoxData } from '../../lib/market/sales'
 import { pillClass } from '../../components/sales/statusPill'
 
@@ -123,7 +124,7 @@ function Avatar({ who }: { who: Person }) {
 
 export default function AuctionPage({ token, view, gated, loggedIn, canContact, sellerPseudo, needsPseudo, preview, payBox }: Props) {
   const router = useRouter()
-  const { t: { inventory: { auction: t }, auctions: ta, share, layout, messages: { contact: tm } }, locale } = useCopy()
+  const { t: { inventory: { auction: t }, auctions: ta, share, layout, messages: { contact: tm }, photos: tp }, locale } = useCopy()
   const [password, setPassword] = useState('')
   const [passwordWrong, setPasswordWrong] = useState(false)
   const [amount, setAmount] = useState('')
@@ -274,6 +275,13 @@ export default function AuctionPage({ token, view, gated, loggedIn, canContact, 
                   ))}
                 </div>
               )}
+              {isSeller && view.state !== 'cancelled' && (
+                <div className="photo-tools">
+                  {view.lots.map(lot => (
+                    <PhotoEditor key={lot.id} objectId={lot.id} label={view.lots.length > 1 ? `${tp.edit} · ${lot.title}` : undefined} />
+                  ))}
+                </div>
+              )}
 
               {view.lots.map(lot => (
                 <div key={lot.id} className="block">
@@ -418,6 +426,7 @@ export default function AuctionPage({ token, view, gated, loggedIn, canContact, 
         .thumbs button { flex: none; width: 64px; height: 64px; padding: 0; border: 2px solid transparent; border-radius: 10px; overflow: hidden; background: var(--beige); cursor: pointer; }
         .thumbs button.on { border-color: var(--orange); }
         .thumbs img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .photo-tools { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
         .block { background: var(--white); border: 1px solid var(--border-light); border-radius: var(--radius); padding: 16px 18px; margin-bottom: 14px; }
         h2 { font-size: var(--text-md); font-weight: 700; margin: 0 0 10px; }
         .text { margin: 0; font-size: 15px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
