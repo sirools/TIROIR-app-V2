@@ -1014,5 +1014,10 @@
     "torixCloud": "Torix picks the cloud: no on-device AI available here.",
     "torixDoneHybrid": "Torix wrote the card on your device, then completed it in the cloud.",
     "torixDoneCloud": "Torix wrote and completed the card in the cloud."
+  },
+  "privacyScreen": {
+    "title": "Privacy",
+    "text": "Our privacy policy, always up to date, is on tiroir.app. It opens in your browser.",
+    "open": "Read the privacy policy"
   }
 }

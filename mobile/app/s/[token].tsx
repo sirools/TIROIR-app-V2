@@ -5,6 +5,8 @@ import {
 } from 'react-native'
 import { useLocalSearchParams } from 'expo-router'
 import { useTranslation } from 'react-i18next'
+import i18next from 'i18next'
+import { legalUrl } from '@/lib/legalLinks'
 import { Share2, Download, Lock, ExternalLink } from 'lucide-react-native'
 import { supabase } from '@/lib/supabase'
 import { Colors, Typography, Spacing, Radius } from '@/components/ui/tokens'
@@ -265,7 +267,7 @@ export default function SharePage() {
         {/* Privacy link */}
         <TouchableOpacity
           style={styles.privacyLink}
-          onPress={() => Linking.openURL('https://tiroir.app/privacy')}
+          onPress={() => Linking.openURL(legalUrl('privacy', i18next.language))}
         >
           <Text style={styles.privacyLinkText}>{t('settings.privacyPolicy')}</Text>
         </TouchableOpacity>

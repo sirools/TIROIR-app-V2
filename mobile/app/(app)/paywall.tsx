@@ -6,6 +6,8 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useLocalSearchParams, useRouter } from 'expo-router'
 import { useTranslation } from 'react-i18next'
+import i18next from 'i18next'
+import { legalUrl } from '@/lib/legalLinks'
 import { ArrowLeft, Zap, Package, Brain, Camera, Check, Sparkles } from 'lucide-react-native'
 import Purchases, { PurchasesPackage } from 'react-native-purchases'
 import { Colors, Typography, Spacing, Radius } from '@/components/ui'
@@ -369,14 +371,14 @@ export default function PaywallScreen() {
             pas seulement la mention de reconduction. */}
         <View style={s.legalLinks}>
           <TouchableOpacity
-            onPress={() => Linking.openURL('https://www.tiroir.app/cgu')}
+            onPress={() => Linking.openURL(legalUrl('cgu', i18next.language))}
             hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
           >
             <Text style={s.legalLink}>{t('paywall.terms')}</Text>
           </TouchableOpacity>
           <Text style={s.legalSep}>·</Text>
           <TouchableOpacity
-            onPress={() => Linking.openURL('https://www.tiroir.app/privacy')}
+            onPress={() => Linking.openURL(legalUrl('privacy', i18next.language))}
             hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
           >
             <Text style={s.legalLink}>{t('paywall.privacy')}</Text>

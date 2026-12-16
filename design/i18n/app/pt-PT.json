@@ -328,5 +328,10 @@
     "languageAutoHint": "Segue o idioma do dispositivo ({{name}})",
     "regionAutoHint": "Segue a região do dispositivo ({{name}})",
     "systemSettings": "Abrir as definições do dispositivo"
+  },
+  "privacyScreen": {
+    "title": "Privacidade",
+    "text": "A nossa política de privacidade, sempre atualizada, está em tiroir.app. Abre no teu navegador.",
+    "open": "Ler a política de privacidade"
   }
 }

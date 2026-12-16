@@ -2,6 +2,8 @@ import React, { useState } from 'react'
 import { View, Text, StyleSheet, Platform, TouchableOpacity, Linking } from 'react-native'
 import { useRouter } from 'expo-router'
 import { useTranslation } from 'react-i18next'
+import i18next from 'i18next'
+import { legalUrl } from '@/lib/legalLinks'
 import * as AppleAuthentication from 'expo-apple-authentication'
 import { supabase } from '@/lib/supabase'
 import { signInWithApple, signInWithGoogle } from '@/features/auth/socialAuth'
@@ -134,14 +136,14 @@ export default function LoginScreen() {
               {t('auth.login.legalPrefix')}
               <Text
                 style={styles.legalLink}
-                onPress={() => Linking.openURL('https://tiroir.app/cgu')}
+                onPress={() => Linking.openURL(legalUrl('cgu', i18next.language))}
               >
                 {t('common.cgu')}
               </Text>
               {t('auth.login.legalAnd')}
               <Text
                 style={styles.legalLink}
-                onPress={() => Linking.openURL('https://tiroir.app/privacy')}
+                onPress={() => Linking.openURL(legalUrl('privacy', i18next.language))}
               >
                 {t('common.privacyPolicy')}
               </Text>
