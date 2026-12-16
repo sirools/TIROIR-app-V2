@@ -13,7 +13,7 @@ vi.mock('../lib/market/alerts', () => ({
 }))
 
 import { marketConfig, type MarketStripeEnv } from '../lib/market/config'
-import { MarketError, releaseFunds, sellerRefund, type EngineDeps } from '../lib/market/engine'
+import { confirmReceived, MarketError, releaseFunds, sellerRefund, type EngineDeps } from '../lib/market/engine'
 import { snapshotOf } from '../lib/market/fees'
 import { openSaleDispute, type SaleOrder } from '../lib/market/sales'
 import { supabaseMarketStore } from '../lib/market/store'
@@ -164,5 +164,26 @@ describe('webhook Stripe', () => {
     expect(alerts).toHaveLength(1)
     await t.hook(t.event('charge.dispute.closed', { ...o, status: 'won' }))
     expect(alerts[1].subject).toContain('close (won)')
+  })
+})
+
+describe('facture de commission au vendeur', () => {
+  test('vendeur sans client Stripe (jamais de carte enregistrée) : client créé, facture émise au versement', async () => {
+    const { admin, tables } = fakeDb({
+      market_orders: [{ ...saleOrder({ status: 'expedie' }) }],
+      market_sellers: [{ user_id: 'seller', stripe_mode: 'test', stripe_account_id: 'acct_seller' }],
+      market_customers: [], market_invoices: [], market_notifications: [], market_disputes: [],
+      objects: [], sale_offers: [],
+    }, { seller: 'vendeur@example.test' })
+    const s = fakeStripe()
+    const engine: EngineDeps = { store: supabaseMarketStore(admin), stripe: s.stripe, cfg, taxRateId: 'txr_20' }
+    await confirmReceived(engine, { ...tables.market_orders[0] } as unknown as SaleOrder, 'buyer')
+    const order = tables.market_orders[0]
+    expect(order.status).toBe('fonds_verses')
+    expect(s.of('/v1/customers')).toHaveLength(1)
+    expect(s.of('/v1/customers')[0].params).toMatchObject({ email: 'vendeur@example.test' })
+    expect(tables.market_customers).toHaveLength(1)
+    expect(tables.market_invoices.map(i => i.party)).toEqual(['seller'])
+    expect(order.invoice_error ?? null).toBeNull()
   })
 })
