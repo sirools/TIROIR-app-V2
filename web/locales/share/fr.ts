@@ -18,6 +18,9 @@ const shareFr = {
     protected: 'Partage protégé — TiROiR',
     sale: 'Fiche de vente — Tiroir',
     saleItem: '{title} — à vendre sur Tiroir',
+    ogSale: '{price} · {condition}. Fais une offre à {owner} sur Tiroir : vente entre particuliers, paiement et remise en main propre.',
+    ogSaleNoCondition: '{price}. Fais une offre à {owner} sur Tiroir : vente entre particuliers, paiement et remise en main propre.',
+    ogImageAlt: 'Photo de « {title} »',
   },
   common: {
     backToShare: 'Retour au partage',

@@ -2,6 +2,7 @@
 // (voir lib/backofficeRouting.ts). Sans BACKOFFICE_HOST, ne fait rien.
 import { NextResponse, type NextRequest } from 'next/server'
 import { routeFor } from './lib/backofficeRouting'
+import { isLinkPreviewBot } from './lib/linkPreview'
 import { asLocale, isRecipientPage, recipientLocale, retiredLocaleRedirect, untranslatedRedirect } from './lib/localeRouting'
 
 export function middleware(req: NextRequest) {
@@ -19,7 +20,9 @@ export function middleware(req: NextRequest) {
   // le sert dans la langue de son navigateur, sauf s'il a déjà choisi une
   // langue dans le sélecteur du footer (cookie NEXT_LOCALE). Un lien qui
   // porte une autre langue que le français (/de/s/…) est respecté.
-  if (route.action === 'next' && req.nextUrl.locale === 'fr' && isRecipientPage(req.nextUrl.pathname)) {
+  // Un robot d'aperçu (Facebook, WhatsApp…) lit l'adresse telle qu'elle a été collée :
+  // pas de redirection selon sa langue, l'aperçu garde la langue du lien.
+  if (route.action === 'next' && req.nextUrl.locale === 'fr' && isRecipientPage(req.nextUrl.pathname) && !isLinkPreviewBot(req.headers.get('user-agent'))) {
     const chosen = asLocale(req.cookies.get('NEXT_LOCALE')?.value)
     const lang = req.cookies.has('NEXT_LOCALE')
       ? (chosen === 'fr' ? null : chosen)

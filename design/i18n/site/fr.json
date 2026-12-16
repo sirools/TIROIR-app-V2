@@ -9,7 +9,10 @@
       "objectNotFound": "Objet introuvable — TiROiR",
       "protected": "Partage protégé — TiROiR",
       "sale": "Fiche de vente — Tiroir",
-      "saleItem": "{title} — à vendre sur Tiroir"
+      "saleItem": "{title} — à vendre sur Tiroir",
+      "ogSale": "{price} · {condition}. Fais une offre à {owner} sur Tiroir : vente entre particuliers, paiement et remise en main propre.",
+      "ogSaleNoCondition": "{price}. Fais une offre à {owner} sur Tiroir : vente entre particuliers, paiement et remise en main propre.",
+      "ogImageAlt": "Photo de « {title} »"
     },
     "common": {
       "backToShare": "Retour au partage",
@@ -1721,7 +1724,10 @@
       "withdrawUnsold": "Remettre l’objet dans mon Tiroir",
       "manageFailed": "L’action n’a pas abouti. Réessaie.",
       "notFoundTitle": "Vente introuvable",
-      "notFoundText": "Ce lien n’existe pas ou plus."
+      "notFoundText": "Ce lien n’existe pas ou plus.",
+      "ogOpen": "Enchère en cours : {price} · {bids} · fin le {end}. Offre minimale : {min}. Paiement et remise en main propre.",
+      "ogClosed": "Vente aux enchères privée sur Tiroir, entre particuliers.",
+      "ogProtected": "Vente privée protégée par un mot de passe."
     },
     "channels": {
       "$comment": "Vendre ailleurs : diffuser un objet sur eBay et Nextdoor depuis sa fiche (web/lib/channels, drapeau MULTI_CHANNEL_SELLING). Ouvert à tous les membres — tutoiement.",

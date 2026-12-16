@@ -702,6 +702,9 @@ const fr = {
       manageFailed: 'L’action n’a pas abouti. Réessaie.',
       notFoundTitle: 'Vente introuvable',
       notFoundText: 'Ce lien n’existe pas ou plus.',
+      ogOpen: 'Enchère en cours : {price} · {bids} · fin le {end}. Offre minimale : {min}. Paiement et remise en main propre.',
+      ogClosed: 'Vente aux enchères privée sur Tiroir, entre particuliers.',
+      ogProtected: 'Vente privée protégée par un mot de passe.',
     },
     channels: {
       // Vendre ailleurs : diffuser un objet sur eBay et Nextdoor depuis sa fiche (web/lib/channels, drapeau MULTI_CHANNEL_SELLING). Ouvert à tous les membres — tutoiement.

@@ -10,6 +10,9 @@ const shareEn: ShareCopy = {
     protected: 'Protected share — TiROiR',
     sale: 'Sale listing — Tiroir',
     saleItem: '{title} — for sale on Tiroir',
+    ogSale: '{price} · {condition}. Make {owner} an offer on Tiroir: a sale between individuals, payment and hand-over in person.',
+    ogSaleNoCondition: '{price}. Make {owner} an offer on Tiroir: a sale between individuals, payment and hand-over in person.',
+    ogImageAlt: 'Photo of “{title}”',
   },
   common: {
     backToShare: 'Back to the share',
