@@ -225,8 +225,11 @@
         "EMAIL_FAILED": "L’e-mail de confirmation n’a pas pu partir. Réessaie dans un moment.",
         "PSEUDO_REQUIRED": "Choisis un pseudo de 3 à 24 caractères : lettres, chiffres, point, tiret ou tiret bas.",
         "PSEUDO_TAKEN": "Ce pseudo est déjà pris. Choisis-en un autre.",
-        "generic": "L’offre n’est pas partie. Réessaie."
-      }
+        "generic": "L’offre n’est pas partie. Réessaie.",
+        "RESERVED": "Cet objet vient d’être réservé."
+      },
+      "reserved": "Réservé",
+      "reservedText": "{owner} a accepté une offre : l’objet est réservé."
     },
     "$listing": "« Préparer une annonce » (web/pages/s/[token]/annonces.tsx) : réservé au propriétaire, paliers Pro et Business — vouvoiement.",
     "listing": {
@@ -1980,7 +1983,34 @@
       "signIn": "Se connecter",
       "offerMine": "Ton offre : {amount}",
       "offerTheirs": "Offre de {name} : {amount}",
-      "notNotified": "L’e-mail pour prévenir {name} n’a pas pu partir (quota d’envoi atteint) : la conversation reste à jour ici."
+      "notNotified": "L’e-mail pour prévenir {name} n’a pas pu partir (quota d’envoi atteint) : la conversation reste à jour ici.",
+      "accept": "Accepter",
+      "decline": "Refuser",
+      "counter": "Contre-proposer",
+      "counterLabel": "Ton prix",
+      "counterSend": "Proposer {amount}",
+      "cancel": "Annuler",
+      "acceptConfirm": "Accepter {amount} ? L’objet sera réservé pour {name}, et les autres personnes qui ont fait une offre seront prévenues.",
+      "waiting": "En attente de la réponse de {name}.",
+      "acceptedMine": "Offre acceptée : {amount}. L’objet est réservé pour toi.",
+      "acceptedTheirs": "Tu as accepté {amount}. L’objet est réservé pour {name}.",
+      "reservedHint": "Convenez ici du jour et du lieu de la remise en main propre. Le paiement se fait entre vous deux.",
+      "declined": "Offre refusée : {amount}.",
+      "markSold": "Marquer comme vendu à {amount}",
+      "markSoldConfirm": "Marquer l’objet comme vendu à {amount} ? Il passera « vendu » dans ton inventaire.",
+      "sold": "Vendu à {amount}.",
+      "lineAccepted": "J’accepte ton offre de {amount}.",
+      "lineDeclined": "Je refuse l’offre de {amount}.",
+      "lineCounter": "Contre-proposition : {amount}.",
+      "reservedAuto": "Message automatique : « {title} » vient d’être réservé par une autre personne. Merci pour ton offre ; si la vente ne se fait pas, je reviendrai vers toi ici.",
+      "answerNotNotified": "C’est enregistré, mais l’e-mail pour prévenir {name} n’a pas pu partir : la réponse l’attend ici.",
+      "offerErrors": {
+        "NOT_OPEN": "Cette offre n’est plus en cours.",
+        "RESERVED": "L’objet est déjà réservé pour une autre offre.",
+        "INVALID_AMOUNT": "Indique un montant valable.",
+        "RATE_LIMITED": "Trop d’actions en peu de temps. Réessaie dans une heure.",
+        "generic": "Ça n’a pas marché. Réessaie."
+      }
     },
     "email": {
       "greeting": "Bonjour {name},",
@@ -2008,7 +2038,13 @@
       "offerCopySubject": "Ton offre de {amount} pour « {title} » est partie",
       "offerCopyBody": "Ton offre de {amount} pour « {title} » a bien été envoyée à {name}. Tu recevras un e-mail dès sa réponse.",
       "offerCopyButton": "Voir la conversation",
-      "handInPerson": "Paiement et remise en main propre, entre vous deux : Tiroir ne touche pas à l’argent de la vente."
+      "handInPerson": "Paiement et remise en main propre, entre vous deux : Tiroir ne touche pas à l’argent de la vente.",
+      "acceptedSubject": "{name} a accepté ton offre de {amount} pour « {title} »",
+      "acceptedBody": "{name} a accepté ton offre de {amount} pour « {title} ». L’objet est réservé : convenez ensemble de la remise en main propre dans la conversation.",
+      "declinedSubject": "{name} a refusé l’offre de {amount} pour « {title} »",
+      "declinedBody": "{name} a refusé l’offre de {amount} pour « {title} ». Tu peux proposer un autre prix dans la conversation.",
+      "counterSubject": "{name} te fait une contre-proposition : {amount} pour « {title} »",
+      "counterBody": "{name} te propose {amount} pour « {title} ». Tu peux accepter, refuser ou proposer un autre prix dans la conversation."
     }
   },
   "usages": {

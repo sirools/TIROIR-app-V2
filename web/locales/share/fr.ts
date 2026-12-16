@@ -234,7 +234,10 @@ const shareFr = {
       PSEUDO_REQUIRED: 'Choisis un pseudo de 3 à 24 caractères : lettres, chiffres, point, tiret ou tiret bas.',
       PSEUDO_TAKEN: 'Ce pseudo est déjà pris. Choisis-en un autre.',
       generic: 'L’offre n’est pas partie. Réessaie.',
+      RESERVED: 'Cet objet vient d’être réservé.',
     },
+    reserved: 'Réservé',
+    reservedText: '{owner} a accepté une offre : l’objet est réservé.',
   },
   // « Préparer une annonce » (web/pages/s/[token]/annonces.tsx) : réservé au propriétaire, paliers Pro et Business — vouvoiement.
   listing: {

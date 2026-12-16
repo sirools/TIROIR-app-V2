@@ -26,6 +26,7 @@ import FooterTiroirWeb from '../../components/layout/FooterTiroirWeb'
 import { adminSupabase, serverSupabase } from '../../lib/supabase'
 import { asLocale, localePrefix } from '../../lib/localeRouting'
 import { BODY_MAX, viewerParticipant } from '../../lib/messaging'
+import { parseOffer } from '../../lib/saleSheet'
 import { GUEST_LINK_TTL_MS, guestCookieName, readGuestToken } from '../../lib/messagingCrypto'
 import { deliverPending, guestFromCookie, loadThread, loadThreadView, originOf, type ThreadView } from '../../lib/messagingServer'
 import { fill, intlLocale, useCopy } from '../../locales'
@@ -86,6 +87,9 @@ export default function ThreadPage({ view, loggedIn, justSent, loginHref }: Prop
   const [error, setError] = useState<string | null>(null)
   const [reported, setReported] = useState(view?.reported ?? false)
   const [notice, setNotice] = useState<'cleared' | 'revoked' | null>(null)
+  const [countering, setCountering] = useState(false)
+  const [counterAmount, setCounterAmount] = useState('')
+  const [answerWarning, setAnswerWarning] = useState(false)
   const end = useRef<HTMLDivElement>(null)
   const count = view?.messages.length ?? 0
 
@@ -158,6 +162,29 @@ export default function ThreadPage({ view, loggedIn, justSent, loginHref }: Prop
     } else setError(r.error === 'RATE_LIMITED' ? t.rateLimited : t.failed)
   }
 
+  /** Répondre à l'offre de l'autre (accepter, refuser, contre-proposer), ou marquer l'objet vendu. */
+  async function answer(answer: 'accept' | 'decline' | 'counter' | 'sold', offerId: string, confirmText?: string) {
+    if (busy || (confirmText && !window.confirm(confirmText))) return
+    setBusy(true)
+    setError(null)
+    setAnswerWarning(false)
+    const res = await fetch(`/api/messages/${encodeURIComponent(view!.id)}`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'offer', answer, offerId, amount: answer === 'counter' ? counterAmount : undefined, locale }),
+    }).catch(() => null)
+    const data = res ? await res.json().catch(() => ({})) as Record<string, unknown> : {}
+    setBusy(false)
+    if (res?.ok) {
+      setCountering(false)
+      setCounterAmount('')
+      if (data.notified === false) setAnswerWarning(true)
+      void refresh()
+    } else {
+      setError((t.offerErrors as Record<string, string>)[String(data.error ?? '')] ?? t.offerErrors.generic)
+      void refresh()
+    }
+  }
+
   async function clearConversation() {
     if (busy || !window.confirm(t.clearConfirm)) return
     setBusy(true)
@@ -186,8 +213,10 @@ export default function ThreadPage({ view, loggedIn, justSent, loginHref }: Prop
 
   const day = (iso: string) => new Date(iso).toLocaleDateString(intlLocale(locale), { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })
   const listing = view.listing
-  // La proposition en cours : la plus récente encore ouverte.
+  // La proposition en cours : la plus récente encore ouverte ; ou celle qui a été acceptée (réservation).
   const offer = view.offers.find(o => o.status === 'open') ?? null
+  const accepted = view.offers.find(o => o.status === 'accepted') ?? null
+  const counterValue = parseOffer(counterAmount)
   const money = (n: number, currency: string) => n.toLocaleString(intlLocale(locale), { style: 'currency', currency, maximumFractionDigits: n % 1 ? 2 : 0 })
 
   return (
@@ -217,16 +246,61 @@ export default function ThreadPage({ view, loggedIn, justSent, loginHref }: Prop
             </Link>
           )}
 
-          {offer && (
+          {accepted ? (
+            <div className="offer">
+              <p className="offer-amount">
+                {view.objectStatus === 'sold'
+                  ? fill(t.sold, { amount: money(accepted.amount, accepted.currency) })
+                  : fill(view.role === 'seller' ? t.acceptedTheirs : t.acceptedMine, { amount: money(accepted.amount, accepted.currency), name: view.other.name })}
+              </p>
+              {view.objectStatus !== 'sold' && <p className="hint">{t.reservedHint}</p>}
+              {view.role === 'seller' && view.objectStatus !== 'sold' && (
+                <div className="offer-actions">
+                  <button
+                    type="button" className="secondary" disabled={busy}
+                    onClick={() => answer('sold', accepted.id, fill(t.markSoldConfirm, { amount: money(accepted.amount, accepted.currency) }))}
+                  >
+                    {fill(t.markSold, { amount: money(accepted.amount, accepted.currency) })}
+                  </button>
+                </div>
+              )}
+            </div>
+          ) : offer && (
             <div className="offer">
               <p className="offer-amount">
                 {offer.mine
                   ? fill(t.offerMine, { amount: money(offer.amount, offer.currency) })
                   : fill(t.offerTheirs, { name: view.other.name, amount: money(offer.amount, offer.currency) })}
               </p>
+              {offer.mine && <p className="hint">{fill(t.waiting, { name: view.other.name })}</p>}
               {offer.mine && !offer.notified && <p className="hint">{fill(t.notNotified, { name: view.other.name })}</p>}
+              {!offer.mine && !countering && (
+                <div className="offer-actions">
+                  <button
+                    type="button" className="primary" disabled={busy || notice !== null}
+                    onClick={() => answer('accept', offer.id, fill(t.acceptConfirm, { amount: money(offer.amount, offer.currency), name: view.other.name }))}
+                  >
+                    {t.accept}
+                  </button>
+                  <button type="button" className="secondary" disabled={busy || notice !== null} onClick={() => answer('decline', offer.id)}>{t.decline}</button>
+                  <button type="button" className="secondary" disabled={busy || notice !== null} onClick={() => setCountering(true)}>{t.counter}</button>
+                </div>
+              )}
+              {!offer.mine && countering && (
+                <form className="counter" onSubmit={e => { e.preventDefault(); if (counterValue) void answer('counter', offer.id) }}>
+                  <label htmlFor="counter-amount">{t.counterLabel}</label>
+                  <input id="counter-amount" inputMode="decimal" value={counterAmount} onChange={e => setCounterAmount(e.target.value)} autoFocus />
+                  <div className="offer-actions">
+                    <button type="submit" className="primary" disabled={busy || !counterValue}>
+                      {fill(t.counterSend, { amount: counterValue ? money(counterValue, offer.currency) : '' })}
+                    </button>
+                    <button type="button" className="text-btn" onClick={() => setCountering(false)}>{t.cancel}</button>
+                  </div>
+                </form>
+              )}
             </div>
           )}
+          {answerWarning && <p className="notice">{fill(t.answerNotNotified, { name: view.other.name })}</p>}
 
           <div role="status" aria-live="polite">
             {justSent && <p className="notice">{tc.sent}</p>}
@@ -282,6 +356,11 @@ export default function ThreadPage({ view, loggedIn, justSent, loginHref }: Prop
         .listing-title { font-size: 15px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .listing-price { font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
         .offer { padding: 12px 14px; margin-bottom: 14px; background: var(--white); border: 1.5px solid var(--orange); border-radius: var(--radius); }
+        .offer-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
+        .offer-actions .primary, .offer-actions .secondary { min-height: 44px; padding: 0 16px; border-radius: 10px; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
+        .secondary { border: 1.5px solid var(--orange); background: var(--white); color: var(--orange-700); }
+        .counter label { display: block; font-size: 13px; font-weight: 700; margin: 12px 0 6px; }
+        .counter input { width: 100%; max-width: 220px; min-height: 44px; padding: 10px 12px; border-radius: 10px; border: 1.5px solid var(--border); font: inherit; font-size: 16px; }
         .offer-amount { margin: 0; font-size: 17px; font-weight: 800; font-variant-numeric: tabular-nums; }
         .listing-link { flex: none; font-size: 14px; font-weight: 700; color: var(--orange-700); }
         .notice { margin: 0 0 14px; padding: 12px 14px; border-radius: 10px; background: var(--white); border: 1.5px solid var(--orange); font-size: 15px; font-weight: 600; line-height: 1.45; }

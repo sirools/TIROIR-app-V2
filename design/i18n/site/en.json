@@ -222,8 +222,11 @@
         "EMAIL_FAILED": "The confirmation email could not be sent. Try again in a moment.",
         "PSEUDO_REQUIRED": "Pick a username of 3 to 24 characters: letters, digits, dot, hyphen or underscore.",
         "PSEUDO_TAKEN": "This username is taken. Pick another one.",
-        "generic": "The offer wasn’t sent. Try again."
-      }
+        "generic": "The offer wasn’t sent. Try again.",
+        "RESERVED": "This item has just been reserved."
+      },
+      "reserved": "Reserved",
+      "reservedText": "{owner} accepted an offer: the item is reserved."
     },
     "listing": {
       "metaTitle": "Prepare a listing — Tiroir",
@@ -1821,7 +1824,34 @@
       "signIn": "Sign in",
       "offerMine": "Your offer: {amount}",
       "offerTheirs": "{name}’s offer: {amount}",
-      "notNotified": "The email letting {name} know could not be sent (sending limit reached): the conversation stays up to date here."
+      "notNotified": "The email letting {name} know could not be sent (sending limit reached): the conversation stays up to date here.",
+      "accept": "Accept",
+      "decline": "Decline",
+      "counter": "Counter-offer",
+      "counterLabel": "Your price",
+      "counterSend": "Offer {amount}",
+      "cancel": "Cancel",
+      "acceptConfirm": "Accept {amount}? The item will be reserved for {name}, and the other people who made an offer will be told.",
+      "waiting": "Waiting for {name}’s answer.",
+      "acceptedMine": "Offer accepted: {amount}. The item is reserved for you.",
+      "acceptedTheirs": "You accepted {amount}. The item is reserved for {name}.",
+      "reservedHint": "Agree here on the day and place of the hand-over. Payment happens between the two of you.",
+      "declined": "Offer declined: {amount}.",
+      "markSold": "Mark as sold for {amount}",
+      "markSoldConfirm": "Mark the item as sold for {amount}? It will show as “sold” in your inventory.",
+      "sold": "Sold for {amount}.",
+      "lineAccepted": "I accept your {amount} offer.",
+      "lineDeclined": "I decline the {amount} offer.",
+      "lineCounter": "Counter-offer: {amount}.",
+      "reservedAuto": "Automatic message: “{title}” has just been reserved by someone else. Thanks for your offer; if the sale falls through, I’ll get back to you here.",
+      "answerNotNotified": "Saved, but the email letting {name} know could not be sent: the answer is waiting here.",
+      "offerErrors": {
+        "NOT_OPEN": "This offer is no longer open.",
+        "RESERVED": "The item is already reserved for another offer.",
+        "INVALID_AMOUNT": "Enter a valid amount.",
+        "RATE_LIMITED": "Too many actions in a short time. Try again in an hour.",
+        "generic": "That didn’t work. Try again."
+      }
     },
     "email": {
       "greeting": "Hello {name},",
@@ -1849,7 +1879,13 @@
       "offerCopySubject": "Your {amount} offer for “{title}” is on its way",
       "offerCopyBody": "Your {amount} offer for “{title}” was sent to {name}. You’ll get an email as soon as they answer.",
       "offerCopyButton": "See the conversation",
-      "handInPerson": "Payment and hand-over in person, between the two of you: Tiroir never touches the money of the sale."
+      "handInPerson": "Payment and hand-over in person, between the two of you: Tiroir never touches the money of the sale.",
+      "acceptedSubject": "{name} accepted your {amount} offer for “{title}”",
+      "acceptedBody": "{name} accepted your {amount} offer for “{title}”. The item is reserved: agree on the hand-over together in the conversation.",
+      "declinedSubject": "{name} declined the {amount} offer for “{title}”",
+      "declinedBody": "{name} declined the {amount} offer for “{title}”. You can suggest another price in the conversation.",
+      "counterSubject": "{name} made you a counter-offer: {amount} for “{title}”",
+      "counterBody": "{name} suggests {amount} for “{title}”. You can accept, decline or suggest another price in the conversation."
     }
   },
   "usages": {

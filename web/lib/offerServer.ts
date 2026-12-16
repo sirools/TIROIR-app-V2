@@ -30,6 +30,8 @@ export type OfferTarget = {
   closed: boolean
   /** Jeton de l'enchère ouverte qui contient cet objet, s'il y en a une. */
   auctionToken: string | null
+  /** Une offre a été acceptée : l'objet est réservé, plus d'offre nouvelle. */
+  reserved: boolean
 }
 
 export type TargetError = 'NOT_FOUND' | 'EXPIRED'
@@ -51,6 +53,7 @@ export async function loadOfferTarget(
   // L'objet doit appartenir à celui qui a fait le partage.
   if (!o || o.user_id !== link.user_id) return { ok: false, error: 'NOT_FOUND' }
 
+  const { data: accepted } = await admin.from('sale_offers').select('id').eq('object_id', objectId).eq('status', 'accepted').limit(1)
   const { data: running } = await admin.from('auctions').select('token')
     .eq('user_id', link.user_id).is('cancelled_at', null).is('handed_over_at', null)
     .gt('ends_at', now.toISOString()).contains('object_ids', [objectId]).limit(1)
@@ -66,6 +69,7 @@ export async function loadOfferTarget(
       passwordHash: (link.options?.password_protected ? link.options?.password_hash : null) ?? null,
       closed: GONE.includes(String(o.status ?? '')),
       auctionToken: (running?.[0]?.token as string | undefined) ?? null,
+      reserved: !!accepted?.length,
     },
   }
 }

@@ -4,7 +4,7 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import type { NextApiRequest, NextApiResponse } from 'next'
 import { readGuestToken } from '../lib/messagingCrypto'
-import { contactSeller, deliverPending, loadThread, loadThreadView } from '../lib/messagingServer'
+import { answerOffer, contactSeller, deliverPending, loadThread, loadThreadView, reservationOf } from '../lib/messagingServer'
 import { loadOfferTarget, offerMessage, parseOfferNote, OFFER_NOTE_MAX } from '../lib/offerServer'
 import { fakeDb } from './support/fakeDb'
 
@@ -266,5 +266,97 @@ describe('la route /api/offers', () => {
       // Une enchère ne crée pas de conversation.
       expect(db.tables.threads).toHaveLength(0)
     })
+  })
+})
+
+describe('étape 2 : le vendeur répond à l’offre', () => {
+  const THIRD = 'dddddddd-dddd-4ddd-8ddd-dddddddddddd'
+  const THIRD_EMAIL = 'troisieme.voisine@example.org'
+  const answer = (viewer: string, offerId: string, a: 'accept' | 'decline' | 'counter' | 'sold', amount?: number) =>
+    answerOffer(db.admin, { threadId: db.tables.sale_offers.find(o => o.id === offerId)!.thread_id as string, viewer: { userId: viewer, guest: null }, offerId, answer: a, amount, locale: 'fr', ip: '203.0.113.9', origin: ORIGIN })
+  const openOffer = (threadId: string) => db.tables.sale_offers.find(o => o.thread_id === threadId && o.status === 'open')!
+
+  beforeEach(() => {
+    db.tables.profiles.push({ id: THIRD, display_name: 'Inès Voisine', avatar_path: null, pseudo: 'ines16', pseudo_key: 'ines16' })
+  })
+
+  test('parcours du brief : 2 300 €, contre-proposition à 2 600 €, l’acheteur accepte, l’objet est réservé', async () => {
+    await contactSeller(db.admin, { ...base, buyer: { userId: BUYER }, text: 'Offre de 2 300 €' })
+    const threadId = db.tables.threads[0].id as string
+    sent = []
+
+    // Le vendeur contre-propose.
+    expect(await answer(SELLER, openOffer(threadId).id as string, 'counter', 2600)).toEqual({ ok: true, notified: true })
+    expect(db.tables.sale_offers.map(o => [o.author_role, o.amount, o.status])).toEqual([['buyer', 2300, 'countered'], ['seller', 2600, 'open']])
+    const [counterMail] = to(BUYER_EMAIL)
+    expect(counterMail.subject).toMatch(/^Clement te fait une contre-proposition : 2\s?600\s?€ pour « Apple Vision Pro »$/u)
+
+    // Le vendeur ne peut pas accepter sa propre contre-proposition.
+    expect(await answer(SELLER, openOffer(threadId).id as string, 'accept')).toEqual({ ok: false, error: 'NOT_OPEN' })
+
+    // L'acheteur accepte : réservé, le vendeur est prévenu.
+    sent = []
+    expect(await answer(BUYER, openOffer(threadId).id as string, 'accept')).toEqual({ ok: true, notified: true })
+    expect(await reservationOf(db.admin, OBJECT)).toMatchObject({ amount: 2600 })
+    expect(to(SELLER_EMAIL)[0].subject).toMatch(/^nora75 a accepté ton offre de 2\s?600\s?€ pour « Apple Vision Pro »$/u)
+    const view = (await loadThreadView(db.admin, threadId, { userId: SELLER, guest: null }))!
+    expect(view.messages.map(m => m.body)).toEqual(['Offre de 2 300 €', expect.stringMatching(/^Contre-proposition : 2\s?600\s?€\.$/u), expect.stringMatching(/^J’accepte ton offre de 2\s?600\s?€\.$/u)])
+    expect(view.role).toBe('seller')
+
+    // La fiche n'accepte plus d'offre nouvelle.
+    expect(await loadOfferTarget(db.admin, SHARE, OBJECT)).toMatchObject({ ok: true, target: { reserved: true } })
+
+    // Le vendeur marque l'objet vendu au prix convenu.
+    expect(await answer(SELLER, db.tables.sale_offers.find(o => o.status === 'accepted')!.id as string, 'sold')).toEqual({ ok: true, notified: true })
+    expect(db.tables.objects.find(o => o.id === OBJECT)).toMatchObject({ status: 'sold', sold_price: 2600 })
+  })
+
+  test('accepter : les autres offres ouvertes sont closes, avec un message poli', async () => {
+    await contactSeller(db.admin, { ...base, buyer: { userId: BUYER }, text: 'Offre Nora' })
+    db.tables.profiles.find(p => p.id === THIRD)
+    const emails = { [SELLER]: SELLER_EMAIL, [BUYER]: BUYER_EMAIL, [THIRD]: THIRD_EMAIL }
+    ;(db.admin.auth.admin as unknown as { getUserById: unknown }).getUserById = async (id: string) => ({ data: { user: emails[id] ? { email: emails[id], user_metadata: {} } : null } })
+    await contactSeller(db.admin, { ...base, offer: { amount: 2000, currency: 'EUR' }, buyer: { userId: THIRD }, ip: '198.51.100.3', text: 'Offre Inès' })
+    const [noraThread, inesThread] = db.tables.threads.map(t => t.id as string)
+    sent = []
+    expect(await answer(SELLER, openOffer(noraThread).id as string, 'accept')).toMatchObject({ ok: true })
+    expect(db.tables.sale_offers.find(o => o.thread_id === inesThread)!.status).toBe('closed')
+    const inesView = (await loadThreadView(db.admin, inesThread, { userId: THIRD, guest: null }))!
+    expect(inesView.messages.at(-1)!.body).toBe('Message automatique : « Apple Vision Pro » vient d’être réservé par une autre personne. Merci pour ton offre ; si la vente ne se fait pas, je reviendrai vers toi ici.')
+    expect(to(THIRD_EMAIL)).toHaveLength(1)
+    // Une seule réservation par objet.
+    expect(await answer(SELLER, db.tables.sale_offers.find(o => o.thread_id === inesThread)!.id as string, 'accept')).toEqual({ ok: false, error: 'NOT_OPEN' })
+  })
+
+  test('refuser : l’acheteur est prévenu ; un tiers ne peut pas répondre', async () => {
+    await contactSeller(db.admin, { ...base, buyer: { userId: BUYER }, text: 'Offre' })
+    const offerId = openOffer(db.tables.threads[0].id as string).id as string
+    expect(await answer(THIRD, offerId, 'decline')).toEqual({ ok: false, error: 'NOT_FOUND' })
+    sent = []
+    expect(await answer(SELLER, offerId, 'decline')).toEqual({ ok: true, notified: true })
+    expect(to(BUYER_EMAIL)[0].subject).toMatch(/^Clement a refusé l’offre de 2\s?300\s?€/u)
+    expect(await answer(SELLER, offerId, 'accept')).toEqual({ ok: false, error: 'NOT_OPEN' })
+  })
+
+  test('contre-proposition sans montant valable : refusée', async () => {
+    await contactSeller(db.admin, { ...base, buyer: { userId: BUYER }, text: 'Offre' })
+    const offerId = openOffer(db.tables.threads[0].id as string).id as string
+    expect(await answer(SELLER, offerId, 'counter', 0)).toEqual({ ok: false, error: 'INVALID_AMOUNT' })
+    expect(db.tables.sale_offers[0].status).toBe('open')
+  })
+
+  test('quota atteint : la réponse est enregistrée, l’échec est signalé', async () => {
+    await contactSeller(db.admin, { ...base, buyer: { userId: BUYER }, text: 'Offre' })
+    refused.add(BUYER_EMAIL)
+    const errors = vi.spyOn(console, 'error').mockImplementation(() => {})
+    expect(await answer(SELLER, openOffer(db.tables.threads[0].id as string).id as string, 'decline')).toEqual({ ok: true, notified: false })
+    errors.mockRestore()
+  })
+
+  test('la route refuse une offre nouvelle sur un objet réservé', async () => {
+    await contactSeller(db.admin, { ...base, buyer: { userId: BUYER }, text: 'Offre' })
+    await answer(SELLER, openOffer(db.tables.threads[0].id as string).id as string, 'accept')
+    user = { id: THIRD }
+    expect(await post({ token: SHARE, objectId: OBJECT, amount: '2900', locale: 'fr' })).toEqual({ status: 409, json: { error: 'RESERVED' } })
   })
 })
