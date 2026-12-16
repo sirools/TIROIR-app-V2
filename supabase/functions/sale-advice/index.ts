@@ -7,6 +7,7 @@
 // remplisse la liste pendant que Torix travaille :
 //   {"e":"search","q":"…"}           une recherche web lancée
 //   {"e":"line","line":{…}}          une idée (lieu, conseil) vérifiée
+//   {"e":"sources","sources":[…]}    pour en savoir plus : les pages vues
 //   {"e":"done","advice":{…},"updated_at":"…","cached":bool}
 //   {"e":"error","code":"…"}
 //
@@ -21,8 +22,9 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import { refundAi, refusal, spendAi } from '../_shared/aiSpend.ts'
 import { logAiUsage } from '../_shared/aiUsage.ts'
 import {
-  ADVICE_COOLDOWN_MS, ADVICE_LOCALES, type AdviceLocale, type AdvicePlace,
-  addLine, adviceMessage, adviceSystem, emptyAdvice, parseLine, splitLines,
+  ADVICE_COOLDOWN_MS, ADVICE_LOCALES, type AdviceLocale, type AdvicePlace, type AdviceSource,
+  addLine, adviceMessage, adviceSystem, emptyAdvice, parseLine, pickSources, platformOf, repairSystem,
+  searchedResults, splitLines,
 } from '../_shared/saleAdvice.ts'
 
 const CORS_HEADERS: Record<string, string> = {
@@ -76,6 +78,7 @@ Deno.serve(async (req: Request) => {
       const usage = { input_tokens: 0, output_tokens: 0 }
       let searches = 0
       const seen: string[] = []
+      const results: AdviceSource[] = []
       const advice = emptyAdvice()
       let raw = ''
       try {
@@ -129,7 +132,7 @@ Deno.serve(async (req: Request) => {
               const b = ev.content_block
               if (b?.type === 'server_tool_use') { inTool = true; toolInput = '' }
               if (b?.type === 'web_search_tool_result' && Array.isArray(b.content)) {
-                for (const r of b.content) if (typeof r?.url === 'string') seen.push(r.url)
+                for (const r of searchedResults(b.content)) { seen.push(r.url); results.push(r) }
               }
             } else if (ev.type === 'content_block_delta') {
               if (ev.delta?.type === 'input_json_delta') toolInput += ev.delta.partial_json ?? ''
@@ -146,12 +149,48 @@ Deno.serve(async (req: Request) => {
         }
         flush(true)
 
+        // Réponse sortie du format (Torix a discuté au lieu de lister) :
+        // un petit appel sans recherche la remet en lignes, à partir des
+        // mêmes pages. Les lieux ne viennent toujours que des pages vues.
+        let repaired = false
+        if (!advice.seller.places.length && raw.trim()) {
+          repaired = true
+          const fix = await fetch(CLAUDE_API_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'x-api-key': apiKey, 'anthropic-version': ANTHROPIC_VERSION },
+            body: JSON.stringify({
+              model: CLAUDE_MODEL, max_tokens: 1800, system: repairSystem(locale),
+              messages: [{ role: 'user', content: `Objet : ${obj.title}\n\nRéponse à récrire :\n${raw.slice(0, 6000)}\n\nPages trouvées :\n${results.slice(0, 30).map(r => `- ${r.title} — ${r.url}`).join('\n')}` }],
+            }),
+          }).then(r => r.ok ? r.json() : null).catch(() => null)
+          if (fix) {
+            usage.input_tokens += fix.usage?.input_tokens ?? 0
+            usage.output_tokens += fix.usage?.output_tokens ?? 0
+            const fixed = (fix.content ?? []).filter((b: { type: string }) => b.type === 'text').map((b: { text: string }) => b.text).join('')
+            for (const l of fixed.split('\n')) {
+              const line = parseLine(l, seen)
+              if (line && addLine(advice, line)) send({ e: 'line', line })
+            }
+          }
+        }
+        // Dernier recours : les pages trouvées elles-mêmes, une par site.
+        if (!advice.seller.places.length) {
+          for (const r of pickSources(results, 6)) {
+            const line = { t: 'place' as const, place: { platform: platformOf(r.url), name: r.title, url: r.url, why: '', verified: true } }
+            if (addLine(advice, line)) send({ e: 'line', line })
+          }
+        }
+        // Pour en savoir plus : les pages vues, une par site.
+        advice.seller.sources = pickSources(results)
+        if (advice.seller.sources.length) send({ e: 'sources', sources: advice.seller.sources })
+
         const ok = advice.seller.places.length > 0 || advice.buyer.checks.length > 0
         logAiUsage(admin, {
           userId: user.id, feature: 'sale_advice', model: CLAUDE_MODEL, usage, webSearches: searches,
           durationMs: Date.now() - startedAt,
           meta: { object_id: objectId, locale, searches, urls_seen: seen.length, places: advice.seller.places.length,
-            verified: advice.seller.places.filter((p: AdvicePlace) => p.verified).length, ...(ok ? {} : { raw: raw.slice(0, 1500) }) },
+            verified: advice.seller.places.filter((p: AdvicePlace) => p.verified).length, repaired,
+            ...(repaired || !ok ? { raw: raw.slice(0, 1500) } : {}) },
         })
         if (!ok) { await refundQuota(); send({ e: 'error', code: 'PARSE_ERROR' }); controller.close(); return }
 

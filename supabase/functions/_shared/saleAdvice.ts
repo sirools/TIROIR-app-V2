@@ -12,7 +12,8 @@ export const ADVICE_COOLDOWN_MS = 24 * 3600 * 1000
 export type Platform = 'facebook' | 'nextdoor' | 'ebay' | 'leboncoin' | 'reddit' | 'discord' | 'forum' | 'site' | 'other'
 export const PLATFORMS: Platform[] = ['facebook', 'nextdoor', 'ebay', 'leboncoin', 'reddit', 'discord', 'forum', 'site', 'other']
 export type AdvicePlace = { platform: Platform; name: string; url: string; why: string; verified: boolean }
-export type SellerAdvice = { places: AdvicePlace[]; audience: string; timing: string; price: string; pitch: string }
+export type AdviceSource = { title: string; url: string }
+export type SellerAdvice = { places: AdvicePlace[]; audience: string; timing: string; price: string; pitch: string; warning?: string; sources?: AdviceSource[] }
 export type BuyerAdvice = { checks: string[]; questions: string[]; price: string }
 export type Advice = { seller: SellerAdvice; buyer: BuyerAdvice }
 
@@ -30,16 +31,9 @@ export type AdviceObject = {
 
 // Une idée par ligne (JSON Lines) : les lieux arrivent un par un chez le
 // vendeur pendant que Torix écrit, et une ligne abîmée n'emporte pas les autres.
-export function adviceSystem(locale: AdviceLocale): string {
-  return `Tu es Torix, l'IA qui fait tourner Tiroir, une application d'inventaire et de revente entre particuliers.
-Tu conseilles à la fois le vendeur et l'acheteur d'un objet d'occasion, honnêtement, sans parti pris.
-Utilise la recherche web pour trouver des communautés RÉELLES et actives où se trouvent les acheteurs de cet objet,
-sur plusieurs plateformes : groupes Facebook, Nextdoor, eBay, leboncoin, Reddit, Discord, forums, sites d'annonces spécialisés.
-Ne cite jamais un lieu que tu n'as pas vu dans les résultats, et donne son adresse exacte telle que vue.
-Écris en ${LANG[locale]}, en tutoyant, phrases courtes, sans jargon.
-
-Réponds UNIQUEMENT par des lignes, une idée par ligne, chaque ligne un objet JSON complet sur une seule ligne,
+const FORMAT = `Réponds UNIQUEMENT par des lignes, une idée par ligne, chaque ligne un objet JSON complet sur une seule ligne,
 sans texte autour, sans liste à puces, sans bloc de code. Dans cet ordre :
+{"t":"warning","text":"<seulement si la fiche est incohérente : la remarque, 1 phrase>"}   (0 ou 1 ligne)
 {"t":"place","platform":"facebook|nextdoor|ebay|leboncoin|reddit|discord|forum|site|other","name":"<nom exact>","url":"<adresse vue>","why":"<pourquoi les acheteurs y sont, 1 phrase>"}   (de 3 à 8 lignes)
 {"t":"audience","text":"<qui achète ce genre d'objet>"}
 {"t":"price","text":"<prix d'appel et marge de négociation>"}
@@ -48,6 +42,18 @@ sans texte autour, sans liste à puces, sans bloc de code. Dans cet ordre :
 {"t":"check","text":"<point à vérifier par l'acheteur avant d'acheter cet objet précis>"}   (de 3 à 6 lignes)
 {"t":"question","text":"<question que l'acheteur pose au vendeur>"}   (de 3 à 5 lignes)
 {"t":"buyer_price","text":"<le prix demandé au regard du marché de l'occasion>"}`
+
+export function adviceSystem(locale: AdviceLocale): string {
+  return `Tu es Torix, l'IA qui fait tourner Tiroir, une application d'inventaire et de revente entre particuliers.
+Tu conseilles à la fois le vendeur et l'acheteur d'un objet d'occasion, honnêtement, sans parti pris.
+Utilise la recherche web pour trouver des communautés RÉELLES et actives où se trouvent les acheteurs de cet objet,
+sur plusieurs plateformes : groupes Facebook, Nextdoor, eBay, leboncoin, Reddit, Discord, forums, sites d'annonces spécialisés.
+Fais 3 recherches au plus. Ne cite jamais un lieu que tu n'as pas vu dans les résultats, et donne son adresse exacte telle que vue.
+Écris en ${LANG[locale]}, en tutoyant, phrases courtes, sans jargon.
+Si la fiche te semble incohérente (titre, description, prix), ne t'arrête pas : dis-le en UNE ligne {"t":"warning","text":"…"}
+puis donne quand même toutes les autres lignes, en te fiant d'abord au titre de l'objet. Ne pose jamais de question, ne refuse jamais.
+
+${FORMAT}`
 }
 
 export function adviceMessage(o: AdviceObject): string {
@@ -111,9 +117,9 @@ const text = (v: unknown, max = 400) => (typeof v === 'string' ? v.replace(/\s+/
 
 export type AdviceLine =
   | { t: 'place'; place: AdvicePlace }
-  | { t: 'audience' | 'price' | 'timing' | 'pitch' | 'check' | 'question' | 'buyer_price'; text: string }
+  | { t: 'audience' | 'price' | 'timing' | 'pitch' | 'warning' | 'check' | 'question' | 'buyer_price'; text: string }
 
-const TIPS = ['audience', 'price', 'timing', 'pitch', 'check', 'question', 'buyer_price'] as const
+const TIPS = ['audience', 'price', 'timing', 'pitch', 'warning', 'check', 'question', 'buyer_price'] as const
 
 /** Une ligne du modèle → une idée vérifiée ; null si ce n'en est pas une. */
 export function parseLine(line: string, seen: string[]): AdviceLine | null {
@@ -150,6 +156,7 @@ export function addLine(a: Advice, l: AdviceLine): boolean {
   if (l.t === 'check') { if (a.buyer.checks.length >= 6) return false; a.buyer.checks.push(l.text); return true }
   if (l.t === 'question') { if (a.buyer.questions.length >= 5) return false; a.buyer.questions.push(l.text); return true }
   if (l.t === 'buyer_price') { a.buyer.price = l.text; return true }
+  if (l.t === 'warning') { if (a.seller.warning) return false; a.seller.warning = l.text; return true }
   a.seller[l.t] = l.text; return true
 }
 
@@ -158,6 +165,52 @@ export function parseAdvice(raw: string, seen: string[]): Advice | null {
   const a = emptyAdvice()
   for (const line of raw.split('\n')) { const l = parseLine(line, seen); if (l) addLine(a, l) }
   return a.seller.places.length || a.buyer.checks.length ? a : null
+}
+
+/** Résultats de recherche (titre, adresse), dans l'ordre, sans doublon. */
+export function searchedResults(content: unknown): AdviceSource[] {
+  if (!Array.isArray(content)) return []
+  const out: AdviceSource[] = []
+  for (const r of content as { url?: unknown; title?: unknown }[]) {
+    if (typeof r?.url !== 'string' || !/^https?:\/\//.test(r.url)) continue
+    out.push({ url: r.url, title: text(r.title, 140) || new URL(r.url).hostname })
+  }
+  return out
+}
+
+/** Plateforme d'une adresse (pour son logo). */
+export function platformOf(url: string): Platform {
+  const h = (() => { try { return new URL(url).hostname } catch { return '' } })()
+  if (/facebook\.com$/.test(h)) return 'facebook'
+  if (/nextdoor\./.test(h)) return 'nextdoor'
+  if (/ebay\./.test(h)) return 'ebay'
+  if (/leboncoin\.fr$/.test(h)) return 'leboncoin'
+  if (/reddit\.com$/.test(h)) return 'reddit'
+  if (/discord\.(gg|com)$/.test(h)) return 'discord'
+  return 'site'
+}
+
+/** Pour en savoir plus : les pages vues, une par site, 5 au plus. */
+export function pickSources(results: AdviceSource[], max = 5): AdviceSource[] {
+  const hosts = new Set<string>()
+  const out: AdviceSource[] = []
+  for (const r of results) {
+    let h = ''
+    try { h = new URL(r.url).hostname.replace(/^www\./, '') } catch { continue }
+    if (hosts.has(h)) continue
+    hosts.add(h); out.push(r)
+    if (out.length === max) break
+  }
+  return out
+}
+
+/** Consigne de remise en forme : la réponse en prose → les mêmes idées, une par ligne. */
+export function repairSystem(locale: AdviceLocale): string {
+  return `Tu es Torix, l'IA qui fait tourner Tiroir. On te donne une réponse déjà écrite sur la vente d'un objet, et les pages trouvées par la recherche web.
+Récris-la, sans rien inventer : les lieux viennent UNIQUEMENT des pages listées, avec leur adresse exacte ; s'il manque une idée, déduis-la de l'objet.
+Écris en ${LANG[locale]}, en tutoyant, phrases courtes, sans jargon. Ne pose jamais de question, ne refuse jamais.
+
+${FORMAT}`
 }
 
 /** Coupe un flux de texte en lignes complètes ; garde la fin incomplète. */
