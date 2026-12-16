@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { describe, expect, test } from 'vitest'
-import { isAuthorized, looksLikeJwt, secretWeakness } from '../../supabase/functions/_shared/webhookAuth'
+import { isAuthorized, looksLikeJwt, matchingSecret, secretWeakness } from '../../supabase/functions/_shared/webhookAuth'
 
 // Webhook RevenueCat : déployé sans vérification JWT, protégé par un secret
 // long et privé (audit du 09/11/2026). Avec la vérification JWT, le secret
@@ -39,5 +39,21 @@ describe('authentification du webhook RevenueCat', () => {
     expect(looksLikeJwt(ANON_LIKE.replace('Bearer ', ''))).toBe(true)
     expect(secretWeakness('motdepasse')).toBe('short')
     expect(secretWeakness(GOOD)).toBeNull()
+  })
+})
+
+describe('rotation : quel secret a servi', () => {
+  const A = 'a'.repeat(40), B = 'b'.repeat(40)
+  test('rang du secret reçu, -1 sinon, sans jamais renvoyer de valeur', () => {
+    expect(matchingSecret(A, [A, B])).toBe(0)
+    expect(matchingSecret(B, [A, B])).toBe(1)
+    expect(matchingSecret(B, [undefined, B])).toBe(1)
+    expect(matchingSecret('autre', [A, B])).toBe(-1)
+    expect(matchingSecret(null, [A, B])).toBe(-1)
+  })
+  test('le journal nomme le secret, jamais sa valeur', () => {
+    const src = readFileSync(path.resolve(__dirname, '../../supabase/functions/revenuecat-webhook/handler.ts'), 'utf8')
+    expect(src).toContain('secret utilisé')
+    expect(src).not.toMatch(/console\.\w+\([^)]*secrets\[/)
   })
 })
