@@ -11,18 +11,19 @@
 // (lib/messagingCrypto.ts).
 import type { IncomingMessage } from 'node:http'
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { COPIES } from '../locales'
+import { COPIES, intlLocale } from '../locales'
 import { accountLocale } from './accountLocale'
 import { localePrefix, type Locale } from './localeRouting'
 import {
-  everyoneCleared, excerpt, listingKey, pseudoKey, rateAllowed, unreadCount, viewerParticipant, visibleTo,
+  everyoneCleared, excerpt, listingKey, offerKey, pseudoKey, rateAllowed, unreadCount, viewerParticipant, visibleTo,
   type MessageRow, type ParticipantRow, type Viewer,
 } from './messaging'
 import {
   decryptBody, decryptEmail, emailHash, encryptBody, encryptEmail, guestCookieName, guestToken, ipHash, readGuestToken,
   type GuestPass,
 } from './messagingCrypto'
-import { renderNewLink, renderNewMessage, renderVerify } from './messagingEmails'
+import { renderNewLink, renderNewMessage, renderNewOffer, renderOfferCopy, renderVerify, renderVerifyOffer } from './messagingEmails'
+import { buildSaleSheet, type SaleInput } from './saleSheet'
 import { firstNameOf } from './suggestions'
 import { loadAuthors } from './shareSuggestions'
 import { sendEmail } from './ululeServer'
@@ -33,7 +34,22 @@ const PARTICIPANT_COLUMNS =
   'id, thread_id, role, user_id, guest_name, guest_email, guest_verified_at, guest_link_epoch, locale, last_read_at, cleared_at'
 const MESSAGE_COLUMNS = 'id, thread_id, author_id, body, delivered_at, created_at'
 
-export type ThreadRow = { id: string; kind: 'annonce' | 'direct'; auction_id: string | null; last_message_at: string; reported_at: string | null }
+export type ThreadRow = {
+  id: string
+  kind: 'annonce' | 'direct'
+  auction_id: string | null
+  /** Fil d'offre sur la fiche de vente d'un objet (migration 20261216100000_offres_vente.sql) ; absent avant elle. */
+  object_id?: string | null
+  share_token?: string | null
+  last_message_at: string
+  reported_at: string | null
+}
+/**
+ * Les fils sont lus en entier (`*`) : les colonnes object_id et share_token
+ * n'existent qu'après la migration des offres, et une liste explicite ferait
+ * échouer toute la messagerie sur une base qui ne l'a pas encore.
+ */
+const THREAD_COLUMNS = '*'
 type StoredMessage = MessageRow & { body: string }
 
 // ── Requête ────────────────────────────────────────────────────────
@@ -79,6 +95,12 @@ export const MESSAGING_SCHEMA: Record<string, string> = {
   thread_messages: 'id',
   profiles: 'pseudo, pseudo_key',
 }
+/** Ce que les offres ajoutent (fiche de vente) : sans cela, « Faire une offre » reste un aperçu. */
+export const OFFERS_SCHEMA: Record<string, string> = {
+  threads: 'object_id, share_token',
+  sale_offers: 'id, thread_id, object_id, author_role, amount, currency, status, delivered_at, notified_at',
+}
+
 /** Ancien nom, gardé pour les tests. */
 export const MESSAGING_TABLES = Object.keys(MESSAGING_SCHEMA)
 
@@ -87,6 +109,13 @@ export async function messagingReady(admin: SupabaseClient): Promise<boolean> {
   // client Supabase transforme la réponse 404 d'un HEAD en succès sans
   // erreur, et le contrôle répondait « prête » sur une base vide.
   const checks = await Promise.all(Object.entries(MESSAGING_SCHEMA).map(([table, columns]) => admin.from(table).select(columns).limit(1)))
+  return checks.every(c => !c.error)
+}
+
+/** La messagerie, et les offres par-dessus : la fiche de vente peut envoyer une vraie offre. */
+export async function offersReady(admin: SupabaseClient): Promise<boolean> {
+  if (!(await messagingReady(admin))) return false
+  const checks = await Promise.all(Object.entries(OFFERS_SCHEMA).map(([table, columns]) => admin.from(table).select(columns).limit(1)))
   return checks.every(c => !c.error)
 }
 
@@ -101,7 +130,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 export async function loadThread(admin: SupabaseClient, threadId: string): Promise<{ thread: ThreadRow; participants: ParticipantRow[] } | null> {
   if (!UUID.test(threadId)) return null
   const [{ data: thread }, { data: participants }] = await Promise.all([
-    admin.from('threads').select('id, kind, auction_id, last_message_at, reported_at').eq('id', threadId).maybeSingle(),
+    admin.from('threads').select(THREAD_COLUMNS).eq('id', threadId).maybeSingle(),
     admin.from('thread_participants').select(PARTICIPANT_COLUMNS).eq('thread_id', threadId),
   ])
   if (!thread) return null
@@ -155,34 +184,84 @@ async function loadPeople(admin: SupabaseClient, participants: ParticipantRow[])
 
 // ── La vente rappelée en tête d'un fil ─────────────────────────────
 
-export type ListingSummary = { token: string; title: string; photo: string | null; price: number; currency: string }
+export type ListingSummary = {
+  /** Page de la vente : l'enchère (/ventes/<jeton>) ou la fiche de vente du partage. */
+  href: string
+  title: string
+  photo: string | null
+  /** Meilleure offre ou prix de départ d'une enchère ; prix indicatif d'une fiche (nul si le partage masque les prix). */
+  price: number | null
+  currency: string
+}
 
-async function loadListings(admin: SupabaseClient, auctionIds: string[]): Promise<Map<string, ListingSummary>> {
-  const out = new Map<string, ListingSummary>()
-  const ids = Array.from(new Set(auctionIds))
+async function signedFirstPhotos(admin: SupabaseClient, objectIds: string[]): Promise<Map<string, string>> {
+  const out = new Map<string, string>()
+  const ids = Array.from(new Set(objectIds.filter(Boolean)))
   if (!ids.length) return out
-  const [{ data: auctions }, { data: bids }] = await Promise.all([
-    admin.from('auctions').select('id, user_id, token, title, object_ids, start_price, currency').in('id', ids),
-    admin.from('auction_bids').select('auction_id, amount').in('auction_id', ids).limit(2000),
-  ])
-  const firstObject = new Map((auctions ?? []).map(a => [a.id as string, (a.object_ids as string[])[0]]))
-  const objectIds = Array.from(new Set(Array.from(firstObject.values()).filter(Boolean)))
-  const { data: images } = objectIds.length
-    ? await admin.from('object_images').select('object_id, storage_path').in('object_id', objectIds).order('position')
-    : { data: [] as { object_id: string; storage_path: string }[] }
+  const { data: images } = await admin.from('object_images').select('object_id, storage_path').in('object_id', ids).order('position')
   const pathByObject = new Map<string, string>()
   for (const i of images ?? []) if (!pathByObject.has(i.object_id)) pathByObject.set(i.object_id, i.storage_path)
+  if (!pathByObject.size) return out
+  const { data } = await admin.storage.from('object-images').createSignedUrls(Array.from(pathByObject.values()), 3600)
   const signed = new Map<string, string>()
-  if (pathByObject.size) {
-    const { data } = await admin.storage.from('object-images').createSignedUrls(Array.from(pathByObject.values()), 3600)
-    for (const s of data ?? []) if (s.path && s.signedUrl) signed.set(s.path, s.signedUrl)
+  for (const s of data ?? []) if (s.path && s.signedUrl) signed.set(s.path, s.signedUrl)
+  for (const [objectId, path] of Array.from(pathByObject.entries())) {
+    const url = signed.get(path)
+    if (url) out.set(objectId, url)
   }
+  return out
+}
+
+/** Clé d'un fil dans la table des ventes rappelées : l'enchère, ou l'objet de la fiche. */
+const listingId = (t: Pick<ThreadRow, 'auction_id' | 'object_id'>): string | null =>
+  t.auction_id ? `a:${t.auction_id}` : t.object_id ? `o:${t.object_id}` : null
+
+async function loadListings(admin: SupabaseClient, threads: ThreadRow[]): Promise<Map<string, ListingSummary>> {
+  const out = new Map<string, ListingSummary>()
+  const auctionIds = Array.from(new Set(threads.flatMap(t => (t.auction_id ? [t.auction_id] : []))))
+  const objectThreads = threads.filter(t => !t.auction_id && t.object_id)
+  const objectIds = Array.from(new Set(objectThreads.map(t => t.object_id as string)))
+  const shareTokens = Array.from(new Set(objectThreads.flatMap(t => (t.share_token ? [t.share_token] : []))))
+
+  const [{ data: auctions }, { data: bids }, { data: objects }, { data: links }] = await Promise.all([
+    auctionIds.length
+      ? admin.from('auctions').select('id, user_id, token, title, object_ids, start_price, currency').in('id', auctionIds)
+      : Promise.resolve({ data: [] as Record<string, unknown>[] }),
+    auctionIds.length
+      ? admin.from('auction_bids').select('auction_id, amount').in('auction_id', auctionIds).limit(2000)
+      : Promise.resolve({ data: [] as Record<string, unknown>[] }),
+    objectIds.length
+      ? admin.from('objects').select('id, title, status, quantity, created_at, sale_price, sale_price_lot, user_value, market_value, value_currency').in('id', objectIds)
+      : Promise.resolve({ data: [] as Record<string, unknown>[] }),
+    shareTokens.length
+      ? admin.from('share_links').select('token, options').in('token', shareTokens)
+      : Promise.resolve({ data: [] as Record<string, unknown>[] }),
+  ])
+  const firstObject = new Map<string, string>((auctions ?? []).map(a => [a.id as string, (a.object_ids as string[])[0]] as [string, string]))
+  const photos = await signedFirstPhotos(admin, [...Array.from(firstObject.values()), ...objectIds])
+
   for (const a of auctions ?? []) {
     const top = Math.max(0, ...(bids ?? []).filter(b => b.auction_id === a.id).map(b => Number(b.amount)))
-    const path = pathByObject.get(firstObject.get(a.id as string) ?? '')
-    out.set(a.id as string, {
-      token: a.token as string, title: a.title as string, currency: a.currency as string,
-      price: top || Number(a.start_price), photo: path ? signed.get(path) ?? null : null,
+    out.set(`a:${a.id as string}`, {
+      href: `/ventes/${a.token as string}`, title: a.title as string, currency: a.currency as string,
+      price: top || Number(a.start_price), photo: photos.get(firstObject.get(a.id as string) ?? '') ?? null,
+    })
+  }
+  const byObject = new Map<string, Record<string, unknown>>((objects ?? []).map(o => [o.id as string, o as Record<string, unknown>] as [string, Record<string, unknown>]))
+  const valuesShown = new Map<string, boolean>((links ?? []).map(l => [
+    l.token as string, (l.options as { fields?: { values?: boolean } } | null)?.fields?.values !== false,
+  ] as [string, boolean]))
+  for (const t of objectThreads) {
+    const o = byObject.get(t.object_id as string)
+    if (!o) continue
+    const sheet = buildSaleSheet({
+      ...(o as unknown as SaleInput), description: null, attributes: null, purchase_date: null, value_sources: null,
+    }, '')
+    const shown = t.share_token ? valuesShown.get(t.share_token) ?? false : false
+    out.set(`o:${o.id as string}`, {
+      href: t.share_token ? `/s/${t.share_token}/${o.id as string}/vente` : '/mes-collections',
+      title: o.title as string, currency: sheet.currency,
+      price: shown ? sheet.askingPrice : null, photo: photos.get(o.id as string) ?? null,
     })
   }
   return out
@@ -235,28 +314,51 @@ async function contactOf(admin: SupabaseClient, p: ParticipantRow): Promise<{ em
 }
 
 async function threadTitle(admin: SupabaseClient, thread: ThreadRow): Promise<string> {
-  if (!thread.auction_id) return 'Tiroir'
-  const { data } = await admin.from('auctions').select('title').eq('id', thread.auction_id).maybeSingle()
-  return (data?.title as string | undefined) ?? 'Tiroir'
+  if (thread.auction_id) {
+    const { data } = await admin.from('auctions').select('title').eq('id', thread.auction_id).maybeSingle()
+    return (data?.title as string | undefined) ?? 'Tiroir'
+  }
+  if (thread.object_id) {
+    const { data } = await admin.from('objects').select('title').eq('id', thread.object_id).maybeSingle()
+    return (data?.title as string | undefined) ?? 'Tiroir'
+  }
+  return 'Tiroir'
 }
 
-/** Prévient les autres participants : pseudo de l'auteur, vente, lien vers le fil. Jamais le texte. */
+/** Un montant au format de la langue du destinataire : « 2 400 € », « €2,400 ». */
+export function formatAmount(locale: Locale, amount: number, currency: string): string {
+  return amount.toLocaleString(intlLocale(locale), { style: 'currency', currency, maximumFractionDigits: amount % 1 ? 2 : 0 })
+}
+
+/** Une offre à annoncer dans l'e-mail des autres participants, à la place du « nouveau message ». */
+type OfferNotice = { amount: number; currency: string }
+
+/**
+ * Prévient les autres participants : pseudo de l'auteur, vente, lien vers
+ * le fil — et le montant si c'est une offre. Jamais le texte. Rend faux si
+ * un e-mail n'est pas parti (quota Resend…) : l'échec est journalisé, et
+ * l'offre le garde (notified_at nul) pour le signaler dans le fil.
+ */
 async function notifyOthers(
-  admin: SupabaseClient, origin: string, thread: ThreadRow, participants: ParticipantRow[], author: ParticipantRow,
-): Promise<void> {
+  admin: SupabaseClient, origin: string, thread: ThreadRow, participants: ParticipantRow[], author: ParticipantRow, offer?: OfferNotice,
+): Promise<boolean> {
   const [people, title] = await Promise.all([loadPeople(admin, participants), threadTitle(admin, thread)])
   const from = people.get(author.id)?.name || '—'
-  await Promise.all(participants.filter(p => p.id !== author.id).map(async p => {
+  const results = await Promise.all(participants.filter(p => p.id !== author.id).map(async p => {
     const contact = await contactOf(admin, p)
-    if (!contact) return
+    if (!contact) return false
+    const copy = COPIES[contact.locale].messages.email
+    const link = threadLink(origin, contact.locale, thread.id, p)
     const result = await sendEmail({
       to: contact.email, from: FROM,
-      email: renderNewMessage(COPIES[contact.locale].messages.email, contact.locale, {
-        from, title, link: threadLink(origin, contact.locale, thread.id, p), personal: p.user_id === null,
-      }),
+      email: offer
+        ? renderNewOffer(copy, contact.locale, { from, title, link, personal: p.user_id === null, amount: formatAmount(contact.locale, offer.amount, offer.currency) })
+        : renderNewMessage(copy, contact.locale, { from, title, link, personal: p.user_id === null }),
     })
-    if (!result.ok) console.error('[messagerie] notification', result.error)
+    if (!result.ok) console.error(`[messagerie] ${offer ? 'offre' : 'notification'} non envoyée (fil ${thread.id})`, result.error)
+    return result.ok
   }))
+  return results.every(Boolean)
 }
 
 // ── Écrire ─────────────────────────────────────────────────────────
@@ -283,10 +385,22 @@ async function insertMessage(
   return true
 }
 
-export type ContactError = 'OWN_LISTING' | 'RATE_LIMITED' | 'PSEUDO_REQUIRED' | 'PSEUDO_TAKEN' | 'DB'
+export type ContactError = 'OWN_LISTING' | 'RATE_LIMITED' | 'PSEUDO_REQUIRED' | 'PSEUDO_TAKEN' | 'EMAIL_FAILED' | 'DB'
 export type ContactResult =
-  | { ok: true; threadId: string; /** Sans compte : le message attend la confirmation de l'adresse. */ pending: boolean }
+  | {
+    ok: true
+    threadId: string
+    /** Sans compte : le message attend la confirmation de l'adresse. */
+    pending: boolean
+    /** Le vendeur a été prévenu par e-mail (faux si l'envoi a échoué ; toujours faux tant que `pending`). */
+    notified: boolean
+  }
   | { ok: false; error: ContactError }
+
+/** Ce dont parle le fil : une enchère, ou un objet présenté sur la fiche de vente d'un partage. */
+export type ListingRef =
+  | { kind: 'auction'; id: string; sellerId: string; title: string }
+  | { kind: 'object'; id: string; sellerId: string; title: string; shareToken: string }
 
 /**
  * « Contacter le vendeur » : crée le fil de cette vente pour cet acheteur,
@@ -295,18 +409,29 @@ export type ContactResult =
  * doit en choisir un (`pseudo`), enregistré dans son profil. Sans compte,
  * le message attend que l'invité ouvre le lien reçu par e-mail — à chaque
  * fois : n'importe qui peut saisir l'adresse d'un autre dans le formulaire.
+ *
+ * Avec `offer` (fiche de vente d'un objet) : le montant est enregistré à
+ * côté du message (sale_offers), le vendeur reçoit un e-mail d'offre et
+ * l'acheteur connecté une copie ; un invité reçoit l'e-mail de confirmation,
+ * qui lui sert de copie.
  */
 export async function contactSeller(admin: SupabaseClient, input: {
-  auction: { id: string; user_id: string; title: string }
+  /** Ancienne forme : une enchère. */
+  auction?: { id: string; user_id: string; title: string }
+  listing?: ListingRef
   buyer: { userId: string; pseudo?: string | null } | { name: string; email: string }
   text: string
+  offer?: OfferNotice
   locale: Locale
   ip: string | null
   origin: string
 }): Promise<ContactResult> {
-  const { auction, buyer, text, locale, ip, origin } = input
+  const { buyer, text, locale, ip, origin } = input
+  const listing: ListingRef = input.listing
+    ?? { kind: 'auction', id: input.auction!.id, sellerId: input.auction!.user_id, title: input.auction!.title }
+  const offer = listing.kind === 'object' ? input.offer : undefined
   const isMember = 'userId' in buyer
-  if (isMember && buyer.userId === auction.user_id) return { ok: false, error: 'OWN_LISTING' }
+  if (isMember && buyer.userId === listing.sellerId) return { ok: false, error: 'OWN_LISTING' }
   const hash = isMember ? null : emailHash(buyer.email)
   if (!(await sendAllowed(admin, isMember ? 'member' : 'guest', isMember ? { userId: buyer.userId } : { emailHash: hash! }, ip))) {
     return { ok: false, error: 'RATE_LIMITED' }
@@ -317,9 +442,13 @@ export async function contactSeller(admin: SupabaseClient, input: {
     if (!saved.ok) return saved
   }
 
-  const key = listingKey(auction.id, isMember ? { userId: buyer.userId } : { emailHash: hash! })
+  const who = isMember ? { userId: buyer.userId } : { emailHash: hash! }
+  const key = listing.kind === 'auction' ? listingKey(listing.id, who) : offerKey(listing.id, who)
+  const fresh = listing.kind === 'auction'
+    ? { kind: 'annonce', auction_id: listing.id, dedupe_key: key }
+    : { kind: 'annonce', object_id: listing.id, share_token: listing.shareToken, dedupe_key: key }
   // La contrainte d'unicité tranche si deux envois arrivent ensemble : le second retrouve le fil du premier.
-  const created = await admin.from('threads').upsert({ kind: 'annonce', auction_id: auction.id, dedupe_key: key }, { onConflict: 'dedupe_key', ignoreDuplicates: true })
+  const created = await admin.from('threads').upsert(fresh, { onConflict: 'dedupe_key', ignoreDuplicates: true })
   if (created.error) return dbFailure('création du fil', created.error)
   const { data: row, error: rowError } = await admin.from('threads').select('id').eq('dedupe_key', key).maybeSingle()
   if (!row) return dbFailure('lecture du fil', rowError)
@@ -330,7 +459,7 @@ export async function contactSeller(admin: SupabaseClient, input: {
 
   if (!participants.some(p => p.role === 'seller')) {
     const added = await admin.from('thread_participants').upsert(
-      { thread_id: thread.id, role: 'seller', user_id: auction.user_id },
+      { thread_id: thread.id, role: 'seller', user_id: listing.sellerId },
       { onConflict: 'thread_id,user_id', ignoreDuplicates: true },
     )
     if (added.error) return dbFailure('participant vendeur', added.error)
@@ -352,26 +481,58 @@ export async function contactSeller(admin: SupabaseClient, input: {
 
   if (!(await insertMessage(admin, thread, me, text, ip, isMember))) return { ok: false, error: 'DB' }
 
+  let offerId: string | null = null
+  if (offer) {
+    const now = new Date().toISOString()
+    // Une nouvelle offre remplace celles encore ouvertes dans ce fil.
+    await admin.from('sale_offers').update({ status: 'closed', answered_at: now }).eq('thread_id', thread.id).eq('status', 'open')
+    const { data, error } = await admin.from('sale_offers').insert({
+      thread_id: thread.id, object_id: listing.id, author_role: 'buyer',
+      amount: offer.amount, currency: offer.currency, delivered_at: isMember ? now : null,
+    }).select('id').single()
+    if (error || !data) return dbFailure('offre', error)
+    offerId = data.id as string
+  }
+
+  const people = await loadPeople(admin, participants)
+  const seller = participants.find(p => p.role === 'seller')
+  const sellerName = (seller && people.get(seller.id)?.name) || '—'
+
   if (isMember) {
-    await notifyOthers(admin, origin, thread, participants, me)
-    return { ok: true, threadId: thread.id, pending: false }
+    const notified = await notifyOthers(admin, origin, thread, participants, me, offer)
+    if (offer && offerId) {
+      if (notified) await admin.from('sale_offers').update({ notified_at: new Date().toISOString() }).eq('id', offerId)
+      // La copie de l'acheteur : utile, pas indispensable. Un échec est journalisé, l'offre est partie.
+      const contact = await contactOf(admin, me)
+      if (contact) {
+        const copy = await sendEmail({
+          to: contact.email, from: FROM,
+          email: renderOfferCopy(COPIES[contact.locale].messages.email, contact.locale, {
+            seller: sellerName, title: listing.title, amount: formatAmount(contact.locale, offer.amount, offer.currency),
+            link: threadLink(origin, contact.locale, thread.id, me),
+          }),
+        })
+        if (!copy.ok) console.error(`[messagerie] copie d'offre non envoyée (fil ${thread.id})`, copy.error)
+      }
+    }
+    return { ok: true, threadId: thread.id, pending: false, notified }
   }
 
   // Invité : rien n'est remis au vendeur avant qu'il ouvre ce lien.
-  const people = await loadPeople(admin, participants)
-  const seller = participants.find(p => p.role === 'seller')
+  const link = threadLink(origin, locale, thread.id, me)
+  const copy = COPIES[locale].messages.email
+  const name = me.guest_name ?? buyer.name
   const sent = await sendEmail({
     to: buyer.email, from: FROM,
-    email: renderVerify(COPIES[locale].messages.email, locale, {
-      name: me.guest_name ?? buyer.name, seller: (seller && people.get(seller.id)?.name) || '—', title: auction.title,
-      link: threadLink(origin, locale, thread.id, me),
-    }),
+    email: offer
+      ? renderVerifyOffer(copy, locale, { name, seller: sellerName, title: listing.title, amount: formatAmount(locale, offer.amount, offer.currency), link })
+      : renderVerify(copy, locale, { name, seller: sellerName, title: listing.title, link }),
   })
   if (!sent.ok) {
-    console.error('[messagerie] vérification', sent.error)
-    return { ok: false, error: 'DB' }
+    console.error(`[messagerie] vérification non envoyée (fil ${thread.id})`, sent.error)
+    return { ok: false, error: 'EMAIL_FAILED' }
   }
-  return { ok: true, threadId: thread.id, pending: true }
+  return { ok: true, threadId: thread.id, pending: true, notified: false }
 }
 
 /**
@@ -392,7 +553,17 @@ export async function deliverPending(
     admin.from('threads').update({ last_message_at: now }).eq('id', thread.id),
     admin.from('thread_participants').update({ guest_verified_at: guest.guest_verified_at ?? now, last_read_at: now }).eq('id', guest.id),
   ])
-  await notifyOthers(admin, origin, thread, participants, guest)
+  // L'offre attendait avec le message : elle part avec lui, et l'e-mail au vendeur l'annonce.
+  let offer: { id: string; amount: number; currency: string } | null = null
+  if (thread.object_id) {
+    const { data: offers } = await admin.from('sale_offers')
+      .update({ delivered_at: now }).eq('thread_id', thread.id).eq('author_role', guest.role).is('delivered_at', null)
+      .select('id, amount, currency, status')
+    const open = ((offers ?? []) as { id: string; amount: number | string; currency: string; status: string }[]).find(o => o.status === 'open')
+    if (open) offer = { id: open.id, amount: Number(open.amount), currency: open.currency }
+  }
+  const notified = await notifyOthers(admin, origin, thread, participants, guest, offer ?? undefined)
+  if (offer && notified) await admin.from('sale_offers').update({ notified_at: new Date().toISOString() }).eq('id', offer.id)
   return delivered.length
 }
 
@@ -489,12 +660,46 @@ export async function revokeGuestLinks(
 
 // ── Lire ───────────────────────────────────────────────────────────
 
+export type OfferStatus = 'open' | 'accepted' | 'declined' | 'countered' | 'closed'
+export type OfferView = {
+  id: string
+  amount: number
+  currency: string
+  status: OfferStatus
+  mine: boolean
+  at: string
+  /** L'autre partie a été prévenue par e-mail. Faux : l'envoi a échoué (quota…), on le dit à l'auteur. */
+  notified: boolean
+}
+
+type OfferRow = {
+  id: string; author_role: 'buyer' | 'seller'; amount: number | string; currency: string; status: OfferStatus
+  delivered_at: string | null; notified_at: string | null; created_at: string
+}
+
+async function loadOffers(admin: SupabaseClient, thread: ThreadRow, me: ParticipantRow): Promise<OfferView[]> {
+  if (!thread.object_id) return []
+  const { data, error } = await admin.from('sale_offers')
+    .select('id, author_role, amount, currency, status, delivered_at, notified_at, created_at')
+    .eq('thread_id', thread.id).order('created_at', { ascending: false }).limit(50)
+  if (error) return []
+  return ((data ?? []) as OfferRow[])
+    // Comme les messages : remises, et postérieures à la suppression de la conversation.
+    .filter(o => visibleTo(o, me))
+    .map(o => ({
+      id: o.id, amount: Number(o.amount), currency: o.currency, status: o.status,
+      mine: o.author_role === me.role, at: o.delivered_at ?? o.created_at, notified: o.notified_at !== null,
+    }))
+}
+
 export type ThreadView = {
   id: string
   me: { name: string; isGuest: boolean }
   other: Person
   listing: ListingSummary | null
   reported: boolean
+  /** Offres du fil (fiche de vente), la plus récente d'abord ; vide pour une enchère ou un fil direct. */
+  offers: OfferView[]
   /** `body` nul : message indéchiffrable (clé perdue). */
   messages: { id: string; body: string | null; at: string; mine: boolean }[]
 }
@@ -508,10 +713,11 @@ export async function loadThreadView(admin: SupabaseClient, threadId: string, vi
   const me = loaded && viewerParticipant(loaded.participants, viewer)
   if (!loaded || !me) return null
   const { thread, participants } = loaded
-  const [{ data: rows }, people, listings] = await Promise.all([
+  const [{ data: rows }, people, listings, offers] = await Promise.all([
     admin.from('thread_messages').select(MESSAGE_COLUMNS).eq('thread_id', thread.id).not('delivered_at', 'is', null).order('created_at').limit(1000),
     loadPeople(admin, participants),
-    loadListings(admin, thread.auction_id ? [thread.auction_id] : []),
+    loadListings(admin, [thread]),
+    loadOffers(admin, thread, me),
   ])
   await admin.from('thread_participants').update({ last_read_at: new Date().toISOString() }).eq('id', me.id)
   const other = participants.find(p => p.id !== me.id)
@@ -519,8 +725,9 @@ export async function loadThreadView(admin: SupabaseClient, threadId: string, vi
     id: thread.id,
     me: { name: people.get(me.id)?.name ?? '', isGuest: me.user_id === null },
     other: (other && people.get(other.id)) || { name: '', avatarUrl: null },
-    listing: thread.auction_id ? listings.get(thread.auction_id) ?? null : null,
+    listing: listings.get(listingId(thread) ?? '') ?? null,
     reported: thread.reported_at !== null,
+    offers,
     messages: ((rows ?? []) as StoredMessage[]).filter(m => visibleTo(m, me)).map(m => ({
       id: m.id, body: decryptBody(thread.id, m.body), at: m.delivered_at ?? m.created_at, mine: m.author_id === me.id,
     })),
@@ -547,7 +754,7 @@ export async function listThreads(admin: SupabaseClient, userId: string): Promis
   if (!threadIds.length) return { items: [], unread: 0, ready: true }
 
   const [{ data: threads }, { data: allParticipants }, { data: rows }] = await Promise.all([
-    admin.from('threads').select('id, kind, auction_id, last_message_at, reported_at').in('id', threadIds).order('last_message_at', { ascending: false }),
+    admin.from('threads').select(THREAD_COLUMNS).in('id', threadIds).order('last_message_at', { ascending: false }),
     admin.from('thread_participants').select(PARTICIPANT_COLUMNS).in('thread_id', threadIds),
     admin.from('thread_messages').select(MESSAGE_COLUMNS).in('thread_id', threadIds).not('delivered_at', 'is', null)
       .order('created_at', { ascending: false }).limit(2000),
@@ -556,7 +763,7 @@ export async function listThreads(admin: SupabaseClient, userId: string): Promis
   const messages = (rows ?? []) as StoredMessage[]
   const [people, listings] = await Promise.all([
     loadPeople(admin, participants),
-    loadListings(admin, ((threads ?? []) as ThreadRow[]).flatMap(t => (t.auction_id ? [t.auction_id] : []))),
+    loadListings(admin, (threads ?? []) as ThreadRow[]),
   ])
 
   const items = ((threads ?? []) as ThreadRow[]).flatMap((t): InboxItem[] => {
@@ -567,7 +774,7 @@ export async function listThreads(admin: SupabaseClient, userId: string): Promis
     // Rien de visible (invité non confirmé, ou conversation supprimée) : le fil n'apparaît pas.
     if (!last) return []
     const other = participants.find(p => p.thread_id === t.id && p.id !== self.id)
-    const listing = t.auction_id ? listings.get(t.auction_id) : null
+    const listing = listings.get(listingId(t) ?? '')
     return [{
       id: t.id, kind: t.kind,
       other: (other && people.get(other.id)) || { name: '', avatarUrl: null },

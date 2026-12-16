@@ -46,7 +46,8 @@ function monthYear(iso: string | null | undefined): string | null {
   return d.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })
 }
 
-function currencyOf(raw: string | null | undefined): string {
+/** Code ISO de la devise d'un objet (« € » → EUR) ; EUR par défaut. */
+export function currencyOf(raw: string | null | undefined): string {
   const c = raw ?? 'EUR'
   if (c === '€') return 'EUR'
   if (c === '$') return 'USD'

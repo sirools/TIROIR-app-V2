@@ -200,7 +200,33 @@
       "amountPlaceholder": "Montant",
       "note": "Un mot (facultatif)",
       "notePlaceholder": "Bonjour {owner}, …",
-      "propose": "Proposer {amount}"
+      "propose": "Proposer {amount}",
+      "handInPerson": "Paiement et remise en main propre, entre vous deux : Tiroir ne touche pas à l’argent de cette vente.",
+      "offerSentTitle": "Ton offre de {amount} a été envoyée à {owner}",
+      "offerSentText": "{owner} peut l’accepter, la refuser ou te proposer un autre prix. Tu as reçu une copie par e-mail, et la réponse arrivera de la même façon.",
+      "offerSentNoEmail": "{owner} la verra en ouvrant Tiroir : l’e-mail pour le ou la prévenir n’a pas pu partir.",
+      "offerCheckEmail": "Presque fini : ouvre l’e-mail que Tiroir vient de t’envoyer et clique sur le lien. Ton offre partira aussitôt à {owner}.",
+      "offerMessage": "Offre de {amount} pour « {title} ».",
+      "bidPlaced": "Ton enchère de {amount} est enregistrée.",
+      "inAuction": "Cet objet est mis aux enchères : fais ton offre sur la page de la vente.",
+      "inAuctionLink": "Voir la vente aux enchères",
+      "ownObject": "C’est ton objet : partage ce lien pour recevoir des offres. Elles arriveront dans ta messagerie.",
+      "openMessages": "Ouvrir mes messages",
+      "errors": {
+        "INVALID_AMOUNT": "Indique un montant valable.",
+        "INVALID_NAME": "Choisis un pseudo de 3 à 24 caractères : lettres, chiffres, point, tiret ou tiret bas.",
+        "INVALID_EMAIL": "Cette adresse e-mail ne semble pas valide.",
+        "INVALID_MESSAGE": "Ton mot est trop long (1 500 caractères au plus).",
+        "RATE_LIMITED": "Trop d’offres en peu de temps. Réessaie dans une heure.",
+        "OWN_LISTING": "C’est ton propre objet.",
+        "CLOSED": "Cet objet n’est plus en vente.",
+        "BID_TOO_LOW": "Offre trop basse pour l’enchère en cours : regarde l’offre minimale sur la page de la vente.",
+        "PASSWORD_REQUIRED": "Ce partage est protégé : rouvre-le et saisis son mot de passe.",
+        "EMAIL_FAILED": "L’e-mail de confirmation n’a pas pu partir. Réessaie dans un moment.",
+        "PSEUDO_REQUIRED": "Choisis un pseudo de 3 à 24 caractères : lettres, chiffres, point, tiret ou tiret bas.",
+        "PSEUDO_TAKEN": "Ce pseudo est déjà pris. Choisis-en un autre.",
+        "generic": "L’offre n’est pas partie. Réessaie."
+      }
     },
     "$listing": "« Préparer une annonce » (web/pages/s/[token]/annonces.tsx) : réservé au propriétaire, paliers Pro et Business — vouvoiement.",
     "listing": {
@@ -1951,7 +1977,10 @@
       "unreadable": "Message illisible",
       "expiredTitle": "Ce lien n’est plus valable",
       "expiredText": "Ouvre le lien du dernier e-mail que Tiroir t’a envoyé pour cette conversation (il vaut 7 jours), ou connecte-toi.",
-      "signIn": "Se connecter"
+      "signIn": "Se connecter",
+      "offerMine": "Ton offre : {amount}",
+      "offerTheirs": "Offre de {name} : {amount}",
+      "notNotified": "L’e-mail pour prévenir {name} n’a pas pu partir (quota d’envoi atteint) : la conversation reste à jour ici."
     },
     "email": {
       "greeting": "Bonjour {name},",
@@ -1969,7 +1998,17 @@
       "newLinkBody": "Tes anciens liens pour la conversation avec {name} à propos de « {title} » sont bloqués. Voici ton nouveau lien :",
       "newLinkButton": "Ouvrir la conversation",
       "footer": "Ton adresse e-mail n’est jamais montrée à ton interlocuteur. Ne réponds pas à cet e-mail : la conversation se poursuit sur Tiroir.",
-      "reportSubject": "Conversation signalée"
+      "reportSubject": "Conversation signalée",
+      "verifyOfferSubject": "Confirme ton offre à {seller}",
+      "verifyOfferBody": "Tu viens de proposer {amount} à {seller} sur Tiroir pour « {title} ». Clique sur ce bouton pour envoyer ton offre :",
+      "verifyOfferButton": "Envoyer mon offre",
+      "offerSubject": "{name} te propose {amount} pour « {title} »",
+      "offerBody": "{name} te fait une offre de {amount} sur Tiroir pour « {title} ». Tu peux l’accepter, la refuser ou faire une contre-proposition dans la conversation.",
+      "offerButton": "Voir l’offre et répondre",
+      "offerCopySubject": "Ton offre de {amount} pour « {title} » est partie",
+      "offerCopyBody": "Ton offre de {amount} pour « {title} » a bien été envoyée à {name}. Tu recevras un e-mail dès sa réponse.",
+      "offerCopyButton": "Voir la conversation",
+      "handInPerson": "Paiement et remise en main propre, entre vous deux : Tiroir ne touche pas à l’argent de la vente."
     }
   },
   "usages": {

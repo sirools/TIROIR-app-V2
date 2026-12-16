@@ -197,7 +197,33 @@
       "amountPlaceholder": "Importe",
       "note": "Unas palabras (opcional)",
       "notePlaceholder": "Hola, {owner}: …",
-      "propose": "Ofrecer {amount}"
+      "propose": "Ofrecer {amount}",
+      "handInPerson": "Pago y entrega en mano, entre vosotros dos: Tiroir no toca el dinero de esta venta.",
+      "offerSentTitle": "Tu oferta de {amount} se ha enviado a {owner}",
+      "offerSentText": "{owner} puede aceptarla, rechazarla o proponerte otro precio. Has recibido una copia por correo, y la respuesta te llegará igual.",
+      "offerSentNoEmail": "{owner} la verá al abrir Tiroir: el correo para avisarle no se ha podido enviar.",
+      "offerCheckEmail": "Casi listo: abre el correo que Tiroir acaba de enviarte y haz clic en el enlace. Tu oferta llegará enseguida a {owner}.",
+      "offerMessage": "Oferta de {amount} por «{title}».",
+      "bidPlaced": "Tu puja de {amount} está registrada.",
+      "inAuction": "Este objeto está en subasta: haz tu oferta en la página de la venta.",
+      "inAuctionLink": "Ver la subasta",
+      "ownObject": "Es tu objeto: comparte este enlace para recibir ofertas. Llegarán a tus mensajes.",
+      "openMessages": "Abrir mis mensajes",
+      "errors": {
+        "INVALID_AMOUNT": "Indica un importe válido.",
+        "INVALID_NAME": "Elige un seudónimo de 3 a 24 caracteres: letras, cifras, punto, guion o guion bajo.",
+        "INVALID_EMAIL": "Esta dirección de correo no parece válida.",
+        "INVALID_MESSAGE": "Tu nota es demasiado larga (1500 caracteres como máximo).",
+        "RATE_LIMITED": "Demasiadas ofertas en poco tiempo. Inténtalo de nuevo dentro de una hora.",
+        "OWN_LISTING": "Es tu propio objeto.",
+        "CLOSED": "Este objeto ya no está en venta.",
+        "BID_TOO_LOW": "Oferta demasiado baja para la subasta en curso: mira la oferta mínima en la página de la venta.",
+        "PASSWORD_REQUIRED": "Este enlace está protegido: vuelve a abrirlo e introduce su contraseña.",
+        "EMAIL_FAILED": "El correo de confirmación no se ha podido enviar. Inténtalo de nuevo en un momento.",
+        "PSEUDO_REQUIRED": "Elige un seudónimo de 3 a 24 caracteres: letras, cifras, punto, guion o guion bajo.",
+        "PSEUDO_TAKEN": "Ese seudónimo ya está cogido. Elige otro.",
+        "generic": "La oferta no se ha enviado. Inténtalo de nuevo."
+      }
     },
     "listing": {
       "metaTitle": "Preparar un anuncio — Tiroir",
@@ -1641,7 +1667,10 @@
       "unreadable": "Mensaje ilegible",
       "expiredTitle": "Este enlace ya no es válido",
       "expiredText": "Abre el enlace del último correo que Tiroir te envió para esta conversación (vale 7 días), o inicia sesión.",
-      "signIn": "Iniciar sesión"
+      "signIn": "Iniciar sesión",
+      "offerMine": "Tu oferta: {amount}",
+      "offerTheirs": "Oferta de {name}: {amount}",
+      "notNotified": "El correo para avisar a {name} no se ha podido enviar (límite de envío alcanzado): la conversación sigue al día aquí."
     },
     "email": {
       "greeting": "Hola, {name}:",
@@ -1659,7 +1688,17 @@
       "newLinkBody": "Tus enlaces anteriores para la conversación con {name} sobre «{title}» están bloqueados. Aquí tienes tu nuevo enlace:",
       "newLinkButton": "Abrir la conversación",
       "footer": "Tu dirección de correo nunca se muestra a la otra persona. No respondas a este correo: la conversación continúa en Tiroir.",
-      "reportSubject": "Conversación denunciada"
+      "reportSubject": "Conversación denunciada",
+      "verifyOfferSubject": "Confirma tu oferta a {seller}",
+      "verifyOfferBody": "Acabas de proponer {amount} a {seller} en Tiroir por «{title}». Haz clic en este botón para enviar tu oferta:",
+      "verifyOfferButton": "Enviar mi oferta",
+      "offerSubject": "{name} te propone {amount} por «{title}»",
+      "offerBody": "{name} te ha hecho una oferta de {amount} en Tiroir por «{title}». Puedes aceptarla, rechazarla o hacer una contraoferta en la conversación.",
+      "offerButton": "Ver la oferta y responder",
+      "offerCopySubject": "Tu oferta de {amount} por «{title}» ya ha salido",
+      "offerCopyBody": "Tu oferta de {amount} por «{title}» se ha enviado a {name}. Recibirás un correo en cuanto responda.",
+      "offerCopyButton": "Ver la conversación",
+      "handInPerson": "Pago y entrega en mano, entre vosotros dos: Tiroir no toca el dinero de la venta."
     }
   },
   "usages": {

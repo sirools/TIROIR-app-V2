@@ -83,11 +83,24 @@ export default function FrBody() {
         <p><strong>Nextdoor.</strong> Le bouton « Partager sur Nextdoor » ouvre le site Nextdoor avec un texte pré-rempli (titre, prix, courte description, lien). TiROiR n'envoie rien à Nextdoor et ne reçoit aucune donnée de votre compte Nextdoor ; nous notons seulement que vous avez ouvert le partage.</p>
       </LegalSection>
 
-      <LegalSection title="10. Mineurs">
+      <LegalSection title="10. Messagerie, offres et ventes entre particuliers">
+        <p>Quand vous écrivez à un vendeur ou lui faites une offre (fiche de vente, vente aux enchères), l'échange passe par la messagerie privée de TiROiR. Si vous n'avez pas de compte, nous vous demandons un pseudo et une adresse e-mail.</p>
+        <ul>
+          <li>Votre adresse e-mail n'est <strong>jamais montrée au vendeur</strong>, ni à aucun autre utilisateur : il ne voit que votre pseudo. Elle est chiffrée (AES-256) avant son enregistrement.</li>
+          <li>Elle sert uniquement à confirmer qu'elle est bien la vôtre, à vous envoyer une copie de votre offre et à vous prévenir des réponses, par l'intermédiaire de notre prestataire d'envoi d'e-mails (Resend).</li>
+          <li>Les messages sont chiffrés en base. Les e-mails de notification donnent le pseudo de l'autre partie, le titre de l'objet, le montant d'une offre et un lien, jamais le texte des messages.</li>
+          <li>Nous gardons le montant des offres et leur suite (acceptée, refusée, contre-proposition), et une empreinte de l'adresse IP pour limiter les abus.</li>
+        </ul>
+        <p>Finalité : mettre en relation acheteur et vendeur. Base légale : l'exécution du service que vous demandez (article 6.1.b du RGPD) et, pour la lutte contre les abus, notre intérêt légitime (article 6.1.f).</p>
+        <p>Conservation : une conversation, ses offres et l'adresse d'un invité sont supprimées 12 mois après le dernier message ; un message jamais confirmé, au bout de 30 jours. Chacun peut supprimer une conversation de sa messagerie à tout moment.</p>
+        <p>TiROiR n'intervient ni dans le paiement ni dans la remise de l'objet, qui se font directement entre l'acheteur et le vendeur.</p>
+      </LegalSection>
+
+      <LegalSection title="11. Mineurs">
         <p>TiROiR n'est pas destiné aux personnes de moins de 13 ans. Nous ne collectons pas sciemment de données personnelles concernant des enfants.</p>
       </LegalSection>
 
-      <LegalSection title="11. Modifications">
+      <LegalSection title="12. Modifications">
         <p>Toute modification substantielle de cette politique vous sera notifiée par e-mail et dans l'application au moins 30 jours avant son entrée en vigueur.</p>
       </LegalSection>
 
