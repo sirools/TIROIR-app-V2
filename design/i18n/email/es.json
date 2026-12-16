@@ -17,5 +17,24 @@
     "consentSubscription": "Solicito el acceso inmediato a mi suscripción y reconozco que pierdo mi derecho de desistimiento de 14 días. Acepto las [condiciones generales]({cgu}).",
     "consentCredits": "Solicito el acceso inmediato a mis créditos y reconozco que pierdo mi derecho de desistimiento de 14 días. Acepto las [condiciones generales]({cgu}).",
     "invoiceNote": "Acceso inmediato solicitado por el cliente: renuncia al derecho de desistimiento."
+  },
+  "auth": {
+    "fallback": "Si el botón no funciona, copia este enlace en tu navegador:",
+    "confirmation": {
+      "subject": "Confirma tu dirección de correo — Tiroir",
+      "title": "Te damos la bienvenida a Tiroir 👋",
+      "text": "Solo queda un paso: confirma tu dirección de correo para activar tu cuenta y empezar a catalogar tus cosas.",
+      "button": "Confirmar mi dirección",
+      "footer": "Recibes este correo porque acabas de crear una cuenta en Tiroir.",
+      "footerIgnore": "Si no fuiste tú, puedes ignorar este mensaje."
+    },
+    "recovery": {
+      "subject": "Restablece tu contraseña — Tiroir",
+      "title": "¿Olvidaste tu contraseña?",
+      "text": "No te preocupes. Haz clic en el botón de abajo para elegir una contraseña nueva.",
+      "button": "Restablecer mi contraseña",
+      "footer": "Recibes este correo porque se ha solicitado restablecer la contraseña de tu cuenta de Tiroir.",
+      "footerIgnore": "Si no fuiste tú, puedes ignorar este mensaje: tu contraseña no cambia."
+    }
   }
 }

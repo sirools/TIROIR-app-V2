@@ -1,0 +1,122 @@
+<!-- Généré par design/generate.mjs depuis design/i18n/email (clé « auth ») — ne pas modifier à la main. -->
+{{ $lang := printf "%v" .Data.locale }}{{ if or (eq $lang "en") (eq $lang "da") }}
+<div style="background-color:#FFF4E6;padding:32px 16px;font-family:Arial,Helvetica,sans-serif;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;margin:0 auto;">
+    <tr>
+      <td style="background-color:#FFFFFF;border-radius:16px;padding:40px 32px;text-align:center;">
+        <img src="https://tiroir.app/icons/app-icon-v2.png" width="48" height="48" alt="Tiroir" style="border-radius:12px;">
+        <p style="font-size:18px;font-weight:bold;color:#121212;margin:8px 0 24px;">Tiroir</p>
+        <h1 style="font-size:22px;color:#121212;margin:0 0 12px;">Forgot your password?</h1>
+        <p style="font-size:15px;color:#5b5b5b;line-height:1.6;margin:0 0 28px;">No worries. Click the button below to choose a new password.</p>
+        <a href="{{ .ConfirmationURL }}" style="display:inline-block;background-color:#F26900;color:#FFFFFF;font-weight:bold;font-size:15px;text-decoration:none;padding:14px 32px;border-radius:12px;">Reset my password</a>
+        <p style="font-size:13px;color:#A89F96;line-height:1.6;margin:28px 0 0;">If the button doesn&rsquo;t work, copy this link into your browser:<br>
+          <a href="{{ .ConfirmationURL }}" style="color:#F26900;word-break:break-all;">{{ .ConfirmationURL }}</a>
+        </p>
+      </td>
+    </tr>
+    <tr>
+      <td style="text-align:center;padding:20px 8px;font-size:12px;color:#A89F96;line-height:1.6;">You&rsquo;re receiving this email because a password reset was requested for your Tiroir account.<br>If it wasn&rsquo;t you, you can ignore this message: your password stays the same.</td>
+    </tr>
+  </table>
+</div>
+{{ else if (eq $lang "es") }}
+<div style="background-color:#FFF4E6;padding:32px 16px;font-family:Arial,Helvetica,sans-serif;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;margin:0 auto;">
+    <tr>
+      <td style="background-color:#FFFFFF;border-radius:16px;padding:40px 32px;text-align:center;">
+        <img src="https://tiroir.app/icons/app-icon-v2.png" width="48" height="48" alt="Tiroir" style="border-radius:12px;">
+        <p style="font-size:18px;font-weight:bold;color:#121212;margin:8px 0 24px;">Tiroir</p>
+        <h1 style="font-size:22px;color:#121212;margin:0 0 12px;">¿Olvidaste tu contraseña?</h1>
+        <p style="font-size:15px;color:#5b5b5b;line-height:1.6;margin:0 0 28px;">No te preocupes. Haz clic en el botón de abajo para elegir una contraseña nueva.</p>
+        <a href="{{ .ConfirmationURL }}" style="display:inline-block;background-color:#F26900;color:#FFFFFF;font-weight:bold;font-size:15px;text-decoration:none;padding:14px 32px;border-radius:12px;">Restablecer mi contraseña</a>
+        <p style="font-size:13px;color:#A89F96;line-height:1.6;margin:28px 0 0;">Si el botón no funciona, copia este enlace en tu navegador:<br>
+          <a href="{{ .ConfirmationURL }}" style="color:#F26900;word-break:break-all;">{{ .ConfirmationURL }}</a>
+        </p>
+      </td>
+    </tr>
+    <tr>
+      <td style="text-align:center;padding:20px 8px;font-size:12px;color:#A89F96;line-height:1.6;">Recibes este correo porque se ha solicitado restablecer la contraseña de tu cuenta de Tiroir.<br>Si no fuiste tú, puedes ignorar este mensaje: tu contraseña no cambia.</td>
+    </tr>
+  </table>
+</div>
+{{ else if (eq $lang "de") }}
+<div style="background-color:#FFF4E6;padding:32px 16px;font-family:Arial,Helvetica,sans-serif;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;margin:0 auto;">
+    <tr>
+      <td style="background-color:#FFFFFF;border-radius:16px;padding:40px 32px;text-align:center;">
+        <img src="https://tiroir.app/icons/app-icon-v2.png" width="48" height="48" alt="Tiroir" style="border-radius:12px;">
+        <p style="font-size:18px;font-weight:bold;color:#121212;margin:8px 0 24px;">Tiroir</p>
+        <h1 style="font-size:22px;color:#121212;margin:0 0 12px;">Passwort vergessen?</h1>
+        <p style="font-size:15px;color:#5b5b5b;line-height:1.6;margin:0 0 28px;">Kein Problem. Klicke auf die Schaltfläche unten, um ein neues Passwort zu wählen.</p>
+        <a href="{{ .ConfirmationURL }}" style="display:inline-block;background-color:#F26900;color:#FFFFFF;font-weight:bold;font-size:15px;text-decoration:none;padding:14px 32px;border-radius:12px;">Passwort zurücksetzen</a>
+        <p style="font-size:13px;color:#A89F96;line-height:1.6;margin:28px 0 0;">Falls die Schaltfläche nicht funktioniert, kopiere diesen Link in deinen Browser:<br>
+          <a href="{{ .ConfirmationURL }}" style="color:#F26900;word-break:break-all;">{{ .ConfirmationURL }}</a>
+        </p>
+      </td>
+    </tr>
+    <tr>
+      <td style="text-align:center;padding:20px 8px;font-size:12px;color:#A89F96;line-height:1.6;">Du erhältst diese E-Mail, weil für dein Tiroir-Konto das Zurücksetzen des Passworts angefordert wurde.<br>Falls du das nicht warst, kannst du diese Nachricht ignorieren: Dein Passwort bleibt unverändert.</td>
+    </tr>
+  </table>
+</div>
+{{ else if (eq $lang "pt-BR") }}
+<div style="background-color:#FFF4E6;padding:32px 16px;font-family:Arial,Helvetica,sans-serif;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;margin:0 auto;">
+    <tr>
+      <td style="background-color:#FFFFFF;border-radius:16px;padding:40px 32px;text-align:center;">
+        <img src="https://tiroir.app/icons/app-icon-v2.png" width="48" height="48" alt="Tiroir" style="border-radius:12px;">
+        <p style="font-size:18px;font-weight:bold;color:#121212;margin:8px 0 24px;">Tiroir</p>
+        <h1 style="font-size:22px;color:#121212;margin:0 0 12px;">Esqueceu sua senha?</h1>
+        <p style="font-size:15px;color:#5b5b5b;line-height:1.6;margin:0 0 28px;">Sem problemas. Clique no botão abaixo para escolher uma nova senha.</p>
+        <a href="{{ .ConfirmationURL }}" style="display:inline-block;background-color:#F26900;color:#FFFFFF;font-weight:bold;font-size:15px;text-decoration:none;padding:14px 32px;border-radius:12px;">Redefinir minha senha</a>
+        <p style="font-size:13px;color:#A89F96;line-height:1.6;margin:28px 0 0;">Se o botão não funcionar, copie este link no seu navegador:<br>
+          <a href="{{ .ConfirmationURL }}" style="color:#F26900;word-break:break-all;">{{ .ConfirmationURL }}</a>
+        </p>
+      </td>
+    </tr>
+    <tr>
+      <td style="text-align:center;padding:20px 8px;font-size:12px;color:#A89F96;line-height:1.6;">Você está recebendo este e-mail porque foi solicitada a redefinição de senha da sua conta Tiroir.<br>Se não foi você, pode ignorar esta mensagem: sua senha continua a mesma.</td>
+    </tr>
+  </table>
+</div>
+{{ else if (eq $lang "pt-PT") }}
+<div style="background-color:#FFF4E6;padding:32px 16px;font-family:Arial,Helvetica,sans-serif;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;margin:0 auto;">
+    <tr>
+      <td style="background-color:#FFFFFF;border-radius:16px;padding:40px 32px;text-align:center;">
+        <img src="https://tiroir.app/icons/app-icon-v2.png" width="48" height="48" alt="Tiroir" style="border-radius:12px;">
+        <p style="font-size:18px;font-weight:bold;color:#121212;margin:8px 0 24px;">Tiroir</p>
+        <h1 style="font-size:22px;color:#121212;margin:0 0 12px;">Esqueceste-te da palavra-passe?</h1>
+        <p style="font-size:15px;color:#5b5b5b;line-height:1.6;margin:0 0 28px;">Não te preocupes. Clica no botão abaixo para escolher uma nova palavra-passe.</p>
+        <a href="{{ .ConfirmationURL }}" style="display:inline-block;background-color:#F26900;color:#FFFFFF;font-weight:bold;font-size:15px;text-decoration:none;padding:14px 32px;border-radius:12px;">Redefinir a minha palavra-passe</a>
+        <p style="font-size:13px;color:#A89F96;line-height:1.6;margin:28px 0 0;">Se o botão não funcionar, copia este link para o teu navegador:<br>
+          <a href="{{ .ConfirmationURL }}" style="color:#F26900;word-break:break-all;">{{ .ConfirmationURL }}</a>
+        </p>
+      </td>
+    </tr>
+    <tr>
+      <td style="text-align:center;padding:20px 8px;font-size:12px;color:#A89F96;line-height:1.6;">Estás a receber este e-mail porque foi pedida a redefinição da palavra-passe da tua conta Tiroir.<br>Se não foste tu, podes ignorar esta mensagem: a tua palavra-passe mantém-se.</td>
+    </tr>
+  </table>
+</div>
+{{ else }}
+<div style="background-color:#FFF4E6;padding:32px 16px;font-family:Arial,Helvetica,sans-serif;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;margin:0 auto;">
+    <tr>
+      <td style="background-color:#FFFFFF;border-radius:16px;padding:40px 32px;text-align:center;">
+        <img src="https://tiroir.app/icons/app-icon-v2.png" width="48" height="48" alt="Tiroir" style="border-radius:12px;">
+        <p style="font-size:18px;font-weight:bold;color:#121212;margin:8px 0 24px;">Tiroir</p>
+        <h1 style="font-size:22px;color:#121212;margin:0 0 12px;">Mot de passe oublié&nbsp;?</h1>
+        <p style="font-size:15px;color:#5b5b5b;line-height:1.6;margin:0 0 28px;">Pas de panique. Clique sur le bouton ci-dessous pour choisir un nouveau mot de passe.</p>
+        <a href="{{ .ConfirmationURL }}" style="display:inline-block;background-color:#F26900;color:#FFFFFF;font-weight:bold;font-size:15px;text-decoration:none;padding:14px 32px;border-radius:12px;">Réinitialiser mon mot de passe</a>
+        <p style="font-size:13px;color:#A89F96;line-height:1.6;margin:28px 0 0;">Si le bouton ne fonctionne pas, copie ce lien dans ton navigateur&nbsp;:<br>
+          <a href="{{ .ConfirmationURL }}" style="color:#F26900;word-break:break-all;">{{ .ConfirmationURL }}</a>
+        </p>
+      </td>
+    </tr>
+    <tr>
+      <td style="text-align:center;padding:20px 8px;font-size:12px;color:#A89F96;line-height:1.6;">Tu reçois cet email parce qu&rsquo;une réinitialisation de mot de passe a été demandée pour ton compte Tiroir.<br>Si ce n&rsquo;était pas toi, tu peux ignorer ce message&nbsp;: ton mot de passe reste inchangé.</td>
+    </tr>
+  </table>
+</div>
+{{ end }}

@@ -1,0 +1,122 @@
+<!-- Généré par design/generate.mjs depuis design/i18n/email (clé « auth ») — ne pas modifier à la main. -->
+{{ $lang := printf "%v" .Data.locale }}{{ if or (eq $lang "en") (eq $lang "da") }}
+<div style="background-color:#FFF4E6;padding:32px 16px;font-family:Arial,Helvetica,sans-serif;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;margin:0 auto;">
+    <tr>
+      <td style="background-color:#FFFFFF;border-radius:16px;padding:40px 32px;text-align:center;">
+        <img src="https://tiroir.app/icons/app-icon-v2.png" width="48" height="48" alt="Tiroir" style="border-radius:12px;">
+        <p style="font-size:18px;font-weight:bold;color:#121212;margin:8px 0 24px;">Tiroir</p>
+        <h1 style="font-size:22px;color:#121212;margin:0 0 12px;">Welcome to Tiroir 👋</h1>
+        <p style="font-size:15px;color:#5b5b5b;line-height:1.6;margin:0 0 28px;">Just one step left: confirm your email address to activate your account and start cataloguing your things.</p>
+        <a href="https://jsduaelevpwflvwhhhvx.supabase.co/auth/v1/verify?token={{ .TokenHash }}&type=signup&redirect_to=https://tiroir.app/en/email-confirme" style="display:inline-block;background-color:#F26900;color:#FFFFFF;font-weight:bold;font-size:15px;text-decoration:none;padding:14px 32px;border-radius:12px;">Confirm my address</a>
+        <p style="font-size:13px;color:#A89F96;line-height:1.6;margin:28px 0 0;">If the button doesn&rsquo;t work, copy this link into your browser:<br>
+          <a href="https://jsduaelevpwflvwhhhvx.supabase.co/auth/v1/verify?token={{ .TokenHash }}&type=signup&redirect_to=https://tiroir.app/en/email-confirme" style="color:#F26900;word-break:break-all;">https://jsduaelevpwflvwhhhvx.supabase.co/auth/v1/verify?token={{ .TokenHash }}&type=signup&redirect_to=https://tiroir.app/en/email-confirme</a>
+        </p>
+      </td>
+    </tr>
+    <tr>
+      <td style="text-align:center;padding:20px 8px;font-size:12px;color:#A89F96;line-height:1.6;">You&rsquo;re receiving this email because you just created a Tiroir account.<br>If it wasn&rsquo;t you, you can ignore this message.</td>
+    </tr>
+  </table>
+</div>
+{{ else if (eq $lang "es") }}
+<div style="background-color:#FFF4E6;padding:32px 16px;font-family:Arial,Helvetica,sans-serif;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;margin:0 auto;">
+    <tr>
+      <td style="background-color:#FFFFFF;border-radius:16px;padding:40px 32px;text-align:center;">
+        <img src="https://tiroir.app/icons/app-icon-v2.png" width="48" height="48" alt="Tiroir" style="border-radius:12px;">
+        <p style="font-size:18px;font-weight:bold;color:#121212;margin:8px 0 24px;">Tiroir</p>
+        <h1 style="font-size:22px;color:#121212;margin:0 0 12px;">Te damos la bienvenida a Tiroir 👋</h1>
+        <p style="font-size:15px;color:#5b5b5b;line-height:1.6;margin:0 0 28px;">Solo queda un paso: confirma tu dirección de correo para activar tu cuenta y empezar a catalogar tus cosas.</p>
+        <a href="https://jsduaelevpwflvwhhhvx.supabase.co/auth/v1/verify?token={{ .TokenHash }}&type=signup&redirect_to=https://tiroir.app/es/email-confirme" style="display:inline-block;background-color:#F26900;color:#FFFFFF;font-weight:bold;font-size:15px;text-decoration:none;padding:14px 32px;border-radius:12px;">Confirmar mi dirección</a>
+        <p style="font-size:13px;color:#A89F96;line-height:1.6;margin:28px 0 0;">Si el botón no funciona, copia este enlace en tu navegador:<br>
+          <a href="https://jsduaelevpwflvwhhhvx.supabase.co/auth/v1/verify?token={{ .TokenHash }}&type=signup&redirect_to=https://tiroir.app/es/email-confirme" style="color:#F26900;word-break:break-all;">https://jsduaelevpwflvwhhhvx.supabase.co/auth/v1/verify?token={{ .TokenHash }}&type=signup&redirect_to=https://tiroir.app/es/email-confirme</a>
+        </p>
+      </td>
+    </tr>
+    <tr>
+      <td style="text-align:center;padding:20px 8px;font-size:12px;color:#A89F96;line-height:1.6;">Recibes este correo porque acabas de crear una cuenta en Tiroir.<br>Si no fuiste tú, puedes ignorar este mensaje.</td>
+    </tr>
+  </table>
+</div>
+{{ else if (eq $lang "de") }}
+<div style="background-color:#FFF4E6;padding:32px 16px;font-family:Arial,Helvetica,sans-serif;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;margin:0 auto;">
+    <tr>
+      <td style="background-color:#FFFFFF;border-radius:16px;padding:40px 32px;text-align:center;">
+        <img src="https://tiroir.app/icons/app-icon-v2.png" width="48" height="48" alt="Tiroir" style="border-radius:12px;">
+        <p style="font-size:18px;font-weight:bold;color:#121212;margin:8px 0 24px;">Tiroir</p>
+        <h1 style="font-size:22px;color:#121212;margin:0 0 12px;">Willkommen bei Tiroir 👋</h1>
+        <p style="font-size:15px;color:#5b5b5b;line-height:1.6;margin:0 0 28px;">Nur noch ein Schritt: Bestätige deine E-Mail-Adresse, um dein Konto zu aktivieren und deine Sachen zu erfassen.</p>
+        <a href="https://jsduaelevpwflvwhhhvx.supabase.co/auth/v1/verify?token={{ .TokenHash }}&type=signup&redirect_to=https://tiroir.app/de/email-confirme" style="display:inline-block;background-color:#F26900;color:#FFFFFF;font-weight:bold;font-size:15px;text-decoration:none;padding:14px 32px;border-radius:12px;">Adresse bestätigen</a>
+        <p style="font-size:13px;color:#A89F96;line-height:1.6;margin:28px 0 0;">Falls die Schaltfläche nicht funktioniert, kopiere diesen Link in deinen Browser:<br>
+          <a href="https://jsduaelevpwflvwhhhvx.supabase.co/auth/v1/verify?token={{ .TokenHash }}&type=signup&redirect_to=https://tiroir.app/de/email-confirme" style="color:#F26900;word-break:break-all;">https://jsduaelevpwflvwhhhvx.supabase.co/auth/v1/verify?token={{ .TokenHash }}&type=signup&redirect_to=https://tiroir.app/de/email-confirme</a>
+        </p>
+      </td>
+    </tr>
+    <tr>
+      <td style="text-align:center;padding:20px 8px;font-size:12px;color:#A89F96;line-height:1.6;">Du erhältst diese E-Mail, weil du gerade ein Konto bei Tiroir erstellt hast.<br>Falls du das nicht warst, kannst du diese Nachricht ignorieren.</td>
+    </tr>
+  </table>
+</div>
+{{ else if (eq $lang "pt-BR") }}
+<div style="background-color:#FFF4E6;padding:32px 16px;font-family:Arial,Helvetica,sans-serif;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;margin:0 auto;">
+    <tr>
+      <td style="background-color:#FFFFFF;border-radius:16px;padding:40px 32px;text-align:center;">
+        <img src="https://tiroir.app/icons/app-icon-v2.png" width="48" height="48" alt="Tiroir" style="border-radius:12px;">
+        <p style="font-size:18px;font-weight:bold;color:#121212;margin:8px 0 24px;">Tiroir</p>
+        <h1 style="font-size:22px;color:#121212;margin:0 0 12px;">Boas-vindas ao Tiroir 👋</h1>
+        <p style="font-size:15px;color:#5b5b5b;line-height:1.6;margin:0 0 28px;">Falta só um passo: confirme seu endereço de e-mail para ativar sua conta e começar a catalogar suas coisas.</p>
+        <a href="https://jsduaelevpwflvwhhhvx.supabase.co/auth/v1/verify?token={{ .TokenHash }}&type=signup&redirect_to=https://tiroir.app/en/email-confirme" style="display:inline-block;background-color:#F26900;color:#FFFFFF;font-weight:bold;font-size:15px;text-decoration:none;padding:14px 32px;border-radius:12px;">Confirmar meu endereço</a>
+        <p style="font-size:13px;color:#A89F96;line-height:1.6;margin:28px 0 0;">Se o botão não funcionar, copie este link no seu navegador:<br>
+          <a href="https://jsduaelevpwflvwhhhvx.supabase.co/auth/v1/verify?token={{ .TokenHash }}&type=signup&redirect_to=https://tiroir.app/en/email-confirme" style="color:#F26900;word-break:break-all;">https://jsduaelevpwflvwhhhvx.supabase.co/auth/v1/verify?token={{ .TokenHash }}&type=signup&redirect_to=https://tiroir.app/en/email-confirme</a>
+        </p>
+      </td>
+    </tr>
+    <tr>
+      <td style="text-align:center;padding:20px 8px;font-size:12px;color:#A89F96;line-height:1.6;">Você está recebendo este e-mail porque acabou de criar uma conta no Tiroir.<br>Se não foi você, pode ignorar esta mensagem.</td>
+    </tr>
+  </table>
+</div>
+{{ else if (eq $lang "pt-PT") }}
+<div style="background-color:#FFF4E6;padding:32px 16px;font-family:Arial,Helvetica,sans-serif;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;margin:0 auto;">
+    <tr>
+      <td style="background-color:#FFFFFF;border-radius:16px;padding:40px 32px;text-align:center;">
+        <img src="https://tiroir.app/icons/app-icon-v2.png" width="48" height="48" alt="Tiroir" style="border-radius:12px;">
+        <p style="font-size:18px;font-weight:bold;color:#121212;margin:8px 0 24px;">Tiroir</p>
+        <h1 style="font-size:22px;color:#121212;margin:0 0 12px;">Boas-vindas ao Tiroir 👋</h1>
+        <p style="font-size:15px;color:#5b5b5b;line-height:1.6;margin:0 0 28px;">Falta só um passo: confirma o teu endereço de e-mail para ativar a tua conta e começar a catalogar as tuas coisas.</p>
+        <a href="https://jsduaelevpwflvwhhhvx.supabase.co/auth/v1/verify?token={{ .TokenHash }}&type=signup&redirect_to=https://tiroir.app/en/email-confirme" style="display:inline-block;background-color:#F26900;color:#FFFFFF;font-weight:bold;font-size:15px;text-decoration:none;padding:14px 32px;border-radius:12px;">Confirmar o meu endereço</a>
+        <p style="font-size:13px;color:#A89F96;line-height:1.6;margin:28px 0 0;">Se o botão não funcionar, copia este link para o teu navegador:<br>
+          <a href="https://jsduaelevpwflvwhhhvx.supabase.co/auth/v1/verify?token={{ .TokenHash }}&type=signup&redirect_to=https://tiroir.app/en/email-confirme" style="color:#F26900;word-break:break-all;">https://jsduaelevpwflvwhhhvx.supabase.co/auth/v1/verify?token={{ .TokenHash }}&type=signup&redirect_to=https://tiroir.app/en/email-confirme</a>
+        </p>
+      </td>
+    </tr>
+    <tr>
+      <td style="text-align:center;padding:20px 8px;font-size:12px;color:#A89F96;line-height:1.6;">Estás a receber este e-mail porque acabaste de criar uma conta no Tiroir.<br>Se não foste tu, podes ignorar esta mensagem.</td>
+    </tr>
+  </table>
+</div>
+{{ else }}
+<div style="background-color:#FFF4E6;padding:32px 16px;font-family:Arial,Helvetica,sans-serif;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;margin:0 auto;">
+    <tr>
+      <td style="background-color:#FFFFFF;border-radius:16px;padding:40px 32px;text-align:center;">
+        <img src="https://tiroir.app/icons/app-icon-v2.png" width="48" height="48" alt="Tiroir" style="border-radius:12px;">
+        <p style="font-size:18px;font-weight:bold;color:#121212;margin:8px 0 24px;">Tiroir</p>
+        <h1 style="font-size:22px;color:#121212;margin:0 0 12px;">Bienvenue sur Tiroir 👋</h1>
+        <p style="font-size:15px;color:#5b5b5b;line-height:1.6;margin:0 0 28px;">Il ne reste qu&rsquo;une étape&nbsp;: confirme ton adresse email pour activer ton compte et commencer à cataloguer tes objets.</p>
+        <a href="https://jsduaelevpwflvwhhhvx.supabase.co/auth/v1/verify?token={{ .TokenHash }}&type=signup&redirect_to=https://tiroir.app/email-confirme" style="display:inline-block;background-color:#F26900;color:#FFFFFF;font-weight:bold;font-size:15px;text-decoration:none;padding:14px 32px;border-radius:12px;">Confirmer mon adresse</a>
+        <p style="font-size:13px;color:#A89F96;line-height:1.6;margin:28px 0 0;">Si le bouton ne fonctionne pas, copie ce lien dans ton navigateur&nbsp;:<br>
+          <a href="https://jsduaelevpwflvwhhhvx.supabase.co/auth/v1/verify?token={{ .TokenHash }}&type=signup&redirect_to=https://tiroir.app/email-confirme" style="color:#F26900;word-break:break-all;">https://jsduaelevpwflvwhhhvx.supabase.co/auth/v1/verify?token={{ .TokenHash }}&type=signup&redirect_to=https://tiroir.app/email-confirme</a>
+        </p>
+      </td>
+    </tr>
+    <tr>
+      <td style="text-align:center;padding:20px 8px;font-size:12px;color:#A89F96;line-height:1.6;">Tu reçois cet email parce que tu viens de créer un compte sur Tiroir.<br>Si ce n&rsquo;était pas toi, tu peux ignorer ce message.</td>
+    </tr>
+  </table>
+</div>
+{{ end }}
