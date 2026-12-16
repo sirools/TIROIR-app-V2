@@ -41,6 +41,11 @@ function css() {
       if (!HEX.test(v)) throw new Error(`Couleur de Noël « ${n} » invalide : ${v}`)
       return `  --noel-${n}: ${v};`
     }),
+    // Partenaires de partage et de vente : le liseret sous leur bouton.
+    ...Object.entries(tokens.colorPartner ?? {}).filter(([n]) => !n.startsWith('$')).map(([n, v]) => {
+      if (!HEX.test(v)) throw new Error(`Couleur de partenaire « ${n} » invalide : ${v}`)
+      return `  --partner-${n}: ${v};`
+    }),
   ]
   return `/* ${HEADER} */\n:root {\n${lines.join('\n')}\n}\n`
 }

@@ -493,6 +493,7 @@ const fr = {
       editInApp: 'Pour modifier cette fiche, ouvre l’app.',
       statusLabel: 'Statut',
       addedOn: 'Ajouté le {date}',
+      sellShort: 'Préparer mon annonce',
     },
     home: {
       metaTitle: 'Accueil — Tiroir',
@@ -816,6 +817,8 @@ const fr = {
       listingOpen: 'Voir l’annonce',
       listingStart: 'départ {price}',
       listingUpdated: 'le {date}',
+      publishShort: 'Publier l\'annonce',
+      nextdoorShort: 'Partager au quartier',
     },
   },
   express: {
@@ -1510,6 +1513,17 @@ const fr = {
       privacy: 'Chiffrées, lues seulement pour la déclaration à l\'administration fiscale, conservées 10 ans.',
       terms: 'Conditions des ventes',
     },
+  },
+  shareOut: {
+    title: 'Fais voir ton annonce',
+    hint: 'Partage ta page de vente là où sont tes proches et tes voisins : on y voit la photo, le prix et le bouton pour faire une offre.',
+    text: 'À vendre sur Tiroir : {title}',
+    copy: 'Copier le lien',
+    copied: 'Lien copié',
+    copiedHint: 'Lien copié : colle-le où tu veux, sur un groupe, un forum, une messagerie.',
+    more: 'Autres applis',
+    newWindow: '(nouvelle fenêtre)',
+    safe: 'Le lien montre l\'annonce, jamais ton adresse ni le reste de ton tiroir.',
   },
 }
 

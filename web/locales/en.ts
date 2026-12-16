@@ -484,6 +484,7 @@ const en: Copy = {
       editInApp: 'To edit this sheet, open the app.',
       statusLabel: 'Status',
       addedOn: 'Added on {date}',
+      sellShort: 'Prepare my listing',
     },
     home: {
       metaTitle: 'Home — Tiroir',
@@ -803,6 +804,8 @@ const en: Copy = {
       listingOpen: 'View listing',
       listingStart: 'from {price}',
       listingUpdated: 'on {date}',
+      publishShort: 'Publish the listing',
+      nextdoorShort: 'Share with neighbours',
     },
   },
   express: {
@@ -1495,6 +1498,17 @@ const en: Copy = {
       privacy: 'Encrypted, read only to report to the tax authorities, kept for 10 years.',
       terms: 'Sales terms',
     },
+  },
+  shareOut: {
+    title: 'Show your listing',
+    hint: 'Share your sale page where your friends and neighbours are: they see the photo, the price and the button to make an offer.',
+    text: 'For sale on Tiroir: {title}',
+    copy: 'Copy link',
+    copied: 'Link copied',
+    copiedHint: 'Link copied: paste it anywhere, in a group, a forum, a messaging app.',
+    more: 'Other apps',
+    newWindow: '(opens in a new window)',
+    safe: 'The link shows the listing, never your address or the rest of your drawer.',
   },
 }
 

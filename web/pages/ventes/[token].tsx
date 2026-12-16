@@ -31,6 +31,7 @@ import { asLocale, localePrefix } from '../../lib/localeRouting'
 import { auctionImagePath, oneLineDescription, siteOrigin, type LinkPreview } from '../../lib/linkPreview'
 import PreviewTags from '../../components/share/PreviewTags'
 import PayBox from '../../components/sales/PayBox'
+import ShareOut from '../../components/share/ShareOut'
 import { payBoxData, type PayBoxData } from '../../lib/market/sales'
 
 type Props = {
@@ -128,7 +129,6 @@ export default function AuctionPage({ token, view, gated, loggedIn, canContact, 
   const [bidError, setBidError] = useState<string | null>(null)
   const [busy, setBusy] = useState<string | null>(null)
   const [manageFailed, setManageFailed] = useState(false)
-  const [copied, setCopied] = useState(false)
   const [photo, setPhoto] = useState(0)
   const [now, setNow] = useState<number | null>(null)
 
@@ -188,13 +188,6 @@ export default function AuctionPage({ token, view, gated, loggedIn, canContact, 
     else setManageFailed(true)
   }
 
-  async function copyLink() {
-    try {
-      await navigator.clipboard.writeText(window.location.href.split('?')[0])
-      setCopied(true)
-      setTimeout(() => setCopied(false), 1800)
-    } catch { /* le lien reste dans la barre d'adresse */ }
-  }
 
   const Header = loggedIn ? HeaderApp : HeaderTiroirWeb
   const loginHref = `/login?next=${encodeURIComponent(`/ventes/${token}`)}`
@@ -354,12 +347,17 @@ export default function AuctionPage({ token, view, gated, loggedIn, canContact, 
                 )}
               </div>
 
+              {isSeller && open && preview?.url && (
+                <div className="block">
+                  <ShareOut url={preview.url} title={view.title} />
+                </div>
+              )}
+
               {isSeller && (
                 <div className="block">
                   <h2>{t.sellerTools}</h2>
                   <p className="hint">{view.reservePrice !== null ? fill(t.reserveIs, { amount: money(view.reservePrice) }) : t.noReserve}</p>
                   <div className="tools">
-                    {view.state !== 'cancelled' && <button type="button" className="ghost" onClick={copyLink}>{copied ? t.copied : t.copyLink}</button>}
                     {view.state === 'won' && view.winner && (
                       <button type="button" className="primary" disabled={busy !== null} onClick={() => manage('handed_over', fill(t.markHandedConfirm, { name: view.winner?.who.firstName ?? '' }))}>
                         {t.markHanded}
