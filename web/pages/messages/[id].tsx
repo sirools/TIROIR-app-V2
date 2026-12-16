@@ -14,6 +14,8 @@
 //
 // Les textes sont affichés comme du texte (React échappe) ; aucune adresse
 // e-mail n'arrive dans la page.
+import PayBox from '../../components/sales/PayBox'
+import { payBoxData, type PayBoxData } from '../../lib/market/sales'
 import type { GetServerSidePropsContext } from 'next'
 import Head from 'next/head'
 import Link from 'next/link'
@@ -31,7 +33,7 @@ import { GUEST_LINK_TTL_MS, guestCookieName, readGuestToken } from '../../lib/me
 import { deliverPending, guestFromCookie, loadThread, loadThreadView, originOf, type ThreadView } from '../../lib/messagingServer'
 import { fill, intlLocale, useCopy } from '../../locales'
 
-type Props = { view: ThreadView | null; loggedIn: boolean; justSent: boolean; loginHref: string }
+type Props = { view: ThreadView | null; loggedIn: boolean; justSent: boolean; loginHref: string; payBox: PayBoxData | null }
 
 export async function getServerSideProps(ctx: GetServerSidePropsContext) {
   ctx.res.setHeader('X-Robots-Tag', 'noindex, nofollow')
@@ -71,15 +73,18 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
   const view = viewer.userId || viewer.guest ? await loadThreadView(admin, threadId, viewer) : null
   // Connecté mais pas participant : le fil n'existe pas pour lui.
   if (!view && userId) return { notFound: true as const }
+  // Offre acceptée : l'acheteur (avec un compte) peut payer en ligne si le vendeur le permet.
+  const acceptedOffer = view?.role === 'buyer' && userId ? view.offers.find(o => o.status === 'accepted') : undefined
+  const payBox = acceptedOffer ? await payBoxData(admin, { source: 'offer', offerId: acceptedOffer.id }, userId) : null
   return {
     props: {
-      view, loggedIn: userId !== null, justSent: ctx.query.envoye === '1',
+      view, loggedIn: userId !== null, justSent: ctx.query.envoye === '1', payBox,
       loginHref: `/login?next=${encodeURIComponent(path)}`,
     },
   }
 }
 
-export default function ThreadPage({ view, loggedIn, justSent, loginHref }: Props) {
+export default function ThreadPage({ view, loggedIn, justSent, loginHref, payBox }: Props) {
   const router = useRouter()
   const { t: { messages: { thread: t, contact: tc } }, locale } = useCopy()
   const [body, setBody] = useState('')
@@ -253,7 +258,8 @@ export default function ThreadPage({ view, loggedIn, justSent, loginHref }: Prop
                   ? fill(t.sold, { amount: money(accepted.amount, accepted.currency) })
                   : fill(view.role === 'seller' ? t.acceptedTheirs : t.acceptedMine, { amount: money(accepted.amount, accepted.currency), name: view.other.name })}
               </p>
-              {view.objectStatus !== 'sold' && <p className="hint">{t.reservedHint}</p>}
+              {view.objectStatus !== 'sold' && !payBox && <p className="hint">{t.reservedHint}</p>}
+              {payBox && <PayBox data={payBox} loginHref={null} />}
               {view.role === 'seller' && view.objectStatus !== 'sold' && (
                 <div className="offer-actions">
                   <button

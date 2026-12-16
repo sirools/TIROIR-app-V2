@@ -23,13 +23,23 @@ import { marketAllowed } from '../../lib/market/access'
 import { marketConfig, marketStripeEnv } from '../../lib/market/config'
 import { loadSeller, syncSeller } from '../../lib/market/server'
 import { sellerStatus, type SellerStatus } from '../../lib/market/stripe'
+import { ordersOf } from '../../lib/market/sales'
 import { stripeClient } from '../../lib/stripe/api'
 import { MARKETPLACE_FEE_RATE, MARKETPLACE_MAX_EUR, MARKETPLACE_MIN_EUR } from '../../lib/offers'
 import { orderAmounts, snapshotOf } from '../../lib/market/fees'
 
 /** Bloc « paiement en ligne » : null si le compte n'a pas accès au Market. */
 type Payments = { status: SellerStatus; testMode: boolean; example: { price: number; fee: number; net: number } }
-type Props = { sales: SaleRow[]; auctions: AuctionSummary[]; auctionsOn: boolean; offers: PendingOffer[]; payments: Payments | null }
+type OrderLine = { id: string; title: string; role: 'buyer' | 'seller'; status: string; totalCents: number }
+type Props = { sales: SaleRow[]; auctions: AuctionSummary[]; auctionsOn: boolean; offers: PendingOffer[]; payments: Payments | null; orders: OrderLine[] }
+
+async function loadOrders(admin: Parameters<typeof marketAllowed>[0], userId: string): Promise<OrderLine[]> {
+  if (!marketStripeEnv()) return []
+  return (await ordersOf(admin, userId)).map(o => ({
+    id: o.id, title: o.title ?? 'Tiroir', role: o.buyer_id === userId ? 'buyer' : 'seller', status: o.status,
+    totalCents: o.buyer_id === userId ? o.buyer_total_cents ?? o.price_cents + o.shipping_cents : o.price_cents + o.shipping_cents,
+  }))
+}
 
 async function loadPayments(admin: Parameters<typeof marketAllowed>[0], userId: string): Promise<Payments | null> {
   const env = marketStripeEnv()
@@ -51,18 +61,19 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
   const gate = await requireOwner(ctx)
   if ('redirect' in gate) return gate
   const on = auctionsEnabled()
-  const [sales, listed, offers, payments] = await Promise.all([
+  const [sales, listed, offers, payments, orders] = await Promise.all([
     loadSales(gate.owner),
     on ? listAuctions(gate.owner.admin, gate.owner.userId) : Promise.resolve({ auctions: [], ready: false }),
     listPendingOffers(gate.owner.admin, gate.owner.userId).catch(() => []),
     loadPayments(gate.owner.admin, gate.owner.userId).catch(e => { console.error('[ventes] paiements', (e as Error).message); return null }),
+    loadOrders(gate.owner.admin, gate.owner.userId).catch(() => []),
   ])
   // Sans les tables d'enchères en base, l'onglet garde ses annonces et ne montre pas la salle des ventes.
-  return { props: { sales, auctions: listed.auctions, auctionsOn: on && listed.ready, offers, payments } }
+  return { props: { sales, auctions: listed.auctions, auctionsOn: on && listed.ready, offers, payments, orders } }
 }
 
-export default function SalesPage({ sales, auctions, auctionsOn, offers, payments }: Props) {
-  const { t: { inventory: { sales: t, auction: ta }, auctions: { board: tb } }, locale } = useCopy()
+export default function SalesPage({ sales, auctions, auctionsOn, offers, payments, orders }: Props) {
+  const { t: { inventory: { sales: t, auction: ta }, auctions: { board: tb }, sales: tp }, locale } = useCopy()
   const amountOf = (n: number, currency: string) =>
     n.toLocaleString(intlLocale(locale), { style: 'currency', currency, maximumFractionDigits: n % 1 ? 2 : 0 })
   const money = (n: number, o: SaleRow) =>
@@ -158,6 +169,27 @@ export default function SalesPage({ sales, auctions, auctionsOn, offers, payment
                 )}
               </div>
             </section>
+          )}
+
+          {orders.length > 0 && (
+            <div className="group">
+              <h2>{tp.board.title} <span>{orders.length}</span></h2>
+              <ul className="list">
+                {orders.map(o => (
+                  <li key={o.id}>
+                    <Link href={`/achats/${o.id}`} legacyBehavior passHref>
+                      <a className="row">
+                        <span className="text">
+                          <span className="title">{o.title}</span>
+                          <span className="facts">{o.role === 'buyer' ? tp.board.buying : tp.board.selling} · {amountOf(o.totalCents / 100, 'EUR')}</span>
+                        </span>
+                        <span className={`pill order-${o.status}`}>{((o.role === 'buyer' ? tp.order.statusBuyer : tp.order.statusSeller) as Record<string, string>)[o.status] ?? o.status}</span>
+                      </a>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
           )}
 
           {offers.length > 0 && (
@@ -278,6 +310,9 @@ export default function SalesPage({ sales, auctions, auctionsOn, offers, payment
         .pay-none, .pay-incomplete { background: #FFFBEB; color: #92400E; }
         .pay-review { background: var(--beige); }
         .pay-active { background: #F0FDF4; color: #166534; }
+        .order-paye, .order-en_attente_paiement { background: #FFFBEB; color: #92400E; }
+        .order-fonds_verses, .order-recu { background: #F0FDF4; color: #166534; }
+        .order-litige { background: #FEF2F2; color: #991B1B; }
         h2 { font-size: 15px; font-weight: 700; margin: 0 0 12px; display: flex; align-items: baseline; gap: 8px; }
         h2 span { font-size: 13px; font-weight: 400; color: var(--muted); }
         /* display : la remise à zéro du site met les listes en ligne. */

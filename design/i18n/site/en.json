@@ -2549,5 +2549,91 @@
         "body": "The dispute on “{title}” is closed. The decision is detailed in the order."
       }
     }
+  },
+  "sales": {
+    "pay": "Pay {amount}",
+    "buyNow": "Buy now · {amount}",
+    "loginToPay": "Sign in to pay",
+    "payOnline": "Pay online",
+    "deliveryHand": "Hand over in person",
+    "deliveryPost": "Send by post (+ {amount} postage)",
+    "total": "Total: {amount}",
+    "noFees": "Secure payment by Stripe. Nothing on top of the price and postage.",
+    "payBefore": "Pay by {date}.",
+    "seeOrder": "View my order",
+    "checkoutShipping": "Postage",
+    "linePaidHand": "Payment received online: {amount}. All that's left is to meet for the handover.",
+    "linePaidPost": "Payment received online: {amount}. The item is to be sent to the address in the order.",
+    "errors": {
+      "LOGIN": "Sign in to pay.",
+      "NOT_AVAILABLE": "This sale is no longer available.",
+      "NOT_BUYER": "This sale is reserved for another member.",
+      "OWN_SALE": "This is your own sale.",
+      "SELLER_INACTIVE": "The seller doesn't accept online payments yet: settle in person.",
+      "TOO_LOW": "Online payment starts at €20: settle in person.",
+      "TOO_HIGH": "Online payment stops at €5,000: settle in person.",
+      "CURRENCY": "Online payment is in euros only.",
+      "NO_SHIPPING": "The seller doesn't offer postage: choose an in-person handover.",
+      "DELIVERY": "Choose how you'll get the item.",
+      "EXPIRED": "The time to pay has run out.",
+      "PAID": "This order is already paid.",
+      "STRIPE": "Stripe isn't responding. Try again in a moment.",
+      "generic": "That didn't work. Try again in a moment."
+    },
+    "order": {
+      "metaTitle": "Order · Tiroir",
+      "title": "Your order",
+      "titleSeller": "Your sale",
+      "statusBuyer": {
+        "en_attente_paiement": "To pay",
+        "paye": "Paid – to hand over",
+        "expedie": "Sent",
+        "recu": "Received",
+        "fonds_verses": "Done",
+        "rembourse": "Refunded",
+        "litige": "Dispute open",
+        "expire": "Time ran out"
+      },
+      "statusSeller": {
+        "en_attente_paiement": "Awaiting payment",
+        "paye": "Sold – to hand over",
+        "expedie": "Handed over or sent",
+        "recu": "Received by the buyer",
+        "fonds_verses": "Paid out",
+        "rembourse": "Refunded",
+        "litige": "Dispute open",
+        "expire": "Time ran out"
+      },
+      "price": "Price",
+      "shipping": "Postage",
+      "total": "Total",
+      "hand": "In-person handover",
+      "post": "Sent by post",
+      "address": "Delivery address",
+      "breakdown": "Price {price} · Tiroir fee {rate}: {fee} · You receive: {net}",
+      "handed": "I handed over the item",
+      "shipped": "I sent the parcel",
+      "received": "I received the item",
+      "receivedConfirm": "Confirm you received the item? The seller will be paid right away.",
+      "heldSeller": "Stripe holds the money. It's paid to you as soon as the buyer confirms receipt, or {days} days after the handover if there's no dispute.",
+      "heldBuyer": "Stripe holds your payment until you confirm you've received the item.",
+      "waitingBuyer": "The buyer has until {date} to pay. Otherwise, the sale comes back to you.",
+      "thanks": "Thank you! Your payment is being confirmed; this page will update in a moment.",
+      "expiredText": "The time to pay ran out: the sale went back to the seller.",
+      "messages": "Messages",
+      "testMode": "Test mode: no real payments."
+    },
+    "shipping": {
+      "label": "Send by post",
+      "hint": "Postage paid by the buyer, on top of the price. Leave empty for in-person handover only.",
+      "save": "Save",
+      "saved": "Saved",
+      "invalid": "Invalid postage (€0 to €1,000)."
+    },
+    "board": {
+      "title": "Online payments",
+      "buying": "Purchase",
+      "selling": "Sale"
+    }
   }
 }

@@ -58,7 +58,7 @@ export function marketConfig(env: Env = process.env): MarketConfig {
     antiSnipeSeconds: Math.round(num(env.MARKET_ANTI_SNIPE_SECONDS, 120, 0, 3600)),
     paymentHours: Math.round(num(env.MARKET_PAYMENT_HOURS, 48, 1, 24 * 14)),
     shipDays: Math.round(num(env.MARKET_SHIP_DAYS, 5, 1, 30)),
-    releaseDays: Math.round(num(env.MARKET_RELEASE_DAYS, 10, 1, 60)),
+    releaseDays: Math.round(num(env.MARKET_RELEASE_DAYS, 7, 1, 60)),
     addressRetentionDays: Math.round(num(env.MARKET_ADDRESS_RETENTION_DAYS, 90, 1, 3650)),
     holdAlertDays: Math.round(num(env.MARKET_HOLD_ALERT_DAYS, 60, 1, 89)),
   }

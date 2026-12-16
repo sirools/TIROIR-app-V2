@@ -154,7 +154,7 @@ describe('enchères : clôture', () => {
     expect((await call('../pages/api/cron/encheres', {}, {})).status).toBe(404)
     expect((await call('../pages/api/cron/encheres', {}, {}, { authorization: 'Bearer faux' })).status).toBe(404)
     const first = await call('../pages/api/cron/encheres', {}, {}, { authorization: 'Bearer secret-vault' })
-    expect(first).toEqual({ status: 200, json: { ok: true, ready: true, closed: [{ id: AUCTION, result: 'won' }] } })
+    expect(first).toEqual({ status: 200, json: { ok: true, ready: true, closed: [{ id: AUCTION, result: 'won' }], payments: null } })
     expect(db.tables.auctions[0].closed_at).toBe('2026-12-21T19:02:00.000Z')
 
     // La conversation gagnant ↔ vendeur, ouverte par un message automatique du vendeur.
@@ -178,7 +178,7 @@ describe('enchères : clôture', () => {
 
     // Deuxième passage (ou visite de la page) : rien de plus.
     const again = await call('../pages/api/cron/encheres', {}, {}, { authorization: 'Bearer secret-vercel' })
-    expect(again).toEqual({ status: 200, json: { ok: true, ready: true, closed: [] } })
+    expect(again).toEqual({ status: 200, json: { ok: true, ready: true, closed: [], payments: null } })
     expect(await closeAuction(db.admin, auctionRow(), ORIGIN)).toBe('skipped')
     expect(sent).toHaveLength(2)
     expect(db.tables.thread_messages).toHaveLength(1)

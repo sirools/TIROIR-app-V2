@@ -555,9 +555,37 @@ export async function openWinnerThread(admin: SupabaseClient, input: {
   winnerId: string
   text: (locale: Locale) => string
 }): Promise<{ ok: true; threadId: string; seller: ParticipantRow; buyer: ParticipantRow } | { ok: false; error: 'DB' }> {
-  const { auction, winnerId } = input
-  const key = listingKey(auction.id, { userId: winnerId })
-  const created = await admin.from('threads').upsert({ kind: 'annonce', auction_id: auction.id, dedupe_key: key }, { onConflict: 'dedupe_key', ignoreDuplicates: true })
+  return openBuyerThread(admin, {
+    thread: { auction_id: input.auction.id }, key: listingKey(input.auction.id, { userId: input.winnerId }),
+    sellerId: input.auction.user_id, buyerId: input.winnerId, text: input.text,
+  })
+}
+
+/**
+ * Achat au prix affiché et payé en ligne : vendeur et acheteur mis en
+ * relation dans le fil de la fiche de vente de l'objet (le même que celui
+ * d'une offre de cet acheteur), avec un message du vendeur.
+ */
+export async function openPurchaseThread(admin: SupabaseClient, input: {
+  objectId: string; sellerId: string; buyerId: string; text: (locale: Locale) => string
+}): Promise<{ ok: true; threadId: string } | { ok: false; error: 'DB' }> {
+  return openBuyerThread(admin, {
+    thread: { object_id: input.objectId }, key: offerKey(input.objectId, { userId: input.buyerId }),
+    sellerId: input.sellerId, buyerId: input.buyerId, text: input.text,
+  })
+}
+
+async function openBuyerThread(admin: SupabaseClient, input: {
+  thread: { auction_id: string } | { object_id: string }
+  key: string
+  sellerId: string
+  buyerId: string
+  text: (locale: Locale) => string
+}): Promise<{ ok: true; threadId: string; seller: ParticipantRow; buyer: ParticipantRow } | { ok: false; error: 'DB' }> {
+  const auction = { user_id: input.sellerId }
+  const winnerId = input.buyerId
+  const key = input.key
+  const created = await admin.from('threads').upsert({ kind: 'annonce', ...input.thread, dedupe_key: key }, { onConflict: 'dedupe_key', ignoreDuplicates: true })
   if (created.error) return dbFailure('fil du gagnant', created.error)
   const { data: row, error } = await admin.from('threads').select('id').eq('dedupe_key', key).maybeSingle()
   if (!row) return dbFailure('lecture du fil du gagnant', error)
@@ -695,6 +723,8 @@ export async function answerOffer(admin: SupabaseClient, input: {
   if (input.answer === 'sold') {
     if (me.role !== 'seller' || !me.user_id) return { ok: false, error: 'NOT_FOUND' }
     if (row.status !== 'accepted') return { ok: false, error: 'NOT_OPEN' }
+    // Vendu en main propre : le paiement en ligne de cette offre, s'il n'a pas eu lieu, n'a plus lieu d'être.
+    await (await import('./market/sales')).dropUnpaidOrder(admin, row.id as string, 'vendu en main propre')
     const { error } = await admin.from('objects').update({ status: 'sold', sold_at: now, sold_price: offer.amount })
       .eq('id', objectId).eq('user_id', me.user_id)
     if (error) return dbFailure('vendu', error)
@@ -707,6 +737,10 @@ export async function answerOffer(admin: SupabaseClient, input: {
   if (input.answer === 'release') {
     if (me.role !== 'seller' || !me.user_id) return { ok: false, error: 'NOT_FOUND' }
     if (row.status !== 'accepted') return { ok: false, error: 'NOT_OPEN' }
+    // Déjà payé en ligne : la réservation ne s'annule plus ici (remboursement par Tiroir).
+    const sales = await import('./market/sales')
+    if (await sales.offerPaid(admin, row.id as string)) return { ok: false, error: 'NOT_OPEN' }
+    await sales.dropUnpaidOrder(admin, row.id as string, 'réservation annulée par le vendeur')
     const { data: freed, error } = await admin.from('sale_offers').update({ status: 'closed', answered_at: now })
       .eq('id', row.id).eq('status', 'accepted').select('id')
     if (error) return dbFailure('annulation de la réservation', error)
@@ -759,7 +793,11 @@ export async function answerOffer(admin: SupabaseClient, input: {
 
   const notified = await notifyAnswer(admin, input.origin, thread, participants, me, status, notice)
   if (counterId && notified) await admin.from('sale_offers').update({ notified_at: new Date().toISOString() }).eq('id', counterId)
-  if (input.answer === 'accept') await closeOtherOffers(admin, input.origin, objectId, thread.id, input.ip)
+  if (input.answer === 'accept') {
+    await closeOtherOffers(admin, input.origin, objectId, thread.id, input.ip)
+    // Paiement en ligne (si le vendeur le reçoit) : la commande s'ouvre, 48 h pour payer.
+    await (await import('./market/sales')).openOrderFor(admin, { source: 'offer', offerId: row.id as string })
+  }
   return { ok: true, notified }
 }
 

@@ -146,6 +146,8 @@ export async function closeAuction(admin: SupabaseClient, auction: AuctionRecord
       name: names.get(winner.bidder_id) || '—', link: link(locale, 'seller'),
     })),
   ])
+  // Paiement en ligne (si le vendeur le reçoit) : la commande du gagnant s'ouvre, 48 h pour payer.
+  await (await import('./market/sales')).openOrderFor(admin, { source: 'auction', token: auction.token }, now)
   return 'won'
 }
 
