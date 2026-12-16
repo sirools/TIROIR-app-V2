@@ -42,6 +42,7 @@ export function fakeDb(seed: Record<string, Row[]>, emails: Record<string, strin
     update(patch: Row) { this.op = 'update'; this.patch = patch; return this }
     delete() { this.op = 'delete'; return this }
     eq(col: string, v: unknown) { this.filters.push(r => r[col] === v); return this }
+    neq(col: string, v: unknown) { this.filters.push(r => r[col] !== v); return this }
     in(col: string, vs: unknown[]) { this.filters.push(r => vs.includes(r[col])); return this }
     is(col: string, v: null) { this.filters.push(r => r[col] === v); return this }
     not(col: string, _op: 'is', v: null) { this.filters.push(r => r[col] !== v); return this }
