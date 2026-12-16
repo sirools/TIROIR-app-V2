@@ -6,14 +6,15 @@
 // vendre. Chaque lieu copie l'annonce puis s'ouvre (Facebook ne laisse pas
 // un site publier dans un groupe).
 // Acheteur : quoi vérifier, quelles questions poser, le prix au regard du marché.
-import { useState, type CSSProperties, type ReactNode } from 'react'
+import { useEffect, useState, type CSSProperties, type ReactNode } from 'react'
 import { Copy, ExternalLink, Globe, MessagesSquare, Search } from 'lucide-react'
 import { fill, useCopy } from '../../locales'
 import { supabase } from '../../lib/supabase'
 import TorixOrb from '../torix/TorixOrb'
+import { flameHeading } from '../../lib/torixFlame'
 import { PARTNERS } from '../share/partners'
 import type { AdviceView, BuyerAdvice, SellerAdvice } from '../../lib/saleAdviceServer'
-import type { AdviceLine, Platform } from '../../../supabase/functions/_shared/saleAdvice'
+import type { AdviceLine, AdviceSource, Platform } from '../../../supabase/functions/_shared/saleAdvice'
 
 type Props = {
   objectId: string
@@ -32,22 +33,29 @@ const LOGO: Partial<Record<Platform, ReactNode>> = {
 const PlatformMark = ({ p }: { p: Platform }) =>
   <span className="ta-mark" aria-hidden="true">{LOGO[p] ?? (p === 'forum' || p === 'discord' || p === 'reddit' ? <MessagesSquare size={18} /> : <Globe size={18} />)}</span>
 
-/** La flamme bleue de Torix, qui brûle seule ; plus vive quand Torix travaille. */
-export function TorixFlame({ busy = false, size = 20 }: { busy?: boolean; size?: number }) {
+/** La flamme bleue de Torix, qui brûle et vacille seule. Immobile si l'appareil demande moins de mouvement. */
+export function TorixFlame({ busy = false, size = 22 }: { busy?: boolean; size?: number }) {
+  const [heading, setHeading] = useState<number | null>(null)
+  useEffect(() => {
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
+    const start = performance.now()
+    const id = window.setInterval(() => setHeading(flameHeading(performance.now() - start, busy)), 60)
+    return () => window.clearInterval(id)
+  }, [busy])
   return (
     <span className="ta-flame" style={{ '--torix-core': `${size}px` } as CSSProperties}>
-      <TorixOrb state={busy ? 'speaking' : 'idle'} />
+      <TorixOrb state={busy ? 'speaking' : 'idle'} heading={heading} />
     </span>
   )
 }
 
-function Who({ t, busy }: { t: Copy_; busy?: boolean }) {
+function Who({ t, busy, text }: { t: Copy_; busy?: boolean; text: string }) {
   return (
     <div className="ta-who">
       <TorixFlame busy={busy} />
       <div>
-        <p className="ta-name">{t.whoName}</p>
-        <p className="ta-whoText">{t.who}</p>
+        <p className="ta-name">{t.whoName} <span className="ta-tagline">· {t.whoTag}</span></p>
+        <p className="ta-whoText">{text}</p>
       </div>
     </div>
   )
@@ -73,6 +81,7 @@ function add(a: { seller: SellerAdvice; buyer: BuyerAdvice }, l: AdviceLine) {
   else if (l.t === 'check') n.buyer.checks.push(l.text)
   else if (l.t === 'question') n.buyer.questions.push(l.text)
   else if (l.t === 'buyer_price') n.buyer.price = l.text
+  else if (l.t === 'warning') n.seller.warning = l.text
   else n.seller[l.t] = l.text
   return n
 }
@@ -90,7 +99,7 @@ export default function TorixAdvice({ objectId, role, initial, title, price, url
     return (
       <section className="ta" aria-labelledby="ta-buyer">
         <h2 id="ta-buyer" className="ta-title">{t.buyerTitle}</h2>
-        <Who t={t} />
+        <Who t={t} text={t.whoBuyer} />
         <BuyerPart b={advice.buyer} t={t} />
         <p className="ta-note">{t.note}</p>
         <style jsx global>{styles}</style>
@@ -123,9 +132,10 @@ export default function TorixAdvice({ objectId, role, initial, title, price, url
         buf = lines.pop() ?? ''
         for (const l of lines) {
           if (!l.trim()) continue
-          const ev = JSON.parse(l) as { e: string; q?: string; line?: AdviceLine; advice?: { seller: SellerAdvice; buyer: BuyerAdvice }; code?: string }
+          const ev = JSON.parse(l) as { e: string; q?: string; line?: AdviceLine; sources?: AdviceSource[]; advice?: { seller: SellerAdvice; buyer: BuyerAdvice }; code?: string }
           if (ev.e === 'search' && ev.q) setSearches(s => [...s, ev.q as string])
           if (ev.e === 'line' && ev.line) { live = add(live, ev.line); got = true; setAdvice(live) }
+          if (ev.e === 'sources' && ev.sources) { live = { ...live, seller: { ...live.seller, sources: ev.sources } }; setAdvice(live) }
           if (ev.e === 'done' && ev.advice) { got = true; setAdvice(ev.advice) }
           if (ev.e === 'error' && !got) setError('failed')
         }
@@ -148,7 +158,8 @@ export default function TorixAdvice({ objectId, role, initial, title, price, url
   return (
     <section className="ta" aria-labelledby="ta-seller" aria-busy={busy}>
       <h2 id="ta-seller" className="ta-title">{t.sellerTitle}</h2>
-      <Who t={t} busy={busy} />
+      <Who t={t} busy={busy} text={t.who} />
+      {s?.warning && <p className="notice notice-info ta-in"><strong>{t.warning}</strong> — {s.warning}</p>}
 
       {(busy || searches.length > 0) && (
         <ul className="ta-searches" aria-live="polite">
@@ -184,6 +195,22 @@ export default function TorixAdvice({ objectId, role, initial, title, price, url
       {s?.price && (<div className="ta-in"><h3 className="ta-h">{t.sellerPrice}</h3><p className="ta-p">{s.price}</p></div>)}
       {s?.timing && (<div className="ta-in"><h3 className="ta-h">{t.timing}</h3><p className="ta-p">{s.timing}</p></div>)}
       {s?.pitch && (<div className="ta-in"><h3 className="ta-h">{t.pitch}</h3><p className="ta-p ta-pitch">« {s.pitch} »</p></div>)}
+      {s?.sources && s.sources.length > 0 && (
+        <div className="ta-in">
+          <h3 className="ta-h">{t.sources}</h3>
+          <ul className="ta-sources">
+            {s.sources.map((r, i) => (
+              <li key={i}>
+                <a href={r.url} target="_blank" rel="noopener noreferrer">
+                  <span>{r.title}</span> <ExternalLink size={14} aria-hidden="true" />
+                  <span className="ta-sr"> {fill(t.newWindow, { name: r.title })}</span>
+                </a>
+                <span className="ta-host">{(() => { try { return new URL(r.url).hostname.replace(/^www\./, '') } catch { return '' } })()}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
       {advice?.buyer && (advice.buyer.checks.length > 0 || advice.buyer.questions.length > 0) && !busy && (
         <details className="ta-details">
           <summary>{t.buyerPreview}</summary>
@@ -210,6 +237,10 @@ const styles = `
   .ta-who { display: flex; gap: 12px; align-items: center; padding: 10px 12px; border-radius: var(--radius-md); background: var(--white); }
   .ta-flame { flex: none; display: inline-flex; width: calc(var(--torix-core) * 3); height: calc(var(--torix-core) * 3); border-radius: var(--radius-full); background: var(--ink); overflow: hidden; }
   .ta-name { margin: 0; font-weight: 800; }
+  .ta-tagline { font-weight: 500; color: var(--muted); }
+  .ta-sources { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+  .ta-sources a { display: inline-flex; gap: 4px; align-items: center; color: var(--ink); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+  .ta-host { display: block; color: var(--muted); font-size: var(--text-xs); }
   .ta-whoText { margin: 2px 0 0; color: var(--muted); font-size: var(--text-sm); line-height: 1.45; }
   .ta-h { margin: 10px 0 0; font-size: var(--text-base); font-weight: 700; }
   .ta-p, .ta-why { margin: 0; line-height: 1.5; }

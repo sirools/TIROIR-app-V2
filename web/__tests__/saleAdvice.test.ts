@@ -5,8 +5,10 @@
 // jamais vers un acheteur.
 import { describe, expect, test } from 'vitest'
 import {
-  addLine, adviceSystem, emptyAdvice, facebookGroupSearch, parseAdvice, parseLine, searchFallback, searchedUrls, splitLines, wasSearched,
+  addLine, adviceSystem, emptyAdvice, facebookGroupSearch, parseAdvice, parseLine, pickSources, platformOf, repairSystem,
+  searchFallback, searchedResults, searchedUrls, splitLines, wasSearched,
 } from '../../supabase/functions/_shared/saleAdvice'
+import { flameHeading } from '../lib/torixFlame'
 import { loadAdvice } from '../lib/saleAdviceServer'
 
 const seen = [
@@ -87,6 +89,43 @@ describe('une idée par ligne', () => {
     expect(fr).toContain('tutoyant')
     expect(fr).toContain('une idée par ligne')
     expect(adviceSystem('de')).toContain('Deutsch')
+  })
+})
+
+describe('Torix conclut toujours', () => {
+  test('une fiche incohérente donne un avertissement, pas un refus', () => {
+    expect(adviceSystem('fr')).toContain('ne refuse jamais')
+    const a = parseAdvice([L({ t: 'warning', text: 'Titre et prix ne collent pas.' }), L({ t: 'check', text: 'x' })].join('\n'), seen)!
+    expect(a.seller.warning).toBe('Titre et prix ne collent pas.')
+  })
+
+  test('remise en forme : mêmes règles, lieux tirés des pages vues seulement', () => {
+    const r = repairSystem('fr')
+    expect(r).toContain('UNIQUEMENT des pages listées')
+    expect(r).toContain('{"t":"place"')
+  })
+
+  test('pour en savoir plus : une page par site, 5 au plus ; logo selon l’adresse', () => {
+    const results = searchedResults([
+      { url: 'https://www.reddit.com/r/vjing/a', title: 'A' }, { url: 'https://reddit.com/r/vjing/b', title: 'B' },
+      { url: 'https://www.facebook.com/groups/vjequipment', title: 'VJ Equipment' }, { url: 'javascript:x', title: 'X' },
+      ...[1, 2, 3, 4].map(i => ({ url: `https://site${i}.fr/p`, title: `S${i}` })),
+    ])
+    const picked = pickSources(results)
+    expect(picked.map(p => p.title)).toEqual(['A', 'VJ Equipment', 'S1', 'S2', 'S3'])
+    expect(platformOf('https://www.facebook.com/groups/x')).toBe('facebook')
+    expect(platformOf('https://www.ebay.fr/itm/1')).toBe('ebay')
+    expect(platformOf('https://www.frandroid.com/x')).toBe('site')
+  })
+})
+
+describe('la flamme vacille entre l’aurore et le cœur', () => {
+  test('autour du nord la plupart du temps, puis un passage au sud (le feu)', () => {
+    const north = (h: number) => Math.min(h, 360 - h) <= 75
+    expect(north(flameHeading(1000))).toBe(true)
+    expect(north(flameHeading(4000))).toBe(true)
+    expect(Math.abs(flameHeading(11000 * 0.85) - 180)).toBeLessThanOrEqual(15)
+    for (let ms = 0; ms < 22000; ms += 250) { const h = flameHeading(ms); expect(h).toBeGreaterThanOrEqual(0); expect(h).toBeLessThan(360) }
   })
 })
 
