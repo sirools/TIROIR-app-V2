@@ -24,6 +24,8 @@ import { parseOffer } from '../../../lib/saleSheet'
 import { clientIp, contactSeller, formatAmount, offersReady, originOf } from '../../../lib/messagingServer'
 import { loadOfferTarget, offerMessage, parseOfferNote } from '../../../lib/offerServer'
 import { COPIES, fill } from '../../../locales'
+import { loadAuctionByToken } from '../../../lib/auctionServer'
+import { currentLeader, notifyBid } from '../../../lib/auctionClose'
 
 const STATUS = { OWN_LISTING: 403, RATE_LIMITED: 429, PSEUDO_REQUIRED: 400, PSEUDO_TAKEN: 409, EMAIL_FAILED: 503, DB: 500 } as const
 const BID_ERRORS: Record<string, number> = { AUCTION_NOT_FOUND: 404, AUCTION_CLOSED: 409, OWN_AUCTION: 403, BID_TOO_LOW: 409 }
@@ -62,6 +64,8 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   // Aux enchères : l'offre est une enchère, avec les règles de la salle des ventes.
   if (target.auctionToken) {
     if (!user) return res.status(409).json({ error: 'IN_AUCTION', auction: target.auctionToken })
+    const auction = await loadAuctionByToken(admin, target.auctionToken)
+    const previousLeader = auction ? await currentLeader(admin, auction.id) : null
     const { error } = await admin.rpc('place_auction_bid', { p_token: target.auctionToken, p_bidder: user.id, p_amount: amount })
     if (error) {
       const known = Object.keys(BID_ERRORS).find(code => error.message.includes(code))
@@ -70,6 +74,10 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       if (known) return res.status(BID_ERRORS[known]).json({ error: known, auction: target.auctionToken })
       console.error('[offres] place_auction_bid', error.message)
       return res.status(500).json({ error: 'INTERNAL_ERROR' })
+    }
+    if (auction) {
+      await notifyBid(admin, { auction, bidderId: user.id, amount, previousLeader, origin: originOf(req) })
+        .catch(e => console.error('[offres] notification d’enchère', e))
     }
     return res.status(201).json({ ok: true, bid: true, auction: target.auctionToken })
   }

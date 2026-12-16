@@ -301,13 +301,13 @@ async function sendAllowed(
 const threadPath = (locale: Locale, threadId: string) => `${localePrefix(locale)}/messages/${threadId}`
 
 /** Lien vers le fil ; pour un invité, il porte sa place, signée, de l'époque en cours. */
-function threadLink(origin: string, locale: Locale, threadId: string, p: Pick<ParticipantRow, 'id' | 'user_id' | 'guest_link_epoch'>): string {
+export function threadLink(origin: string, locale: Locale, threadId: string, p: Pick<ParticipantRow, 'id' | 'user_id' | 'guest_link_epoch'>): string {
   const path = `${origin}${threadPath(locale, threadId)}`
   return p.user_id ? path : `${path}?k=${encodeURIComponent(guestToken(threadId, p.id, p.guest_link_epoch ?? 0))}`
 }
 
 /** Adresse et langue d'un participant. L'adresse ne sort jamais de ce fichier. */
-async function contactOf(admin: SupabaseClient, p: ParticipantRow): Promise<{ email: string; locale: Locale } | null> {
+export async function contactOf(admin: SupabaseClient, p: Pick<ParticipantRow, 'user_id' | 'guest_email' | 'locale'>): Promise<{ email: string; locale: Locale } | null> {
   if (!p.user_id) {
     const email = decryptEmail(p.guest_email)
     return email ? { email, locale: accountLocale(p.locale) ?? 'fr' } : null
@@ -537,6 +537,41 @@ export async function contactSeller(admin: SupabaseClient, input: {
     return { ok: false, error: 'EMAIL_FAILED' }
   }
   return { ok: true, threadId: thread.id, pending: true, notified: false }
+}
+
+/** Adresse et langue d'un compte (enchères : vendeur, enchérisseurs). Ne sort jamais du serveur. */
+export function memberContact(admin: SupabaseClient, userId: string): Promise<{ email: string; locale: Locale } | null> {
+  return contactOf(admin, { user_id: userId, guest_email: null, locale: null })
+}
+
+/**
+ * Fin d'enchère : ouvre (ou rouvre) la conversation entre le gagnant et le
+ * vendeur, et y pose un message automatique du vendeur, dans la langue du
+ * gagnant (« ton enchère l'emporte, convenons de la remise »). Pas d'e-mail
+ * ici : la clôture envoie les siens (lib/auctionClose.ts).
+ */
+export async function openWinnerThread(admin: SupabaseClient, input: {
+  auction: { id: string; user_id: string }
+  winnerId: string
+  text: (locale: Locale) => string
+}): Promise<{ ok: true; threadId: string; seller: ParticipantRow; buyer: ParticipantRow } | { ok: false; error: 'DB' }> {
+  const { auction, winnerId } = input
+  const key = listingKey(auction.id, { userId: winnerId })
+  const created = await admin.from('threads').upsert({ kind: 'annonce', auction_id: auction.id, dedupe_key: key }, { onConflict: 'dedupe_key', ignoreDuplicates: true })
+  if (created.error) return dbFailure('fil du gagnant', created.error)
+  const { data: row, error } = await admin.from('threads').select('id').eq('dedupe_key', key).maybeSingle()
+  if (!row) return dbFailure('lecture du fil du gagnant', error)
+  const winnerLocale = (await memberContact(admin, winnerId))?.locale ?? 'fr'
+  for (const p of [{ role: 'seller', user_id: auction.user_id }, { role: 'buyer', user_id: winnerId, locale: winnerLocale }]) {
+    const added = await admin.from('thread_participants').upsert({ thread_id: row.id, ...p }, { onConflict: 'thread_id,user_id', ignoreDuplicates: true })
+    if (added.error) return dbFailure('participants du fil du gagnant', added.error)
+  }
+  const loaded = await loadThread(admin, row.id as string)
+  const seller = loaded?.participants.find(p => p.role === 'seller')
+  const buyer = loaded?.participants.find(p => p.user_id === winnerId)
+  if (!loaded || !seller || !buyer) return dbFailure('chargement du fil du gagnant')
+  if (!(await insertMessage(admin, loaded.thread, seller, input.text(winnerLocale), null, true))) return { ok: false, error: 'DB' }
+  return { ok: true, threadId: loaded.thread.id, seller, buyer }
 }
 
 /**
@@ -942,4 +977,36 @@ export async function listThreads(admin: SupabaseClient, userId: string): Promis
     }]
   })
   return { items, unread: items.reduce((n, i) => n + i.unread, 0), ready: true }
+}
+
+// ── Tableau du vendeur ─────────────────────────────────────────────
+
+export type PendingOffer = { threadId: string; title: string; from: string; amount: number; currency: string; at: string }
+
+/**
+ * Les offres en attente de réponse sur les objets du compte (fiche de vente),
+ * pour l'onglet Ventes : qui propose combien, et le lien vers la conversation.
+ * Vide tant que la table des offres n'existe pas.
+ */
+export async function listPendingOffers(admin: SupabaseClient, userId: string): Promise<PendingOffer[]> {
+  if (!(await offersReady(admin))) return []
+  const { data: mine } = await admin.from('thread_participants').select('thread_id').eq('user_id', userId).eq('role', 'seller').limit(1000)
+  const threadIds = (mine ?? []).map(p => p.thread_id as string)
+  if (!threadIds.length) return []
+  const { data: offers } = await admin.from('sale_offers').select('id, thread_id, object_id, amount, currency, created_at')
+    .in('thread_id', threadIds).eq('status', 'open').eq('author_role', 'buyer').not('delivered_at', 'is', null)
+    .order('created_at', { ascending: false }).limit(100)
+  if (!offers?.length) return []
+  const ids = Array.from(new Set(offers.map(o => o.thread_id as string)))
+  const [{ data: buyers }, { data: objects }] = await Promise.all([
+    admin.from('thread_participants').select('thread_id, user_id, guest_name').in('thread_id', ids).eq('role', 'buyer'),
+    admin.from('objects').select('id, title').in('id', Array.from(new Set(offers.map(o => o.object_id as string)))),
+  ])
+  const names = await messagingNames(admin, (buyers ?? []).flatMap(b => (b.user_id ? [b.user_id as string] : [])))
+  const fromOf = new Map((buyers ?? []).map(b => [b.thread_id as string, (b.user_id ? names.get(b.user_id as string) : (b.guest_name as string | null)) || '—']))
+  const titleOf = new Map((objects ?? []).map(o => [o.id as string, o.title as string]))
+  return offers.map(o => ({
+    threadId: o.thread_id as string, title: titleOf.get(o.object_id as string) ?? 'Tiroir', from: fromOf.get(o.thread_id as string) ?? '—',
+    amount: Number(o.amount), currency: (o.currency as string) || 'EUR', at: o.created_at as string,
+  }))
 }

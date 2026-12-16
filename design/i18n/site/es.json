@@ -1391,7 +1391,8 @@
         "NOT_OWNED": "Estos objetos no están en tu Tiroir.",
         "NOT_AVAILABLE": "Uno de estos objetos ya está vendido, regalado o perdido.",
         "ALREADY_IN_AUCTION": "Uno de estos objetos ya está en una venta en curso.",
-        "generic": "No se ha podido abrir la venta. Inténtalo de nuevo."
+        "generic": "No se ha podido abrir la venta. Inténtalo de nuevo.",
+        "endsAt": "Elige una fecha de fin entre una hora y 30 días a partir de ahora."
       },
       "metaTitle": "{title} — Venta privada Tiroir",
       "privateSale": "Venta privada",
@@ -2045,6 +2046,45 @@
           }
         ]
       }
+    }
+  },
+  "auctions": {
+    "$comment": "Sala de subastas, continuación.",
+    "form": {
+      "endModeDays": "Duración",
+      "endModeDate": "Fecha exacta",
+      "endAtLabel": "Termina el",
+      "endAtHint": "Con la hora de tu dispositivo. Entre una hora y 30 días a partir de ahora.",
+      "suggested": "Precio aconsejado por Tiroir: {amount}.",
+      "asking": "Tu precio publicado: {amount}."
+    },
+    "handInPerson": "Pago y entrega en mano, entre vosotros dos: Tiroir no toca el dinero de la venta.",
+    "wonAuto": "Mensaje automático: la subasta ha terminado y tu puja de {amount} gana. Acordemos aquí el día y el lugar de la entrega en mano; el pago se hace en la entrega.",
+    "email": {
+      "newBidSubject": "Nueva puja: {amount} por «{title}»",
+      "newBidBody": "{name} ha pujado {amount} por «{title}». {bids}, termina el {end}.",
+      "viewButton": "Ver la subasta",
+      "outbidSubject": "Alguien ha ofrecido más por «{title}»",
+      "outbidBody": "Una puja de {amount} acaba de superar la tuya en «{title}». Para volver a ir en cabeza, la oferta mínima es ahora de {min}. Termina el {end}.",
+      "bidAgainButton": "Volver a pujar",
+      "wonSubject": "Has ganado «{title}» por {amount}",
+      "wonBody": "Enhorabuena: tu puja de {amount} gana. Hay una conversación abierta con {seller} en Tiroir para acordar la entrega en mano; el pago se hace entre vosotros, en la entrega.",
+      "soldSubject": "Subasta terminada: «{title}» se va por {amount}",
+      "soldBody": "La subasta ha terminado: {name} gana con {amount}. Hay una conversación abierta con {name} en Tiroir para acordar la entrega en mano. Cuando hayas entregado el objeto, pulsa «Marcar entregado» en la página de la subasta.",
+      "unsoldSubject": "Subasta terminada sin comprador: «{title}»",
+      "unsoldBody": "La subasta «{title}» ha terminado sin una puja suficiente. Puedes volver a ponerla en venta o retirar el objeto desde su página.",
+      "openThread": "Abrir la conversación",
+      "footer": "Recibes este correo porque participas en una subasta en Tiroir. Tu dirección nunca se muestra a los demás participantes."
+    },
+    "board": {
+      "live": "En curso",
+      "offers": "Ofertas recibidas",
+      "toHandOver": "Por entregar",
+      "ended": "Terminadas",
+      "offerLine": "{name} propone {amount}",
+      "openOffer": "Responder",
+      "handOverHint": "Vendido — por entregar en mano.",
+      "emptyOffers": "Ninguna oferta pendiente."
     }
   }
 }

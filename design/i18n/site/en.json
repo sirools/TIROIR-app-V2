@@ -1542,7 +1542,8 @@
         "NOT_OWNED": "These items are not in your Tiroir.",
         "NOT_AVAILABLE": "One of these items is already sold, given away or lost.",
         "ALREADY_IN_AUCTION": "One of these items is already in an ongoing sale.",
-        "generic": "The sale could not be opened. Try again."
+        "generic": "The sale could not be opened. Try again.",
+        "endsAt": "Pick an end date between one hour and 30 days from now."
       },
       "metaTitle": "{title} — Tiroir private sale",
       "privateSale": "Private sale",
@@ -2196,6 +2197,45 @@
           }
         ]
       }
+    }
+  },
+  "auctions": {
+    "$comment": "Auction room, continued.",
+    "form": {
+      "endModeDays": "Duration",
+      "endModeDate": "Exact date",
+      "endAtLabel": "Ends on",
+      "endAtHint": "In your device’s time zone. Between one hour and 30 days from now.",
+      "suggested": "Price suggested by Tiroir: {amount}.",
+      "asking": "Your listed price: {amount}."
+    },
+    "handInPerson": "Payment and hand-over in person, between the two of you: Tiroir never touches the money of the sale.",
+    "wonAuto": "Automatic message: the auction is over and your {amount} bid wins. Let’s agree here on the day and place of the hand-over; payment happens at the hand-over.",
+    "email": {
+      "newBidSubject": "New bid: {amount} for “{title}”",
+      "newBidBody": "{name} bid {amount} on “{title}”. {bids}, ends {end}.",
+      "viewButton": "See the auction",
+      "outbidSubject": "Someone bid more for “{title}”",
+      "outbidBody": "A {amount} bid just beat yours on “{title}”. To take the lead again, the minimum offer is now {min}. Ends {end}.",
+      "bidAgainButton": "Bid again",
+      "wonSubject": "You won “{title}” for {amount}",
+      "wonBody": "Congratulations: your {amount} bid wins. A conversation with {seller} is open in Tiroir to agree on the hand-over; payment happens between the two of you, at the hand-over.",
+      "soldSubject": "Auction over: “{title}” goes for {amount}",
+      "soldBody": "The auction is over: {name} wins with {amount}. A conversation with {name} is open in Tiroir to agree on the hand-over. Once the item is handed over, click “Mark as handed over” on the auction page.",
+      "unsoldSubject": "Auction over with no buyer: “{title}”",
+      "unsoldBody": "The auction “{title}” ended without a high enough bid. You can put it up again, or take the item off sale from its page.",
+      "openThread": "Open the conversation",
+      "footer": "You’re getting this email because you take part in an auction on Tiroir. Your address is never shown to other participants."
+    },
+    "board": {
+      "live": "Live",
+      "offers": "Offers received",
+      "toHandOver": "To hand over",
+      "ended": "Ended",
+      "offerLine": "{name} offers {amount}",
+      "openOffer": "Reply",
+      "handOverHint": "Sold — to hand over in person.",
+      "emptyOffers": "No offer waiting."
     }
   }
 }

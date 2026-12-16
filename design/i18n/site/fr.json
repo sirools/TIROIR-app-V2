@@ -1698,7 +1698,8 @@
         "NOT_OWNED": "Ces objets ne sont pas dans ton Tiroir.",
         "NOT_AVAILABLE": "Un de ces objets est déjà vendu, donné ou perdu.",
         "ALREADY_IN_AUCTION": "Un de ces objets est déjà dans une vente en cours.",
-        "generic": "La vente n’a pas pu être ouverte. Réessaie."
+        "generic": "La vente n’a pas pu être ouverte. Réessaie.",
+        "endsAt": "Choisis une date de fin entre une heure et 30 jours à partir de maintenant."
       },
       "metaTitle": "{title} — Vente privée Tiroir",
       "privateSale": "Vente privée",
@@ -2359,6 +2360,45 @@
           }
         ]
       }
+    }
+  },
+  "auctions": {
+    "$comment": "Salle des ventes, suite (étape 4 du brief du 16/12/2026) : fin libre, e-mails d’enchère, clôture, tableau du vendeur. Tutoiement : grand public.",
+    "form": {
+      "endModeDays": "Durée",
+      "endModeDate": "Date précise",
+      "endAtLabel": "Fin le",
+      "endAtHint": "À l’heure de ton appareil. Entre une heure et 30 jours à partir de maintenant.",
+      "suggested": "Prix conseillé par Tiroir : {amount}.",
+      "asking": "Ton prix affiché : {amount}."
+    },
+    "handInPerson": "Paiement et remise en main propre, entre vous deux : Tiroir ne touche pas à l’argent de la vente.",
+    "wonAuto": "Message automatique : la vente est terminée, ton enchère de {amount} l’emporte. Convenons ici du jour et du lieu de la remise en main propre ; le paiement se fait à la remise.",
+    "email": {
+      "newBidSubject": "Nouvelle enchère : {amount} pour « {title} »",
+      "newBidBody": "{name} a enchéri {amount} sur « {title} ». {bids}, fin le {end}.",
+      "viewButton": "Voir la vente",
+      "outbidSubject": "Quelqu’un a offert plus pour « {title} »",
+      "outbidBody": "Une enchère de {amount} vient de dépasser la tienne sur « {title} ». Pour repasser en tête, l’offre minimale est maintenant de {min}. Fin le {end}.",
+      "bidAgainButton": "Enchérir à nouveau",
+      "wonSubject": "Tu as remporté « {title} » pour {amount}",
+      "wonBody": "Bravo : ton enchère de {amount} l’emporte. Une conversation avec {seller} est ouverte dans Tiroir pour convenir de la remise en main propre ; le paiement se fait entre vous deux, à la remise.",
+      "soldSubject": "Vente terminée : « {title} » part à {amount}",
+      "soldBody": "La vente est terminée : {name} l’emporte avec {amount}. Une conversation avec {name} est ouverte dans Tiroir pour convenir de la remise en main propre. Une fois l’objet remis, clique sur « Marquer remis » sur la page de la vente.",
+      "unsoldSubject": "Vente terminée sans acheteur : « {title} »",
+      "unsoldBody": "La vente « {title} » est terminée sans enchère suffisante. Tu peux la remettre en vente, ou retirer l’objet de la vente depuis sa page.",
+      "openThread": "Ouvrir la conversation",
+      "footer": "Tu reçois cet e-mail parce que tu participes à une vente aux enchères sur Tiroir. Ton adresse n’est jamais montrée aux autres participants."
+    },
+    "board": {
+      "live": "En cours",
+      "offers": "Offres reçues",
+      "toHandOver": "À remettre",
+      "ended": "Terminées",
+      "offerLine": "{name} propose {amount}",
+      "openOffer": "Répondre",
+      "handOverHint": "Vendu — à remettre en main propre.",
+      "emptyOffers": "Aucune offre en attente."
     }
   }
 }

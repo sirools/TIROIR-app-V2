@@ -21,6 +21,7 @@ import { offersReady, pseudoOf, reservationOf } from '../../../../lib/messagingS
 import HeaderTiroirWeb from '../../../../components/layout/HeaderTiroirWeb'
 import FooterTiroirWeb from '../../../../components/layout/FooterTiroirWeb'
 import { hasSignedCookie } from '../../../../lib/shareCookieSignature'
+import { auctionsEnabled } from '../../../../lib/auction'
 import { firstNameOf } from '../../../../lib/suggestions'
 import { buildSaleSheet, parseOffer, type SaleInput, type SaleSheet } from '../../../../lib/saleSheet'
 import type { Locale } from '../../../../lib/localeRouting'
@@ -51,6 +52,8 @@ type Props = {
   needsPseudo?: boolean
   /** Une offre a été acceptée : réservé, plus d'offre nouvelle. */
   reserved?: boolean
+  /** Le propriétaire peut mettre l'objet aux enchères depuis la fiche. */
+  canAuction?: boolean
 }
 
 type Sent =
@@ -146,6 +149,7 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
   return {
     props: {
       token, objectId, images, zoomImages, owner, offersLive, viewer, reserved,
+      canAuction: viewer === 'owner' && auctionsEnabled(),
       needsPseudo: viewer === 'member' && !pseudo,
       title: o.title, description: o.description,
       sheet: buildSaleSheet(o, owner),
@@ -160,9 +164,9 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
 
 export default function SalePage({
   token, objectId, title, description, images, zoomImages, owner, sheet, facts, error, offersLive = false, viewer = 'guest', needsPseudo = false,
-  reserved = false,
+  reserved = false, canAuction = false,
 }: Props) {
-  const { t: { share: t }, locale } = useCopy()
+  const { t: { share: t, inventory: { auction: { action: tAuction } } }, locale } = useCopy()
   const ts = t.sale
   const money = (n: number, currency: string) => formatMoney(locale, n, currency)
   const [active, setActive] = useState(0)
@@ -371,6 +375,14 @@ export default function SalePage({
         <div className="bar owner-bar">
           <p className="muted small">{ts.ownObject}</p>
           <Link href="/messages" legacyBehavior passHref><a className="link strong">{ts.openMessages}</a></Link>
+          {canAuction && (
+            <Link
+              href={`/ventes/nouvelle?ids=${encodeURIComponent(objectId)}&from=${encodeURIComponent(`/s/${token}/${objectId}/vente`)}`}
+              legacyBehavior passHref
+            >
+              <a className="link strong">{tAuction}</a>
+            </Link>
+          )}
         </div>
       )}
       {!sheet.sold && !reserved && (viewer !== 'owner' || !offersLive) && (

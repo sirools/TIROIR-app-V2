@@ -19,6 +19,8 @@ import { COOKIE_MAX_AGE_SEC, makeCookieName } from '../../../lib/shareAuth'
 import { hasSignedCookie, signedCookieValue } from '../../../lib/shareCookieSignature'
 import { auctionsEnabled, parseAmount } from '../../../lib/auction'
 import { auctionCookieKey, hashPassword, loadAuctionByToken, manageAuction } from '../../../lib/auctionServer'
+import { currentLeader, notifyBid } from '../../../lib/auctionClose'
+import { originOf } from '../../../lib/messagingServer'
 
 const BID_ERRORS: Record<string, number> = { AUCTION_NOT_FOUND: 404, AUCTION_CLOSED: 409, OWN_AUCTION: 403, BID_TOO_LOW: 409 }
 
@@ -68,6 +70,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   if (action === 'bid') {
     const amount = parseAmount(body.amount)
     if (amount === null) return res.status(400).json({ error: 'INVALID_AMOUNT' })
+    const previousLeader = await currentLeader(admin, auction.id)
     const { error } = await admin.rpc('place_auction_bid', { p_token: token, p_bidder: user.id, p_amount: amount })
     if (error) {
       const known = Object.keys(BID_ERRORS).find(code => error.message.includes(code))
@@ -75,6 +78,9 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       console.error('place_auction_bid', error.message)
       return res.status(500).json({ error: 'INTERNAL_ERROR' })
     }
+    // Le vendeur, et celui que l'offre dépasse : un e-mail qui échoue est journalisé, l'enchère est posée.
+    await notifyBid(admin, { auction, bidderId: user.id, amount, previousLeader, origin: originOf(req) })
+      .catch(e => console.error('[enchères] notification', e))
     return res.status(201).json({ ok: true })
   }
 

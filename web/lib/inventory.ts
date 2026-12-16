@@ -22,6 +22,7 @@ export const NO_COLLECTION = 'sans-collection'
 /** Retour après une annonce : seulement vers une page de l'inventaire. */
 export function safeBack(raw: string | string[] | undefined): string {
   const from = Array.isArray(raw) ? raw[0] : raw
+  if (from && /^\/s\/[a-z0-9]{6,32}\/[0-9a-f-]{36}\/vente$/.test(from)) return from // fiche de vente d'un partage
   return from && /^\/mes-collections(\/[A-Za-z0-9/-]*)?$/.test(from) ? from : '/mes-collections'
 }
 
