@@ -303,6 +303,33 @@ const fr = {
       close: 'Fermer',
       text: 'La collecte Tiroir est en ligne sur Ulule — soutiens le projet jusqu’au 21 décembre →',
     },
+    market: {
+      eyebrow: 'Tiroir Marketplace',
+      beta: 'bêta',
+      title: 'Ce qui dort chez toi fait le bonheur d\'à côté.',
+      sub: 'Vends tes objets en ligne, de voisin à voisin : paiement sécurisé, remise en main propre ou envoi. Chaque objet qui change de main reste en circulation au lieu de finir à la benne.',
+      items: [
+        {
+          title: 'Paiement protégé',
+          text: 'L\'argent est gardé jusqu\'à ce que l\'acheteur ait l\'objet en main.',
+        },
+        {
+          title: '5 % de commission, rien de plus',
+          text: 'Pas d\'abonnement pour vendre : Tiroir se rémunère seulement quand ça se vend.',
+        },
+        {
+          title: 'Le local, puis la Toile',
+          text: 'Ton quartier d’abord, puis Facebook, WhatsApp ou leboncoin en un geste.',
+        },
+      ],
+      animLabel: 'Des objets qui passent de maison en maison autour d\'un tiroir : l\'économie circulaire.',
+      investors: {
+        title: 'Vous investissez dans les places de marché ?',
+        text: 'Tiroir Marketplace est en bêta, ouverte sur invitation. Elle est pilotée par son fondateur avec Torix, l\'intelligence artificielle maison. Parlons-en.',
+        cta: 'Écrire au fondateur',
+        subject: 'Tiroir Marketplace — investissement',
+      },
+    },
   },
   pricing: {
     meta: {

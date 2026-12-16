@@ -670,3 +670,61 @@
   .fmResult { margin-top: 0; text-align: center; }
   .fmLegal { text-align: center; }
 }
+
+/* ── Tiroir Marketplace (bêta) : l'économie circulaire en mouvement ── */
+.marketSection { background: var(--beige); }
+.beta {
+  display: inline-block; margin-left: 6px; padding: 2px 8px; border-radius: 999px;
+  background: var(--white); border: 1px solid var(--border-light);
+  font-size: 11px; letter-spacing: 0.04em; text-transform: none; font-weight: 700;
+}
+.marketGrid { display: grid; gap: 24px; align-items: center; }
+.ceWrap { display: flex; justify-content: center; }
+.ce { width: min(100%, 380px); height: auto; overflow: visible; }
+.ceOrbit { fill: none; stroke: var(--border); stroke-width: 2; }
+.ceOrbitFlow { fill: none; stroke: var(--orange); stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: 2 16; opacity: 0.7; }
+.ceHouse { fill: var(--white); stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
+.ceDoor { fill: var(--sage); stroke: none; }
+.ceBox { fill: var(--white); stroke: var(--ink); stroke-width: 2.5; }
+.ceFront { fill: var(--orange); }
+.ceHandle { fill: var(--white); }
+.ceBubble { fill: var(--white); stroke: var(--border-light); stroke-width: 1.5; }
+.ceObject { fill: var(--ink); stroke: var(--ink); stroke-width: 0; }
+.ceObject circle, .ceObject path[fill='none'] { stroke-width: 2; }
+.ceCut { fill: var(--white); }
+.ceKeep { transform: rotate(calc(-1 * var(--a))); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .ceSpin { animation: ceSpin 24s linear infinite; }
+  .ceKeep { animation: ceKeep 24s linear infinite; }
+  .ceOrbitFlow { animation: ceFlow 3s linear infinite; }
+  .ceSlide { animation: ceSlide 6s var(--ease) infinite; }
+  .ceHouse { animation: ceGlow 6s ease-in-out infinite; }
+  .ceSpin:hover, .ce:hover .ceSpin, .ce:hover .ceKeep { animation-play-state: paused; }
+}
+@keyframes ceSpin { to { transform: rotate(360deg); } }
+@keyframes ceKeep {
+  from { transform: rotate(calc(-1 * var(--a))); }
+  to { transform: rotate(calc(-1 * var(--a) - 360deg)); }
+}
+@keyframes ceFlow { to { stroke-dashoffset: -18; } }
+@keyframes ceSlide { 0%, 60%, 100% { transform: translateY(0); } 30% { transform: translateY(6px); } }
+@keyframes ceGlow { 0%, 100% { opacity: 1; } 50% { opacity: 0.75; } }
+
+.investors {
+  margin-top: 32px; padding: 20px; border-radius: 16px; background: var(--white);
+  border: 1px solid var(--border-light); display: grid; gap: 14px; align-items: center;
+}
+.investorsTitle { margin: 0 0 4px; font-size: 18px; font-weight: 800; letter-spacing: -0.01em; }
+.investorsCta {
+  justify-self: start; display: inline-flex; align-items: center; min-height: 48px; padding: 0 20px;
+  border-radius: 12px; background: var(--ink); color: var(--white); font-weight: 700; text-decoration: none;
+}
+.investorsCta:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
+
+@media (min-width: 1000px) {
+  .marketGrid { grid-template-columns: 1.1fr 0.9fr; gap: 48px; }
+  .investors { grid-template-columns: 1fr auto; padding: 24px 28px; }
+  .investorsCta { justify-self: end; }
+}
+.marketSection .lead { margin-bottom: 18px; }

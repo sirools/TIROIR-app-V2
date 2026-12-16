@@ -298,6 +298,33 @@ const es: Copy = {
       close: 'Cerrar',
       text: 'La campaña de Tiroir ya está en Ulule — apoya el proyecto hasta el 21 de diciembre →',
     },
+    market: {
+      eyebrow: 'Tiroir Marketplace',
+      beta: 'beta',
+      title: 'Lo que duerme en tu casa hace feliz a tu vecino.',
+      sub: 'Vende tus objetos en línea, de vecino a vecino: pago seguro, entrega en mano o envío. Cada objeto que cambia de manos sigue en circulación en lugar de acabar en la basura.',
+      items: [
+        {
+          title: 'Pago protegido',
+          text: 'El dinero se guarda hasta que el comprador tiene el objeto en sus manos.',
+        },
+        {
+          title: '5 % de comisión, nada más',
+          text: 'Sin suscripción para vender: Tiroir solo gana cuando se vende.',
+        },
+        {
+          title: 'Lo local, y luego la red',
+          text: 'Primero tu barrio, luego Facebook, WhatsApp o leboncoin con un gesto.',
+        },
+      ],
+      animLabel: 'Objetos que pasan de casa en casa alrededor de un cajón: la economía circular.',
+      investors: {
+        title: '¿Invierte usted en marketplaces?',
+        text: 'Tiroir Marketplace está en beta, abierta por invitación. La dirige su fundador junto con Torix, la inteligencia artificial de la casa. Hablemos.',
+        cta: 'Escribir al fundador',
+        subject: 'Tiroir Marketplace — inversión',
+      },
+    },
   },
   pricing: {
     meta: {

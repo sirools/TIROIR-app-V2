@@ -1058,6 +1058,33 @@
       "label": "Ulule campaign",
       "close": "Close",
       "text": "The Tiroir campaign is live on Ulule — back the project until December 21 →"
+    },
+    "market": {
+      "eyebrow": "Tiroir Marketplace",
+      "beta": "beta",
+      "title": "What sleeps at your place makes someone happy next door.",
+      "sub": "Sell your things online, neighbour to neighbour: secure payment, hand-over or shipping. Every item that changes hands stays in circulation instead of ending up in the bin.",
+      "items": [
+        {
+          "title": "Protected payment",
+          "text": "The money is held until the buyer has the item in hand."
+        },
+        {
+          "title": "5% fee, nothing more",
+          "text": "No subscription to sell: Tiroir only earns when something sells."
+        },
+        {
+          "title": "Local first, then the web",
+          "text": "Your neighbourhood first, then Facebook, WhatsApp or leboncoin in one tap."
+        }
+      ],
+      "animLabel": "Items passing from house to house around a drawer: the circular economy.",
+      "investors": {
+        "title": "Do you invest in marketplaces?",
+        "text": "Tiroir Marketplace is in beta, open by invitation. It is run by its founder together with Torix, Tiroir's in-house artificial intelligence. Let’s talk.",
+        "cta": "Write to the founder",
+        "subject": "Tiroir Marketplace — investment"
+      }
     }
   },
   "pricing": {

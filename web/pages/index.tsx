@@ -10,6 +10,7 @@ import ForPros from '../components/home/ForPros'
 import ForEveryone from '../components/home/ForEveryone'
 import Family from '../components/home/Family'
 import Value from '../components/home/Value'
+import Market from '../components/home/Market'
 import PricingFaq from '../components/home/PricingFaq'
 import FinalCta from '../components/home/FinalCta'
 import { useMotion } from '../components/home/useMotion'
@@ -46,6 +47,7 @@ export default function Landing() {
           <ForEveryone />
           <Family />
           <Value />
+          <Market />
           <PricingFaq />
           <FinalCta />
         </main>
