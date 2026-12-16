@@ -2818,5 +2818,33 @@
       "locked": "Bids have been placed: this photo can no longer be removed.",
       "last": "An item keeps at least one photo."
     }
+  },
+  "torixAdvice": {
+    "sellerTitle": "Torix’s advice",
+    "buyerTitle": "Before you buy: Torix’s advice",
+    "intro": "Torix searches the web for where buyers of your item gather (groups, forums, specialist sites), and tells you who to sell to and how. It also prepares, for buyers, what to check before buying.",
+    "ask": "Ask Torix for advice",
+    "thinking": "Torix is searching…",
+    "again": "Ask Torix again",
+    "againHint": "At most one new piece of advice per day. Each request counts as an estimate in your AI quota.",
+    "places": "Where to find buyers",
+    "placesHint": "The button copies your listing, then opens the group: paste it, add your photos and post.",
+    "searchTag": "to search",
+    "copyOpen": "Copy listing and open",
+    "copied": "Listing copied",
+    "newWindow": "{name}, in a new window",
+    "audience": "Who buys",
+    "sellerPrice": "The price",
+    "timing": "The right time",
+    "pitch": "A hook for your listing",
+    "buyerPreview": "What buyers see",
+    "checks": "What to check",
+    "questions": "Questions to ask",
+    "buyerPrice": "The price",
+    "note": "Advice written by Tiroir’s AI from a web search: check it before relying on it.",
+    "errors": {
+      "quota": "You’ve reached your monthly estimate quota.",
+      "failed": "Torix couldn’t answer this time. Try again in a moment."
+    }
   }
 }

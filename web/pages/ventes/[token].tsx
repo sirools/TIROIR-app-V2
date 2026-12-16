@@ -33,12 +33,15 @@ import PreviewTags from '../../components/share/PreviewTags'
 import PayBox from '../../components/sales/PayBox'
 import ShareOut from '../../components/share/ShareOut'
 import PhotoEditor from '../../components/photos/PhotoEditor'
+import TorixAdvice from '../../components/sales/TorixAdvice'
+import { loadAdvice, type AdviceView } from '../../lib/saleAdviceServer'
 import { payBoxData, type PayBoxData } from '../../lib/market/sales'
 import { pillClass } from '../../components/sales/statusPill'
 
 type Props = {
   /** Gagnant (ou membre suivant) : payer en ligne, si le vendeur le reçoit. */
   payBox: PayBoxData | null
+  advice?: AdviceView | null
   token: string; view: AuctionView | null; gated: boolean; loggedIn: boolean; canContact: boolean
   /** Pseudo du vendeur dans la messagerie (à défaut, son prénom). */
   sellerPseudo: string
@@ -109,7 +112,10 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
     description: oneLineDescription(description),
   }
   const payBox = viewerId && viewerId !== auction.user_id && view.state === 'won' ? await payBoxData(admin, { source: 'auction', token }, viewerId) : null
-  return { props: { token, view, gated: false, loggedIn: viewerId !== null, canContact, sellerPseudo, needsPseudo, preview, payBox } }
+  // Conseils de Torix : sur le premier lot (une vente d'un seul objet, le plus souvent).
+  const firstLot = auction.object_ids[0]
+  const advice = firstLot ? await loadAdvice(admin, firstLot, viewerId === auction.user_id).catch(() => null) : null
+  return { props: { token, view, gated: false, loggedIn: viewerId !== null, canContact, sellerPseudo, needsPseudo, preview, payBox, advice } }
 }
 
 function Avatar({ who }: { who: Person }) {
@@ -122,7 +128,7 @@ function Avatar({ who }: { who: Person }) {
     )
 }
 
-export default function AuctionPage({ token, view, gated, loggedIn, canContact, sellerPseudo, needsPseudo, preview, payBox }: Props) {
+export default function AuctionPage({ token, view, gated, loggedIn, canContact, sellerPseudo, needsPseudo, preview, payBox, advice = null }: Props) {
   const router = useRouter()
   const { t: { inventory: { auction: t }, auctions: ta, share, layout, messages: { contact: tm }, photos: tp }, locale } = useCopy()
   const [password, setPassword] = useState('')
@@ -357,6 +363,13 @@ export default function AuctionPage({ token, view, gated, loggedIn, canContact, 
                 <div className="block">
                   <ShareOut url={preview.url} title={view.title} />
                 </div>
+              )}
+              {open && view.lots[0] && (isSeller || advice) && (
+                <TorixAdvice
+                  objectId={view.lots[0].id} role={isSeller ? 'seller' : 'buyer'} initial={advice}
+                  title={view.title} price={money(view.bids.reduce((m, b) => Math.max(m, b.amount), 0) || view.startPrice)}
+                  url={preview?.url ?? `/ventes/${token}`}
+                />
               )}
 
               {isSeller && (

@@ -2667,5 +2667,33 @@
       "locked": "Ya hay pujas: esta foto ya no se puede quitar.",
       "last": "Un objeto conserva al menos una foto."
     }
+  },
+  "torixAdvice": {
+    "sellerTitle": "Los consejos de Torix",
+    "buyerTitle": "Antes de comprar: los consejos de Torix",
+    "intro": "Torix busca en la web dónde están los compradores de tu objeto (grupos, foros, sitios especializados) y te dice a quién y cómo venderlo. También prepara, para los compradores, lo que hay que comprobar antes de comprar.",
+    "ask": "Pedir consejo a Torix",
+    "thinking": "Torix está buscando…",
+    "again": "Volver a preguntar a Torix",
+    "againHint": "Como mucho un consejo nuevo al día. Cada petición cuenta como una estimación en tu cuota de IA.",
+    "places": "Dónde encontrar compradores",
+    "placesHint": "El botón copia tu anuncio y abre el grupo: pégalo, añade tus fotos y publica.",
+    "searchTag": "por buscar",
+    "copyOpen": "Copiar el anuncio y abrir",
+    "copied": "Anuncio copiado",
+    "newWindow": "{name}, en una ventana nueva",
+    "audience": "Quién compra",
+    "sellerPrice": "El precio",
+    "timing": "El buen momento",
+    "pitch": "Una frase gancho para tu anuncio",
+    "buyerPreview": "Lo que ven los compradores",
+    "checks": "Qué comprobar",
+    "questions": "Las preguntas que hacer",
+    "buyerPrice": "El precio",
+    "note": "Consejos escritos por la IA de Tiroir a partir de una búsqueda web: compruébalos antes de fiarte.",
+    "errors": {
+      "quota": "Has alcanzado tu cuota de estimaciones del mes.",
+      "failed": "Torix no ha podido responder esta vez. Inténtalo de nuevo en un momento."
+    }
   }
 }
