@@ -2667,5 +2667,33 @@
       "locked": "Es wurde schon geboten: Dieses Foto kann nicht mehr entfernt werden.",
       "last": "Ein Objekt behält mindestens ein Foto."
     }
+  },
+  "torixAdvice": {
+    "sellerTitle": "Torix’ Tipps",
+    "buyerTitle": "Vor dem Kauf: Torix’ Tipps",
+    "intro": "Torix sucht im Web, wo sich die Käufer deines Objekts aufhalten (Gruppen, Foren, Fachseiten), und sagt dir, an wen und wie du verkaufst. Für Käufer bereitet er außerdem vor, was man vor dem Kauf prüfen sollte.",
+    "ask": "Torix um Rat fragen",
+    "thinking": "Torix sucht…",
+    "again": "Torix noch einmal fragen",
+    "againHint": "Höchstens ein neuer Rat pro Tag. Jede Anfrage zählt als Schätzung in deinem KI-Kontingent.",
+    "places": "Wo du Käufer findest",
+    "placesHint": "Der Button kopiert deine Anzeige und öffnet die Gruppe: einfügen, Fotos hinzufügen, veröffentlichen.",
+    "searchTag": "zu suchen",
+    "copyOpen": "Anzeige kopieren und öffnen",
+    "copied": "Anzeige kopiert",
+    "newWindow": "{name}, in einem neuen Fenster",
+    "audience": "Wer kauft",
+    "sellerPrice": "Der Preis",
+    "timing": "Der richtige Zeitpunkt",
+    "pitch": "Ein Aufhänger für deine Anzeige",
+    "buyerPreview": "Was Käufer sehen",
+    "checks": "Was du prüfen solltest",
+    "questions": "Fragen, die du stellen solltest",
+    "buyerPrice": "Der Preis",
+    "note": "Tipps der KI von Tiroir auf Grundlage einer Websuche: prüf sie, bevor du dich darauf verlässt.",
+    "errors": {
+      "quota": "Dein monatliches Schätzungskontingent ist aufgebraucht.",
+      "failed": "Torix konnte diesmal nicht antworten. Versuch es gleich noch einmal."
+    }
   }
 }

@@ -34,6 +34,8 @@ import PreviewTags from '../../../../components/share/PreviewTags'
 import PhotoZoomViewer from '../../../../components/share/PhotoZoomViewer'
 import ShareOut from '../../../../components/share/ShareOut'
 import PhotoEditor from '../../../../components/photos/PhotoEditor'
+import TorixAdvice from '../../../../components/sales/TorixAdvice'
+import { loadAdvice, type AdviceView } from '../../../../lib/saleAdviceServer'
 import { hasPhotoZoom, zoomPaths, zoomUrls } from '../../../../lib/photoZoom'
 
 type Props = {
@@ -67,6 +69,8 @@ type Props = {
   buyBox?: PayBoxData | null
   /** Propriétaire qui reçoit les paiements en ligne : son port pour l'envoi postal. */
   ownerShipping?: { cents: number | null } | null
+  advice?: AdviceView | null
+  listingPrice?: string | null
 }
 
 type Sent =
@@ -180,14 +184,15 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
     : false
   const viewer: Props['viewer'] = !userId ? 'guest' : userId === link.user_id ? 'owner' : 'member'
   const pay = salesPayments()
-  const [buyBox, ownerShipping] = await Promise.all([
+  const [buyBox, ownerShipping, advice] = await Promise.all([
     viewer !== 'owner' && !reserved ? payBoxData(admin, { source: 'fixed', shareToken: token, objectId }, userId) : Promise.resolve(null),
     viewer === 'owner' && pay && (await sellerPayable(admin, pay.env, link.user_id))
       ? shippingOf(admin, objectId).then(cents => ({ cents })) : Promise.resolve(null),
+    loadAdvice(admin, objectId, viewer === 'owner').catch(() => null),
   ])
   return {
     props: {
-      token, objectId, images, zoomImages, owner, offersLive, viewer, reserved, buyBox, ownerShipping,
+      token, objectId, images, zoomImages, owner, offersLive, viewer, reserved, buyBox, ownerShipping, advice, listingPrice: price,
       canAuction: viewer === 'owner' && auctionsEnabled(),
       needsPseudo: viewer === 'member' && !pseudo,
       title: o.title, description: o.description,
@@ -204,7 +209,7 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
 
 export default function SalePage({
   token, objectId, title, description, images, zoomImages, owner, sheet, facts, error, preview, offersLive = false, viewer = 'guest', needsPseudo = false,
-  reserved = false, canAuction = false, buyBox = null, ownerShipping = null,
+  reserved = false, canAuction = false, buyBox = null, ownerShipping = null, advice = null, listingPrice = null,
 }: Props) {
   const { t: { share: t, inventory: { auction: { action: tAuction } } }, locale } = useCopy()
   const ts = t.sale
@@ -428,6 +433,12 @@ export default function SalePage({
           <section className="block">
             <ShareOut url={preview?.url ?? `/s/${token}/${objectId}/vente`} title={title ?? owner} />
           </section>
+        )}
+        {!sheet.sold && (viewer === 'owner' || advice) && (
+          <TorixAdvice
+            objectId={objectId} role={viewer === 'owner' ? 'seller' : 'buyer'} initial={advice}
+            title={title ?? ''} price={listingPrice} url={preview?.url ?? `/s/${token}/${objectId}/vente`}
+          />
         )}
 
         {viewer !== 'owner' && <section className="block">

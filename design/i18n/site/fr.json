@@ -2981,5 +2981,33 @@
       "locked": "Des mises ont été faites : cette photo ne peut plus être retirée.",
       "last": "Un objet garde au moins une photo."
     }
+  },
+  "torixAdvice": {
+    "sellerTitle": "Les conseils de Torix",
+    "buyerTitle": "Avant d’acheter : les conseils de Torix",
+    "intro": "Torix cherche sur le web où se trouvent les acheteurs de ton objet (groupes, forums, sites spécialisés), et te dit à qui et comment le vendre. Il prépare aussi, pour les acheteurs, ce qu’il faut vérifier avant d’acheter.",
+    "ask": "Demander conseil à Torix",
+    "thinking": "Torix cherche…",
+    "again": "Redemander à Torix",
+    "againHint": "Un nouveau conseil par jour au plus. Chaque demande compte comme une estimation dans ton quota IA.",
+    "places": "Où trouver des acheteurs",
+    "placesHint": "Le bouton copie ton annonce, puis ouvre le groupe : colle-la, ajoute tes photos et publie.",
+    "searchTag": "à chercher",
+    "copyOpen": "Copier l’annonce et ouvrir",
+    "copied": "Annonce copiée",
+    "newWindow": "{name}, dans une nouvelle fenêtre",
+    "audience": "Qui achète",
+    "sellerPrice": "Le prix",
+    "timing": "Le bon moment",
+    "pitch": "Une accroche pour ton annonce",
+    "buyerPreview": "Ce que voient les acheteurs",
+    "checks": "À vérifier",
+    "questions": "Les questions à poser",
+    "buyerPrice": "Le prix",
+    "note": "Conseils écrits par l’IA de Tiroir à partir d’une recherche web : vérifie avant de t’y fier.",
+    "errors": {
+      "quota": "Ton quota d’estimations du mois est atteint.",
+      "failed": "Torix n’a pas pu répondre cette fois. Réessaie dans un moment."
+    }
   }
 }
