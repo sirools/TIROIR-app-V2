@@ -730,15 +730,30 @@
 .marketSection .lead { margin-bottom: 18px; }
 .investorsCta { border: 0; font: inherit; font-weight: 700; cursor: pointer; }
 
-/* Fenêtre « Écrire au fondateur » (dialog natif). */
+/* Fenêtre « Écrire au fondateur » (dialog natif). Le dialog couvre l'écran
+ * et fait lui-même le fond noir transparent (::backdrop ne voit pas les
+ * variables du site) ; le panneau blanc est au centre. */
 .contactDialog {
-  /* La remise à zéro du site efface le placement natif du dialog : on le redonne. */
-  position: fixed; inset: 0; margin: auto; z-index: 100; overflow: auto;
-  width: min(100% - 32px, 520px); height: fit-content; max-height: calc(100dvh - 32px); padding: 0; border: 0;
-  border-radius: var(--radius-lg); background: var(--white); color: var(--ink); box-shadow: var(--shadow);
+  position: fixed; inset: 0; z-index: 100; width: 100vw; height: 100dvh; max-width: none; max-height: none;
+  margin: 0; padding: 16px; border: 0; overflow: auto; box-sizing: border-box;
+  background: color-mix(in srgb, var(--ink) 60%, transparent); color: var(--ink);
 }
-.contactDialog::backdrop { background: color-mix(in srgb, var(--ink) 45%, transparent); }
-.contactBody { display: grid; gap: 14px; padding: 24px; }
+.contactDialog[open] { display: flex; align-items: center; justify-content: center; }
+/* Fermée : invisible (la remise à zéro du site affiche les dialog même fermés). */
+.contactDialog:not([open]) { display: none; }
+.contactDialog::backdrop { background: transparent; }
+.contactPanel {
+  position: relative; width: min(100%, 520px); max-height: 100%; overflow: auto; margin: auto;
+  border-radius: var(--radius-lg); background: var(--white); box-shadow: var(--shadow);
+}
+.contactClose {
+  position: absolute; top: 12px; left: 12px; display: inline-flex; align-items: center; justify-content: center;
+  width: 44px; height: 44px; padding: 0; border: 0; border-radius: var(--radius-full);
+  background: var(--surface-subtle); color: var(--ink); cursor: pointer;
+}
+.contactClose:hover { background: var(--beige); }
+.contactClose:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.contactBody { display: grid; gap: 14px; padding: 64px 24px 24px; }
 .contactTitle { margin: 0; font-size: var(--text-lg); font-weight: 800; letter-spacing: -0.01em; }
 .contactLabel { display: grid; gap: 6px; font-size: var(--text-sm); font-weight: 700; }
 .contactLabel small { font-weight: 400; color: var(--muted); }
@@ -753,6 +768,8 @@
 .contactPrivacy { margin: 0; font-size: var(--text-sm); color: var(--muted); }
 .contactActions { display: flex; justify-content: flex-end; align-items: center; gap: 12px; flex-wrap: wrap; }
 @media (prefers-reduced-motion: no-preference) {
-  .contactDialog[open] { animation: contactIn 180ms var(--ease, ease-out); }
+  .contactDialog[open] { animation: contactFade 160ms ease-out; }
+  .contactDialog[open] .contactPanel { animation: contactIn 200ms var(--ease, ease-out); }
 }
 @keyframes contactIn { from { opacity: 0; transform: translateY(8px); } }
+@keyframes contactFade { from { opacity: 0; } }
