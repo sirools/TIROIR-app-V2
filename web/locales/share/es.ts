@@ -224,7 +224,10 @@ const shareEs: ShareCopy = {
       PSEUDO_REQUIRED: 'Elige un seudónimo de 3 a 24 caracteres: letras, cifras, punto, guion o guion bajo.',
       PSEUDO_TAKEN: 'Ese seudónimo ya está cogido. Elige otro.',
       generic: 'La oferta no se ha enviado. Inténtalo de nuevo.',
+      RESERVED: 'Este objeto acaba de ser reservado.',
     },
+    reserved: 'Reservado',
+    reservedText: '{owner} ha aceptado una oferta: el objeto está reservado.',
   },
   listing: {
     metaTitle: 'Preparar un anuncio — Tiroir',

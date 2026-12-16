@@ -11,7 +11,7 @@
 // (lib/messagingCrypto.ts).
 import type { IncomingMessage } from 'node:http'
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { COPIES, intlLocale } from '../locales'
+import { COPIES, fill, intlLocale } from '../locales'
 import { accountLocale } from './accountLocale'
 import { localePrefix, type Locale } from './localeRouting'
 import {
@@ -22,7 +22,11 @@ import {
   decryptBody, decryptEmail, emailHash, encryptBody, encryptEmail, guestCookieName, guestToken, ipHash, readGuestToken,
   type GuestPass,
 } from './messagingCrypto'
-import { renderNewLink, renderNewMessage, renderNewOffer, renderOfferCopy, renderVerify, renderVerifyOffer } from './messagingEmails'
+import {
+  renderNewLink, renderNewMessage, renderNewOffer, renderOfferAnswer, renderOfferCopy, renderVerify, renderVerifyOffer, type OfferAnswerKind,
+} from './messagingEmails'
+import { ebayClient } from './channels/config'
+import { withdrawAfterStatus } from './channels/server'
 import { buildSaleSheet, type SaleInput } from './saleSheet'
 import { firstNameOf } from './suggestions'
 import { loadAuthors } from './shareSuggestions'
@@ -567,6 +571,149 @@ export async function deliverPending(
   return delivered.length
 }
 
+// ── Répondre à une offre ───────────────────────────────────────────
+
+export type OfferAnswer = 'accept' | 'decline' | 'counter' | 'sold'
+export type AnswerError = 'NOT_FOUND' | 'NOT_OPEN' | 'RESERVED' | 'INVALID_AMOUNT' | 'RATE_LIMITED' | 'DB'
+
+/** L'offre acceptée de cet objet, s'il y en a une : l'objet est alors « réservé ». */
+export async function reservationOf(admin: SupabaseClient, objectId: string): Promise<{ id: string; thread_id: string; amount: number } | null> {
+  const { data, error } = await admin.from('sale_offers').select('id, thread_id, amount').eq('object_id', objectId).eq('status', 'accepted').limit(1)
+  if (error || !data?.length) return null
+  return { id: data[0].id as string, thread_id: data[0].thread_id as string, amount: Number(data[0].amount) }
+}
+
+/** E-mail de réponse à l'autre partie ; rend faux s'il n'est pas parti. */
+async function notifyAnswer(
+  admin: SupabaseClient, origin: string, thread: ThreadRow, participants: ParticipantRow[], author: ParticipantRow,
+  kind: OfferAnswerKind, offer: OfferNotice,
+): Promise<boolean> {
+  const [people, title] = await Promise.all([loadPeople(admin, participants), threadTitle(admin, thread)])
+  const from = people.get(author.id)?.name || '—'
+  const results = await Promise.all(participants.filter(p => p.id !== author.id).map(async p => {
+    const contact = await contactOf(admin, p)
+    if (!contact) return false
+    const result = await sendEmail({
+      to: contact.email, from: FROM,
+      email: renderOfferAnswer(COPIES[contact.locale].messages.email, contact.locale, {
+        kind, from, title, amount: formatAmount(contact.locale, offer.amount, offer.currency),
+        link: threadLink(origin, contact.locale, thread.id, p), personal: p.user_id === null,
+      }),
+    })
+    if (!result.ok) console.error(`[messagerie] réponse à l'offre non envoyée (fil ${thread.id})`, result.error)
+    return result.ok
+  }))
+  return results.every(Boolean)
+}
+
+/**
+ * Les autres acheteurs dont l'offre sur cet objet était encore ouverte : un
+ * message poli, au nom du vendeur et marqué automatique, dans la langue de
+ * chacun ; leur offre est close.
+ */
+async function closeOtherOffers(admin: SupabaseClient, origin: string, objectId: string, keepThreadId: string, ip: string | null): Promise<void> {
+  const { data } = await admin.from('sale_offers').select('id, thread_id').eq('object_id', objectId).eq('status', 'open')
+  const rows = ((data ?? []) as { id: string; thread_id: string }[]).filter(o => o.thread_id !== keepThreadId)
+  if (!rows.length) return
+  const now = new Date().toISOString()
+  await admin.from('sale_offers').update({ status: 'closed', answered_at: now }).in('id', rows.map(o => o.id))
+  for (const threadId of Array.from(new Set(rows.map(o => o.thread_id)))) {
+    const loaded = await loadThread(admin, threadId)
+    const seller = loaded?.participants.find(p => p.role === 'seller')
+    const buyer = loaded?.participants.find(p => p.role === 'buyer')
+    if (!loaded || !seller || !buyer) continue
+    const lang = accountLocale(buyer.locale) ?? 'fr'
+    const title = await threadTitle(admin, loaded.thread)
+    const text = fill(COPIES[lang].messages.thread.reservedAuto, { title })
+    if (await insertMessage(admin, loaded.thread, seller, text, ip, true)) {
+      await notifyOthers(admin, origin, loaded.thread, loaded.participants, seller)
+    }
+  }
+}
+
+/**
+ * Répondre à l'offre de l'autre partie, dans un fil d'offre (fiche de vente) :
+ *   accept   l'offre est acceptée, l'objet est réservé (une seule offre
+ *            acceptée par objet) ; les autres offres ouvertes sont closes,
+ *            avec un message poli ;
+ *   decline  refusée ;
+ *   counter  contre-proposition d'un autre montant : une nouvelle offre,
+ *            de celui qui répond ;
+ *   sold     (vendeur, offre acceptée) l'objet passe « vendu » au prix convenu.
+ * Chaque réponse laisse une ligne dans le fil et prévient l'autre par e-mail.
+ */
+export async function answerOffer(admin: SupabaseClient, input: {
+  threadId: string; viewer: Viewer; offerId: string; answer: OfferAnswer; amount?: number | null; locale: Locale; ip: string | null; origin: string
+}): Promise<{ ok: true; notified: boolean } | { ok: false; error: AnswerError }> {
+  const loaded = await loadThread(admin, input.threadId)
+  const me = loaded && viewerParticipant(loaded.participants, input.viewer)
+  if (!loaded || !me || !loaded.thread.object_id || !UUID.test(input.offerId)) return { ok: false, error: 'NOT_FOUND' }
+  const { thread, participants } = loaded
+  const objectId = thread.object_id as string
+  const { data: row } = await admin.from('sale_offers').select('id, author_role, amount, currency, status, delivered_at')
+    .eq('id', input.offerId).eq('thread_id', thread.id).maybeSingle()
+  if (!row) return { ok: false, error: 'NOT_FOUND' }
+  const offer = { amount: Number(row.amount), currency: row.currency as string }
+  const now = new Date().toISOString()
+  const t = COPIES[input.locale].messages.thread
+
+  if (input.answer === 'sold') {
+    if (me.role !== 'seller' || !me.user_id) return { ok: false, error: 'NOT_FOUND' }
+    if (row.status !== 'accepted') return { ok: false, error: 'NOT_OPEN' }
+    const { error } = await admin.from('objects').update({ status: 'sold', sold_at: now, sold_price: offer.amount })
+      .eq('id', objectId).eq('user_id', me.user_id)
+    if (error) return dbFailure('vendu', error)
+    // Vendu ici : l'annonce eBay éventuelle est retirée (pas de double vente).
+    await withdrawAfterStatus({ admin, userId: me.user_id }, [objectId], ebayClient)
+    return { ok: true, notified: true }
+  }
+
+  // On répond à l'offre de l'AUTRE, remise et encore ouverte.
+  if (row.status !== 'open' || !row.delivered_at || row.author_role === me.role) return { ok: false, error: 'NOT_OPEN' }
+  let counter: number | null = null
+  if (input.answer === 'counter') {
+    counter = input.amount ?? null
+    if (!counter || counter <= 0 || counter >= 10_000_000) return { ok: false, error: 'INVALID_AMOUNT' }
+  }
+  if (!(await sendAllowed(admin, 'member', { participantId: me.id }, input.ip))) return { ok: false, error: 'RATE_LIMITED' }
+  if (input.answer === 'accept') {
+    const held = await reservationOf(admin, objectId)
+    if (held) return { ok: false, error: 'RESERVED' }
+  }
+
+  const status = input.answer === 'accept' ? 'accepted' : input.answer === 'decline' ? 'declined' : 'countered'
+  // Conditionnel : deux clics simultanés ne répondent pas deux fois à la même offre.
+  const { data: changed, error } = await admin.from('sale_offers').update({ status, answered_at: now })
+    .eq('id', row.id).eq('status', 'open').select('id')
+  if (error) return dbFailure('réponse à l’offre', error)
+  if (!changed?.length) return { ok: false, error: 'NOT_OPEN' }
+
+  const money = (n: number) => formatAmount(input.locale, n, offer.currency)
+  let notice: OfferNotice = offer
+  let line: string
+  if (input.answer === 'counter') {
+    notice = { amount: counter!, currency: offer.currency }
+    line = fill(t.lineCounter, { amount: money(counter!) })
+  } else {
+    line = fill(input.answer === 'accept' ? t.lineAccepted : t.lineDeclined, { amount: money(offer.amount) })
+  }
+  if (!(await insertMessage(admin, thread, me, line, input.ip, true))) return { ok: false, error: 'DB' }
+
+  let counterId: string | null = null
+  if (input.answer === 'counter') {
+    const { data, error: insertError } = await admin.from('sale_offers').insert({
+      thread_id: thread.id, object_id: objectId, author_role: me.role, amount: counter, currency: offer.currency, delivered_at: now,
+    }).select('id').single()
+    if (insertError || !data) return dbFailure('contre-proposition', insertError)
+    counterId = data.id as string
+  }
+
+  const notified = await notifyAnswer(admin, input.origin, thread, participants, me, status, notice)
+  if (counterId && notified) await admin.from('sale_offers').update({ notified_at: new Date().toISOString() }).eq('id', counterId)
+  if (input.answer === 'accept') await closeOtherOffers(admin, input.origin, objectId, thread.id, input.ip)
+  return { ok: true, notified }
+}
+
 export type ReplyError = 'NOT_FOUND' | 'RATE_LIMITED' | 'DB'
 
 /** Répondre dans un fil dont on est participant. */
@@ -700,6 +847,10 @@ export type ThreadView = {
   reported: boolean
   /** Offres du fil (fiche de vente), la plus récente d'abord ; vide pour une enchère ou un fil direct. */
   offers: OfferView[]
+  /** Place de ce visiteur : le vendeur seul peut marquer l'objet vendu. */
+  role: ParticipantRow['role']
+  /** Statut de l'objet d'un fil d'offre (vendu, en vente…), nul sinon. Visible des deux parties : ni plus ni moins que la fiche. */
+  objectStatus: string | null
   /** `body` nul : message indéchiffrable (clé perdue). */
   messages: { id: string; body: string | null; at: string; mine: boolean }[]
 }
@@ -719,6 +870,9 @@ export async function loadThreadView(admin: SupabaseClient, threadId: string, vi
     loadListings(admin, [thread]),
     loadOffers(admin, thread, me),
   ])
+  const { data: objectRow } = thread.object_id
+    ? await admin.from('objects').select('status').eq('id', thread.object_id).maybeSingle()
+    : { data: null }
   await admin.from('thread_participants').update({ last_read_at: new Date().toISOString() }).eq('id', me.id)
   const other = participants.find(p => p.id !== me.id)
   return {
@@ -728,6 +882,8 @@ export async function loadThreadView(admin: SupabaseClient, threadId: string, vi
     listing: listings.get(listingId(thread) ?? '') ?? null,
     reported: thread.reported_at !== null,
     offers,
+    role: me.role,
+    objectStatus: (objectRow?.status as string | undefined) ?? null,
     messages: ((rows ?? []) as StoredMessage[]).filter(m => visibleTo(m, me)).map(m => ({
       id: m.id, body: decryptBody(thread.id, m.body), at: m.delivered_at ?? m.created_at, mine: m.author_id === me.id,
     })),

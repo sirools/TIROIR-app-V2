@@ -224,7 +224,10 @@ const shareEn: ShareCopy = {
       PSEUDO_REQUIRED: 'Pick a username of 3 to 24 characters: letters, digits, dot, hyphen or underscore.',
       PSEUDO_TAKEN: 'This username is taken. Pick another one.',
       generic: 'The offer wasn’t sent. Try again.',
+      RESERVED: 'This item has just been reserved.',
     },
+    reserved: 'Reserved',
+    reservedText: '{owner} accepted an offer: the item is reserved.',
   },
   listing: {
     metaTitle: 'Prepare a listing — Tiroir',

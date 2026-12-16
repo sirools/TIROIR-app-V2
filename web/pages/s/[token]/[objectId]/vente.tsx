@@ -17,7 +17,7 @@ import { createClient } from '@supabase/supabase-js'
 import { serverSupabase } from '../../../../lib/supabase'
 import { PSEUDO_MAX } from '../../../../lib/messaging'
 import { OFFER_NOTE_MAX } from '../../../../lib/offerServer'
-import { offersReady, pseudoOf } from '../../../../lib/messagingServer'
+import { offersReady, pseudoOf, reservationOf } from '../../../../lib/messagingServer'
 import HeaderTiroirWeb from '../../../../components/layout/HeaderTiroirWeb'
 import FooterTiroirWeb from '../../../../components/layout/FooterTiroirWeb'
 import { hasSignedCookie } from '../../../../lib/shareCookieSignature'
@@ -49,6 +49,8 @@ type Props = {
   viewer?: 'owner' | 'member' | 'guest'
   /** Compte connecté sans pseudo : il en choisit un avec sa première offre. */
   needsPseudo?: boolean
+  /** Une offre a été acceptée : réservé, plus d'offre nouvelle. */
+  reserved?: boolean
 }
 
 type Sent =
@@ -139,10 +141,11 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
     offersReady(admin),
     userId && userId !== link.user_id ? pseudoOf(admin, userId) : Promise.resolve(null),
   ])
+  const reserved = offersLive ? (await reservationOf(admin, objectId)) !== null : false
   const viewer: Props['viewer'] = !userId ? 'guest' : userId === link.user_id ? 'owner' : 'member'
   return {
     props: {
-      token, objectId, images, zoomImages, owner, offersLive, viewer,
+      token, objectId, images, zoomImages, owner, offersLive, viewer, reserved,
       needsPseudo: viewer === 'member' && !pseudo,
       title: o.title, description: o.description,
       sheet: buildSaleSheet(o, owner),
@@ -157,6 +160,7 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
 
 export default function SalePage({
   token, objectId, title, description, images, zoomImages, owner, sheet, facts, error, offersLive = false, viewer = 'guest', needsPseudo = false,
+  reserved = false,
 }: Props) {
   const { t: { share: t }, locale } = useCopy()
   const ts = t.sale
@@ -298,8 +302,9 @@ export default function SalePage({
             <>
               <div className="price-row">
                 <span className="price">{price ? money(price, sheet.currency) : ts.priceToDiscuss}</span>
-                <span className="chip">{ts.negotiable}</span>
+                <span className="chip">{reserved ? ts.reserved : ts.negotiable}</span>
               </div>
+              {reserved && <p className="small reserved">{fill(ts.reservedText, { owner })}</p>}
               <p className="muted small">
                 {sheet.priceOrigin === 'vendeur' && fill(ts.originSeller, { owner })}
                 {sheet.priceOrigin === 'estimation' && ts.originEstimate}
@@ -368,7 +373,7 @@ export default function SalePage({
           <Link href="/messages" legacyBehavior passHref><a className="link strong">{ts.openMessages}</a></Link>
         </div>
       )}
-      {!sheet.sold && (viewer !== 'owner' || !offersLive) && (
+      {!sheet.sold && !reserved && (viewer !== 'owner' || !offersLive) && (
         <div className="bar">
           <button type="button" className="cta" onClick={() => { setSent(null); setFailure(null); setOfferOpen(true) }}>{ts.makeOffer}</button>
         </div>
@@ -480,6 +485,7 @@ const styles = `
   .price-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
   .price { font-size: 28px; font-weight: 800; }
   .chip { font-size: 12px; font-weight: 700; color: var(--orange-700); background: var(--white); border: 1px solid var(--border); border-radius: 999px; padding: 4px 10px; }
+  .reserved { font-weight: 700; color: var(--orange-700); }
   .sold { margin: 0; font-weight: 700; color: var(--muted); }
   .owner { display: flex; align-items: center; gap: 12px; padding: 12px 0 16px; border-bottom: 1px solid var(--border-light); }
   .avatar { width: 44px; height: 44px; border-radius: 50%; background: var(--orange); color: var(--white); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 18px; flex: none; }

@@ -169,3 +169,31 @@ export function renderOfferCopy(
     text: [fill(t.offerCopyBody, vars), '', `${t.offerCopyButton} : ${v.link}`, '', t.handInPerson, '', '--', t.footer].join('\n'),
   }
 }
+
+export type OfferAnswerKind = 'accepted' | 'declined' | 'countered'
+
+/** À l'autre partie : offre acceptée, refusée, ou contre-proposition. Le montant, jamais le texte des messages. */
+export function renderOfferAnswer(
+  t: EmailCopy, lang: string, v: { kind: OfferAnswerKind; from: string; title: string; amount: string; link: string; personal: boolean },
+): RenderedEmail {
+  const [subject, body] = v.kind === 'accepted'
+    ? [t.acceptedSubject, t.acceptedBody]
+    : v.kind === 'declined' ? [t.declinedSubject, t.declinedBody] : [t.counterSubject, t.counterBody]
+  const vars = { name: v.from, title: v.title, amount: v.amount }
+  const html = { name: esc(v.from), title: esc(v.title), amount: esc(v.amount) }
+  return {
+    subject: oneLine(fill(subject, vars)),
+    html: layout(lang, [
+      para(fill(esc(body), html)),
+      button(v.link, t.offerButton),
+      fallback(t, v.link),
+      small(esc(t.handInPerson)),
+      ...(v.personal ? [small(esc(t.personalLink))] : []),
+      small(esc(t.footer)),
+    ]),
+    text: [
+      fill(body, vars), '', `${t.offerButton} : ${v.link}`, '', t.handInPerson,
+      ...(v.personal ? [t.personalLink] : []), '', '--', t.footer,
+    ].join('\n'),
+  }
+}

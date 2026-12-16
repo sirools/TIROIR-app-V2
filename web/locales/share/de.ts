@@ -224,7 +224,10 @@ const shareDe: ShareCopy = {
       PSEUDO_REQUIRED: 'Wähle einen Nutzernamen mit 3 bis 24 Zeichen: Buchstaben, Ziffern, Punkt, Bindestrich oder Unterstrich.',
       PSEUDO_TAKEN: 'Dieser Nutzername ist schon vergeben. Wähle einen anderen.',
       generic: 'Das Angebot wurde nicht verschickt. Versuch es noch einmal.',
+      RESERVED: 'Dieser Gegenstand wurde gerade reserviert.',
     },
+    reserved: 'Reserviert',
+    reservedText: '{owner} hat ein Angebot angenommen: Der Gegenstand ist reserviert.',
   },
   listing: {
     metaTitle: 'Anzeige vorbereiten — Tiroir',

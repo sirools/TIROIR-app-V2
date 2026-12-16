@@ -41,6 +41,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   if (!found.ok) return res.status(found.error === 'EXPIRED' ? 410 : 404).json({ error: found.error })
   const target = found.target
   if (target.closed) return res.status(409).json({ error: 'CLOSED' })
+  if (target.reserved) return res.status(409).json({ error: 'RESERVED' })
 
   // getUser() et non getSession() : le jeton est vérifié auprès de Supabase.
   const { data: { user } } = await createPagesServerClient({ req, res }).auth.getUser()
