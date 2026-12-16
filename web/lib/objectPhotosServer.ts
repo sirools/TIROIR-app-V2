@@ -48,6 +48,11 @@ export async function lockedByBids(admin: SupabaseClient, objectId: string): Pro
 
 /** Positions 0, 1, 2… dans l'ordre donné ; la première photo est la couverture. */
 export async function applyOrder(admin: SupabaseClient, userId: string, objectId: string, ids: string[]) {
+  // Une seule couverture par objet (index unique object_images_one_cover_idx) :
+  // l'ancienne est retirée avant de poser la nouvelle, sinon la base refuse.
+  const { error: clear } = await admin.from('object_images').update({ is_cover: false })
+    .eq('object_id', objectId).eq('user_id', userId).eq('is_cover', true).neq('id', ids[0] ?? '')
+  if (clear) throw new Error(clear.message)
   for (const [position, id] of ids.entries()) {
     const { error } = await admin.from('object_images').update({ position, is_cover: position === 0 })
       .eq('id', id).eq('object_id', objectId).eq('user_id', userId)

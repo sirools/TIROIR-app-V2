@@ -96,6 +96,22 @@ describe('API des photos', () => {
     expect(db.tables.object_images.find(r => r.storage_path === path)?.zoom_path).toBe(zoomPathOf(path))
   })
 
+  test('nouvelle couverture : jamais deux à la fois (index unique en base)', async () => {
+    const real = db.admin.from.bind(db.admin)
+    ;(db.admin as unknown as { from: unknown }).from = (table: string) => {
+      const q = real(table) as unknown as { then: (r: (v: unknown) => unknown) => Promise<unknown> }
+      const then = q.then.bind(q)
+      q.then = (resolve) => then((v: unknown) => {
+        const covers = db.tables.object_images.filter(r => r.is_cover).length
+        return resolve(covers > 1 ? { data: null, error: { message: 'duplicate key value violates unique constraint "object_images_one_cover_idx"' } } : v)
+      })
+      return q
+    }
+    const res = await call('POST', { objectId: OBJ, action: 'order', ids: ['p2', 'p1'] })
+    expect(res.statusCode).toBe(200)
+    expect(order()).toEqual(['p2*', 'p1'])
+  })
+
   test('ordre : la première photo devient la couverture', async () => {
     await call('POST', { objectId: OBJ, action: 'order', ids: ['p2', 'p1'] })
     expect(order()).toEqual(['p2*', 'p1'])
