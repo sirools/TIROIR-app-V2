@@ -115,6 +115,23 @@ describe('enchères : e-mails à chaque offre', () => {
     expect(sent).toHaveLength(0)
   })
 
+  test('audit : rafale d’enchères — au plus un e-mail au vendeur par 10 minutes', async () => {
+    db.tables.auction_bids.push(bid(ALICE, 2200, '2026-12-16T11:55:00Z'), bid(BRUNO, 2300, '2026-12-16T12:00:00Z'))
+    await notifyBid(db.admin, { auction: auctionRow(), bidderId: BRUNO, amount: 2300, previousLeader: ALICE, origin: ORIGIN })
+    expect(to(SELLER)).toHaveLength(0)
+    expect(to(ALICE)).toHaveLength(1)
+  })
+
+  test('audit : 30 enchères par heure et par compte, au-delà refusé', async () => {
+    for (let i = 0; i < 30; i++) db.tables.auction_bids.push(bid(ALICE, 2000 + i, '2026-12-16T11:30:00Z'))
+    let called = false
+    rpc = async () => { called = true; return { error: null } }
+    user = { id: ALICE }
+    expect(await call('../pages/api/auctions/[token]', { token: 'enchere16e' }, { action: 'bid', amount: '2100' }))
+      .toEqual({ status: 429, json: { error: 'RATE_LIMITED' } })
+    expect(called).toBe(false)
+  })
+
   test('route : une enchère acceptée prévient le vendeur', async () => {
     rpc = async (_n, args) => {
       db.tables.auction_bids.push(bid(args.p_bidder as string, args.p_amount as number, new Date().toISOString()))
@@ -165,6 +182,15 @@ describe('enchères : clôture', () => {
     expect(await closeAuction(db.admin, auctionRow(), ORIGIN)).toBe('skipped')
     expect(sent).toHaveLength(2)
     expect(db.tables.thread_messages).toHaveLength(1)
+  })
+
+  test('audit : une minute de marge après la fin (horloges du site et de la base)', async () => {
+    db.tables.auction_bids.push(bid(ALICE, 2200, '2026-12-17T10:00:00Z'))
+    vi.setSystemTime(new Date('2026-12-21T19:00:30Z'))
+    expect(await closeAuction(db.admin, auctionRow(), ORIGIN)).toBe('skipped')
+    expect(db.tables.auctions[0].closed_at).toBeNull()
+    vi.setSystemTime(new Date('2026-12-21T19:01:01Z'))
+    expect(await closeAuction(db.admin, auctionRow(), ORIGIN)).toBe('won')
   })
 
   test('pas encore finie, ou retirée : rien', async () => {

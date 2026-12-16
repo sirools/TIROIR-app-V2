@@ -20,7 +20,7 @@ import { answerOffer, clearThread, clientIp, guestFromCookie, originOf, reply, r
 import { parseOffer } from '../../../lib/saleSheet'
 import { asLocale } from '../../../lib/localeRouting'
 
-const ANSWERS: readonly OfferAnswer[] = ['accept', 'decline', 'counter', 'sold']
+const ANSWERS: readonly OfferAnswer[] = ['accept', 'decline', 'counter', 'sold', 'release']
 const ANSWER_STATUS = { NOT_FOUND: 404, NOT_OPEN: 409, RESERVED: 409, INVALID_AMOUNT: 400, RATE_LIMITED: 429, DB: 500 } as const
 
 const STATUS = { NOT_FOUND: 404, RATE_LIMITED: 429, DB: 500 } as const

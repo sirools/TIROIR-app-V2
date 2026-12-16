@@ -16,7 +16,7 @@ import { useState, type FormEvent } from 'react'
 import { createClient } from '@supabase/supabase-js'
 import { serverSupabase } from '../../../../lib/supabase'
 import { PSEUDO_MAX } from '../../../../lib/messaging'
-import { OFFER_NOTE_MAX } from '../../../../lib/offerServer'
+import { OFFER_NOTE_MAX, promisedAtAuction } from '../../../../lib/offerServer'
 import { offersReady, pseudoOf, reservationOf } from '../../../../lib/messagingServer'
 import HeaderTiroirWeb from '../../../../components/layout/HeaderTiroirWeb'
 import FooterTiroirWeb from '../../../../components/layout/FooterTiroirWeb'
@@ -166,7 +166,9 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
     offersReady(admin),
     userId && userId !== link.user_id ? pseudoOf(admin, userId) : Promise.resolve(null),
   ])
-  const reserved = offersLive ? (await reservationOf(admin, objectId)) !== null : false
+  const reserved = offersLive
+    ? (await reservationOf(admin, objectId)) !== null || (await promisedAtAuction(admin, link.user_id, objectId))
+    : false
   const viewer: Props['viewer'] = !userId ? 'guest' : userId === link.user_id ? 'owner' : 'member'
   return {
     props: {

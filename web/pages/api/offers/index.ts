@@ -24,7 +24,7 @@ import { parseOffer } from '../../../lib/saleSheet'
 import { clientIp, contactSeller, formatAmount, offersReady, originOf } from '../../../lib/messagingServer'
 import { loadOfferTarget, offerMessage, parseOfferNote } from '../../../lib/offerServer'
 import { COPIES, fill } from '../../../locales'
-import { loadAuctionByToken } from '../../../lib/auctionServer'
+import { bidAllowed, loadAuctionByToken } from '../../../lib/auctionServer'
 import { currentLeader, notifyBid } from '../../../lib/auctionClose'
 
 const STATUS = { OWN_LISTING: 403, RATE_LIMITED: 429, PSEUDO_REQUIRED: 400, PSEUDO_TAKEN: 409, EMAIL_FAILED: 503, DB: 500 } as const
@@ -64,6 +64,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   // Aux enchères : l'offre est une enchère, avec les règles de la salle des ventes.
   if (target.auctionToken) {
     if (!user) return res.status(409).json({ error: 'IN_AUCTION', auction: target.auctionToken })
+    if (!(await bidAllowed(admin, user.id))) return res.status(429).json({ error: 'RATE_LIMITED' })
     const auction = await loadAuctionByToken(admin, target.auctionToken)
     const previousLeader = auction ? await currentLeader(admin, auction.id) : null
     const { error } = await admin.rpc('place_auction_bid', { p_token: target.auctionToken, p_bidder: user.id, p_amount: amount })

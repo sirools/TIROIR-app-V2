@@ -163,7 +163,7 @@ export default function ThreadPage({ view, loggedIn, justSent, loginHref }: Prop
   }
 
   /** Répondre à l'offre de l'autre (accepter, refuser, contre-proposer), ou marquer l'objet vendu. */
-  async function answer(answer: 'accept' | 'decline' | 'counter' | 'sold', offerId: string, confirmText?: string) {
+  async function answer(answer: 'accept' | 'decline' | 'counter' | 'sold' | 'release', offerId: string, confirmText?: string) {
     if (busy || (confirmText && !window.confirm(confirmText))) return
     setBusy(true)
     setError(null)
@@ -261,6 +261,12 @@ export default function ThreadPage({ view, loggedIn, justSent, loginHref }: Prop
                     onClick={() => answer('sold', accepted.id, fill(t.markSoldConfirm, { amount: money(accepted.amount, accepted.currency) }))}
                   >
                     {fill(t.markSold, { amount: money(accepted.amount, accepted.currency) })}
+                  </button>
+                  <button
+                    type="button" className="secondary" disabled={busy}
+                    onClick={() => answer('release', accepted.id, fill(t.releaseConfirm, { amount: money(accepted.amount, accepted.currency), name: view.other.name }))}
+                  >
+                    {t.release}
                   </button>
                 </div>
               )}

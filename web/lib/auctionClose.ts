@@ -22,6 +22,15 @@ import { sendEmail } from './ululeServer'
 
 const FROM = 'Tiroir <hello@tiroir.app>'
 const CLOSE_BATCH = 25
+/**
+ * Marge avant de clore : l'heure du serveur du site et celle de la base
+ * peuvent différer de quelques secondes. Sans marge, une enchère posée à la
+ * dernière seconde (acceptée par la base) pourrait manquer au calcul du
+ * gagnant. Audit des ventes, point 3.
+ */
+export const CLOSE_GRACE_MS = 60_000
+/** Le vendeur reçoit au plus un e-mail « nouvelle enchère » par vente toutes les 10 minutes. */
+export const NEW_BID_EMAIL_GAP_MS = 10 * 60_000
 
 const auctionLink = (origin: string, locale: Locale, token: string) => `${origin}${localePrefix(locale)}/ventes/${token}`
 
@@ -75,8 +84,11 @@ export async function notifyBid(admin: SupabaseClient, input: {
     end: formatEnd(locale, auction.ends_at),
     link: auctionLink(origin, locale, auction.token),
   })
+  // Rafale d'enchères : le vendeur n'est pas prévenu à chaque fois (quota d'e-mails). L'e-mail de fin donne le résultat.
+  const previous = bids.find(b => !(b.bidder_id === bidderId && b.amount === amount))
+  const sellerNeedsMail = !previous || Date.now() - new Date(previous.created_at).getTime() >= NEW_BID_EMAIL_GAP_MS
   await Promise.all([
-    mail(admin, auction.user_id, 'newBid', auction.id, locale => ({
+    !sellerNeedsMail ? Promise.resolve(true) : mail(admin, auction.user_id, 'newBid', auction.id, locale => ({
       ...base(locale), name,
       bids: COPIES[locale].inventory.auction[bids.length === 1 ? 'bidsOne' : 'bidsOther'].replace('{n}', String(bids.length)),
     })),
@@ -95,7 +107,7 @@ export type CloseResult = 'won' | 'unsold' | 'skipped' | 'error'
  * retirée, ou déjà close (par le cron ou par une visite).
  */
 export async function closeAuction(admin: SupabaseClient, auction: AuctionRecord, origin: string, now: number = Date.now()): Promise<CloseResult> {
-  if (auction.cancelled_at || new Date(auction.ends_at).getTime() > now) return 'skipped'
+  if (auction.cancelled_at || new Date(auction.ends_at).getTime() + CLOSE_GRACE_MS > now) return 'skipped'
   const claimed = await admin.from('auctions').update({ closed_at: new Date(now).toISOString() })
     .eq('id', auction.id).is('closed_at', null).is('cancelled_at', null).select('id')
   if (claimed.error) {
@@ -143,7 +155,7 @@ export type CloseReport = { ready: boolean; closed: { id: string; result: CloseR
 export async function closeDueAuctions(admin: SupabaseClient, origin: string, now: number = Date.now()): Promise<CloseReport> {
   const { data, error } = await admin.from('auctions')
     .select('id, user_id, token, title, object_ids, start_price, reserve_price, currency, password_hash, ends_at, cancelled_at, handed_over_at, created_at')
-    .is('closed_at', null).is('cancelled_at', null).lte('ends_at', new Date(now).toISOString())
+    .is('closed_at', null).is('cancelled_at', null).lte('ends_at', new Date(now - CLOSE_GRACE_MS).toISOString())
     .order('ends_at').limit(CLOSE_BATCH)
   // Sans la colonne closed_at (migration 20261216130000 pas encore appliquée) : rien à faire.
   if (error) return { ready: false, closed: [] }

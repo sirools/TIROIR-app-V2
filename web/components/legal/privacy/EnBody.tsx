@@ -90,6 +90,7 @@ export default function EnBody() {
           <li>It is used only to confirm that it is yours, to send you a copy of your offer and to let you know about replies, through our email delivery provider (Resend).</li>
           <li>Messages are encrypted in our database. Notification emails show the other party's username, the item's title, the amount of an offer and a link, never the text of messages.</li>
           <li>We keep the amount of offers and what happened to them (accepted, declined, counter-offer), and a fingerprint of the IP address to limit abuse.</li>
+          <li>In auctions, participants see each bidder's first name and profile photo, and the amount of each bid. The seller is told of new bids by email, a bidder when they are outbid; at the end, the winner and the seller are put in touch in the messaging, and each gets an email with the other's username.</li>
         </ul>
         <p>Purpose: putting buyers and sellers in touch. Legal basis: performance of the service you request (Article 6(1)(b) GDPR) and, for preventing abuse, our legitimate interest (Article 6(1)(f)).</p>
         <p>Retention: a conversation, its offers and a guest's address are deleted 12 months after the last message; a message that was never confirmed, after 30 days. Anyone can delete a conversation from their messages at any time.</p>

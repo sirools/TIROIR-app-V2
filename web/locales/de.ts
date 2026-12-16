@@ -659,6 +659,7 @@ const de: Copy = {
         OWN_AUCTION: 'Du kannst nicht auf deinen eigenen Verkauf bieten.',
         PASSWORD_REQUIRED: 'Gib zuerst das Passwort des Links ein.',
         generic: 'Das Gebot wurde nicht gesendet. Versuch es erneut.',
+        RATE_LIMITED: 'Zu viele Gebote in kurzer Zeit. Versuch es in einer Stunde erneut.',
       },
       signInToBid: 'Melde dich an, um zu bieten',
       signInHint: 'Zum Bieten brauchst du ein Tiroir-Konto. Es ist kostenlos.',
@@ -952,6 +953,9 @@ const de: Copy = {
         RATE_LIMITED: 'Zu viele Aktionen in kurzer Zeit. Versuch es in einer Stunde noch einmal.',
         generic: 'Das hat nicht geklappt. Versuch es noch einmal.',
       },
+      release: 'Reservierung aufheben',
+      releaseConfirm: 'Reservierung zu {amount} aufheben? {name} wird benachrichtigt, und der Gegenstand kann wieder Angebote erhalten.',
+      lineReleased: 'Reservierung aufgehoben: Der Gegenstand ist wieder verfügbar.',
     },
     email: {
       greeting: 'Hallo {name},',
@@ -986,6 +990,8 @@ const de: Copy = {
       declinedBody: '{name} hat das Angebot über {amount} für „{title}“ abgelehnt. Du kannst in der Unterhaltung einen anderen Preis vorschlagen.',
       counterSubject: '{name} macht dir ein Gegenangebot: {amount} für „{title}“',
       counterBody: '{name} schlägt {amount} für „{title}“ vor. Du kannst in der Unterhaltung annehmen, ablehnen oder einen anderen Preis vorschlagen.',
+      releasedSubject: 'Reservierung für „{title}“ aufgehoben',
+      releasedBody: '{name} hat die Reservierung von „{title}“ zu {amount} aufgehoben. Der Gegenstand ist wieder verfügbar: Du kannst ein neues Angebot machen.',
     },
   },
   auctions: {

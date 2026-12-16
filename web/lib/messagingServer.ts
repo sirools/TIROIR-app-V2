@@ -608,7 +608,7 @@ export async function deliverPending(
 
 // ── Répondre à une offre ───────────────────────────────────────────
 
-export type OfferAnswer = 'accept' | 'decline' | 'counter' | 'sold'
+export type OfferAnswer = 'accept' | 'decline' | 'counter' | 'sold' | 'release'
 export type AnswerError = 'NOT_FOUND' | 'NOT_OPEN' | 'RESERVED' | 'INVALID_AMOUNT' | 'RATE_LIMITED' | 'DB'
 
 /** L'offre acceptée de cet objet, s'il y en a une : l'objet est alors « réservé ». */
@@ -703,6 +703,18 @@ export async function answerOffer(admin: SupabaseClient, input: {
     return { ok: true, notified: true }
   }
 
+  // Le vendeur annule une réservation (acheteur injoignable, rendez-vous manqué) : l'objet redevient disponible.
+  if (input.answer === 'release') {
+    if (me.role !== 'seller' || !me.user_id) return { ok: false, error: 'NOT_FOUND' }
+    if (row.status !== 'accepted') return { ok: false, error: 'NOT_OPEN' }
+    const { data: freed, error } = await admin.from('sale_offers').update({ status: 'closed', answered_at: now })
+      .eq('id', row.id).eq('status', 'accepted').select('id')
+    if (error) return dbFailure('annulation de la réservation', error)
+    if (!freed?.length) return { ok: false, error: 'NOT_OPEN' }
+    if (!(await insertMessage(admin, thread, me, t.lineReleased, input.ip, true))) return { ok: false, error: 'DB' }
+    return { ok: true, notified: await notifyAnswer(admin, input.origin, thread, participants, me, 'released', offer) }
+  }
+
   // On répond à l'offre de l'AUTRE, remise et encore ouverte.
   if (row.status !== 'open' || !row.delivered_at || row.author_role === me.role) return { ok: false, error: 'NOT_OPEN' }
   let counter: number | null = null
@@ -720,6 +732,8 @@ export async function answerOffer(admin: SupabaseClient, input: {
   // Conditionnel : deux clics simultanés ne répondent pas deux fois à la même offre.
   const { data: changed, error } = await admin.from('sale_offers').update({ status, answered_at: now })
     .eq('id', row.id).eq('status', 'open').select('id')
+  // Index unique sale_offers_one_accepted : une autre offre vient d'être acceptée pour cet objet.
+  if (error?.code === '23505') return { ok: false, error: 'RESERVED' }
   if (error) return dbFailure('réponse à l’offre', error)
   if (!changed?.length) return { ok: false, error: 'NOT_OPEN' }
 

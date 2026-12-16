@@ -152,6 +152,15 @@ export async function loadAuctionView(admin: SupabaseClient, auction: AuctionRec
   }
 }
 
+/** Au plus 30 enchères par heure et par compte : contre les rafales (et les e-mails qu'elles déclenchent). */
+export const BIDS_PER_HOUR = 30
+
+export async function bidAllowed(admin: SupabaseClient, bidderId: string, now: number = Date.now()): Promise<boolean> {
+  const { count } = await admin.from('auction_bids').select('id', { count: 'exact', head: true })
+    .eq('bidder_id', bidderId).gt('created_at', new Date(now - 3_600_000).toISOString())
+  return (count ?? 0) < BIDS_PER_HOUR
+}
+
 export type CreateError = 'NOT_OWNED' | 'NOT_AVAILABLE' | 'ALREADY_IN_AUCTION' | 'DB'
 
 /** Ouvre une vente sur des objets du compte, et les passe « en vente ». */

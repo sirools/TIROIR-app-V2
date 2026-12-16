@@ -670,6 +670,7 @@ const fr = {
         OWN_AUCTION: 'Tu ne peux pas enchérir sur ta propre vente.',
         PASSWORD_REQUIRED: 'Saisis d’abord le mot de passe du lien.',
         generic: 'L’offre n’est pas partie. Réessaie.',
+        RATE_LIMITED: 'Trop d’enchères en peu de temps. Réessaie dans une heure.',
       },
       signInToBid: 'Connecte-toi pour enchérir',
       signInHint: 'Il faut un compte Tiroir pour enchérir. C’est gratuit.',
@@ -966,6 +967,9 @@ const fr = {
         RATE_LIMITED: 'Trop d’actions en peu de temps. Réessaie dans une heure.',
         generic: 'Ça n’a pas marché. Réessaie.',
       },
+      release: 'Annuler la réservation',
+      releaseConfirm: 'Annuler la réservation à {amount} ? {name} sera prévenu, et l’objet pourra recevoir d’autres offres.',
+      lineReleased: 'Réservation annulée : l’objet est de nouveau disponible.',
     },
     email: {
       greeting: 'Bonjour {name},',
@@ -1000,6 +1004,8 @@ const fr = {
       declinedBody: '{name} a refusé l’offre de {amount} pour « {title} ». Tu peux proposer un autre prix dans la conversation.',
       counterSubject: '{name} te fait une contre-proposition : {amount} pour « {title} »',
       counterBody: '{name} te propose {amount} pour « {title} ». Tu peux accepter, refuser ou proposer un autre prix dans la conversation.',
+      releasedSubject: 'Réservation annulée pour « {title} »',
+      releasedBody: '{name} a annulé la réservation de « {title} » à {amount}. L’objet est de nouveau disponible : tu peux lui faire une nouvelle offre.',
     },
   },
   auctions: {
