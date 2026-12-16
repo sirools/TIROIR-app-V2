@@ -27,11 +27,22 @@ import { ordersOf } from '../../lib/market/sales'
 import { stripeClient } from '../../lib/stripe/api'
 import { MARKETPLACE_FEE_RATE, MARKETPLACE_MAX_EUR, MARKETPLACE_MIN_EUR } from '../../lib/offers'
 import { orderAmounts, snapshotOf } from '../../lib/market/fees'
+import { taxSummaryFor } from '../../lib/market/dac7Server'
+import TaxProfile, { type TaxSummary } from '../../components/sales/TaxProfile'
 
 /** Bloc « paiement en ligne » : null si le compte n'a pas accès au Market. */
 type Payments = { status: SellerStatus; testMode: boolean; example: { price: number; fee: number; net: number } }
 type OrderLine = { id: string; title: string; role: 'buyer' | 'seller'; status: string; totalCents: number }
-type Props = { sales: SaleRow[]; auctions: AuctionSummary[]; auctionsOn: boolean; offers: PendingOffer[]; payments: Payments | null; orders: OrderLine[] }
+type Props = { sales: SaleRow[]; auctions: AuctionSummary[]; auctionsOn: boolean; offers: PendingOffer[]; payments: Payments | null; orders: OrderLine[]; tax: TaxSummary | null }
+
+/** Informations fiscales (DAC7) : pour un vendeur qui a ouvert les paiements en ligne. */
+async function loadTax(admin: Parameters<typeof marketAllowed>[0], userId: string, payments: Payments | null): Promise<TaxSummary | null> {
+  const env = marketStripeEnv()
+  if (!env || !payments || payments.status === 'none') return null
+  const now = new Date()
+  const s = await taxSummaryFor(admin, userId, env.mode, now)
+  return { status: s.status, kind: s.kind, year: now.getUTCFullYear(), sales: s.year?.sales ?? 0, netCents: s.year?.netCents ?? 0, asked: s.asked }
+}
 
 async function loadOrders(admin: Parameters<typeof marketAllowed>[0], userId: string): Promise<OrderLine[]> {
   if (!marketStripeEnv()) return []
@@ -68,11 +79,12 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
     loadPayments(gate.owner.admin, gate.owner.userId).catch(e => { console.error('[ventes] paiements', (e as Error).message); return null }),
     loadOrders(gate.owner.admin, gate.owner.userId).catch(() => []),
   ])
+  const tax = await loadTax(gate.owner.admin, gate.owner.userId, payments).catch(e => { console.error('[ventes] DAC7', (e as Error).message); return null })
   // Sans les tables d'enchères en base, l'onglet garde ses annonces et ne montre pas la salle des ventes.
-  return { props: { sales, auctions: listed.auctions, auctionsOn: on && listed.ready, offers, payments, orders } }
+  return { props: { sales, auctions: listed.auctions, auctionsOn: on && listed.ready, offers, payments, orders, tax } }
 }
 
-export default function SalesPage({ sales, auctions, auctionsOn, offers, payments, orders }: Props) {
+export default function SalesPage({ sales, auctions, auctionsOn, offers, payments, orders, tax }: Props) {
   const { t: { inventory: { sales: t, auction: ta }, auctions: { board: tb }, sales: tp }, locale } = useCopy()
   const amountOf = (n: number, currency: string) =>
     n.toLocaleString(intlLocale(locale), { style: 'currency', currency, maximumFractionDigits: n % 1 ? 2 : 0 })
@@ -171,6 +183,8 @@ export default function SalesPage({ sales, auctions, auctionsOn, offers, payment
               </div>
             </section>
           )}
+
+          {tax && <TaxProfile summary={tax} />}
 
           {orders.length > 0 && (
             <div className="group">

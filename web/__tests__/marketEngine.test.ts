@@ -52,6 +52,7 @@ function memoryStore(orders: OrderRecord[]) {
   const disputes = new Map<string, 'open' | 'release' | 'refund'>()
   const invoices = new Set<string>()
   const credited = new Set<string>()
+  const held = new Set<string>()
   const log: { id: string; from: OrderStatus; to: OrderStatus; actor: string }[] = []
   const listing = { sold: 0, back: 0 }
   const store: MarketStore = {
@@ -85,10 +86,11 @@ function memoryStore(orders: OrderRecord[]) {
     async hasInvoice(orderId, party) { return invoices.has(`${orderId}:${party}`) },
     async invoicesToCredit(orderId) { return [...invoices].filter(k => k.startsWith(`${orderId}:`) && !credited.has(k)).map(k => ({ party: k.split(':')[1] as 'seller' | 'buyer', stripe_invoice_id: `in_${k}` })) },
     async saveCreditNote(orderId, party) { credited.add(`${orderId}:${party}`) },
+    async payoutHeld(sellerId) { return held.has(sellerId) },
     async purgeAddresses() { return 0 },
     async enqueue(n) { if (!notifications.has(n.key)) notifications.set(n.key, n) },
   }
-  return { store, map, notifications, disputes, invoices, credited, log, listing }
+  return { store, map, notifications, disputes, invoices, credited, held, log, listing }
 }
 
 function order(over: Partial<OrderRecord> = {}): OrderRecord {
@@ -274,6 +276,16 @@ describe('remboursement', () => {
     // Rejoué (clic ou webhook) : pas de second avoir.
     expect(await adminDecide(d, order().id, 'refund', 'colis perdu')).toBe('already')
     expect(s.real('/v1/credit_notes')).toHaveLength(1)
+  })
+
+  test('DAC7 : vendeur sans informations fiscales après relances → versement retenu, puis versé', async () => {
+    const { d, get, s, mem } = setup(paidOrder({ status: 'recu' }))
+    mem.held.add(get().seller_id)
+    expect(await releaseFunds(d, get(), 'admin', 'essai')).toBe('held')
+    expect(s.real('/v1/transfers')).toHaveLength(0)
+    expect(get().status).toBe('recu')
+    mem.held.clear()
+    expect(await releaseFunds(d, get(), 'cron')).toBe('released')
   })
 
   test('remboursement avant versement : aucune facture, donc aucun avoir', async () => {
