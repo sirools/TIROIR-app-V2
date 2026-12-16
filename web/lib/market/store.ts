@@ -126,6 +126,17 @@ export function supabaseMarketStore(db: SupabaseClient): MarketStore {
       const { data } = await db.from('market_invoices').select('order_id').eq('order_id', orderId).eq('party', party).maybeSingle()
       return !!data
     },
+    async invoicesToCredit(orderId) {
+      const { data, error } = await db.from('market_invoices').select('party, stripe_invoice_id').eq('order_id', orderId).is('credit_note_id', null)
+      fail('market_invoices (avoirs)', error)
+      return (data ?? []) as { party: 'seller' | 'buyer'; stripe_invoice_id: string }[]
+    },
+    async saveCreditNote(orderId, party, note) {
+      const { error } = await db.from('market_invoices')
+        .update({ credit_note_id: note.id, credit_note_number: note.number, credit_note_pdf: note.pdfUrl, credited_at: new Date().toISOString() })
+        .eq('order_id', orderId).eq('party', party)
+      fail('market_invoices (avoir)', error)
+    },
     async purgeAddresses(now) {
       const { data, error } = await db.from('market_orders').update({ shipping_address: null })
         .lte('purge_after', now).not('shipping_address', 'is', null).select('id')

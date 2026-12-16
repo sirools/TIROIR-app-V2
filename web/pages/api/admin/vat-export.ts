@@ -7,7 +7,7 @@ import { adminSupabase } from '../../../lib/supabase'
 import { stripeEnv } from '../../../lib/stripeConfig'
 import { stripeClient } from '../../../lib/stripe/api'
 import { monthRange, vatCsv, vatRows } from '../../../lib/stripe/vatExport'
-import { fetchPaidInvoices } from '../../../lib/stripe/vatLoad'
+import { fetchCreditNotes, fetchPaidInvoices } from '../../../lib/stripe/vatLoad'
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   res.setHeader('Cache-Control', 'private, no-store')
@@ -24,14 +24,16 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   if (!env) return res.status(503).json({ error: 'Stripe non configuré' })
 
   let invoices: unknown[]
+  let creditNotes: unknown[]
   try {
     invoices = await fetchPaidInvoices(stripeClient(env), range.start, range.end)
+    creditNotes = await fetchCreditNotes(stripeClient(env), range.start)
   } catch (e) {
     console.error('[vat-export]', (e as Error).message)
     return res.status(502).json({ error: 'Stripe' })
   }
 
-  const csv = vatCsv(vatRows(invoices, range))
+  const csv = vatCsv(vatRows(invoices, range, creditNotes))
   res.setHeader('Content-Type', 'text/csv; charset=utf-8')
   res.setHeader('Content-Disposition', `attachment; filename="tiroir-tva-${month}${env.mode === 'test' ? '-test' : ''}.csv"`)
   return res.status(200).send(csv)

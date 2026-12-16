@@ -291,3 +291,27 @@ export async function commissionInvoice(stripe: StripeCall, p: {
     hostedUrl: str(paid.hosted_invoice_url), pdfUrl: str(paid.invoice_pdf),
   }
 }
+
+export type CreditNoteResult = { id: string; number: string | null; pdfUrl: string | null }
+
+/**
+ * Avoir annulant une facture de commission (vente remboursée après versement :
+ * Tiroir rend sa commission). Avoir intégral de la ligne, TVA comprise ; la
+ * facture ayant été réglée hors Stripe (commission retenue sur la vente),
+ * l'avoir l'est aussi (`out_of_band_amount`). Idempotent par commande.
+ */
+export async function commissionCreditNote(stripe: StripeCall, p: {
+  orderId: string; party: 'seller' | 'buyer'; invoiceId: string; memo: string
+}): Promise<CreditNoteResult> {
+  const invoice = await stripe('GET', `/v1/invoices/${p.invoiceId}`)
+  const lines = await stripe<{ data: { id: string; quantity?: number | null }[] }>('GET', `/v1/invoices/${p.invoiceId}/lines`, { limit: 10 })
+  const note = await stripe('POST', '/v1/credit_notes', {
+    invoice: p.invoiceId,
+    lines: lines.data.map(l => ({ type: 'invoice_line_item', invoice_line_item: l.id, quantity: l.quantity ?? 1 })),
+    out_of_band_amount: Number(invoice.total ?? 0),
+    reason: 'order_change',
+    memo: p.memo.slice(0, 500),
+    metadata: { kind: 'market_commission_credit', order_id: p.orderId, party: p.party },
+  }, { idempotencyKey: `market-credit-${p.party}-${p.orderId}` })
+  return { id: String(note.id), number: str(note.number), pdfUrl: str(note.pdf) }
+}
