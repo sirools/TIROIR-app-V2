@@ -58,6 +58,8 @@ const nextConfig = {
       { source: '/partages', destination: '/mes-partages', permanent: false },
       { source: '/collections', destination: '/mes-collections', permanent: false },
       { source: '/tarifs', destination: '/pricing', permanent: false },
+      // L'app (jusqu'à la 4.4.0) ouvrait /terms depuis ses réglages : vers les CGU.
+      { source: '/terms', destination: '/cgu', permanent: false },
     ]
   },
 

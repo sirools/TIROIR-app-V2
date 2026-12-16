@@ -1014,5 +1014,10 @@
     "torixCloud": "Torix wählt die Cloud: Hier ist keine KI auf dem Gerät verfügbar.",
     "torixDoneHybrid": "Torix hat die Karte auf deinem Gerät geschrieben und in der Cloud ergänzt.",
     "torixDoneCloud": "Torix hat die Karte in der Cloud geschrieben und ergänzt."
+  },
+  "privacyScreen": {
+    "title": "Datenschutz",
+    "text": "Unsere Datenschutzerklärung, immer aktuell, findest du auf tiroir.app. Sie öffnet sich in deinem Browser.",
+    "open": "Datenschutzerklärung lesen"
   }
 }

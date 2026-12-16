@@ -1014,5 +1014,10 @@
     "torixCloud": "Torix escolhe a nuvem: não há IA no aparelho disponível aqui.",
     "torixDoneHybrid": "Torix escreveu a ficha no seu aparelho e depois a completou na nuvem.",
     "torixDoneCloud": "Torix escreveu e completou a ficha na nuvem."
+  },
+  "privacyScreen": {
+    "title": "Privacidade",
+    "text": "Nossa política de privacidade, sempre atualizada, está em tiroir.app. Ela abre no seu navegador.",
+    "open": "Ler a política de privacidade"
   }
 }
