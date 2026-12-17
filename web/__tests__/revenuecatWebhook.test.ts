@@ -100,3 +100,43 @@ describe('webhook RevenueCat : authentification', () => {
     expect(factory).not.toHaveBeenCalled()
   })
 })
+
+describe('webhook RevenueCat : Premium à vie offert', () => {
+  // Faux client qui rend un profil offert et note toute écriture sur profiles.
+  function giftDb() {
+    const writes: unknown[] = []
+    const logs: unknown[] = []
+    const db = {
+      rpc: vi.fn(async () => ({ error: null })),
+      from: vi.fn((table: string) => ({
+        select: () => ({ eq: () => ({ maybeSingle: async () => ({
+          data: { plan: 'premium', pro_since: null, pro_expires_at: null, plan_source: 'gift', subscription_status: null }, error: null,
+        }) }) }),
+        update: (patch: unknown) => { writes.push({ table, patch }); return { eq: () => ({ eq: async () => ({ error: null }) }) } },
+        insert: async (row: unknown) => { logs.push(row); return { error: null } },
+      })),
+    }
+    return { factory: vi.fn(() => db), writes, logs }
+  }
+  const event = (type: string, extra: Record<string, unknown> = {}) =>
+    ({ event: { type, app_user_id: 'u-gift', product_id: 'tiroir_premium_monthly', store: 'APP_STORE', original_transaction_id: 'otx', ...extra } })
+
+  test.each([
+    ['EXPIRATION', {}],
+    ['CANCELLATION (remboursement)', { expiration_at_ms: 0 }],
+    ['INITIAL_PURCHASE', {}],
+    ['TRANSFER (restauration d’achats)', {}],
+  ])('%s : le palier n’est jamais réécrit', async (label, extra) => {
+    const { factory, writes } = giftDb()
+    const type = label.split(' ')[0]
+    const res = await handleRevenueCatWebhook(request(SECRET, event(type, extra)), { secrets: [SECRET], db: factory })
+    expect(res.status).toBe(200)
+    expect(writes).toEqual([])
+  })
+
+  test('achat par-dessus le cadeau : signalé (purchase.duplicate, gift)', async () => {
+    const { factory, logs } = giftDb()
+    await handleRevenueCatWebhook(request(SECRET, event('INITIAL_PURCHASE')), { secrets: [SECRET], db: factory })
+    expect(logs).toContainEqual(expect.objectContaining({ action: 'purchase.duplicate', payload: expect.objectContaining({ other_source: 'gift' }) }))
+  })
+})
