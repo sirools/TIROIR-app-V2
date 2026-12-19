@@ -422,6 +422,7 @@ const shareDe: ShareCopy = {
     bidsOne: '{n} Gebot',
     bidsOther: '{n} Gebote',
     endsOn: 'endet am {date}',
+    sold: '🔨 Zugeschlagen · {amount}',
   },
 }
 

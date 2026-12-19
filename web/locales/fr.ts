@@ -760,6 +760,10 @@ const fr = {
       ogOpen: 'Enchère en cours : {price} · {bids} · fin le {end}. Offre minimale : {min}. Paiement et remise en main propre.',
       ogClosed: 'Vente aux enchères privée sur Tiroir, entre particuliers.',
       ogProtected: 'Vente privée protégée par un mot de passe.',
+      hammer: '🔨 Adjuger à {name} pour {amount}',
+      hammerConfirm: 'Adjuger maintenant à {name} pour {amount} ? La vente s’arrête tout de suite : plus personne ne peut enchérir, {name} reçoit un message et vous convenez de la remise.',
+      hammerHint: 'Pas besoin d’attendre la fin : si le prix te convient, adjuge au meilleur enchérisseur.',
+      hammerChanged: 'Une nouvelle enchère vient d’arriver : regarde le nouveau montant avant d’adjuger.',
     },
     channels: {
       // Vendre ailleurs : diffuser un objet sur eBay et Nextdoor depuis sa fiche (web/lib/channels, drapeau MULTI_CHANNEL_SELLING). Ouvert à tous les membres — tutoiement.

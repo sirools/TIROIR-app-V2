@@ -106,8 +106,12 @@ export type CloseResult = 'won' | 'unsold' | 'skipped' | 'error'
  * Clôt une vente terminée, une seule fois. `skipped` : pas encore finie,
  * retirée, ou déjà close (par le cron ou par une visite).
  */
-export async function closeAuction(admin: SupabaseClient, auction: AuctionRecord, origin: string, now: number = Date.now()): Promise<CloseResult> {
-  if (auction.cancelled_at || new Date(auction.ends_at).getTime() + CLOSE_GRACE_MS > now) return 'skipped'
+export async function closeAuction(
+  admin: SupabaseClient, auction: AuctionRecord, origin: string, now: number = Date.now(), opts: { immediate?: boolean } = {},
+): Promise<CloseResult> {
+  // `immediate` : adjugée par le vendeur, la fin vient d'être posée, pas de délai de grâce à attendre.
+  const grace = opts.immediate ? 0 : CLOSE_GRACE_MS
+  if (auction.cancelled_at || new Date(auction.ends_at).getTime() + grace > now) return 'skipped'
   const claimed = await admin.from('auctions').update({ closed_at: new Date(now).toISOString() })
     .eq('id', auction.id).is('closed_at', null).is('cancelled_at', null).select('id')
   if (claimed.error) {
@@ -149,6 +153,40 @@ export async function closeAuction(admin: SupabaseClient, auction: AuctionRecord
   // Paiement en ligne (si le vendeur le reçoit) : la commande du gagnant s'ouvre, 48 h pour payer.
   await (await import('./market/sales')).openOrderFor(admin, { source: 'auction', token: auction.token }, now)
   return 'won'
+}
+
+export type HammerResult =
+  | { ok: true; amount: number }
+  | { ok: false; error: 'NOT_ALLOWED' | 'CHANGED' | 'DB' }
+
+/**
+ * « Adjuger maintenant » : le vendeur n'attend pas la fin et vend au meilleur
+ * enchérisseur, au montant qu'il a vu (`expectedBidId`, sinon CHANGED : une
+ * enchère est arrivée entre-temps, la page se recharge). Seulement une vente
+ * ouverte, avec au moins une enchère, réserve atteinte. La fin est posée à
+ * maintenant (l'enchère suivante est refusée par place_auction_bid), puis la
+ * vente est close comme à l'heure : e-mails, conversation, commande à payer.
+ */
+export async function hammerAuction(
+  admin: SupabaseClient, auction: AuctionRecord, expectedBidId: string, origin: string, now: number = Date.now(),
+): Promise<HammerResult> {
+  const bids = await bidsOf(admin, auction.id)
+  const result = outcome(auction, bids, now)
+  const top = topBid(bids)
+  if (result.state !== 'open' || !top || !result.reserveMet) return { ok: false, error: 'NOT_ALLOWED' }
+  if (top.id !== expectedBidId) return { ok: false, error: 'CHANGED' }
+
+  const endsAt = new Date(now).toISOString()
+  const ended = await admin.from('auctions').update({ ends_at: endsAt })
+    .eq('id', auction.id).is('cancelled_at', null).is('handed_over_at', null).gt('ends_at', endsAt).select('id')
+  if (ended.error) return { ok: false, error: 'DB' }
+  if (!ended.data?.length) return { ok: false, error: 'NOT_ALLOWED' }
+
+  const closed = await closeAuction(admin, { ...auction, ends_at: endsAt }, origin, now, { immediate: true })
+  if (closed === 'error') return { ok: false, error: 'DB' }
+  // Une enchère glissée juste avant la fin l'emporte : elle est plus haute, le vendeur y gagne.
+  const winner = topBid(await bidsOf(admin, auction.id))
+  return { ok: true, amount: winner?.amount ?? top.amount }
 }
 
 export type CloseReport = { ready: boolean; closed: { id: string; result: CloseResult }[] }

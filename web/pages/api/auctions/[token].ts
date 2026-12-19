@@ -4,6 +4,7 @@
 //   bid          un invité connecté enchérit ;
 //   cancel       le vendeur retire sa vente ;
 //   handed_over  le vendeur déclare l'objet remis au gagnant.
+//   hammer       le vendeur adjuge maintenant au meilleur enchérisseur (bidId).
 //
 // Écrire au vendeur ne passe plus par ici : c'est une conversation privée
 // (pages/api/messages/contact.ts). L'ancien fil public a été retiré.
@@ -19,7 +20,7 @@ import { COOKIE_MAX_AGE_SEC, makeCookieName } from '../../../lib/shareAuth'
 import { hasSignedCookie, signedCookieValue } from '../../../lib/shareCookieSignature'
 import { auctionsEnabled, parseAmount } from '../../../lib/auction'
 import { auctionCookieKey, bidAllowed, hashPassword, loadAuctionByToken, manageAuction } from '../../../lib/auctionServer'
-import { currentLeader, notifyBid } from '../../../lib/auctionClose'
+import { currentLeader, hammerAuction, notifyBid } from '../../../lib/auctionClose'
 import { originOf } from '../../../lib/messagingServer'
 
 const BID_ERRORS: Record<string, number> = { AUCTION_NOT_FOUND: 404, AUCTION_CLOSED: 409, OWN_AUCTION: 403, BID_TOO_LOW: 409 }
@@ -61,6 +62,16 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     const result = await manageAuction(admin, auction, action)
     if (!result.ok) return res.status(result.error === 'DB' ? 500 : 409).json({ error: result.error })
     return res.status(200).json({ ok: true })
+  }
+
+  if (action === 'hammer') {
+    // Adjuger maintenant, au meilleur enchérisseur que le vendeur a vu (bidId).
+    if (!isSeller) return res.status(404).json({ error: 'NOT_FOUND' })
+    const bidId = typeof body.bidId === 'string' ? body.bidId : ''
+    if (!bidId) return res.status(400).json({ error: 'BAD_REQUEST' })
+    const result = await hammerAuction(admin, auction, bidId, originOf(req))
+    if (!result.ok) return res.status(result.error === 'DB' ? 500 : 409).json({ error: result.error })
+    return res.status(200).json({ ok: true, amount: result.amount })
   }
 
   if (!isSeller && auction.password_hash && !hasSignedCookie(cookieKey, req, auction.password_hash)) {

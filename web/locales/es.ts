@@ -749,6 +749,10 @@ const es: Copy = {
       ogOpen: 'Subasta en curso: {price} · {bids} · termina el {end}. Oferta mínima: {min}. Pago y entrega en mano.',
       ogClosed: 'Subasta privada en Tiroir, entre particulares.',
       ogProtected: 'Venta privada protegida con contraseña.',
+      hammer: '🔨 Adjudicar a {name} por {amount}',
+      hammerConfirm: '¿Adjudicar ahora a {name} por {amount}? La subasta se detiene enseguida: nadie más puede pujar, {name} recibe un aviso y acordáis la entrega.',
+      hammerHint: 'No tienes que esperar al final: si el precio te conviene, adjudica al mejor postor.',
+      hammerChanged: 'Acaba de llegar una nueva puja: mira el nuevo importe antes de adjudicar.',
     },
     channels: {
       title: 'Vender en otros sitios',
