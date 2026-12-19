@@ -1550,6 +1550,135 @@ function EmailsPanel({ report }: { report: EmailReport }) {
   )
 }
 
+type LifetimeAccess = {
+  user_id: string
+  email: string
+  display_name: string | null
+  note: string | null
+  granted_at: string
+  granted_by_email: string | null
+  previous_plan: string
+}
+
+/** Offre ou retire le Premium à vie. Renvoie le message à afficher, ou une erreur. */
+async function lifetimeAction(body: Record<string, unknown>): Promise<{ ok: boolean; message: string }> {
+  const res = await fetch('/api/admin/premium-gifts', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  })
+  const j = await res.json().catch(() => ({}))
+  return res.ok ? { ok: true, message: j.message ?? 'Fait.' } : { ok: false, message: j.error ?? 'Échec' }
+}
+
+/**
+ * Premium à vie offert (proches, contributeurs) : origine « offert », sans
+ * date de fin, sans client ni abonnement Stripe. Jamais écrasé par Stripe,
+ * Apple ou Google ; seul « Retirer » le change. Refusé à un compte qui paie
+ * déjà : son abonnement n'est pas touché.
+ */
+function LifetimePremiumPanel({ refreshKey, onChanged }: { refreshKey: number; onChanged: () => void }) {
+  const [gifts, setGifts] = useState<LifetimeAccess[]>([])
+  const [loading, setLoading] = useState(true)
+  const [email, setEmail] = useState('')
+  const [note, setNote] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [result, setResult] = useState<{ ok: boolean; message: string } | null>(null)
+
+  async function load() {
+    setLoading(true)
+    const res = await fetch('/api/admin/premium-gifts')
+    const j = await res.json().catch(() => ({}))
+    setGifts(res.ok ? (j.gifts ?? []) : [])
+    if (!res.ok) setResult({ ok: false, message: j.error ?? 'Liste illisible' })
+    setLoading(false)
+  }
+  useEffect(() => { load() /* eslint-disable-next-line */ }, [refreshKey])
+
+  async function grant() {
+    const target = email.trim()
+    if (!target) return
+    const noteLine = note.trim() ? `\nNote : ${note.trim()}` : ''
+    if (!window.confirm(`Offrir le Premium à vie au compte ${target} ?${noteLine}\n\nSans date de fin, sans abonnement Stripe. Vous pourrez le retirer.`)) return
+    setBusy(true); setResult(null)
+    const r = await lifetimeAction({ action: 'grant', email: target, note: note.trim() })
+    setBusy(false); setResult(r)
+    if (r.ok) { setEmail(''); setNote(''); load(); onChanged() }
+  }
+
+  async function revoke(g: LifetimeAccess) {
+    if (!window.confirm(`Retirer le Premium à vie du compte ${g.email} ?\n\nIl retrouvera son palier d'avant (${g.previous_plan === 'premium' ? 'Premium' : 'Gratuit'}), ou l'abonnement qu'il aurait pris entre-temps. Ses objets ne bougent pas.`)) return
+    setBusy(true); setResult(null)
+    const r = await lifetimeAction({ action: 'revoke', user_id: g.user_id })
+    setBusy(false); setResult(r)
+    if (r.ok) { load(); onChanged() }
+  }
+
+  return (
+    <div style={s.settingsCard}>
+      <h2 style={s.sectionTitle}>
+        Premium à vie offert
+        <span style={s.sectionCount}>{loading ? '…' : `${gifts.length} accès à vie`}</span>
+      </h2>
+      <p style={{ ...s.footnote, marginBottom: 14 }}>
+        Pour des proches et des contributeurs. Sans date de fin, sans abonnement Stripe ; aucun paiement Stripe, Apple
+        ou Google ne l&apos;écrase. Le quota IA mensuel du Premium s&apos;applique. Refusé si le compte paie déjà :
+        son abonnement n&apos;est pas touché. Aucun compte n&apos;est créé si l&apos;adresse n&apos;en a pas.
+      </p>
+      <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
+        <input
+          value={email}
+          onChange={e => setEmail(e.target.value)}
+          placeholder="E-mail du compte"
+          type="email"
+          style={{ ...s.settingsInput, width: 280, textAlign: 'left', fontSize: 14, fontWeight: 500 }}
+        />
+        <input
+          value={note}
+          onChange={e => setNote(e.target.value)}
+          placeholder="Note (ex. : proche, contributeur Ulule)"
+          maxLength={500}
+          style={{ ...s.settingsInput, width: 300, textAlign: 'left', fontSize: 14, fontWeight: 500 }}
+        />
+        <button style={s.saveBtn} onClick={grant} disabled={busy || !email.trim()}>
+          {busy ? '…' : 'Offrir le Premium à vie'}
+        </button>
+      </div>
+      {result && (
+        <p role={result.ok ? 'status' : 'alert'} style={{ fontSize: 14, fontWeight: 600, marginTop: 12, color: result.ok ? '#2e7d32' : '#C0392B' }}>
+          {result.ok ? '✓ ' : ''}{result.message}
+        </p>
+      )}
+
+      {gifts.length > 0 && (
+        <div style={{ ...s.spendTable, marginTop: 18 }}>
+          <div style={s.spendHead}>
+            <span style={{ ...s.spendHeadCell, flex: 3 }}>Compte</span>
+            <span style={{ ...s.spendHeadCell, flex: 2.4 }}>Note</span>
+            <span style={{ ...s.spendHeadCell, flex: 2.4 }}>Offert</span>
+            <span style={{ ...s.spendHeadCell, flex: 1.2, textAlign: 'right' }} />
+          </div>
+          {gifts.map(g => (
+            <div key={g.user_id} style={s.spendRow}>
+              <div style={{ flex: 3, minWidth: 0 }}>
+                <div style={s.accountEmail}>{g.email}</div>
+                {g.display_name && <div style={s.accountMeta}>{g.display_name}</div>}
+              </div>
+              <span style={{ ...s.accountMeta, flex: 2.4 }}>{g.note ?? '—'}</span>
+              <span style={{ ...s.accountMeta, flex: 2.4 }}>
+                le {fmtDate(g.granted_at)}{g.granted_by_email ? ` par ${g.granted_by_email}` : ''}
+              </span>
+              <div style={{ flex: 1.2, textAlign: 'right' }}>
+                <button style={s.planSwitchBtn} disabled={busy} onClick={() => revoke(g)}>Retirer</button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
+
 function ProAccountsPanel({ settings }: { settings: AppSettings }) {
   const [tab, setTab] = useState<PlanKey>('pro')
   const [query, setQuery] = useState('')
@@ -1569,6 +1698,26 @@ function ProAccountsPanel({ settings }: { settings: AppSettings }) {
   const [stripeId, setStripeId] = useState<string | null>(null)
   const [stripeForm, setStripeForm] = useState(EMPTY_STRIPE_FORM)
   const [notice, setNotice] = useState<string | null>(null)
+  const [giftKey, setGiftKey] = useState(0)
+
+  async function grantLifetime(a: ProAccount) {
+    const note = window.prompt(`Offrir le Premium à vie au compte ${a.email} ?\n\nNote libre, facultative (ex. : proche, contributeur Ulule) :`, '')
+    if (note === null) return
+    setBusy(true); setError(null); setNotice(null)
+    const r = await lifetimeAction({ action: 'grant', user_id: a.id, note })
+    setBusy(false)
+    if (!r.ok) { setError(r.message); return }
+    setNotice(r.message); setGiftKey(k => k + 1); load()
+  }
+
+  async function revokeLifetime(a: ProAccount) {
+    if (!window.confirm(`Retirer le Premium à vie du compte ${a.email} ?\n\nIl retrouvera son palier d'avant. Ses objets ne bougent pas.`)) return
+    setBusy(true); setError(null); setNotice(null)
+    const r = await lifetimeAction({ action: 'revoke', user_id: a.id })
+    setBusy(false)
+    if (!r.ok) { setError(r.message); return }
+    setNotice(r.message); setGiftKey(k => k + 1); load()
+  }
 
   function openStripeForm(a: ProAccount) {
     setOpenId(null)
@@ -1670,6 +1819,8 @@ function ProAccountsPanel({ settings }: { settings: AppSettings }) {
 
   return (
     <>
+      <LifetimePremiumPanel refreshKey={giftKey} onChanged={() => load()} />
+
       {/* ── Filtres ── */}
       <div style={s.settingsCard}>
         <div style={s.planTabs}>
@@ -1759,7 +1910,8 @@ function ProAccountsPanel({ settings }: { settings: AppSettings }) {
                     {a.pro_invoice_ref ? ` · facture ${a.pro_invoice_ref}` : ''}
                     {a.stripe_subscription_id && LIVE_SUB.includes(a.subscription_status ?? '')
                       ? ` · abonnement Stripe ${a.subscription_status === 'past_due' ? 'en retard de paiement' : 'actif'}`
-                      : a.plan_source === 'app' ? ' · abonnement des stores' : ''}
+                      : a.plan_source === 'app' ? ' · abonnement des stores'
+                      : a.plan_source === 'gift' ? ' · Premium offert à vie' : ''}
                   </div>
                   {a.effective_plan === 'pro' && a.plan_source !== 'app'
                     && !(a.stripe_subscription_id && LIVE_SUB.includes(a.subscription_status ?? '')) && (
@@ -1778,6 +1930,12 @@ function ProAccountsPanel({ settings }: { settings: AppSettings }) {
                 <span style={{ ...s.spendCell, flex: 1, textAlign: 'right' }}>{fmtInt(a.ai_analyses_used)}</span>
 
                 <div style={{ flex: 2.4, display: 'flex', gap: 6, justifyContent: 'flex-end', flexWrap: 'wrap' }}>
+                  {a.plan_source === 'gift' ? (
+                    <button style={s.planSwitchBtn} disabled={busy} onClick={() => revokeLifetime(a)}
+                      title="Rend au compte son palier d'avant">
+                      Retirer l&apos;accès à vie
+                    </button>
+                  ) : (<>
                   {(['free', 'premium', 'pro'] as PlanKey[]).map(k => (
                     <button
                       key={k}
@@ -1792,6 +1950,13 @@ function ProAccountsPanel({ settings }: { settings: AppSettings }) {
                       {PLAN_META[k].label}
                     </button>
                   ))}
+                  {a.effective_plan !== 'pro' && (
+                    <button style={s.planSwitchBtn} disabled={busy} onClick={() => grantLifetime(a)}
+                      title="Premium sans date de fin, jamais écrasé par un paiement">
+                      Offrir à vie
+                    </button>
+                  )}
+                  </>)}
                 </div>
               </div>
 
@@ -1913,8 +2078,8 @@ function ProAccountsPanel({ settings }: { settings: AppSettings }) {
 
       <p style={s.footnote}>
         Le palier Professionnel se vend sur facture : laisser la date de fin vide = abonnement ouvert, sans échéance.
-        Passer un compte en Premium à la main reste possible, mais une synchronisation RevenueCat le réécrira s&apos;il
-        possède un abonnement store — les comptes Pro, eux, sont exclus de cette synchronisation.
+        Passer un compte en Premium avec le bouton « Premium » reste possible, mais un abonnement des stores qui s&apos;arrête
+        le ramènera au gratuit. Pour un accès qui ne bouge plus, utilisez « Offrir à vie ».
       </p>
     </>
   )

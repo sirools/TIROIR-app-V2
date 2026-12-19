@@ -7,10 +7,11 @@
 //   web     abonnement du site (Stripe)      → portail client Stripe ;
 //   app     achat dans l'app (RevenueCat)    → réglages de l'App Store ou
 //                                               de Google Play ;
-//   invoice Pro sur facture ou par une équipe → pas de résiliation en ligne.
+//   invoice Pro sur facture ou par une équipe → pas de résiliation en ligne ;
+//   gift    Premium à vie offert (back-office) → rien à payer ni à résilier.
 
 export type PaidTier = 'premium' | 'pro'
-export type SubscriptionSource = 'web' | 'app' | 'invoice'
+export type SubscriptionSource = 'web' | 'app' | 'invoice' | 'gift'
 export type Store = 'apple' | 'google'
 
 /** Colonnes de profiles lues (select PROFILE_COLUMNS). */
@@ -55,6 +56,7 @@ export function subscriptionFromProfile(row: ProfileRow, today: string, storeRow
   const plan: SubscriptionState['plan'] = !expired && (row.plan === 'premium' || row.plan === 'pro') ? row.plan : 'free'
   const source: SubscriptionState['source'] = plan === 'free' ? null
     : row.plan_source === 'web' ? 'web'
+    : row.plan_source === 'gift' ? 'gift'
     : row.pro_invoice_ref ? 'invoice' : 'app'
   const base = { plan, source, status: null, periodEnd: null, cancelAtPeriodEnd: false, store: null, canManage: !!row.stripe_customer_id }
 
