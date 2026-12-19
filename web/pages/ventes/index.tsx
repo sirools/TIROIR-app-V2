@@ -11,13 +11,15 @@ import type { GetServerSidePropsContext } from 'next'
 import Head from 'next/head'
 import Link from 'next/link'
 import { useState } from 'react'
+import { useRouter } from 'next/router'
 import HeaderApp from '../../components/layout/HeaderApp'
 import FooterTiroirWeb from '../../components/layout/FooterTiroirWeb'
 import { normCurrency } from '../../lib/inventory'
 import { loadSales, requireOwner, type SaleRow } from '../../lib/inventoryServer'
 import { auctionsEnabled, timeLeft } from '../../lib/auction'
 import { listAuctions, type AuctionSummary } from '../../lib/auctionServer'
-import { listPendingOffers, type PendingOffer } from '../../lib/messagingServer'
+import { listOfferGroups } from '../../lib/messagingServer'
+import { pendingCount, type OfferGroup, type RankedOffer } from '../../lib/offerRanking'
 import { fill, intlLocale, useCopy } from '../../locales'
 import { marketAllowed } from '../../lib/market/access'
 import { marketConfig, marketStripeEnv } from '../../lib/market/config'
@@ -34,7 +36,7 @@ import { pillClass } from '../../components/sales/statusPill'
 /** Bloc « paiement en ligne » : null si le compte n'a pas accès au Market. */
 type Payments = { status: SellerStatus; testMode: boolean; example: { price: number; fee: number; net: number } }
 type OrderLine = { id: string; title: string; role: 'buyer' | 'seller'; status: string; totalCents: number }
-type Props = { sales: SaleRow[]; auctions: AuctionSummary[]; auctionsOn: boolean; offers: PendingOffer[]; payments: Payments | null; orders: OrderLine[]; tax: TaxSummary | null }
+type Props = { sales: SaleRow[]; auctions: AuctionSummary[]; auctionsOn: boolean; offers: OfferGroup[]; payments: Payments | null; orders: OrderLine[]; tax: TaxSummary | null }
 
 /** Informations fiscales (DAC7) : pour un vendeur qui a ouvert les paiements en ligne. */
 async function loadTax(admin: Parameters<typeof marketAllowed>[0], userId: string, payments: Payments | null): Promise<TaxSummary | null> {
@@ -76,7 +78,7 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
   const [sales, listed, offers, payments, orders] = await Promise.all([
     loadSales(gate.owner),
     on ? listAuctions(gate.owner.admin, gate.owner.userId) : Promise.resolve({ auctions: [], ready: false }),
-    listPendingOffers(gate.owner.admin, gate.owner.userId).catch(() => []),
+    listOfferGroups(gate.owner.admin, gate.owner.userId).catch(() => []),
     loadPayments(gate.owner.admin, gate.owner.userId).catch(e => { console.error('[ventes] paiements', (e as Error).message); return null }),
     loadOrders(gate.owner.admin, gate.owner.userId).catch(() => []),
   ])
@@ -123,6 +125,27 @@ export default function SalesPage({ sales, auctions, auctionsOn, offers, payment
       a.role === 'bidder' && a.state === 'open' ? (a.leading ? ta.leading : ta.outbid) : '',
     ].filter(Boolean).join(' · ')
   }
+
+  const router = useRouter()
+  const [acceptBusy, setAcceptBusy] = useState<string | null>(null)
+  const [acceptError, setAcceptError] = useState<string | null>(null)
+  /** Accepte la meilleure offre d'un objet ; les autres acheteurs reçoivent un message poli (serveur). */
+  async function acceptBest(g: OfferGroup, o: RankedOffer) {
+    const others = g.offers.length - 1
+    if (!window.confirm(fill(others > 0 ? tb.acceptConfirmOthers : tb.acceptConfirm, { name: o.from, amount: amountOf(o.amount, o.currency), n: others }))) return
+    setAcceptBusy(o.offerId); setAcceptError(null)
+    try {
+      const res = await fetch(`/api/messages/${o.threadId}`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'offer', answer: 'accept', offerId: o.offerId, locale }),
+      })
+      if (res.ok) { await router.replace(router.asPath, undefined, { scroll: false }); return }
+      setAcceptError(g.objectId)
+    } catch { setAcceptError(g.objectId) }
+    finally { setAcceptBusy(null) }
+  }
+  /** « 40 € → toi 70 € → 55 € » */
+  const historyOf = (o: RankedOffer) => o.history.map(h => `${h.by === 'seller' ? `${tb.historyYou} ` : ''}${amountOf(h.amount, h.currency)}`).join(' → ')
 
   const [payBusy, setPayBusy] = useState(false)
   const [payError, setPayError] = useState(false)
@@ -210,22 +233,39 @@ export default function SalesPage({ sales, auctions, auctionsOn, offers, payment
 
           {offers.length > 0 && (
             <div className="group">
-              <h2>{tb.offers} <span>{offers.length}</span></h2>
-              <ul className="list">
-                {offers.map(o => (
-                  <li key={o.threadId}>
-                    <Link href={`/messages/${o.threadId}`} legacyBehavior passHref>
-                      <a className="row">
+              <h2>{tb.offers} <span>{pendingCount(offers)}</span></h2>
+              <p className="section-intro">{tb.offersIntro}</p>
+              {offers.map(g => (
+                <div className="offer-group" key={g.objectId}>
+                  <h3 className="offer-title">
+                    {g.title}
+                    <span>{fill(g.offers.length === 1 ? tb.offerCountOne : tb.offerCountOther, { n: g.offers.length })}</span>
+                  </h3>
+                  <ol className="list">
+                    {g.offers.map(o => (
+                      <li key={o.threadId} className={o.rank === 1 ? 'offer best' : 'offer'}>
+                        <span className="rank" aria-label={fill(tb.rankLabel, { n: o.rank })}>{o.rank}</span>
                         <span className="text">
-                          <span className="title">{o.title}</span>
-                          <span className="facts">{fill(tb.offerLine, { name: o.from, amount: amountOf(o.amount, o.currency) })} · {day(o.at)}</span>
+                          <span className="title">
+                            {fill(tb.offerLine, { name: o.from, amount: amountOf(o.amount, o.currency) })}
+                            {o.rank === 1 && g.offers.length > 1 && <em className="best-tag">{tb.bestOffer}</em>}
+                          </span>
+                          <span className="facts">{day(o.at)}{o.history.length > 1 ? ` · ${tb.historyLabel} : ${historyOf(o)}` : ''}</span>
                         </span>
-                        <span className={pillClass('open')}>{tb.openOffer}</span>
-                      </a>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
+                        <span className="offer-actions">
+                          {o.rank === 1 && (
+                            <button type="button" className="primary-btn small" disabled={acceptBusy !== null} onClick={() => acceptBest(g, o)}>
+                              {fill(tb.acceptBest, { amount: amountOf(o.amount, o.currency) })}
+                            </button>
+                          )}
+                          <Link href={`/messages/${o.threadId}`} className="ghost-btn small">{tb.openOffer}</Link>
+                        </span>
+                      </li>
+                    ))}
+                  </ol>
+                  {acceptError === g.objectId && <p className="offer-error" role="alert">{tb.acceptFailed}</p>}
+                </div>
+              ))}
             </div>
           )}
 
@@ -335,6 +375,22 @@ export default function SalesPage({ sales, auctions, auctionsOn, offers, payment
         .sub { margin-bottom: 16px; }
         h3 { font-size: 13px; font-weight: 700; color: var(--muted); margin: 0 0 8px; }
         .text { flex: 1; }
+        .offer-group + .offer-group { margin-top: 18px; }
+        .offer-title { display: flex; align-items: baseline; gap: 8px; font-size: 15px; color: var(--ink); }
+        .offer-title span { font-size: 13px; font-weight: 400; color: var(--muted); }
+        .offer { display: flex; align-items: center; gap: 12px; padding: 10px 14px; }
+        .offer.best { background: var(--surface-subtle); }
+        .rank { width: 28px; height: 28px; border-radius: 50%; background: var(--beige); color: var(--ink); font-weight: 700; font-size: 13px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-variant-numeric: tabular-nums; }
+        .best .rank { background: var(--orange); color: var(--white); }
+        .best-tag { font-style: normal; font-size: 12px; font-weight: 600; color: var(--orange); margin-left: 8px; }
+        .offer-actions { display: flex; gap: 8px; flex-shrink: 0; flex-wrap: wrap; justify-content: flex-end; }
+        .offer-actions :global(.small) { padding: 7px 12px; font-size: 13px; text-decoration: none; }
+        .offer-error { margin: 8px 0 0; font-size: 13px; color: var(--error); }
+        @media (max-width: 560px) {
+          .offer { flex-wrap: wrap; }
+          .offer .text { flex: 1 1 calc(100% - 40px); }
+          .offer-actions { width: 100%; padding-left: 40px; justify-content: flex-start; }
+        }
       `}</style>
     </>
   )

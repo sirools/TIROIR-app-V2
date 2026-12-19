@@ -2492,7 +2492,18 @@
         "review": "Stripe vérifie tes informations, en général en quelques minutes. Tes ventes se règlent en main propre en attendant.",
         "active": "Les acheteurs peuvent te payer en ligne."
       },
-      "payTerms": "Conditions des ventes"
+      "payTerms": "Conditions des ventes",
+      "offersIntro": "Classées du plus offrant au moins offrant. Accepter la meilleure réserve l’objet à cet acheteur ; les autres reçoivent un message poli.",
+      "offerCountOne": "1 offre",
+      "offerCountOther": "{n} offres",
+      "bestOffer": "Meilleure offre",
+      "rankLabel": "Rang {n}",
+      "historyLabel": "historique",
+      "historyYou": "toi",
+      "acceptBest": "Accepter {amount}",
+      "acceptConfirm": "Accepter l’offre de {name} à {amount} ? L’objet lui sera réservé.",
+      "acceptConfirmOthers": "Accepter l’offre de {name} à {amount} ? L’objet lui sera réservé, et les {n} autres offres seront refusées avec un message poli.",
+      "acceptFailed": "L’offre n’a pas pu être acceptée (déjà réservée ou retirée ?). Ouvre la conversation pour voir où elle en est."
     }
   },
   "market": {

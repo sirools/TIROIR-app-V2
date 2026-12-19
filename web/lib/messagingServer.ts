@@ -11,6 +11,7 @@
 // (lib/messagingCrypto.ts).
 import type { IncomingMessage } from 'node:http'
 import type { SupabaseClient } from '@supabase/supabase-js'
+import { rankOffers, type OfferGroup, type OfferRow as RankableOffer } from './offerRanking'
 import { COPIES, fill, intlLocale } from '../locales'
 import { accountLocale } from './accountLocale'
 import { localePrefix, type Locale } from './localeRouting'
@@ -1033,32 +1034,31 @@ export async function listThreads(admin: SupabaseClient, userId: string): Promis
 
 // ── Tableau du vendeur ─────────────────────────────────────────────
 
-export type PendingOffer = { threadId: string; title: string; from: string; amount: number; currency: string; at: string }
-
 /**
- * Les offres en attente de réponse sur les objets du compte (fiche de vente),
- * pour l'onglet Ventes : qui propose combien, et le lien vers la conversation.
+ * Les offres en attente sur les objets du compte (fiche de vente), pour
+ * l'onglet Ventes : regroupées par objet, du plus offrant au moins offrant,
+ * avec l'historique de chaque négociation (lib/offerRanking.ts).
  * Vide tant que la table des offres n'existe pas.
  */
-export async function listPendingOffers(admin: SupabaseClient, userId: string): Promise<PendingOffer[]> {
+export async function listOfferGroups(admin: SupabaseClient, userId: string): Promise<OfferGroup[]> {
   if (!(await offersReady(admin))) return []
   const { data: mine } = await admin.from('thread_participants').select('thread_id').eq('user_id', userId).eq('role', 'seller').limit(1000)
   const threadIds = (mine ?? []).map(p => p.thread_id as string)
   if (!threadIds.length) return []
-  const { data: offers } = await admin.from('sale_offers').select('id, thread_id, object_id, amount, currency, created_at')
+  const { data: open } = await admin.from('sale_offers').select('thread_id')
     .in('thread_id', threadIds).eq('status', 'open').eq('author_role', 'buyer').not('delivered_at', 'is', null)
-    .order('created_at', { ascending: false }).limit(100)
-  if (!offers?.length) return []
-  const ids = Array.from(new Set(offers.map(o => o.thread_id as string)))
-  const [{ data: buyers }, { data: objects }] = await Promise.all([
+    .order('created_at', { ascending: false }).limit(200)
+  const ids = Array.from(new Set((open ?? []).map(o => o.thread_id as string)))
+  if (!ids.length) return []
+  const [{ data: rows }, { data: buyers }] = await Promise.all([
+    admin.from('sale_offers').select('id, thread_id, object_id, author_role, amount, currency, status, delivered_at, created_at')
+      .in('thread_id', ids).not('delivered_at', 'is', null).order('created_at', { ascending: true }).limit(2000),
     admin.from('thread_participants').select('thread_id, user_id, guest_name').in('thread_id', ids).eq('role', 'buyer'),
-    admin.from('objects').select('id, title').in('id', Array.from(new Set(offers.map(o => o.object_id as string)))),
   ])
-  const names = await messagingNames(admin, (buyers ?? []).flatMap(b => (b.user_id ? [b.user_id as string] : [])))
-  const fromOf = new Map((buyers ?? []).map(b => [b.thread_id as string, (b.user_id ? names.get(b.user_id as string) : (b.guest_name as string | null)) || '—']))
-  const titleOf = new Map((objects ?? []).map(o => [o.id as string, o.title as string]))
-  return offers.map(o => ({
-    threadId: o.thread_id as string, title: titleOf.get(o.object_id as string) ?? 'Tiroir', from: fromOf.get(o.thread_id as string) ?? '—',
-    amount: Number(o.amount), currency: (o.currency as string) || 'EUR', at: o.created_at as string,
-  }))
+  const offers = (rows ?? []) as RankableOffer[]
+  const { data: objects } = await admin.from('objects').select('id, title').in('id', Array.from(new Set(offers.map(o => o.object_id))))
+  const people = await messagingNames(admin, (buyers ?? []).flatMap(b => (b.user_id ? [b.user_id as string] : [])))
+  const names = new Map((buyers ?? []).map(b => [b.thread_id as string, (b.user_id ? people.get(b.user_id as string) : (b.guest_name as string | null)) || '—']))
+  const titles = new Map((objects ?? []).map(o => [o.id as string, o.title as string]))
+  return rankOffers(offers, names, titles)
 }

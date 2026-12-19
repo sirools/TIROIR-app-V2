@@ -2178,7 +2178,18 @@
         "review": "Stripe prüft deine Angaben, meist in wenigen Minuten. Bis dahin werden deine Verkäufe bei der Übergabe bezahlt.",
         "active": "Käufer können dich online bezahlen."
       },
-      "payTerms": "Verkaufsbedingungen"
+      "payTerms": "Verkaufsbedingungen",
+      "offersIntro": "Vom höchsten zum niedrigsten Angebot sortiert. Wenn du das beste annimmst, wird der Artikel für diese Person reserviert; die anderen bekommen eine freundliche Nachricht.",
+      "offerCountOne": "1 Angebot",
+      "offerCountOther": "{n} Angebote",
+      "bestOffer": "Bestes Angebot",
+      "rankLabel": "Platz {n}",
+      "historyLabel": "Verlauf",
+      "historyYou": "du",
+      "acceptBest": "{amount} annehmen",
+      "acceptConfirm": "Das Angebot von {name} über {amount} annehmen? Der Artikel wird für diese Person reserviert.",
+      "acceptConfirmOthers": "Das Angebot von {name} über {amount} annehmen? Der Artikel wird für diese Person reserviert, und die {n} anderen Angebote werden mit einer freundlichen Nachricht abgelehnt.",
+      "acceptFailed": "Das Angebot konnte nicht angenommen werden (schon reserviert oder zurückgezogen?). Öffne die Unterhaltung, um den Stand zu sehen."
     }
   },
   "market": {
