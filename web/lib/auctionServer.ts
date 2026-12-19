@@ -373,18 +373,34 @@ export async function createShareAuctions(
 
 /** Pour la page du partage : l'enchère en cours de chaque objet, ce qu'il faut battre et quand elle finit. */
 export async function shareAuctionBadges(admin: SupabaseClient, userId: string, ids: string[]): Promise<Record<string, ShareAuctionBadge>> {
-  const auctions = await openAuctionsOn(admin, userId, ids)
+  if (!ids.length) return {}
+  // Les ventes en cours, et celles finies depuis peu, pas encore remises : une veste adjugée
+  // (même avant l'heure) se montre « Adjugée », sans « Enchérir » ni « Faire une offre ».
+  const since = new Date(Date.now() - SOLD_BADGE_DAYS * 86400_000).toISOString()
+  const { data } = await admin.from('auctions').select(COLUMNS)
+    .eq('user_id', userId).is('cancelled_at', null).is('handed_over_at', null)
+    .gt('ends_at', since).overlaps('object_ids', ids).limit(500)
+  const auctions = (data ?? []).map(normalize)
   if (!auctions.length) return {}
   const bids = await loadBids(admin, auctions.map(a => a.id))
   const out: Record<string, ShareAuctionBadge> = {}
-  for (const a of auctions) {
+  // Les ventes finies d'abord : une vente en cours sur le même objet passe devant.
+  for (const a of [...auctions].sort((x, y) => x.ends_at.localeCompare(y.ends_at))) {
     const list = bids.get(a.id) ?? []
+    const result = outcome(a, list)
+    if (result.state !== 'open' && result.state !== 'won') continue
     const top = list.reduce((m, b) => Math.max(m, b.amount), 0)
-    const badge: ShareAuctionBadge = { token: a.token, price: top || a.start_price, currency: a.currency, bids: list.length, endsAt: a.ends_at }
+    const badge: ShareAuctionBadge = {
+      token: a.token, price: result.winner?.amount ?? (top || a.start_price), currency: a.currency, bids: list.length, endsAt: a.ends_at,
+      ...(result.state === 'won' ? { sold: true } : {}),
+    }
     for (const id of a.object_ids) if (ids.includes(id)) out[id] = badge
   }
   return out
 }
+
+/** Combien de jours une vente adjugée, pas encore remise, reste montrée « Adjugée » sur le partage. */
+const SOLD_BADGE_DAYS = 30
 
 /**
  * Le visiteur qui a ouvert le partage avec sa clé entre dans la vente sans la

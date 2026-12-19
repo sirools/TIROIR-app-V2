@@ -137,6 +137,7 @@ export default function AuctionPage({ token, view, gated, loggedIn, canContact, 
   const [bidError, setBidError] = useState<string | null>(null)
   const [busy, setBusy] = useState<string | null>(null)
   const [manageFailed, setManageFailed] = useState(false)
+  const [hammerChanged, setHammerChanged] = useState(false)
   const [photo, setPhoto] = useState(0)
   const [now, setNow] = useState<number | null>(null)
 
@@ -183,6 +184,19 @@ export default function AuctionPage({ token, view, gated, loggedIn, canContact, 
     if (r.ok) setAmount('')
     else setBidError((t.bidErrors as Record<string, string>)[r.error ?? ''] ?? t.bidErrors.generic)
     // Réussie ou dépassée : dans les deux cas l'état de la vente a bougé.
+    void refresh()
+  }
+
+  // Adjuger maintenant au meilleur enchérisseur affiché ; si une enchère est arrivée entre-temps, on recharge.
+  async function hammer(bidId: string, confirmText: string) {
+    if (busy || !window.confirm(confirmText)) return
+    setBusy('hammer')
+    setManageFailed(false)
+    setHammerChanged(false)
+    const r = await call({ action: 'hammer', bidId }).catch(() => ({ ok: false, error: null }))
+    setBusy(null)
+    if (!r.ok && r.error === 'CHANGED') setHammerChanged(true)
+    else if (!r.ok) setManageFailed(true)
     void refresh()
   }
 
@@ -242,6 +256,9 @@ export default function AuctionPage({ token, view, gated, loggedIn, canContact, 
   const day = (iso: string) => new Date(iso).toLocaleDateString(intlLocale(locale), { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })
   const attrLabel = (key: string) => (share.attrs as Record<string, string>)[key] ?? key.charAt(0).toUpperCase() + key.slice(1).replace(/_/g, ' ')
   const left = now === null ? null : timeLeft(view.endsAt, now)
+  // Le meilleur enchérisseur : le plus haut montant, le premier arrivé à égalité (comme topBid).
+  const leader = view.bids.reduce<AuctionView['bids'][number] | null>(
+    (best, b) => !best || b.amount > best.amount || (b.amount === best.amount && b.at < best.at) ? b : best, null)
   const leftText = left
     ? [left.days ? fill(t.days, { n: left.days }) : '', left.days || left.hours ? fill(t.hours, { n: left.hours }) : '', left.days ? '' : fill(t.minutes, { n: left.minutes })].filter(Boolean).join(' ')
     : ''
@@ -382,6 +399,12 @@ export default function AuctionPage({ token, view, gated, loggedIn, canContact, 
                         {t.markHanded}
                       </button>
                     )}
+                    {open && leader && view.reserveMet && (
+                      <button type="button" className="primary-btn" disabled={busy !== null}
+                        onClick={() => hammer(leader.id, fill(t.hammerConfirm, { name: leader.who.firstName || '—', amount: money(leader.amount) }))}>
+                        {fill(t.hammer, { name: leader.who.firstName || '—', amount: money(leader.amount) })}
+                      </button>
+                    )}
                     {open && view.bids.length === 0 && (
                       <button type="button" className="danger-btn" disabled={busy !== null} onClick={() => manage('cancel', t.withdrawConfirm)}>{t.withdraw}</button>
                     )}
@@ -389,7 +412,11 @@ export default function AuctionPage({ token, view, gated, loggedIn, canContact, 
                       <button type="button" className="danger-btn" disabled={busy !== null} onClick={() => manage('cancel', t.withdrawUnsold)}>{t.withdrawUnsold}</button>
                     )}
                   </div>
-                  <div role="alert">{manageFailed && <p className="notice notice-error tool-notice">{t.manageFailed}</p>}</div>
+                  {open && leader && view.reserveMet && <p className="hint">{t.hammerHint}</p>}
+                  <div role="alert">
+                    {manageFailed && <p className="notice notice-error tool-notice">{t.manageFailed}</p>}
+                    {hammerChanged && <p className="notice notice-error tool-notice">{t.hammerChanged}</p>}
+                  </div>
                 </div>
               )}
 

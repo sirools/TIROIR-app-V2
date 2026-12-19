@@ -437,6 +437,7 @@ const shareFr = {
     bidsOne: '{n} enchère',
     bidsOther: '{n} enchères',
     endsOn: 'fin le {date}',
+    sold: '🔨 Adjugée · {amount}',
   },
 }
 

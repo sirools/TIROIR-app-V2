@@ -624,11 +624,13 @@ export default function ShareV2Page({ token, title, objects, allowDownload, fiel
 
   const auctionOf = (obj: SharedObject): ShareAuctionBadge | null => auctions[obj.id] ?? null
   const offerable = (obj: SharedObject) => !auctionOf(obj) && canOffer(obj, saleShare)
-  const anyOffer = objects.some(o => offerable(o) || auctionOf(o) !== null)
+  const anyOffer = objects.some(o => offerable(o) || (auctionOf(o) !== null && !auctionOf(o)!.sold))
   // Ce que « Tout mettre aux enchères » prendrait : ni vendu, ni déjà en vente aux enchères.
   const auctionable = objects.filter(o => !auctionOf(o) && !['sold', 'given', 'lost'].includes(o.status ?? '')).length
   const bidHref = (b: ShareAuctionBadge) => `/api/shares/${encodeURIComponent(token)}/encheres?a=${encodeURIComponent(b.token)}`
-  const bidLine = (b: ShareAuctionBadge) => [
+  const bidLine = (b: ShareAuctionBadge) => b.sold
+    ? fill(ta.sold, { amount: money(locale, b.price, b.currency) ?? `${b.price}` })
+    : [
     fill(b.bids === 0 ? ta.startsAt : ta.bestBid, { amount: money(locale, b.price, b.currency) ?? `${b.price}` }),
     fill(b.bids === 1 ? ta.bidsOne : ta.bidsOther, { n: b.bids }),
     fill(ta.endsOn, { date: new Date(b.endsAt).toLocaleString(intlLocale(locale), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) }),
@@ -819,7 +821,7 @@ export default function ShareV2Page({ token, title, objects, allowDownload, fiel
                         {auctionOf(obj) && (
                           <>
                             <p className="bid-line">{bidLine(auctionOf(obj)!)}</p>
-                            <a href={bidHref(auctionOf(obj)!)} className="offer-btn" onClick={e => e.stopPropagation()}>{ta.bid}</a>
+                            {!auctionOf(obj)!.sold && <a href={bidHref(auctionOf(obj)!)} className="offer-btn" onClick={e => e.stopPropagation()}>{ta.bid}</a>}
                           </>
                         )}
                         {offerable(obj) && (
@@ -903,7 +905,7 @@ export default function ShareV2Page({ token, title, objects, allowDownload, fiel
                             {auctionOf(obj) && !selecting && (
                               <>
                                 <span className="bid-line">{bidLine(auctionOf(obj)!)}</span>
-                                <a href={bidHref(auctionOf(obj)!)} className="offer-btn offer-btn-row" onClick={e => e.stopPropagation()}>{ta.bid}</a>
+                                {!auctionOf(obj)!.sold && <a href={bidHref(auctionOf(obj)!)} className="offer-btn offer-btn-row" onClick={e => e.stopPropagation()}>{ta.bid}</a>}
                               </>
                             )}
                             {offerable(obj) && !selecting && (

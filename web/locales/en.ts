@@ -748,6 +748,10 @@ const en: Copy = {
       ogOpen: 'Auction under way: {price} · {bids} · ends {end}. Minimum offer: {min}. Payment and hand-over in person.',
       ogClosed: 'Private auction on Tiroir, between individuals.',
       ogProtected: 'Private sale protected by a password.',
+      hammer: '🔨 Sell to {name} for {amount}',
+      hammerConfirm: 'Sell now to {name} for {amount}? The auction stops right away: no one else can bid, {name} is notified and you arrange the handover together.',
+      hammerHint: 'You don’t have to wait for the end: if the price suits you, sell to the highest bidder.',
+      hammerChanged: 'A new bid just came in: check the new amount before selling.',
     },
     channels: {
       title: 'Sell elsewhere',

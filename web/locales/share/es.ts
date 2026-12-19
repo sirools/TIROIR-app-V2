@@ -422,6 +422,7 @@ const shareEs: ShareCopy = {
     bidsOne: '{n} puja',
     bidsOther: '{n} pujas',
     endsOn: 'termina el {date}',
+    sold: '🔨 Adjudicada · {amount}',
   },
 }
 

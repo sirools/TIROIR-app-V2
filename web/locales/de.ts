@@ -749,6 +749,10 @@ const de: Copy = {
       ogOpen: 'Laufende Auktion: {price} · {bids} · endet am {end}. Mindestgebot: {min}. Bezahlung und Übergabe persönlich.',
       ogClosed: 'Private Auktion auf Tiroir, unter Privatleuten.',
       ogProtected: 'Privater Verkauf, durch ein Passwort geschützt.',
+      hammer: '🔨 Zuschlag an {name} für {amount}',
+      hammerConfirm: 'Jetzt {name} für {amount} den Zuschlag geben? Die Auktion endet sofort: Niemand kann mehr bieten, {name} wird benachrichtigt und ihr vereinbart die Übergabe.',
+      hammerHint: 'Du musst nicht bis zum Ende warten: Wenn dir der Preis passt, gib dem Höchstbietenden den Zuschlag.',
+      hammerChanged: 'Gerade ist ein neues Gebot eingegangen: Sieh dir den neuen Betrag an, bevor du den Zuschlag gibst.',
     },
     channels: {
       title: 'Woanders verkaufen',

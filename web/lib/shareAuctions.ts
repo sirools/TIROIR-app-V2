@@ -91,12 +91,14 @@ export function planShareAuctions(
   return { create, skipped }
 }
 
-/** Ce que le partage montre d'une enchère en cours sur un objet. */
+/** Ce que le partage montre d'une enchère sur un objet : en cours, ou adjugée. */
 export type ShareAuctionBadge = {
   token: string
-  /** Le montant à battre : la meilleure enchère, ou le prix de départ. */
+  /** Le montant à battre : la meilleure enchère, ou le prix de départ ; adjugée, le prix de vente. */
   price: number
   currency: string
   bids: number
   endsAt: string
+  /** Terminée (ou adjugée avant la fin) avec un gagnant, pas encore remise : on n'enchérit plus, on n'offre plus. */
+  sold?: boolean
 }
