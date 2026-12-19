@@ -648,7 +648,10 @@
       "opensOther": "{n} Aufrufe",
       "expiresOn": "Läuft ab am {date}",
       "copyLink": "Link kopieren",
-      "copied": "Link kopiert"
+      "copied": "Link kopiert",
+      "welcomeLabel": "Begrüßung",
+      "welcomePlaceholder": "Willkommen bei mir. Wenn du den Schlüssel hast, komm herein.",
+      "welcomeHint": "Für alle sichtbar, vor dem Passwort. Leer lassen, um nichts anzuzeigen."
     },
     "errors": {
       "invalidCredentials": "E-Mail oder Passwort falsch. Noch kein Tiroir-Konto? Es ist in einer Minute erstellt.",

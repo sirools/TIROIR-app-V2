@@ -9,6 +9,7 @@ import { fill, intlLocale, useCopy } from '../locales'
 import ShareMosaic from '../components/share/ShareMosaic'
 import { loadShareMosaics } from '../lib/inventoryServer'
 import { publicShareOptions, type PublicShareOptions } from '../lib/shareSettings'
+import { WELCOME_MAX } from '../lib/shareWelcome'
 
 /** Jamais l'empreinte du mot de passe : seulement ce qui s'affiche (lib/shareSettings). */
 type ShareOptions = PublicShareOptions
@@ -48,6 +49,7 @@ function ShareSettingsModal({
   const [isPrivate, setIsPrivate] = useState(!!share.options.password_protected)
   const [isArchived, setIsArchived] = useState(share.isArchived)
   const [password, setPassword] = useState('')
+  const [welcome, setWelcome] = useState(share.options.welcome_message ?? '')
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<'passwordRequired' | 'saveError' | null>(null)
 
@@ -69,7 +71,7 @@ function ShareSettingsModal({
       const res = await fetch('/api/shares/settings', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id: share.id, isPrivate, isArchived, password: isPrivate && trimmed ? trimmed : null }),
+        body: JSON.stringify({ id: share.id, isPrivate, isArchived, password: isPrivate && trimmed ? trimmed : null, welcome }),
       }).catch(() => null)
       const data = res ? await res.json().catch(() => null) : null
 
@@ -116,6 +118,20 @@ function ShareSettingsModal({
               value={password}
               onChange={e => setPassword(e.target.value)}
             />
+          )}
+          {isPrivate && (
+            <label className="welcome-field">
+              <span className="field-label">{t.welcomeLabel}</span>
+              <textarea
+                className="welcome-input"
+                rows={4}
+                maxLength={WELCOME_MAX}
+                placeholder={t.welcomePlaceholder}
+                value={welcome}
+                onChange={e => setWelcome(e.target.value)}
+              />
+              <span className="welcome-hint">{t.welcomeHint} · {welcome.length}/{WELCOME_MAX}</span>
+            </label>
           )}
         </div>
 
@@ -180,6 +196,12 @@ function ShareSettingsModal({
           width: 100%; margin-top: 10px; padding: 11px 14px; border-radius: 12px;
           border: 1px solid rgba(0,0,0,0.12); font-size: 14px; box-sizing: border-box;
         }
+        .welcome-field { display: block; margin-top: 16px; }
+        .welcome-input {
+          width: 100%; padding: 11px 14px; border-radius: 12px; resize: vertical;
+          border: 1px solid rgba(0,0,0,0.12); font: inherit; font-size: 14px; line-height: 1.45; box-sizing: border-box;
+        }
+        .welcome-hint { display: block; font-size: 12px; color: var(--muted); margin-top: 6px; line-height: 1.4; }
         .field-hint { font-size: 12px; color: #C0392B; margin-top: 8px; line-height: 1.4; }
         .modal-error { font-size: 13px; color: #C0392B; font-weight: 600; margin-bottom: 12px; }
         .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 8px; }

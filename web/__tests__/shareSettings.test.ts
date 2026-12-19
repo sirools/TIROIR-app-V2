@@ -1,7 +1,7 @@
 import { readFileSync } from 'fs'
 import { join } from 'path'
 import { describe, expect, test } from 'vitest'
-import { hashSharePassword, mergeShareOptions, publicShareOptions, sharePasswordMatches } from '../lib/shareSettings'
+import { cleanWelcome, WELCOME_MAX, hashSharePassword, mergeShareOptions, publicShareOptions, sharePasswordMatches } from '../lib/shareSettings'
 
 const OLD_HASH = hashSharePassword('ancien-mdp')
 const privateLink = {
@@ -17,13 +17,13 @@ const privateLink = {
 describe('options envoyées à « Mes partages »', () => {
   test('ni empreinte ni champ inutile à l’affichage', () => {
     const out = publicShareOptions(privateLink)
-    expect(out).toEqual({ password_protected: true, contact_name: 'Léa', contact_email: 'lea@example.com' })
+    expect(out).toEqual({ password_protected: true, contact_name: 'Léa', contact_email: 'lea@example.com', welcome_message: null })
     expect(JSON.stringify(out)).not.toContain(OLD_HASH)
     expect(out).not.toHaveProperty('password_hash')
   })
 
   test('options absentes ou vides', () => {
-    expect(publicShareOptions(null)).toEqual({ password_protected: false, contact_name: null, contact_email: null })
+    expect(publicShareOptions(null)).toEqual({ password_protected: false, contact_name: null, contact_email: null, welcome_message: null })
     expect(publicShareOptions({ contact_name: '  ' }).contact_name).toBeNull()
   })
 
@@ -81,5 +81,31 @@ describe('vérification du mot de passe', () => {
     expect(sharePasswordMatches('   ', hashSharePassword('   '))).toBe(false)
     expect(sharePasswordMatches('abcd', null)).toBe(false)
     expect(sharePasswordMatches('abcd', '')).toBe(false)
+  })
+})
+
+describe('mot d’accueil du partage protégé', () => {
+  test('nettoyé : bords, lignes vides, longueur, vide → rien', () => {
+    expect(cleanWelcome('  Bienvenue chez moi.\r\n\r\n\r\n\nSi tu as la clé, entre.  ')).toBe('Bienvenue chez moi.\n\nSi tu as la clé, entre.')
+    expect(cleanWelcome('x'.repeat(WELCOME_MAX + 50))).toHaveLength(WELCOME_MAX)
+    for (const v of ['', '   ', null, undefined, 42]) expect(cleanWelcome(v)).toBeNull()
+  })
+
+  test('enregistré, remplacé, effacé ; absent de la requête, gardé', () => {
+    const set = mergeShareOptions(privateLink, { isPrivate: true, welcome: ' Bienvenue chez moi ' })
+    expect(set.ok && set.options.welcome_message).toBe('Bienvenue chez moi')
+    expect(set.ok && set.options.password_hash).toBe(OLD_HASH)
+    const withWelcome = { ...privateLink, welcome_message: 'Bienvenue' }
+    const kept = mergeShareOptions(withWelcome, { isPrivate: true })
+    expect(kept.ok && kept.options.welcome_message).toBe('Bienvenue')
+    const cleared = mergeShareOptions(withWelcome, { isPrivate: true, welcome: '  ' })
+    expect(cleared.ok && 'welcome_message' in cleared.options).toBe(false)
+    expect(publicShareOptions(withWelcome).welcome_message).toBe('Bienvenue')
+  })
+
+  test('la page protégée ne reçoit que le mot d’accueil, jamais les options', () => {
+    const src = readFileSync(join(__dirname, '../pages/s/[token].tsx'), 'utf8')
+    expect(src).toContain('gated: true, welcome: cleanWelcome(link.options?.welcome_message)')
+    expect(src).not.toMatch(/from '\.\.\/\.\.\/lib\/shareSettings'/)
   })
 })

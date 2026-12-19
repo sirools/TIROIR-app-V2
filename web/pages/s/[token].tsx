@@ -1,6 +1,7 @@
 // pages/s/[token].tsx — Page publique V2 (share_links table)
 import type { GetServerSidePropsContext } from 'next'
 import Head from 'next/head'
+import { cleanWelcome } from '../../lib/shareWelcome'
 import Link from 'next/link'
 import { useRouter } from 'next/router'
 import { useEffect, useReducer, useState } from 'react'
@@ -92,6 +93,8 @@ interface Props {
   expiresAt?: string | null
   error?: 'not_found' | 'expired'
   gated?: boolean
+  /** Mot d'accueil du propriétaire, montré avant le mot de passe (options.welcome_message). */
+  welcome?: string | null
 }
 
 // ── Status helpers ─────────────────────────────────────────────────────────────
@@ -165,7 +168,7 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
 
   // Clé SIGNÉE exigée (le cookie non signé `<ts>.ok` se fabriquait à la main).
   if (link.options?.password_protected && !hasSignedCookie(token, ctx.req, link.options?.password_hash)) {
-    return { props: { token, title: link.title ?? null, objects: [], allowDownload: false, fields: ALL_FIELDS, gated: true } }
+    return { props: { token, title: link.title ?? null, objects: [], allowDownload: false, fields: ALL_FIELDS, gated: true, welcome: cleanWelcome(link.options?.welcome_message) } }
   }
 
   /**
@@ -305,7 +308,7 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
 
 // ── Formulaire mot de passe ─────────────────────────────────────────────────────
 
-function PasswordForm({ token }: { token: string }) {
+function PasswordForm({ token, welcome }: { token: string; welcome: string | null }) {
   const { t: { share: { password: t } }, locale } = useCopy()
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
@@ -336,9 +339,19 @@ function PasswordForm({ token }: { token: string }) {
 
   return (
     <div className="password-gate">
-      <div className="password-icon">🔒</div>
-      <h1 className="password-title">{t.title}</h1>
-      <p className="password-sub">{t.sub}</p>
+      {welcome ? (
+        <>
+          <div className="password-icon" aria-hidden="true">🔑</div>
+          <h1 className="welcome-message">{welcome}</h1>
+          <p className="password-sub">{t.sub}</p>
+        </>
+      ) : (
+        <>
+          <div className="password-icon">🔒</div>
+          <h1 className="password-title">{t.title}</h1>
+          <p className="password-sub">{t.sub}</p>
+        </>
+      )}
       <form onSubmit={onSubmit} className="password-form">
         <input
           type="password"
@@ -360,6 +373,10 @@ function PasswordForm({ token }: { token: string }) {
         }
         .password-icon { font-size: 48px; margin-bottom: 8px; }
         .password-title { font-size: 24px; font-weight: 800; color: var(--ink); }
+        .welcome-message {
+          max-width: 560px; margin: 0 0 4px; white-space: pre-line; overflow-wrap: anywhere;
+          font-size: 22px; font-weight: 700; line-height: 1.4; color: var(--ink);
+        }
         .password-sub { font-size: 14px; color: var(--muted); margin-bottom: 16px; }
         .password-form { display: flex; gap: 8px; width: 100%; max-width: 360px; }
         .password-input {
@@ -409,7 +426,7 @@ function sortObjects(objects: SharedObject[], key: SortKey | null, dir: SortDir,
   })
 }
 
-export default function ShareV2Page({ token, title, objects, allowDownload, fields = ALL_FIELDS, expiresAt, error, gated, suggestions }: Props) {
+export default function ShareV2Page({ token, title, objects, allowDownload, fields = ALL_FIELDS, expiresAt, error, gated, welcome, suggestions }: Props) {
   const router = useRouter()
   const { t: { share: t }, locale } = useCopy()
   const tl = t.list
@@ -596,7 +613,7 @@ export default function ShareV2Page({ token, title, objects, allowDownload, fiel
         <div className="root">
           <HeaderTiroirWeb />
           <main className="main">
-            <PasswordForm token={token} />
+            <PasswordForm token={token} welcome={welcome ?? null} />
           </main>
           <FooterTiroirWeb />
         </div>

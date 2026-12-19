@@ -8,13 +8,19 @@
 // (mergeShareOptions) : l'empreinte existante est gardée tant qu'aucun
 // nouveau mot de passe n'est saisi.
 import { createHash } from 'crypto'
+import { cleanWelcome } from './shareWelcome'
+
+export { cleanWelcome, WELCOME_MAX } from './shareWelcome'
 
 /** Ce que « Mes partages » affiche d'un partage. Rien d'autre ne sort. */
 export interface PublicShareOptions {
   password_protected: boolean
   contact_name: string | null
   contact_email: string | null
+  /** Mot d'accueil du propriétaire, montré à tous avant le mot de passe. */
+  welcome_message: string | null
 }
+
 
 type RawOptions = Record<string, unknown> | null | undefined
 
@@ -26,6 +32,7 @@ export function publicShareOptions(options: RawOptions): PublicShareOptions {
     password_protected: o.password_protected === true,
     contact_name: text(o.contact_name),
     contact_email: text(o.contact_email),
+    welcome_message: cleanWelcome(o.welcome_message),
   }
 }
 
@@ -60,8 +67,14 @@ export type MergeResult =
  * l'empreinte ; sinon elle reste telle quelle. Rendre privé un partage qui
  * n'a pas d'empreinte demande un mot de passe.
  */
-export function mergeShareOptions(current: RawOptions, input: { isPrivate: boolean; password?: string | null }): MergeResult {
+export function mergeShareOptions(current: RawOptions, input: { isPrivate: boolean; password?: string | null; welcome?: string | null }): MergeResult {
   const next: Record<string, unknown> = { ...(current ?? {}), password_protected: input.isPrivate }
+  // undefined : le mot d'accueil n'est pas touché (client qui ne le connaît pas).
+  if (input.welcome !== undefined) {
+    const welcome = cleanWelcome(input.welcome)
+    if (welcome) next.welcome_message = welcome
+    else delete next.welcome_message
+  }
   if (!input.isPrivate) return { ok: true, options: next }
 
   const trimmed = (input.password ?? '').trim()

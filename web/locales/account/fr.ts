@@ -272,6 +272,9 @@ const accountFr = {
     expiresOn: 'Expire le {date}',
     copyLink: 'Copier le lien',
     copied: 'Lien copié',
+    welcomeLabel: 'Mot d\'accueil',
+    welcomePlaceholder: 'Bienvenue chez moi. Si tu as la clé, entre.',
+    welcomeHint: 'Visible par tout le monde, avant le mot de passe. Laisser vide pour ne rien afficher.',
   },
   // Erreurs affichées (Supabase Auth via lib/authErrors.ts, et contrôles du formulaire).
   errors: {
