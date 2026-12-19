@@ -62,6 +62,7 @@ export type NotificationKind =
   | 'paid_buyer' | 'paid_seller' | 'shipped' | 'received_seller' | 'funds_released'
   | 'refunded_buyer' | 'refunded_seller' | 'dispute_seller' | 'dispute_decided'
   | 'tax_request' | 'tax_reminder' | 'tax_held' | 'tax_recap'
+  | 'sale_invoice'
 
 export interface MarketStore {
   getOrder(id: string): Promise<OrderRecord | null>
@@ -95,6 +96,8 @@ export interface MarketStore {
   payoutHeld(sellerId: string): Promise<boolean>
   purgeAddresses(now: string): Promise<number>
   enqueue(n: Notification): Promise<void>
+  /** Vente de Tiroir facturée par le vendeur : avoir au remboursement (saleInvoiceServer). */
+  creditSaleInvoice?(orderId: string): Promise<void>
 }
 
 export type EngineDeps = {
@@ -240,6 +243,8 @@ export async function releaseFunds(d: EngineDeps, order: OrderRecord, actor: Act
  * retenté si le remboursement repasse (webhook rejoué, clic de l'admin).
  */
 async function creditInvoices(d: EngineDeps, order: OrderRecord): Promise<void> {
+  // Facture du vendeur à l'acheteur : annulée par un avoir (jamais bloquant).
+  if (d.store.creditSaleInvoice) await d.store.creditSaleInvoice(order.id).catch(e => console.error(`[market] avoir de vente ${order.id}`, (e as Error).message))
   const errors: string[] = []
   for (const inv of await d.store.invoicesToCredit(order.id)) {
     try {

@@ -29,6 +29,7 @@ import { orderAmounts, snapshotOf } from './fees'
 import { loadSeller } from './server'
 import { sellerStatus, checkoutExpiry } from './stripe'
 import { deliveryOf, nextBidder, payBlock, payByOf, toCents, type PayBlock, type SaleSource } from './saleRules'
+import { sellerInvoices } from './saleInvoiceServer'
 
 export const LIVE = ['en_attente_paiement', 'paye', 'expedie', 'recu', 'litige'] as const
 const SALE_ORDER_COLUMNS = 'id, source, object_id, sale_offer_id, auction_id, title, listing_id, buyer_id, seller_id, stripe_mode, rank, status, hand_delivery, fee_snapshot, price_cents, shipping_cents, buyer_total_cents, seller_net_cents, payment_intent_id, charge_id, transfer_id, refund_id, card_dispute_id, pay_by, paid_at, ship_by, shipped_at, release_at, released_at, checkout_session_id, checkout_url, checkout_expires_at, created_at'
@@ -333,6 +334,8 @@ export type CheckoutLabels = { shipping: string; description: string }
  */
 export async function createSaleCheckout(stripe: StripeCall, p: {
   order: SaleOrder; amountsTotal: number; labels: CheckoutLabels; locale: Locale; successUrl: string; cancelUrl: string; expiresAt: number; email: string | null
+  /** Le vendeur facture (fiche de facturation) : adresse de facturation et n° de TVA demandés. */
+  invoicing?: boolean
 }): Promise<{ id: string; url: string }> {
   const { order } = p
   const meta = { kind: 'market_order', order_id: order.id }
@@ -350,13 +353,16 @@ export async function createSaleCheckout(stripe: StripeCall, p: {
     customer_email: p.email ?? undefined,
     payment_intent_data: { transfer_group: `market_${order.id}`, metadata: meta, description: p.labels.description },
     ...(order.hand_delivery ? {} : { shipping_address_collection: { allowed_countries: ['FR'] } }),
+    // Facture du vendeur : nom et adresse de l'acheteur, et sa raison sociale
+    // et son n° de TVA s'il achète pour une entreprise (facultatifs : Apple Pay reste en tête).
+    ...(p.invoicing ? { billing_address_collection: 'required', tax_id_collection: { enabled: true } } : {}),
     metadata: { ...meta, expected_total: String(p.amountsTotal) },
     client_reference_id: order.id,
     expires_at: p.expiresAt,
     locale: (['fr', 'en', 'de', 'es'] as string[]).includes(p.locale) ? p.locale : 'fr',
     success_url: p.successUrl,
     cancel_url: p.cancelUrl,
-  }, { idempotencyKey: `sale-checkout-${order.id}-${order.hand_delivery ? 'h' : 'p'}-${order.shipping_cents}-${p.expiresAt}` })
+  }, { idempotencyKey: `sale-checkout-${order.id}-${order.hand_delivery ? 'h' : 'p'}-${order.shipping_cents}-${p.expiresAt}${p.invoicing ? '-f' : ''}` })
 }
 
 export type PayError = SaleError | PayBlock | 'OFF' | 'DB' | 'NO_SHIPPING' | 'DELIVERY' | 'EXPIRED' | 'PAID' | 'STRIPE'
@@ -399,6 +405,7 @@ export async function startSalePayment(admin: SupabaseClient, input: {
   try {
     const session = await createSaleCheckout(stripe, {
       order, amountsTotal: amountsOf(order).buyerTotalCents, locale: input.locale, email: input.buyerEmail,
+      invoicing: await sellerInvoices(admin, sale.sellerId),
       labels: { shipping: t.checkoutShipping, description: `Tiroir — ${order.title ?? ''}`.slice(0, 200) },
       successUrl: `${page}?paye=1`, cancelUrl: page, expiresAt: checkoutExpiry(Date.parse(order.pay_by), now),
     })

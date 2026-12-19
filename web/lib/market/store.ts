@@ -5,6 +5,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import type { Actor, MarketStore, OrderRecord } from './engine'
 import { marketConfig } from './config'
 import { expireSaleOrder, saleSold, type SaleOrder } from './sales'
+import { creditSaleInvoice } from './saleInvoiceServer'
 
 const isSale = (o: OrderRecord) => !!o.source && o.source !== 'market'
 
@@ -152,6 +153,9 @@ export function supabaseMarketStore(db: SupabaseClient): MarketStore {
       const { error } = await db.from('market_notifications')
         .upsert({ dedupe_key: n.key, user_id: n.userId, kind: n.kind, payload: n.payload ?? {} }, { onConflict: 'dedupe_key', ignoreDuplicates: true })
       if (error) console.error('[market] file d’e-mails', error.message)
+    },
+    async creditSaleInvoice(orderId) {
+      await creditSaleInvoice(db, orderId)
     },
   }
 }

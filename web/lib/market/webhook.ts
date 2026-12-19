@@ -13,6 +13,7 @@ import { verifyStripeSignature } from '../stripe/signature'
 import type { MarketConfig, MarketStripeEnv } from './config'
 import { markPaid, noteExternalRefund, type EngineDeps } from './engine'
 import { alertFounder } from './alerts'
+import { issueSaleInvoice } from './saleInvoiceServer'
 import { paidSession, paymentMethodOfSetupSession, sellerStateOf } from './stripe'
 import { enqueue, paymentMethodReady, saveSellerState } from './server'
 import { supabaseMarketStore } from './store'
@@ -44,7 +45,12 @@ export async function handleMarketEvent(event: MarketEvent, d: WebhookDeps): Pro
       }
       if (kind === 'market_order') {
         const paid = await paidSession(d.stripe, o)
-        return paid ? markPaid(engine, paid) : 'session non payée'
+        if (!paid) return 'session non payée'
+        const result = await markPaid(engine, paid)
+        // Facture du vendeur professionnel (vente de Tiroir) : idempotente,
+        // retentée si Stripe rejoue l'événement ; une erreur est notée, jamais bloquante.
+        await issueSaleInvoice(d.db, paid.orderId, paid.buyer ?? null)
+        return result
       }
       return 'ignoré (hors Market)'
     }

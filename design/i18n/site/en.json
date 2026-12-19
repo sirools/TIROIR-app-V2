@@ -2675,6 +2675,10 @@
       "tax_recap": {
         "subject": "Your sales on Tiroir in {year}",
         "body": "Here is the summary of your sales paid online on Tiroir in {year}: {sales} sale(s), {amount} paid out to your account, {fees} in fees withheld. By quarter: {quarters}. If you reached 30 sales or more than €2,000, this information is also sent to the tax authorities (DAC7)."
+      },
+      "sale_invoice": {
+        "subject": "Invoice: “{title}”",
+        "body": "The invoice (or credit note) for the sale “{title}” is ready. You'll find it as a PDF on the order page, for your accounts."
       }
     }
   },
@@ -2767,7 +2771,12 @@
       "refundedBuyer": "You've been refunded in full. Depending on your bank, the money comes back within 5 to 10 days.",
       "refundedSeller": "The buyer has been refunded: the sale is cancelled and the item is for sale again. No commission is kept.",
       "taxNote": "Income from your sales may have to be declared. To find out whether this applies to you: impots.gouv.fr and urssaf.fr; see also the",
-      "back": "← My orders"
+      "back": "← My orders",
+      "invoices": {
+        "title": "Invoice",
+        "download": "Download invoice {number} (PDF)",
+        "credit": "Download credit note {number} (PDF)"
+      }
     },
     "shipping": {
       "label": "Send by post",
@@ -2824,6 +2833,42 @@
       "error": "Saving didn't work, try again in a moment.",
       "privacy": "Encrypted, read only to report to the tax authorities, kept for 10 years.",
       "terms": "Sales terms"
+    },
+    "billing": {
+      "title": "Invoicing (businesses)",
+      "intro": "Selling as a business? Fill in your details: every sale paid online then produces an invoice in your name, sent to the buyer and to you, numbered without gaps. A refund produces a credit note.",
+      "statusOn": "Invoices are on for your sales paid online.",
+      "statusOff": "No details yet: no invoice is issued (private sale).",
+      "open": "Fill in invoicing details",
+      "update": "Edit details",
+      "save": "Save",
+      "cancel": "Cancel",
+      "saved": "Details saved. Your next sales will be invoiced in your name.",
+      "optional": "optional",
+      "fields": {
+        "legalName": "Company or trading name",
+        "line1": "Address",
+        "line2": "Address line 2",
+        "postalCode": "Postcode",
+        "city": "City",
+        "country": "Country",
+        "siret": "SIRET (or SIREN)",
+        "vatNumber": "EU VAT number",
+        "regime": "VAT scheme",
+        "prefix": "Number prefix"
+      },
+      "regimes": {
+        "franchise": "VAT exemption (art. 293 B of the French tax code)",
+        "tva": "20 % VAT (prices shown incl. VAT)",
+        "marge": "Margin scheme (second-hand goods)"
+      },
+      "prefixHint": "Example: TIROIR-2026-0001. A series separate from your other invoices.",
+      "accountant": "Have your accountant confirm the VAT scheme and the mentions.",
+      "invalid": "Please check: {fields}.",
+      "error": "Couldn't save. Please try again in a moment.",
+      "listTitle": "Issued invoices",
+      "listEmpty": "No invoices yet.",
+      "credit": "Credit note"
     }
   },
   "shareOut": {
