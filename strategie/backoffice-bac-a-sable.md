@@ -1,0 +1,121 @@
+# Back-office « bac à sable » pour les étudiants — conception
+
+> 19/12/2026, pour l'atelier Gobelins (`strategie/atelier-gobelins.md`).
+> **Conception seulement : rien n'est codé.** À valider avant d'écrire une
+> ligne.
+
+## Ce qu'on veut
+
+Un étudiant de l'atelier entre dans un back-office qui ressemble au vrai :
+il règle des quotas, regarde ce que deviendraient les e-mails, joue avec la
+simulation économique. Il ne touche jamais au vrai pilotage, ni au Torix Lab,
+ni à une donnée réelle. Et rien de tout cela ne peut s'allumer en prod.
+
+## 1. Impossible à activer en prod : trois verrous côté serveur
+
+Une fonction unique, `sandboxBackofficeEnabled()` (`web/lib/sandboxBackoffice.ts`),
+vraie **seulement si les trois conditions sont réunies** :
+
+1. `BACKOFFICE_SANDBOX=true` dans l'environnement du serveur ;
+2. l'URL Supabase (`NEXT_PUBLIC_SUPABASE_URL`) porte la réf. de la pré-prod
+   (`qjcwunmfhgkflebguoxo`, liste blanche écrite dans le code) **et pas**
+   celle de la prod (`jsduaelevpwflvwhhhvx`, liste noire écrite dans le code) ;
+3. le bac à sable des e-mails est actif (`EMAIL_SANDBOX=true`,
+   `lib/emailSandbox.ts`).
+
+Pourquoi pas la seule variable : une variable se copie par erreur d'un
+environnement à l'autre (Vercel Preview → Production). La réf. de la base,
+elle, ne ment pas : un serveur branché sur la base de prod refuse, quelle que
+soit la variable.
+
+Tests (`web/__tests__/sandboxBackoffice.test.ts`) :
+- base de prod + `BACKOFFICE_SANDBOX=true` + `EMAIL_SANDBOX=true` → **refusé** ;
+- base inconnue → refusé ; pré-prod sans `EMAIL_SANDBOX` → refusé ;
+- pré-prod + les deux variables → accepté ;
+- toute route `/api/sandbox/*` et page `/admin/bac-a-sable/*` appelle la garde
+  (test qui parcourt les fichiers, comme `torixPrive.test.ts`).
+
+## 2. Qui entre : les comptes de la promotion de l'atelier
+
+- Nouvelle colonne (brouillon SQL à part, pré-prod seulement) :
+  `student_cohorts.backoffice_sandbox BOOLEAN NOT NULL DEFAULT false`. Case
+  à cocher à la création de la promotion dans `/admin/etudiants`.
+- Garde `requireSandboxPage` / `requireSandboxApi` : verrous du § 1, compte
+  connecté, compte étudiant (`profiles.student_cohort_id`), promotion ouverte
+  (`student_access_open`) et cochée `backoffice_sandbox`.
+- **Aucune garde existante n'est élargie.** `requireAdminPage`,
+  `requireTorixOwnerPage`, `requireTorixOwnerApi`, `requireStudentsPage`
+  restent intactes ; un étudiant n'est jamais admin (`profiles.is_admin`
+  reste faux). Tests : un compte bac à sable est refusé par chacune.
+
+## 3. Ce qu'il voit
+
+Une section de plus dans `lib/adminNav.ts` (`visible: a => a.isSandbox`),
+sous `/admin/bac-a-sable`, avec trois onglets — et rien d'autre dans le
+header :
+
+| Onglet | Ce qu'il fait | Où il écrit |
+| --- | --- | --- |
+| **Quotas** | Le même panneau que l'onglet Quotas de `/admin` (gratuit, Premium, Pro), même composant. | Dans **sa copie** des réglages : `sandbox_settings(user_id, settings jsonb)`, initialisée depuis `app_settings` à la première visite. Jamais `app_settings` : 25 étudiants qui règlent la même ligne en même temps, ce serait le chaos, et ce serait les réglages de la pré-prod entière. |
+| **E-mails** | Choisir un e-mail (relance J+3, partage, notification de vente…), le voir rendu (HTML et texte), l'« envoyer ». | L'envoi passe par le vrai `sendEmail`, donc par `EMAIL_SANDBOX` : il ne part pas, il est écrit dans `sandbox_email_log` (destinataire masqué, sujet, gabarit, décision du bac à sable). L'étudiant voit sa propre liste « ce qui serait parti ». |
+| **Simulation** | La simulation économique de `/admin` (déjà sans écriture serveur), alimentée par **ses** quotas. | Rien côté serveur (navigateur seulement, comme aujourd'hui). |
+
+Jamais : Accueil (revenus réels), Facturation, Marketing, Pro (liste de
+comptes et d'adresses), Étudiants, Ulule, Market, Torix Lab, Torix Voix. Le
+`/admin` lui-même renvoie un compte bac à sable vers `/admin/bac-a-sable`
+(comme un responsable de promotion est renvoyé vers `/admin/etudiants`).
+
+API dédiées `/api/sandbox/settings` et `/api/sandbox/emails`, chacune derrière
+`requireSandboxApi` ; elles ne lisent et n'écrivent que les lignes du compte
+(`user_id = auth.uid()`). Les API d'admin ne sont pas réutilisées avec une
+garde élargie.
+
+## 4. Données fictives seulement : le script de remplissage
+
+`web/scripts/preprod-atelier-remplir.ts` (même famille que
+`preprod-ventes.ts`) :
+
+- **refuse de tourner** si la réf. de la base n'est pas celle de la
+  pré-prod, et retire `RESEND_API_KEY` de son environnement ;
+- crée un lot étiqueté `seed_batch = 'atelier-gobelins'` (dans
+  `user_metadata`) : ~40 comptes inventés en `@atelier.tiroir.invalid`
+  (domaine réservé, aucun e-mail ne peut y arriver), répartis gratuit /
+  Premium / Pro, avec abonnements fictifs (journal `subscriptions`, source
+  `stripe`, mode test), objets et collections avec photos de démonstration
+  (banque d'images libre de droits, déposée dans le seau de pré-prod), dépenses
+  IA inventées pour nourrir les tableaux ;
+- **option** : crée d'avance les comptes étudiants de la promotion
+  (`etudiant01@atelier.tiroir.invalid`…, mot de passe affiché une fois, à
+  imprimer sur des cartes), rattachés au code de la promotion : l'atelier
+  tient alors **sans un seul e-mail**, même sans SMTP.
+
+## 5. Remise à zéro après l'atelier
+
+`web/scripts/preprod-atelier-vider.ts`, mêmes verrous :
+
+1. supprime les comptes du lot `atelier-gobelins` (et leurs objets, photos,
+   abonnements, dépenses) ;
+2. purge la promotion de l'atelier par la purge existante
+   (`purgeEndedCohorts`, après avoir avancé la date de fin) — les retours au
+   questionnaire restent, sans lien avec une adresse ;
+3. vide `sandbox_settings` et `sandbox_email_log` ;
+4. remet `app_settings` dans l'état sauvegardé la veille (copie JSON prise
+   par le script de remplissage) ;
+5. affiche un compte rendu : combien de comptes, objets, photos supprimés,
+   ce qui reste.
+
+Filet : la sauvegarde de la pré-prod faite la veille
+(`strategie/atelier-gobelins.md`, liste de la veille).
+
+## Ce qu'il faudra coder (estimation)
+
+| Morceau | Taille |
+| --- | --- |
+| `sandboxBackoffice.ts` + gardes + tests des verrous | petit |
+| Brouillon SQL : colonne `backoffice_sandbox`, tables `sandbox_settings`, `sandbox_email_log`, règles « propriétaire seul » | petit, pré-prod seulement |
+| Pages `/admin/bac-a-sable` (reprise des panneaux Quotas et Simulation de `admin.tsx`, à extraire en composants) | moyen — le plus gros morceau |
+| Onglet E-mails (rendu des gabarits existants + journal) | moyen |
+| Scripts remplir / vider | moyen |
+
+Ordre conseillé : verrous et tests d'abord, puis scripts (utiles même sans
+back-office), puis pages.

@@ -167,14 +167,15 @@ export const TOPICS: Topic[] = [
   },
   {
     id: 'etudiants',
-    keywords: ['etudiant', 'etudiants', 'promotion', 'tp', 'dut', 'dijon', 'ecole', 'enseignant', 'antoine', 'groupe de td'],
+    keywords: ['etudiant', 'etudiants', 'promotion', 'tp', 'dut', 'dijon', 'ecole', 'enseignant', 'antoine', 'groupe de td', 'gobelins', 'atelier'],
     register: 'fait',
     source: 'supabase/drafts/espace_etudiant.sql · supabase/drafts/espace_etudiant_responsables.sql · web/lib/students.ts · web/lib/studentsAccess.ts · web/pages/etudiants/atelier.tsx',
     answer:
       'Espace étudiant (brouillon du 01/12/2026, à appliquer avec l’accord du fondateur) : un TP pour une promotion, entrée par code sur tiroir.app/etudiants, compte créé avec la seule adresse e-mail, sans paiement. Fermé par défaut (app_settings.student_space_enabled).\n' +
       'Quota par promotion, jamais pris sur le quota du plan ni sur les crédits : par défaut 8 analyses et 3 estimations de valeur par étudiant (quotas réduits de 3/4 le 01/12/2026, faute de budget ; 0,38 € au plus par étudiant), plafond global de 60 € de coût estimé (1 c par unité d’analyse, 10 c par estimation, volontairement haut ; 200 € avant le 01/12/2026), 200 étudiants au plus. Retouche photo et vignettes générées exclues. Quota atteint : l’IA s’arrête, rien n’est facturé.\n' +
       'Bac à sable : ni partage, ni vente, ni enchère, ni messagerie, ni e-mail de relance pour un compte étudiant. À la date de fin, l’accès se ferme aussitôt ; la nuit suivante, comptes, objets et photos sont supprimés, les retours au questionnaire restent sans lien avec l’adresse. Tableau de bord : backoffice.tiroir.app/admin/etudiants.\n' +
-      'Responsables de promotion (enseignants, ex. Antoine Perney à Dijon) : ajoutés par adresse e-mail par un admin, sans être admins. Ils ne voient que leurs promotions, créent un groupe par TD avec son propre code (quota et plafond partagés par la promotion), activent ou désactivent les codes (un code de groupe désactivé coupe l’entrée et l’IA de ce groupe), avancent la date de fin. Quotas, plafond, interrupteur et purge restent aux admins. Aucun nom ni adresse d’étudiant dans le tableau de bord.',
+      'Responsables de promotion (enseignants, ex. Antoine Perney à Dijon) : ajoutés par adresse e-mail par un admin, sans être admins. Ils ne voient que leurs promotions, créent un groupe par TD avec son propre code (quota et plafond partagés par la promotion), activent ou désactivent les codes (un code de groupe désactivé coupe l’entrée et l’IA de ce groupe), avancent la date de fin. Quotas, plafond, interrupteur et purge restent aux admins. Aucun nom ni adresse d’étudiant dans le tableau de bord.\n' +
+      'Atelier Gobelins « Claude pour les designers » (préparé le 19/12/2026, pas encore proposé ; strategie/atelier-gobelins.md) : une demi-journée sur la PRÉ-PROD seulement, 20 à 30 étudiants. Avec les quotas réduits (8 analyses, 3 estimations), 0,38 € au plus par étudiant en coût estimé : 7,60 € pour 20, 11,40 € pour 30 ; coût réel attendu 3,30 à 10,80 €. Plafond de la promotion à poser à 12 € (au lieu de 60 €), pour que le plafond et les quotas tombent ensemble. Les trois brouillons SQL de l’espace étudiant ne sont pas appliqués en pré-prod au 19/12/2026.',
   },
   {
     id: 'market',

@@ -1,4 +1,5 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+import { maskAddress, sandboxDecision } from '../_shared/emailSandbox.ts'
 import { SHARE_EMAIL_COPY, shareEmailLang, shareEmailUrl, type ShareEmailLang } from '../_shared/shareEmailCopy.ts'
 
 const CORS_HEADERS: Record<string, string> = {
@@ -157,6 +158,13 @@ async function sendShareEmail(params: {
   passwordProtected: boolean
   lang: ShareEmailLang
 }): Promise<boolean> {
+  // Pré-prod : EMAIL_SANDBOX=true ne laisse partir que les adresses
+  // autorisées (_shared/emailSandbox.ts).
+  const decision = sandboxDecision(params.to, name => Deno.env.get(name))
+  if (decision.action === 'drop') {
+    console.info(`[email-sandbox] partage non envoyé (${decision.reason}) : ${maskAddress(decision.originalTo)}`)
+    return false
+  }
   const apiKey = Deno.env.get('RESEND_API_KEY')
   if (!apiKey) {
     console.error('RESEND_API_KEY missing — skipping share email send')
@@ -231,8 +239,8 @@ async function sendShareEmail(params: {
       },
       body: JSON.stringify({
         from: 'Tiroir <hello@tiroir.app>',
-        to: [to],
-        subject: c.subject(senderName),
+        to: [decision.to],
+        subject: decision.subjectPrefix + c.subject(senderName),
         html,
       }),
     })
