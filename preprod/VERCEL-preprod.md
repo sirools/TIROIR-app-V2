@@ -12,7 +12,14 @@
 > le bac à sable des e-mails ni le `noindex`. Une fois la PR fusionnée,
 > revenir à `git push origin main:preprod`. Vérifié : `x-robots-tag: noindex,
 > nofollow`, base de pré-prod seule dans le code servi, `/etudiants` en 404,
-> `/admin/bac-a-sable` demande une connexion. Reste le § 3 (Supabase).
+> `/admin/bac-a-sable` demande une connexion.
+>
+> **§ 3 fait le 19/12/2026** (API d'administration Supabase) : Site URL et
+> redirections sur `tiroir-preprod.vercel.app` (avant : `localhost:3000`,
+> aucune redirection) ; `encheres_cron_url` sur la pré-prod, et le secret
+> `encheres_cron` remplacé par un neuf, généré en base ; premier passage de
+> `encheres-cloture` à 07:20 UTC → 200. Le compte du fondateur est admin de
+> la pré-prod (`profiles.is_admin`, seul admin).
 
 ## Ce que le code garantit déjà (branche `feat/atelier-gobelins`)
 

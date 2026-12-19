@@ -44,6 +44,12 @@ sa vraie adresse, un invité de messagerie, un partage vers un tiers.
 
 ## 3. Deux tâches pg_cron de la pré-prod visent la prod
 
+> **19/12/2026 :** `encheres-cloture` corrigée (`encheres_cron_url` sur
+> `https://tiroir-preprod.vercel.app/api/cron/encheres`, secret renouvelé,
+> réponse 200 vérifiée). **Reste `lifecycle-presentation`**, toujours
+> active, qui appelle la fonction de prod (refusée faute du bon secret, mais
+> à désactiver avant l'atelier).
+
 Rejouées telles quelles par `db push`, deux migrations planifient en
 pré-prod un appel à une adresse **de la prod** :
 
