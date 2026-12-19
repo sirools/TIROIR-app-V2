@@ -228,8 +228,8 @@ attend la réactivation.
       `create-share-link` et `send-lifecycle-emails` redéployées. Test :
       depuis un compte de test, déclencher un e-mail vers une adresse non
       autorisée → rien reçu, une ligne `[email-sandbox]` dans les journaux.
-- [ ] **Crons de la pré-prod** : la relance `lifecycle-presentation`
-      désactivée, `encheres_cron_url` pointe sur la pré-prod
+- [ ] **Crons de la pré-prod** : ✅ fait le 19/12/2026 — la relance
+      `lifecycle-presentation` désactivée, `encheres_cron_url` pointe sur la pré-prod
       (`preprod/EMAILS-preprod.md`, § 3). Les 30 notifications Market en
       attente : les marquer envoyées ou les supprimer, pour qu'aucune ne parte
       pendant l'atelier.
