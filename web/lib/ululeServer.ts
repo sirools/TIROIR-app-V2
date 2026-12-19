@@ -9,6 +9,7 @@ import { jetonDe } from './labyrintheJoueur'
 import { labyrintheOuvert } from './labyrintheFermeture'
 import { crowdfundingLive } from './crowdfunding'
 import { fetchUluleAmountCents } from './ululeProgress'
+import { maskAddress, sandboxDecision } from './emailSandbox'
 
 export const EMAIL_KINDS = ['prelaunch', 'launch', 'reminder', 'last48h', 'recap', 'thanks', 'labyrinthe'] as const
 export type EmailKind = typeof EMAIL_KINDS[number]
@@ -36,6 +37,14 @@ export async function sendEmail(params: {
   /** Adresse de réponse ; par défaut hello@tiroir.app. */
   replyTo?: string
 }): Promise<SendResult> {
+  // Pré-prod : EMAIL_SANDBOX=true ne laisse partir que les adresses
+  // autorisées (lib/emailSandbox.ts). Un e-mail refusé est journalisé et
+  // compté comme envoyé, pour que les files d'envoi ne le rejouent pas.
+  const decision = sandboxDecision(params.to, name => process.env[name])
+  if (decision.action === 'drop') {
+    console.info(`[email-sandbox] non envoyé (${decision.reason}) : ${maskAddress(decision.originalTo)} — ${params.email.subject}`)
+    return { ok: true, id: 'sandbox-dropped' }
+  }
   const apiKey = process.env.RESEND_API_KEY
   if (!apiKey) return { ok: false, error: 'RESEND_API_KEY manquante', rateLimited: true }
   try {
@@ -48,9 +57,9 @@ export async function sendEmail(params: {
       },
       body: JSON.stringify({
         from: params.from ?? FROM,
-        to: [params.to],
+        to: [decision.to],
         reply_to: params.replyTo ?? 'hello@tiroir.app',
-        subject: params.email.subject,
+        subject: decision.subjectPrefix + params.email.subject,
         html: params.email.html,
         text: params.email.text,
         headers: params.headers,
