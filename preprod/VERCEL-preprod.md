@@ -2,8 +2,17 @@
 
 > Décidé le 19/12/2026 pour l'atelier Gobelins : un **projet Vercel à part**,
 > branché sur la base de pré-prod, joignable depuis Internet (le NAS, lui,
-> reste fermé au réseau de la maison). **Rien n'est créé ni déployé** : cette
-> page dit quoi faire, à toi de le faire dans le tableau de bord Vercel.
+> reste fermé au réseau de la maison).
+>
+> **Créé et déployé le 19/12/2026** : projet `tiroir-preprod`
+> (`prj_VMjejG8qbleogACy2U1XYsSef8VG`), https://tiroir-preprod.vercel.app,
+> Node 22.x comme la prod, les 15 variables du § 2 posées en production
+> (secrets en « sensitive », neufs). La branche `preprod` a été créée depuis
+> `feat/atelier-gobelins` (PR 220), pas depuis `main` : `main` n'a pas encore
+> le bac à sable des e-mails ni le `noindex`. Une fois la PR fusionnée,
+> revenir à `git push origin main:preprod`. Vérifié : `x-robots-tag: noindex,
+> nofollow`, base de pré-prod seule dans le code servi, `/etudiants` en 404,
+> `/admin/bac-a-sable` demande une connexion. Reste le § 3 (Supabase).
 
 ## Ce que le code garantit déjà (branche `feat/atelier-gobelins`)
 
