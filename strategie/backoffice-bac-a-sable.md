@@ -1,8 +1,16 @@
 # Back-office « bac à sable » pour les étudiants — conception
 
 > 19/12/2026, pour l'atelier Gobelins (`strategie/atelier-gobelins.md`).
-> **Conception seulement : rien n'est codé.** À valider avant d'écrire une
-> ligne.
+> **Codé le 19/12/2026** (même branche que l'atelier), sauf le script de
+> remplissage (§ 4) et le vidage des tables du bac à sable (§ 5, point 3).
+> Rien n'est appliqué ni déployé : brouillon SQL
+> `supabase/drafts/backoffice_bac_a_sable.sql`, à passer sur la pré-prod
+> après les trois brouillons de l'espace étudiant.
+>
+> Ce qui a changé en route : le troisième verrou est la règle des e-mails
+> (`sandboxActive`), toujours vraie sur la base de pré-prod ; la case
+> « bac à sable » de la promotion se coche en SQL, pas dans le formulaire
+> (§ 2).
 
 ## Ce qu'on veut
 
@@ -20,8 +28,9 @@ vraie **seulement si les trois conditions sont réunies** :
 2. l'URL Supabase (`NEXT_PUBLIC_SUPABASE_URL`) porte la réf. de la pré-prod
    (`qjcwunmfhgkflebguoxo`, liste blanche écrite dans le code) **et pas**
    celle de la prod (`jsduaelevpwflvwhhhvx`, liste noire écrite dans le code) ;
-3. le bac à sable des e-mails est actif (`EMAIL_SANDBOX=true`,
-   `lib/emailSandbox.ts`).
+3. le bac à sable des e-mails est actif (`sandboxActive`,
+   `lib/emailSandbox.ts`) — toujours vrai sur la base de pré-prod, même sans
+   `EMAIL_SANDBOX`.
 
 Pourquoi pas la seule variable : une variable se copie par erreur d'un
 environnement à l'autre (Vercel Preview → Production). La réf. de la base,
@@ -30,23 +39,36 @@ soit la variable.
 
 Tests (`web/__tests__/sandboxBackoffice.test.ts`) :
 - base de prod + `BACKOFFICE_SANDBOX=true` + `EMAIL_SANDBOX=true` → **refusé** ;
-- base inconnue → refusé ; pré-prod sans `EMAIL_SANDBOX` → refusé ;
-- pré-prod + les deux variables → accepté ;
+- base inconnue ou adresse trompeuse (réf. de pré-prod en sous-domaine ou
+  en paramètre) → refusé ; pré-prod sans `BACKOFFICE_SANDBOX` → refusé ;
+- pré-prod + `BACKOFFICE_SANDBOX=true` → accepté ;
 - toute route `/api/sandbox/*` et page `/admin/bac-a-sable/*` appelle la garde
   (test qui parcourt les fichiers, comme `torixPrive.test.ts`).
 
 ## 2. Qui entre : les comptes de la promotion de l'atelier
 
 - Nouvelle colonne (brouillon SQL à part, pré-prod seulement) :
-  `student_cohorts.backoffice_sandbox BOOLEAN NOT NULL DEFAULT false`. Case
-  à cocher à la création de la promotion dans `/admin/etudiants`.
+  `student_cohorts.backoffice_sandbox BOOLEAN NOT NULL DEFAULT false`.
+  **Se coche en SQL** sur la pré-prod, pas dans `/admin/etudiants` : la
+  colonne n'existe pas en prod, et le formulaire y planterait.
+
+  ```sql
+  UPDATE public.student_cohorts SET backoffice_sandbox = true WHERE code = 'GOBELINS-ATELIER';
+  ```
+
+  La décision est prise par `sandbox_backoffice_access(uid)` (service_role
+  seulement) : promotion cochée **et** `student_access_open`.
+- Un admin de la pré-prod entre aussi (pour préparer et montrer), sur sa
+  propre copie.
 - Garde `requireSandboxPage` / `requireSandboxApi` : verrous du § 1, compte
   connecté, compte étudiant (`profiles.student_cohort_id`), promotion ouverte
   (`student_access_open`) et cochée `backoffice_sandbox`.
 - **Aucune garde existante n'est élargie.** `requireAdminPage`,
   `requireTorixOwnerPage`, `requireTorixOwnerApi`, `requireStudentsPage`
   restent intactes ; un étudiant n'est jamais admin (`profiles.is_admin`
-  reste faux). Tests : un compte bac à sable est refusé par chacune.
+  reste faux). Test : `adminAuth.ts`, `studentsAccessServer.ts` et
+  `torixOwner.ts` ne mentionnent pas le bac à sable ; la page vérifie la
+  pré-prod avant même de lire la session (404 sinon).
 
 ## 3. Ce qu'il voit
 
@@ -56,9 +78,9 @@ header :
 
 | Onglet | Ce qu'il fait | Où il écrit |
 | --- | --- | --- |
-| **Quotas** | Le même panneau que l'onglet Quotas de `/admin` (gratuit, Premium, Pro), même composant. | Dans **sa copie** des réglages : `sandbox_settings(user_id, settings jsonb)`, initialisée depuis `app_settings` à la première visite. Jamais `app_settings` : 25 étudiants qui règlent la même ligne en même temps, ce serait le chaos, et ce serait les réglages de la pré-prod entière. |
-| **E-mails** | Choisir un e-mail (relance J+3, partage, notification de vente…), le voir rendu (HTML et texte), l'« envoyer ». | L'envoi passe par le vrai `sendEmail`, donc par `EMAIL_SANDBOX` : il ne part pas, il est écrit dans `sandbox_email_log` (destinataire masqué, sujet, gabarit, décision du bac à sable). L'étudiant voit sa propre liste « ce qui serait parti ». |
-| **Simulation** | La simulation économique de `/admin` (déjà sans écriture serveur), alimentée par **ses** quotas. | Rien côté serveur (navigateur seulement, comme aujourd'hui). |
+| **Quotas** | Les quotas de `/admin` (gratuit, Premium, Pro, assistant, coûts estimés), 14 réglages bornés (`SANDBOX_SETTINGS`), avec le coût IA maximal d'un compte de chaque plan. | Dans **sa copie** des réglages : `sandbox_settings(user_id, settings jsonb)`, seulement ce qui diffère de `app_settings`. Jamais `app_settings` : 25 étudiants qui règlent la même ligne en même temps, ce serait le chaos, et ce serait les réglages de la pré-prod entière. |
+| **E-mails** | Quatre vrais gabarits du site remplis de données inventées (nouveau message, enchère dépassée, enchère gagnée, merci de campagne — `lib/sandboxEmails.ts`), rendus HTML et texte, l'« envoyer ». | L'« envoi » n'appelle **ni** `sendEmail **ni** Resend : il applique la règle de `sendEmail` (`sandboxDecision`) à l'adresse du compte et écrit la décision dans `sandbox_email_log`, 200 lignes au plus par compte (destinataire masqué, sujet, gabarit, décision du bac à sable). L'étudiant voit sa propre liste « ce qui serait parti ». |
+| **Simulation** | La simulation économique de `/admin` (code déplacé tel quel dans `lib/adminSimulation.ts`, partagé), alimentée par **ses** quotas et coûts. | Rien côté serveur (navigateur seulement, comme aujourd'hui). |
 
 Jamais : Accueil (revenus réels), Facturation, Marketing, Pro (liste de
 comptes et d'adresses), Étudiants, Ulule, Market, Torix Lab, Torix Voix. Le
@@ -108,7 +130,26 @@ garde élargie.
 Filet : la sauvegarde de la pré-prod faite la veille
 (`strategie/atelier-gobelins.md`, liste de la veille).
 
-## Ce qu'il faudra coder (estimation)
+## Ce qui est codé, ce qui reste
+
+Codé : verrous et gardes (`lib/sandboxBackoffice.ts`,
+`lib/sandboxAccessServer.ts`), brouillon SQL et ses 15 tests, page
+`/admin/bac-a-sable`, API `/api/sandbox/settings` et `/api/sandbox/emails`,
+section du header, renvoi depuis `/admin`, tests
+`web/__tests__/sandboxBackoffice.test.ts` (23).
+
+Reste : le script de remplissage (§ 4) — sans lui, le bac à sable marche
+(il ne lit que `app_settings`), seules les pages réelles de la pré-prod
+restent maigres ; et, au § 5, vider les deux tables, en attendant :
+
+```sql
+TRUNCATE public.sandbox_settings, public.sandbox_email_log;
+```
+
+(Les lignes partent aussi seules quand les comptes sont supprimés :
+`ON DELETE CASCADE`.)
+
+Estimation d'origine :
 
 | Morceau | Taille |
 | --- | --- |

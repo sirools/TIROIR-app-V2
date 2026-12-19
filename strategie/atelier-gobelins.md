@@ -33,9 +33,10 @@
    SQL n'y est appliqué (vérifié le 19/12/2026 : ni `student_cohorts`, ni
    `spend_ai_student`, ni `student_groups`).
 
-Et un manque, non bloquant : le back-office « bac à sable » n'existe pas
-encore (conception seulement). Sans lui, la partie back-office se fait en
-démonstration projetée par toi, depuis ton compte admin de pré-prod.
+Le back-office « bac à sable » est codé (`strategie/backoffice-bac-a-sable.md`),
+pas appliqué : un quatrième brouillon SQL, et `BACKOFFICE_SANDBOX=true` sur
+Vercel. Sans lui, la partie back-office se fait en démonstration projetée
+par toi, depuis ton compte admin de pré-prod.
 
 ## 1. L'espace étudiant en pré-prod
 
@@ -46,6 +47,9 @@ démonstration projetée par toi, depuis ton compte admin de pré-prod.
    fonctions de 1)
 3. `supabase/drafts/espace_etudiant_quotas_reduits.sql` (après 1 : change
    les valeurs par défaut de `student_cohorts`)
+4. `supabase/drafts/backoffice_bac_a_sable.sql` (après 1 : colonne
+   `student_cohorts.backoffice_sandbox`, deux tables, une fonction ; rien
+   pour la prod)
 
 Tous additifs et rejouables. Puis redéployer les fonctions IA pour le message
 de refus.
@@ -123,7 +127,13 @@ Dans `/admin/etudiants` **du site de pré-prod** (pas
 | Étudiants au plus | 30 |
 | Lien Ulule | non coché |
 
-3. Le jour J, au début de l'atelier : « Activer le code ». À la fin :
+3. Cocher le bac à sable (SQL, pas de case dans le formulaire) :
+
+   ```sql
+   UPDATE public.student_cohorts SET backoffice_sandbox = true WHERE code = 'GOBELINS-ATELIER';
+   ```
+
+4. Le jour J, au début de l'atelier : « Activer le code ». À la fin :
    « Désactiver le code ».
 
 ### Coût IA maximal
@@ -175,7 +185,7 @@ attend la réactivation.
 | 0:20 | 25 min | Démonstration : comment Tiroir est construit avec Claude (une demande, une branche, une demande de fusion ; le design system `design/tokens.json` ; Claude Code qui lit le dépôt). |
 | 0:45 | 45 min | **Atelier 1 — l'app côté utilisateur** (étapes ci-dessous). |
 | 1:30 | 15 min | Pause. |
-| 1:45 | 50 min | **Atelier 2 — le back-office** : quotas, e-mails, simulation (bac à sable s'il existe, sinon démonstration et travail en binôme sur la simulation). |
+| 1:45 | 50 min | **Atelier 2 — le back-office** : quotas, e-mails, simulation, dans le bac à sable (s'il n'est pas appliqué : démonstration et travail en binôme sur la simulation). |
 | 2:35 | 35 min | **Atelier 3 — Claude pour les designers** : chaque binôme propose, avec Claude, une amélioration d'un écran vu dans la journée (fiche objet, e-mail, tableau de quotas) : maquette ou texte, pas de code en prod. |
 | 3:10 | 20 min | Restitution, questionnaire de l'espace étudiant, fin. Désactiver le code. |
 
@@ -198,7 +208,7 @@ attend la réactivation.
 **Atelier 2 — le back-office** (avec le bac à sable)
 1. Ouvrir `/admin/bac-a-sable` avec le même compte.
 2. Quotas : changer les quotas du plan gratuit, voir l'effet sur le coût.
-3. E-mails : choisir la relance J+3, la lire en HTML et en texte,
+3. E-mails : choisir « Enchère dépassée », la lire en HTML et en texte,
    l'« envoyer » à soi, constater dans le journal qu'elle n'est pas partie.
 4. Simulation : 10 000 inscrits, 5 % de conversion — le modèle tient-il ?
    Que se passe-t-il si l'estimation coûte deux fois plus ?
@@ -227,7 +237,10 @@ attend la réactivation.
       cartes imprimées, fichier des cartes supprimé ; une carte testée sur un
       téléphone (connexion, arrivée dans l'atelier).
 - [ ] **Promotion active** : interrupteur ouvert, code activé, date de fin le
-      jour J, 8 / 3, plafond 12 €, 30 étudiants.
+      jour J, 8 / 3, plafond 12 €, 30 étudiants, `backoffice_sandbox` coché.
+- [ ] **Bac à sable** : `BACKOFFICE_SANDBOX=true` sur Vercel et redéployé ;
+      une carte ouvre `/admin` → renvoyée vers `/admin/bac-a-sable`, header
+      réduit à « Bac à sable » ; un « envoi » d'e-mail → « Pas parti ».
 - [ ] **Parcours testé** de bout en bout avec une carte : connexion, une
       photo, une fiche, une estimation, le questionnaire ; puis code
       désactivé → entrée refusée ; puis réactivé.

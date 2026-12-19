@@ -100,6 +100,19 @@ avancent la date de fin — ni quotas, ni plafond, ni interrupteur, ni purge
 l'accueil du back-office y est renvoyé. Mise en route :
 `strategie/espace-etudiant.md`.
 
+## Bac à sable (`/admin/bac-a-sable`) — pré-prod seulement
+
+Pour l'atelier Gobelins : quotas, e-mails et simulation sur une **copie**
+par compte (`sandbox_settings`), jamais `app_settings` ; aucun e-mail ne
+part, la décision est écrite dans `sandbox_email_log`. N'existe que si
+`BACKOFFICE_SANDBOX=true` **et** que le serveur est branché sur la base de
+pré-prod (`lib/sandboxBackoffice.ts`) : en prod, la page et ses API
+répondent 404, quelle que soit la variable. Ouverte aux admins de la
+pré-prod et aux étudiants d'une promotion cochée `backoffice_sandbox`, qui
+ne voient que cet onglet (`lib/sandboxAccessServer.ts`). Aucune garde
+existante n'est élargie ; jamais le Torix Lab. Conception :
+`strategie/backoffice-bac-a-sable.md`.
+
 ## Header du back-office (navigation commune)
 
 Un seul header, sticky, sur toutes les pages admin : logo (retour à

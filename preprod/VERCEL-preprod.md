@@ -64,6 +64,7 @@ une, valeurs de pré-prod (`preprod/tiroir/.env.preprod.example`).
 | `SITE_HOST` | `tiroir-preprod.vercel.app` (sinon les liens des e-mails et d'Ulule visent `tiroir.app`) |
 | `TORIX_OWNER_EMAIL` | ton adresse (sans elle, le Torix Lab est fermé à tous : acceptable aussi) |
 | `EMAIL_SANDBOX` | `true` (redondant avec la base, mais lisible) |
+| `BACKOFFICE_SANDBOX` | `true` pour l'atelier (`/admin/bac-a-sable`) ; refusé d'office par le code sur toute autre base que la pré-prod |
 | `EMAIL_SANDBOX_ALLOW` | ton adresse |
 | `SHARE_LINK_SECRET`, `SHARE_COOKIE_SECRET`, `ANALYTICS_SALT`, `MESSAGES_KEY` | valeurs neuves : `openssl rand -hex 32` chacune |
 | `CRON_SECRET` | `openssl rand -hex 32` (purge nocturne des promotions terminées, `web/vercel.json`) |
