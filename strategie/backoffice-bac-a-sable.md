@@ -1,8 +1,8 @@
 # Back-office « bac à sable » pour les étudiants — conception
 
 > 19/12/2026, pour l'atelier Gobelins (`strategie/atelier-gobelins.md`).
-> **Codé le 19/12/2026** (même branche que l'atelier), sauf le script de
-> remplissage (§ 4) et le vidage des tables du bac à sable (§ 5, point 3).
+> **Codé le 19/12/2026** (même branche que l'atelier), script de
+> remplissage et de remise à zéro compris (§ 4 et 5).
 > Rien n'est appliqué ni déployé : brouillon SQL
 > `supabase/drafts/backoffice_bac_a_sable.sql`, à passer sur la pré-prod
 > après les trois brouillons de l'espace étudiant.
@@ -94,38 +94,50 @@ garde élargie.
 
 ## 4. Données fictives seulement : le script de remplissage
 
-`web/scripts/preprod-atelier-remplir.ts` (même famille que
-`preprod-ventes.ts`) :
+`web/scripts/preprod-atelier-remplir.ts remplir` (codé le 19/12/2026 ;
+logique pure dans `lib/atelierSeed.ts`, 14 tests dans
+`__tests__/atelierSeed.test.ts`) :
 
 - **refuse de tourner** si la réf. de la base n'est pas celle de la
-  pré-prod, et retire `RESEND_API_KEY` de son environnement ;
-- crée un lot étiqueté `seed_batch = 'atelier-gobelins'` (dans
-  `user_metadata`) : ~40 comptes inventés en `@atelier.tiroir.invalid`
-  (domaine réservé, aucun e-mail ne peut y arriver), répartis gratuit /
-  Premium / Pro, avec abonnements fictifs (journal `subscriptions`, source
-  `stripe`, mode test), objets et collections avec photos de démonstration
-  (banque d'images libre de droits, déposée dans le seau de pré-prod), dépenses
-  IA inventées pour nourrir les tableaux ;
-- les comptes étudiants de la promotion, eux, existent déjà :
-  `scripts/preprod-atelier-comptes.ts` (codé le 19/12/2026, voie A retenue),
-  `etudiant01@atelier.tiroir.invalid`…, cartes imprimées, aucun e-mail. Le
-  script de remplissage reprend son étiquette de lot et ses verrous.
+  pré-prod (vérifié : lancé contre la prod, « Base de PROD : refusé. »), et
+  retire `RESEND_API_KEY` de son environnement ;
+- sauvegarde d'abord `app_settings` dans `SAUVEGARDE` (fichier hors du
+  dépôt, exigé ; jamais écrasé s'il existe déjà : c'est l'état d'avant) ;
+- crée `COMPTES` comptes (40 par défaut, 60 au plus)
+  `demoNN@atelier.tiroir.invalid`, étiquetés `seed_batch = 'atelier-gobelins'`
+  et `seed_role = 'demo'`, **sans code de promotion** (ce ne sont pas des
+  étudiants) et sans mot de passe (personne ne s'y connecte) ;
+- sur 40 : 28 gratuits, 9 Premium, 3 Pro ; abonnements inventés dans le
+  journal `subscriptions` (source `stripe`, `sub_demo_atelier-gobelins_NN`,
+  jamais un vrai identifiant Stripe) ;
+- 1 à 4 collections par compte, des objets tirés d'un petit catalogue
+  (salon, vinyles, photo, garde-robe, atelier, jeux), statuts variés,
+  valeur estimée ; **une photo par objet, un aplat de couleur fabriqué par
+  le script** (PNG, aucune image téléchargée) ;
+- appels IA inventés dans `ai_usage` (analyse, estimation, retouche photo
+  pour les abonnés), étalés sur deux mois, quelques dollars en tout : ils
+  nourrissent le tableau des coûts IA de `/admin` ;
+- déterministe (graine fixe) : deux remplissages donnent la même base ;
+- refuse de tourner si des comptes de démonstration existent déjà.
+
+Les comptes étudiants, eux, viennent de `scripts/preprod-atelier-comptes.ts`
+(voie A, cartes imprimées).
 
 ## 5. Remise à zéro après l'atelier
 
-`web/scripts/preprod-atelier-vider.ts`, mêmes verrous :
+`web/scripts/preprod-atelier-remplir.ts vider`, mêmes verrous :
 
-1. supprime les comptes du lot `atelier-gobelins` (et leurs objets, photos,
-   abonnements, dépenses) — pour les comptes étudiants, c'est déjà
-   `preprod-atelier-comptes.ts vider` ;
-2. purge la promotion de l'atelier par la purge existante
-   (`purgeEndedCohorts`, après avoir avancé la date de fin) — les retours au
-   questionnaire restent, sans lien avec une adresse ;
-3. vide `sandbox_settings` et `sandbox_email_log` ;
-4. remet `app_settings` dans l'état sauvegardé la veille (copie JSON prise
-   par le script de remplissage) ;
-5. affiche un compte rendu : combien de comptes, objets, photos supprimés,
-   ce qui reste.
+1. supprime les comptes de démonstration **et** les comptes étudiants du lot
+   (étiquette et adresse exigées ensemble), avec leurs photos ; objets,
+   collections, abonnements et dépenses partent avec le compte
+   (`ON DELETE CASCADE`) ;
+2. la purge de la promotion reste à faire par `/admin/etudiants` (date de fin
+   avancée, puis « Purger ») — les retours au questionnaire restent, sans
+   lien avec une adresse ;
+3. vide `sandbox_settings` et `sandbox_email_log` (et le dit s'ils
+   n'existent pas) ;
+4. remet `app_settings` depuis `SAUVEGARDE` si elle est donnée ;
+5. affiche un compte rendu : comptes supprimés, échecs, fichiers, lignes.
 
 Filet : la sauvegarde de la pré-prod faite la veille
 (`strategie/atelier-gobelins.md`, liste de la veille).
@@ -138,16 +150,10 @@ Codé : verrous et gardes (`lib/sandboxBackoffice.ts`,
 section du header, renvoi depuis `/admin`, tests
 `web/__tests__/sandboxBackoffice.test.ts` (23).
 
-Reste : le script de remplissage (§ 4) — sans lui, le bac à sable marche
-(il ne lit que `app_settings`), seules les pages réelles de la pré-prod
-restent maigres ; et, au § 5, vider les deux tables, en attendant :
-
-```sql
-TRUNCATE public.sandbox_settings, public.sandbox_email_log;
-```
-
-(Les lignes partent aussi seules quand les comptes sont supprimés :
-`ON DELETE CASCADE`.)
+Puis le script de remplissage et de remise à zéro
+(`scripts/preprod-atelier-remplir.ts`, `lib/atelierSeed.ts`, 14 tests).
+Jamais lancé sur la pré-prod : les colonnes, tables et le seau qu'il écrit
+ont été vérifiés en lecture seule le 19/12/2026.
 
 Estimation d'origine :
 

@@ -250,8 +250,12 @@ attend la réactivation.
       données de la pré-prod (`supabase db dump --linked`, qui demande Docker,
       depuis un dossier de travail relié à la pré-prod — jamais le dépôt,
       relié à la prod).
-- [ ] **Réglages de la pré-prod** relevés (`app_settings`), pour les remettre
-      après.
+- [ ] **Données fictives** : `remplir` lancé (il relève aussi `app_settings`
+      dans `SAUVEGARDE`, à garder jusqu'au lendemain) :
+      ```bash
+      cd web && PREPROD_URL=https://qjcwunmfhgkflebguoxo.supabase.co PREPROD_SERVICE_KEY=<clé service de la pré-prod> SAUVEGARDE=$HOME/Desktop/app-settings-preprod.json npx vite-node scripts/preprod-atelier-remplir.ts remplir
+      ```
+      `/admin` de la pré-prod montre ~40 comptes, des objets et des coûts IA.
 - [ ] Le Torix Lab reste fermé à tous sauf toi : `TORIX_OWNER_EMAIL` posé
       sur le site de pré-prod, aucun étudiant admin.
 
@@ -262,12 +266,14 @@ attend la réactivation.
    dans `/admin/etudiants` (ou attendre la purge de la nuit si `CRON_SECRET`
    est posé). Les réponses au questionnaire restent, sans lien avec une
    adresse.
-3. Ramasser ce qui reste du lot `atelier-gobelins` (comptes, photos) :
+3. Ramasser tout le lot `atelier-gobelins` (comptes de démonstration et
+   comptes étudiants, photos), vider les tables du bac à sable et remettre
+   `app_settings` comme la veille :
    ```bash
-   cd web && PREPROD_URL=https://qjcwunmfhgkflebguoxo.supabase.co PREPROD_SERVICE_KEY=<clé service de la pré-prod> npx vite-node scripts/preprod-atelier-comptes.ts vider
+   cd web && PREPROD_URL=https://qjcwunmfhgkflebguoxo.supabase.co PREPROD_SERVICE_KEY=<clé service de la pré-prod> SAUVEGARDE=$HOME/Desktop/app-settings-preprod.json npx vite-node scripts/preprod-atelier-remplir.ts vider
    ```
    Il ne touche qu'aux comptes qui portent l'étiquette du lot **et** une
-   adresse `etudiantNN@atelier.tiroir.invalid`.
-4. Remettre les réglages `app_settings` relevés la veille.
+   adresse `demoNN@` ou `etudiantNN@atelier.tiroir.invalid`.
+4. Supprimer le fichier `SAUVEGARDE`.
 5. Vérifier : 4 comptes en pré-prod comme avant l'atelier (ou le compte
    attendu), dépense de la promotion figée dans le tableau de bord.
