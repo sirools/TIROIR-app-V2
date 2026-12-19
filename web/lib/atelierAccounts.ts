@@ -10,19 +10,10 @@
 //   touche qu'aux comptes qui portent l'étiquette ET l'adresse du lot.
 // - Pré-prod seulement : réf. de la pré-prod exigée, réf. de la prod refusée.
 
-export const PREPROD_REF = 'qjcwunmfhgkflebguoxo'
-export const PROD_REF = 'jsduaelevpwflvwhhhvx'
+export { PREPROD_REF, PROD_REF, assertPreprod } from './preprod'
 export const BATCH = 'atelier-gobelins'
 export const ACCOUNT_DOMAIN = 'atelier.tiroir.invalid'
 export const MAX_ACCOUNTS = 40
-
-/** Lève une erreur si l'adresse Supabase n'est pas celle de la pré-prod. */
-export function assertPreprod(supabaseUrl: string): void {
-  let host = ''
-  try { host = new URL(supabaseUrl).hostname } catch { /* refusé plus bas */ }
-  if (host.includes(PROD_REF)) throw new Error('Base de PROD : refusé.')
-  if (host !== `${PREPROD_REF}.supabase.co`) throw new Error(`Pré-prod seulement (${PREPROD_REF}.supabase.co).`)
-}
 
 export function accountEmail(n: number): string {
   if (!Number.isInteger(n) || n < 1 || n > MAX_ACCOUNTS) throw new Error(`Numéro de compte hors limites (1 à ${MAX_ACCOUNTS}).`)

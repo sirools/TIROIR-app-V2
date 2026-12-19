@@ -7,6 +7,7 @@ import { join, relative } from 'node:path'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { isAllowed, maskAddress, sandboxActive, sandboxDecision, SANDBOX_PREFIX } from '../lib/emailSandbox'
 import { sendEmail } from '../lib/ululeServer'
+import { PREPROD_REF } from '../lib/preprod'
 
 const envOf = (vars: Record<string, string>) => (name: string) => vars[name]
 const sandbox = (extra: Record<string, string> = {}) =>
@@ -18,6 +19,20 @@ describe('règle du bac à sable', () => {
     expect(sandboxActive(envOf({ EMAIL_SANDBOX: 'false' }))).toBe(false)
     expect(sandboxActive(envOf({ EMAIL_SANDBOX: '' }))).toBe(false)
     expect(sandboxDecision('client@gmail.com', envOf({}))).toEqual({ action: 'send', to: 'client@gmail.com', subjectPrefix: '' })
+  })
+
+  test('base de pré-prod : toujours actif, même variable oubliée ou à false', () => {
+    const preprod = 'https://qjcwunmfhgkflebguoxo.supabase.co'
+    expect(sandboxActive(envOf({ NEXT_PUBLIC_SUPABASE_URL: preprod }))).toBe(true)
+    expect(sandboxActive(envOf({ SUPABASE_URL: preprod, EMAIL_SANDBOX: 'false' }))).toBe(true)
+    // Liste vide : rien ne part, pas même au fondateur.
+    expect(sandboxDecision('client@gmail.com', envOf({ SUPABASE_URL: preprod })).action).toBe('drop')
+  })
+
+  test('base de prod ou adresse trompeuse : rien ne change', () => {
+    expect(sandboxActive(envOf({ NEXT_PUBLIC_SUPABASE_URL: 'https://jsduaelevpwflvwhhhvx.supabase.co' }))).toBe(false)
+    expect(sandboxActive(envOf({ SUPABASE_URL: 'https://qjcwunmfhgkflebguoxo.supabase.co.pirate.com' }))).toBe(false)
+    expect(sandboxActive(envOf({ SUPABASE_URL: 'pas une url' }))).toBe(false)
   })
 
   test('activée : true, 1, oui, on', () => {
@@ -78,6 +93,8 @@ describe('sendEmail (tous les envois du site)', () => {
     delete process.env.EMAIL_SANDBOX
     delete process.env.EMAIL_SANDBOX_ALLOW
     delete process.env.EMAIL_SANDBOX_REDIRECT
+    delete process.env.NEXT_PUBLIC_SUPABASE_URL
+    delete process.env.SUPABASE_URL
   })
   afterEach(() => {
     vi.unstubAllGlobals()
@@ -145,6 +162,10 @@ describe('aucun envoi n’échappe au bac à sable', () => {
       'web/lib/ululeServer.ts',
     ])
     for (const f of writers) expect(readFileSync(join(root, f), 'utf8')).toContain('sandboxDecision(')
+  })
+
+  test('la réf. de la pré-prod est la même partout', () => {
+    expect(readFileSync(join(root, 'web/lib/emailSandbox.ts'), 'utf8')).toContain(`'${PREPROD_REF}.supabase.co'`)
   })
 
   test('la règle est la même pour le site et pour les Edge Functions', () => {

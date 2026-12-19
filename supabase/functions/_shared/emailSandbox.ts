@@ -9,7 +9,11 @@
 // Variables :
 //   EMAIL_SANDBOX         « true » (ou 1, yes, oui, on) : le bac à sable est
 //                         actif. Absente ou autre valeur : rien ne change
-//                         (la prod n'a pas cette variable).
+//                         (la prod n'a pas cette variable)…
+//                         … SAUF sur la base de pré-prod : là, le bac à
+//                         sable est toujours actif, variable oubliée ou à
+//                         false (NEXT_PUBLIC_SUPABASE_URL côté site,
+//                         SUPABASE_URL dans les Edge Functions).
 //   EMAIL_SANDBOX_ALLOW   adresses autorisées, séparées par des virgules :
 //                         adresse exacte (clement@exemple.fr) ou domaine
 //                         entier (@tiroir.app). Vide : rien ne part.
@@ -33,8 +37,18 @@ const TRUE = new Set(['true', '1', 'yes', 'oui', 'on'])
 
 export const SANDBOX_PREFIX = '[pré-prod] '
 
+// Même réf. que web/lib/preprod.ts, recopiée : ce fichier n'importe rien
+// (il sert tel quel au site et aux Edge Functions).
+const PREPROD_HOST = 'qjcwunmfhgkflebguoxo.supabase.co'
+
+function onPreprodDatabase(env: SandboxEnv): boolean {
+  return ['NEXT_PUBLIC_SUPABASE_URL', 'SUPABASE_URL'].some(name => {
+    try { return new URL(env(name) ?? '').hostname === PREPROD_HOST } catch { return false }
+  })
+}
+
 export function sandboxActive(env: SandboxEnv): boolean {
-  return TRUE.has((env('EMAIL_SANDBOX') ?? '').trim().toLowerCase())
+  return onPreprodDatabase(env) || TRUE.has((env('EMAIL_SANDBOX') ?? '').trim().toLowerCase())
 }
 
 const normalize = (address: string) => address.trim().toLowerCase()

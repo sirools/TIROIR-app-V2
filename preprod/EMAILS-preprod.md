@@ -65,7 +65,7 @@ SELECT cron.unschedule('lifecycle-presentation');
 -- Faire viser la pré-prod par la clôture d'enchères
 SELECT vault.update_secret(
   (SELECT id FROM vault.secrets WHERE name = 'encheres_cron_url'),
-  '<adresse publique du site de pré-prod>/api/cron/encheres');
+  'https://tiroir-preprod.vercel.app/api/cron/encheres');
 ```
 
 ## 4. Le garde-fou : `EMAIL_SANDBOX`
@@ -80,6 +80,11 @@ change** : la prod ne la porte pas.
 | `EMAIL_SANDBOX` | `true` |
 | `EMAIL_SANDBOX_ALLOW` | ton adresse (ou `@domaine`), séparées par des virgules |
 | `EMAIL_SANDBOX_REDIRECT` | facultatif : ton adresse, pour recevoir à la place des autres, sujet « [pré-prod] (pour e***@gmail.com) … » |
+
+**Sur la base de pré-prod, le bac à sable est toujours actif**, même si
+`EMAIL_SANDBOX` est oubliée ou vaut `false` : le site le reconnaît à
+`NEXT_PUBLIC_SUPABASE_URL`, les Edge Functions à `SUPABASE_URL` (injectée
+par Supabase). Sans `EMAIL_SANDBOX_ALLOW`, rien ne part du tout.
 
 Comportement : adresse autorisée → envoyée, sujet préfixé « [pré-prod] » ;
 autre adresse → **rien ne part**, une ligne de journal avec l'adresse masquée

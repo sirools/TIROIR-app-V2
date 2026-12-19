@@ -13,11 +13,11 @@
 1. **Les étudiants ne peuvent pas joindre la pré-prod.** Le site de pré-prod
    tourne sur le NAS (`http://192.168.1.23:8151`), joignable seulement depuis
    le réseau de la maison, et c'est voulu (aucun port ouvert vers Internet).
-   Il faut un site de pré-prod **public** branché sur la base de pré-prod.
-   Voie conseillée : un déploiement Vercel à part (projet ou environnement
-   « Preview » dédié) avec les variables de `preprod/tiroir/.env.preprod.example`,
-   dont `EMAIL_SANDBOX=true` et `STRIPE_MODE=test`. Autre voie : un tunnel
-   (Cloudflare Tunnel) vers le NAS — plus fragile pour une salle entière.
+   **Décidé le 19/12/2026 : un projet Vercel à part**, `tiroir-preprod`
+   (`https://tiroir-preprod.vercel.app`), branché sur la base de pré-prod,
+   déployé depuis une branche `preprod`. Procédure : `preprod/VERCEL-preprod.md`
+   (rien de créé). Sur la base de pré-prod, le code coupe tout seul les
+   e-mails et l'indexation.
 2. **Le lien de connexion des étudiants est un e-mail de l'Auth Supabase**,
    que `EMAIL_SANDBOX` ne couvre pas. Sans SMTP personnalisé sur le projet de
    pré-prod, Supabase n'écrit qu'aux membres de l'équipe du projet : les
@@ -102,7 +102,7 @@ supabase functions deploy create-share-link send-lifecycle-emails --project-ref 
 ```
 
 Enfin, Authentication → URL Configuration du projet de pré-prod : ajouter
-`<adresse publique de la pré-prod>/etudiants/connexion`.
+`https://tiroir-preprod.vercel.app/etudiants/connexion`.
 
 ### Créer la promotion « Gobelins — atelier »
 
@@ -157,7 +157,7 @@ sinon. Le script refuse toute base autre que la pré-prod et écrit les cartes
 **hors du dépôt** (les mots de passe n'existent que là).
 
 ```bash
-cd web && PREPROD_URL=https://qjcwunmfhgkflebguoxo.supabase.co PREPROD_SERVICE_KEY=<clé service de la pré-prod> SITE=<adresse publique de la pré-prod> CODE=GOBELINS-ATELIER COMPTES=30 CARTES=$HOME/Desktop/cartes-atelier.html npx vite-node scripts/preprod-atelier-comptes.ts creer
+cd web && PREPROD_URL=https://qjcwunmfhgkflebguoxo.supabase.co PREPROD_SERVICE_KEY=<clé service de la pré-prod> SITE=https://tiroir-preprod.vercel.app CODE=GOBELINS-ATELIER COMPTES=30 CARTES=$HOME/Desktop/cartes-atelier.html npx vite-node scripts/preprod-atelier-comptes.ts creer
 ```
 
 Clé service de la pré-prod : `supabase projects api-keys --project-ref
@@ -183,7 +183,7 @@ attend la réactivation.
 
 **Atelier 1 — l'app**
 1. Prendre une carte. Ouvrir l'adresse écrite dessus
-   (`<adresse publique de la pré-prod>/login?next=/etudiants/atelier`).
+   (`https://tiroir-preprod.vercel.app/login?next=/etudiants/atelier`).
 2. Se connecter avec l'adresse et le mot de passe de la carte : on arrive
    dans l'atelier. Aucune adresse personnelle à donner.
 3. Dans l'atelier, photographier un objet à soi (une photo par objet).
@@ -209,9 +209,10 @@ attend la réactivation.
 
 ## 4. La veille : liste de vérification
 
-- [ ] **Site de pré-prod public** en ligne, sur la base de pré-prod
-      (l'URL Supabase affichée dans le code source de la page porte
-      `qjcwunmfhgkflebguoxo`, jamais `jsduaelevpwflvwhhhvx`).
+- [ ] **Site de pré-prod public** en ligne sur `https://tiroir-preprod.vercel.app`,
+      branche `preprod` à jour, vérifications de `preprod/VERCEL-preprod.md`
+      (§ 4) faites : `noindex`, adresse Supabase de la pré-prod, `/admin`.
+      Ne plus pousser sur `preprod` jusqu'à la fin de l'atelier.
 - [ ] **E-mails coupés** : `EMAIL_SANDBOX=true` et `EMAIL_SANDBOX_ALLOW=<ton
       adresse>` sur le site **et** dans les secrets des Edge Functions ;
       `create-share-link` et `send-lifecycle-emails` redéployées. Test :
