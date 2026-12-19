@@ -187,6 +187,9 @@ attend la réactivation.
 | 1:30 | 15 min | Pause. |
 | 1:45 | 50 min | **Atelier 2 — le back-office** : quotas, e-mails, simulation, dans le bac à sable (s'il n'est pas appliqué : démonstration et travail en binôme sur la simulation). |
 | 2:35 | 35 min | **Atelier 3 — Claude pour les designers** : chaque binôme propose, avec Claude, une amélioration d'un écran vu dans la journée (fiche objet, e-mail, tableau de quotas) : maquette ou texte, pas de code en prod. |
+
+TD de suite possible (2 h, ou à la place de l'atelier 3 en version courte) :
+la vente privée instantanée, `strategie/td-vente-instantanee.md`.
 | 3:10 | 20 min | Restitution, questionnaire de l'espace étudiant, fin. Désactiver le code. |
 
 ## 3. Ce que font les étudiants, étape par étape
