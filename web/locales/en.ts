@@ -1563,6 +1563,16 @@ const en: Copy = {
     newWindow: '(opens in a new window)',
     safe: 'The link shows the listing, never your address or the rest of your drawer.',
     copyFailed: 'Copying isn\'t possible here: select the address and copy it by hand.',
+    sms: 'Text message',
+    email: 'Email',
+    collection: {
+      title: 'Share your sale',
+      hint: 'Send the link to your friends by text, email or on social media. If the share is protected, give them the key separately: it\'s never in the message.',
+      text: 'My sale on Tiroir: {title}',
+      safe: 'The link shows this share, never your address or the rest of your drawer.',
+    },
+    open: '📤 Share the sale',
+    close: 'Close',
   },
   photos: {
     edit: 'Edit photos',

@@ -11,7 +11,7 @@ import { PARTNERS, type PartnerKey } from './partners'
 
 type Common = { partner: PartnerKey; children: ReactNode; emphasis?: boolean; newWindowLabel?: string }
 /** `internal` : page de Tiroir (même onglet) ; sinon, site du partenaire (nouvel onglet). */
-type AsLink = Common & { href: string; internal?: boolean; onClick?: MouseEventHandler<HTMLAnchorElement>; disabled?: never; type?: never }
+type AsLink = Common & { href: string; internal?: boolean; /** sms:, mailto: : l'appli du téléphone, même onglet. */ app?: boolean; onClick?: MouseEventHandler<HTMLAnchorElement>; disabled?: never; type?: never }
 type AsButton = Common & { href?: undefined; onClick: MouseEventHandler<HTMLButtonElement>; disabled?: boolean; type?: 'button' | 'submit' }
 
 export default function PartnerButton(props: AsLink | AsButton) {
@@ -52,6 +52,9 @@ export default function PartnerButton(props: AsLink | AsButton) {
       .partner-btn .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
     `}</style>
   )
+  if (props.href !== undefined && props.app) {
+    return <a className={cls} href={props.href} onClick={props.onClick}>{inner}{style}</a>
+  }
   if (props.href !== undefined && props.internal) {
     return (
       <Link href={props.href} legacyBehavior passHref>

@@ -7,6 +7,7 @@ import { auctionsEnabled } from '../../lib/auction'
 import { shareAuctionBadges } from '../../lib/auctionServer'
 import type { ShareAuctionBadge } from '../../lib/shareAuctions'
 import BulkAuctionModal from '../../components/share/BulkAuctionModal'
+import ShareOut from '../../components/share/ShareOut'
 import Link from 'next/link'
 import { useRouter } from 'next/router'
 import { useEffect, useReducer, useState } from 'react'
@@ -446,6 +447,8 @@ export default function ShareV2Page({ token, title, objects, allowDownload, fiel
   const tl = t.list
   const ta = t.auctions
   const [bulkOpen, setBulkOpen] = useState(false)
+  const [shareOpen, setShareOpen] = useState(false)
+  const { t: { shareOut: tso } } = useCopy()
   const shareTitle = title ?? t.meta.defaultTitle
   const collection = suggestions?.collection ?? null
   const isOwner = suggestions?.isOwner ?? false
@@ -705,6 +708,11 @@ export default function ShareV2Page({ token, title, objects, allowDownload, fiel
                   )}
                 </div>
                 <div className="hero-actions">
+                {isOwner && (
+                  <button type="button" className="suggest-btn" aria-expanded={shareOpen} aria-controls="share-sale-panel" onClick={() => setShareOpen(o => !o)}>
+                    {shareOpen ? tso.close : tso.open}
+                  </button>
+                )}
                 {isOwner && auctionsOn && auctionable > 0 && (
                   <button type="button" className="suggest-btn" onClick={() => setBulkOpen(true)}>
                     {ta.openButton}
@@ -735,6 +743,12 @@ export default function ShareV2Page({ token, title, objects, allowDownload, fiel
                 </div>
                 </div>
               </div>
+
+              {isOwner && shareOpen && (
+                <div id="share-sale-panel" className="share-sale-panel">
+                  <ShareOut url={`/s/${token}`} title={shareTitle} variant="collection" />
+                </div>
+              )}
 
               {justSuggested && (
                 <p className="suggest-ok" role="status">
@@ -1319,6 +1333,7 @@ export default function ShareV2Page({ token, title, objects, allowDownload, fiel
         .offer-btn:hover { filter: brightness(0.95); }
         .offer-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
         .offer-btn-row { margin-top: 6px; padding: 5px 10px; font-size: 12px; }
+        .share-sale-panel { margin: 0 0 24px; padding: 20px; background: var(--white); border: 1px solid var(--border-light); border-radius: var(--radius); }
         .bid-line { display: block; margin: 8px 0 0; font-size: 12px; font-weight: 600; color: var(--orange); }
         .td-title .bid-line { margin-top: 4px; }
         .cta-btn {

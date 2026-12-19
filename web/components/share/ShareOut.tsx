@@ -6,10 +6,12 @@
 import { useEffect, useState } from 'react'
 import { fill, useCopy } from '../../locales'
 import PartnerButton from './PartnerButton'
-import { facebookShareUrl, whatsappShareUrl } from './partners'
+import { emailShareUrl, facebookShareUrl, smsShareUrl, whatsappShareUrl } from './partners'
 
-export default function ShareOut({ url, title }: { url: string; title: string }) {
-  const { t: { shareOut: t } } = useCopy()
+/** `collection` : tout un partage (pages/s/[token].tsx), pas une seule annonce. */
+export default function ShareOut({ url, title, variant = 'annonce' }: { url: string; title: string; variant?: 'annonce' | 'collection' }) {
+  const { t: { shareOut: all } } = useCopy()
+  const t = variant === 'collection' ? { ...all, ...all.collection } : all
   const [copied, setCopied] = useState(false)
   const [native, setNative] = useState(false)
   const [failed, setFailed] = useState(false)
@@ -37,6 +39,8 @@ export default function ShareOut({ url, title }: { url: string; title: string })
       <div className="grid">
         <PartnerButton partner="facebook" href={facebookShareUrl(url)} newWindowLabel={t.newWindow}>Facebook</PartnerButton>
         <PartnerButton partner="whatsapp" href={whatsappShareUrl(text, url)} newWindowLabel={t.newWindow}>WhatsApp</PartnerButton>
+        <PartnerButton partner="sms" href={smsShareUrl(text, url)} app>{t.sms}</PartnerButton>
+        <PartnerButton partner="email" href={emailShareUrl(text, text, url)} app>{t.email}</PartnerButton>
         <PartnerButton partner="lien" onClick={copy}>{copied ? t.copied : t.copy}</PartnerButton>
         {native && <PartnerButton partner="autre" onClick={more}>{t.more}</PartnerButton>}
       </div>

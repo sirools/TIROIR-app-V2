@@ -1564,6 +1564,16 @@ const es: Copy = {
     newWindow: '(nueva ventana)',
     safe: 'El enlace muestra el anuncio, nunca tu dirección ni el resto de tu cajón.',
     copyFailed: 'No se puede copiar aquí: selecciona la dirección y cópiala a mano.',
+    sms: 'SMS',
+    email: 'Correo',
+    collection: {
+      title: 'Comparte tu venta',
+      hint: 'Envía el enlace a tus amigos por SMS, por correo o en redes sociales. Si el enlace está protegido, dales la llave aparte: nunca va en el mensaje.',
+      text: 'Mi venta en Tiroir: {title}',
+      safe: 'El enlace muestra este contenido compartido, nunca tu dirección ni el resto de tu cajón.',
+    },
+    open: '📤 Compartir la venta',
+    close: 'Cerrar',
   },
   photos: {
     edit: 'Editar las fotos',
