@@ -231,8 +231,8 @@ attend la réactivation.
 - [x] **Crons de la pré-prod** (fait le 19/12/2026) : la relance
       `lifecycle-presentation` désactivée, `encheres_cron_url` pointe sur la
       pré-prod (`preprod/EMAILS-preprod.md`, § 3).
-- [ ] **Notifications Market** : les 30 en attente, les marquer envoyées ou
-      les supprimer, pour qu'aucune ne parte pendant l'atelier.
+- [x] **Notifications Market** (fait le 19/12/2026) : les 30 en attente,
+      toutes du 16/12 (essais de paiement), supprimées ; table vide.
 - [ ] **Comptes et cartes** : `preprod-atelier-comptes.ts creer` lancé,
       cartes imprimées, fichier des cartes supprimé ; une carte testée sur un
       téléphone (connexion, arrivée dans l'atelier).
