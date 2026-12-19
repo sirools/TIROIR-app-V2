@@ -5,7 +5,7 @@
 // développement », « en préparation »). Aucun paiement sur ce site.
 
 export const SITE_URL = 'https://torixai.app'
-// Adresse qui reçoit les demandes (messagerie du visiteur, rien n'est stocké).
+// Adresse qui reçoit les demandes du formulaire (pages/api/contact.ts).
 export const CONTACT_EMAIL = 'clement.ougier@gmail.com'
 
 export type Lang = 'fr' | 'en'
@@ -40,7 +40,7 @@ export type Copy = {
     label: string; title: string; text: string; legend: string
     name: string; email: string; emailHint: string
     paths: Record<PathId, { tab: string; field: string; cta: string; subject: string }>
-    about: string; privacy: string; opened: string
+    about: string; privacy: string; sending: string; sent: string; failed: string; failedLink: string
   }
   footer: { torix: string; by: string; tiroirUrl: string }
   other: { lang: Lang; label: string }
@@ -180,7 +180,7 @@ export const COPY: Record<Lang, Copy> = {
     join: {
       label: 'Prendre part à Torix',
       title: 'Choisissez votre chemin.',
-      text: 'Un seul formulaire. Il prépare un e-mail que vous relisez et envoyez vous-même.',
+      text: 'Un seul formulaire, quatre demandes possibles. Clément vous répond par e-mail.',
       legend: 'Votre demande',
       name: 'Nom',
       email: 'E-mail',
@@ -192,8 +192,11 @@ export const COPY: Record<Lang, Copy> = {
         devis: { tab: 'Devis UX', field: 'Votre besoin', cta: 'Demander un devis', subject: 'Demande de devis' },
       },
       about: 'À propos de',
-      privacy: 'Ce site n’enregistre rien de ce que vous écrivez ici. Votre e-mail sert uniquement à vous répondre ; pour la liste d’attente, à vous prévenir du lancement. Demandez à être retiré quand vous voulez.',
-      opened: 'Votre messagerie doit s’ouvrir avec le message prêt : il ne part que si vous l’envoyez. Si rien ne s’ouvre, écrivez à',
+      privacy: 'Votre message est transmis par e-mail à Clément Ougier, grâce au service d’envoi Resend. Il sert uniquement à vous répondre ; pour la liste d’attente, à vous prévenir du lancement. Vous pouvez demander sa suppression quand vous voulez.',
+      sending: 'Envoi en cours…',
+      sent: 'Merci, votre demande est bien partie. Clément vous répondra par e-mail.',
+      failed: 'L’envoi n’a pas fonctionné. Votre message est toujours là : réessayez, ou',
+      failedLink: 'envoyez-le depuis votre messagerie',
     },
     footer: { torix: 'Torix est aussi l’intelligence artificielle de', by: 'Par Clément Ougier, à Paris.', tiroirUrl: 'https://tiroir.app' },
     other: { lang: 'en', label: 'English' },
@@ -332,7 +335,7 @@ export const COPY: Record<Lang, Copy> = {
     join: {
       label: 'Take part in Torix',
       title: 'Choose your path.',
-      text: 'One form. It prepares an email that you review and send yourself.',
+      text: 'One form, four possible requests. Clément replies by email.',
       legend: 'Your request',
       name: 'Name',
       email: 'Email',
@@ -344,8 +347,11 @@ export const COPY: Record<Lang, Copy> = {
         devis: { tab: 'UX quote', field: 'What you need', cta: 'Request a quote', subject: 'Quote request' },
       },
       about: 'About',
-      privacy: 'This site stores nothing you write here. Your email is only used to reply to you and, for the waitlist, to tell you about the launch. Ask to be removed whenever you like.',
-      opened: 'Your email app should open with the message ready: it is only sent if you send it. If nothing opens, write to',
+      privacy: 'Your message is sent to Clément Ougier by email, through the Resend delivery service. It is only used to reply to you and, for the waitlist, to tell you about the launch. You can ask for it to be deleted at any time.',
+      sending: 'Sending…',
+      sent: 'Thank you, your request has been sent. Clément will reply by email.',
+      failed: 'Sending did not work. Your message is still here: try again, or',
+      failedLink: 'send it from your own email app',
     },
     footer: { torix: 'Torix is also the artificial intelligence behind', by: 'By Clément Ougier, in Paris.', tiroirUrl: 'https://tiroir.app/en' },
     other: { lang: 'fr', label: 'Français' },
