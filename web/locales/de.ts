@@ -1578,6 +1578,13 @@ const de: Copy = {
     },
     open: '📤 Verkauf teilen',
     close: 'Schließen',
+    piece: {
+      title: 'Teile diesen Eintrag',
+      hint: 'Schick ihn per SMS, E-Mail, in sozialen Netzwerken oder per AirDrop („Andere Apps“ auf dem Handy). Ist die Freigabe geschützt, gib den Schlüssel getrennt weiter: Er steht nie in der Nachricht.',
+      text: '{title}, auf Tiroir',
+      safe: 'Der Link zeigt nur diesen Eintrag, nie die Adresse des Besitzers oder den Rest seiner Schublade.',
+      open: '📤 Teilen',
+    },
   },
   photos: {
     edit: 'Fotos bearbeiten',

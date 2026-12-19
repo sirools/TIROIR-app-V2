@@ -20,3 +20,14 @@ describe('partager une vente par SMS et e-mail', () => {
     }
   })
 })
+
+describe('fiche d’un objet partagé : bouton Partager', () => {
+  const src = require('fs').readFileSync(require('path').join(__dirname, '../pages/s/[token]/[objectId].tsx'), 'utf8') as string
+  test('le panneau partage l’adresse de la fiche, variante « piece »', () => {
+    expect(src).toContain('<ShareOut url={`/s/${token}/${object.id}`} title={object.title} variant="piece" />')
+  })
+  test('sur téléphone, la feuille de partage du système (AirDrop, SMS) avec la même adresse', () => {
+    expect(src).toContain("const url = `${window.location.origin}/s/${token}/${object.id}`")
+    expect(src).toContain('navigator.share({ title: object.title')
+  })
+})

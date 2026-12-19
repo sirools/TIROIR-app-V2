@@ -9,6 +9,7 @@ import { createClient } from '@supabase/supabase-js'
 import HeaderTiroirWeb from '../../../components/layout/HeaderTiroirWeb'
 import FooterTiroirWeb from '../../../components/layout/FooterTiroirWeb'
 import PhotoZoomViewer from '../../../components/share/PhotoZoomViewer'
+import ShareOut from '../../../components/share/ShareOut'
 import { hasPhotoZoom, zoomPaths, zoomUrls } from '../../../lib/photoZoom'
 import { hasSignedCookie } from '../../../lib/shareCookieSignature'
 import { serverSupabase } from '../../../lib/supabase'
@@ -315,6 +316,18 @@ export default function SharedObjectDetailPage({ token, object, images, zoomImag
   const [viewerOpen, setViewerOpen] = useState(false)
   // Brief V4 : le détail de la valeur se replie, et s'ouvre dans le flux.
   const [valueOpen, setValueOpen] = useState(false)
+  const { t: { shareOut: tso } } = useCopy()
+  const [shareOpen, setShareOpen] = useState(false)
+  // Téléphone : la feuille de partage du système (SMS, AirDrop, WhatsApp…) ; sinon, ou si elle échoue, le panneau.
+  async function sharePiece() {
+    if (shareOpen) { setShareOpen(false); return }
+    if (object && typeof navigator !== 'undefined' && typeof navigator.share === 'function' && window.matchMedia?.('(pointer: coarse)').matches) {
+      const url = `${window.location.origin}/s/${token}/${object.id}`
+      try { await navigator.share({ title: object.title, text: fill(tso.piece.text, { title: object.title }), url }); return }
+      catch (e) { if (e instanceof DOMException && e.name === 'AbortError') return }
+    }
+    setShareOpen(true)
+  }
   const pageTitle = gated
     ? t.meta.protected
     : error || !object ? t.meta.objectNotFound : fill(t.meta.pageTitle, { title: object.title })
@@ -462,6 +475,16 @@ export default function SharedObjectDetailPage({ token, object, images, zoomImag
             <Link href={`/s/${token}/annonces?ids=${encodeURIComponent(object.id)}`} legacyBehavior passHref>
               <a className="sale-preview">{t.listing.entryOne}</a>
             </Link>
+          )}
+
+          {/* Partager cette fiche : sur téléphone, la feuille de partage (SMS, AirDrop…) ; ailleurs, le panneau. */}
+          <button type="button" className="share-piece" aria-expanded={shareOpen} aria-controls="share-piece-panel" onClick={sharePiece}>
+            {shareOpen ? tso.close : tso.piece.open}
+          </button>
+          {shareOpen && (
+            <div id="share-piece-panel" className="share-piece-panel">
+              <ShareOut url={`/s/${token}/${object.id}`} title={object.title} variant="piece" />
+            </div>
           )}
 
           {/* ── Bento : Galerie + Infos ── */}
@@ -811,6 +834,10 @@ const styles = `
   .status-row { display: flex; align-items: center; gap: 6px; flex-shrink: 0; padding-top: 6px; }
   .offer-cta { display: inline-flex; align-items: center; margin: 0 0 16px 12px; padding: 10px 18px; border-radius: 12px; background: var(--orange); color: var(--white); font-weight: 700; font-size: 14px; text-decoration: none; }
   .offer-cta:hover { filter: brightness(0.95); }
+  .share-piece { display: inline-flex; align-items: center; margin: 0 0 16px 12px; padding: 10px 18px; border-radius: 12px; border: 1.5px solid var(--border); background: var(--white); color: var(--ink); font: inherit; font-weight: 700; font-size: 14px; cursor: pointer; }
+  .share-piece:hover { border-color: var(--ink); }
+  .share-piece:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .share-piece-panel { margin: 0 0 16px; }
   .offer-cta:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
   .status-dot { width: 8px; height: 8px; border-radius: 50%; }
   .status-label { font-size: 13px; color: var(--muted); font-weight: 600; }

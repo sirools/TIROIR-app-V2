@@ -1577,6 +1577,13 @@ const en: Copy = {
     },
     open: '📤 Share the sale',
     close: 'Close',
+    piece: {
+      title: 'Share this item',
+      hint: 'Send it by text, email, on social media or by AirDrop (“More apps” on a phone). If the share is protected, give the key separately: it\'s never in the message.',
+      text: '{title}, on Tiroir',
+      safe: 'The link shows this item only, never the owner\'s address or the rest of their drawer.',
+      open: '📤 Share',
+    },
   },
   photos: {
     edit: 'Edit photos',
