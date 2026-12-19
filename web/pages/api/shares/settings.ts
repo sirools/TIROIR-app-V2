@@ -18,7 +18,8 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   const body = (req.body ?? {}) as Record<string, unknown>
   const id = typeof body.id === 'string' ? body.id : ''
   if (!/^[0-9a-f-]{36}$/i.test(id) || typeof body.isPrivate !== 'boolean' || typeof body.isArchived !== 'boolean'
-    || (body.password != null && typeof body.password !== 'string')) {
+    || (body.password != null && typeof body.password !== 'string')
+    || (body.welcome != null && typeof body.welcome !== 'string')) {
     return res.status(400).json({ error: 'INVALID_INPUT' })
   }
 
@@ -39,7 +40,10 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   }
   if (!link) return res.status(404).json({ error: 'NOT_FOUND' })
 
-  const merged = mergeShareOptions(link.options, { isPrivate: body.isPrivate, password: body.password as string | null })
+  const merged = mergeShareOptions(link.options, {
+    isPrivate: body.isPrivate, password: body.password as string | null,
+    welcome: 'welcome' in body ? (body.welcome as string | null) : undefined,
+  })
   if (!merged.ok) return res.status(400).json({ error: merged.error })
 
   const { error } = await admin

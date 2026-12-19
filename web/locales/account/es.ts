@@ -264,6 +264,9 @@ const accountEs: AccountCopy = {
     expiresOn: 'Caduca el {date}',
     copyLink: 'Copiar el enlace',
     copied: 'Enlace copiado',
+    welcomeLabel: 'Mensaje de bienvenida',
+    welcomePlaceholder: 'Bienvenido a mi casa. Si tienes la llave, entra.',
+    welcomeHint: 'Visible para todo el mundo, antes de la contraseña. Déjalo vacío para no mostrar nada.',
   },
   errors: {
     invalidCredentials: 'Correo o contraseña incorrectos. ¿Aún no tienes cuenta de Tiroir? Se crea en un minuto.',

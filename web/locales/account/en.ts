@@ -264,6 +264,9 @@ const accountEn: AccountCopy = {
     expiresOn: 'Expires on {date}',
     copyLink: 'Copy the link',
     copied: 'Link copied',
+    welcomeLabel: 'Welcome note',
+    welcomePlaceholder: 'Welcome to my place. If you have the key, come in.',
+    welcomeHint: 'Visible to everyone, before the password. Leave empty to show nothing.',
   },
   errors: {
     invalidCredentials: 'Incorrect email or password. No Tiroir account yet? It takes a minute to create one.',
