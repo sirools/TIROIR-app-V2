@@ -102,7 +102,10 @@
       "selectedOne": "{n} item selected",
       "selectedOther": "{n} items selected",
       "ctaTitle": "Create your own inventory",
-      "ctaSub": "TiROiR — snap it, catalogue it, find it."
+      "ctaSub": "TiROiR — snap it, catalogue it, find it.",
+      "makeOffer": "Make an offer",
+      "saleCtaTitle": "See something you like?",
+      "saleCtaSub": "Click “Make an offer”: your offer goes privately to the seller, nobody else sees it. The seller decides and replies in Tiroir."
     },
     "object": {
       "notFound": "Item not found",
@@ -160,7 +163,8 @@
         "reset": "Back to normal size",
         "loupe": "Magnifier",
         "loupeHandle": "Magnifier, move it with the mouse, your finger or the arrow keys"
-      }
+      },
+      "makeOffer": "Make an offer →"
     },
     "sale": {
       "errorGated": "This share is protected: open it first and enter its password.",
@@ -384,6 +388,39 @@
         "loaned": "Lent",
         "lost": "Lost"
       }
+    },
+    "auctions": {
+      "openButton": "🔨 Auction everything",
+      "title": "Auction everything",
+      "intro": "Every item in this share becomes its own auction ({n} in all): people bid item by item, and the highest bidder wins at the end. Same link, same key.",
+      "startLabel": "Starting price: {percent}% of the sale price",
+      "startHint": "Rounded to the euro. Items without a sale price are left out.",
+      "reserveLabel": "Don't sell below the sale price",
+      "reserveHint": "Reserve price: below it, the item isn't sold. Bidders don't see it.",
+      "endLabel": "Auctions end",
+      "dayOne": "{n} day",
+      "dayOther": "{n} days",
+      "endDate": "Exact date",
+      "rules": "Bidding requires a Tiroir account. At the end, the highest bidder gets a message to arrange the handover; if they don't pay, the next one takes over. You can cancel an auction from the Sales tab.",
+      "cancel": "Cancel",
+      "submit": "Start {n} auctions",
+      "submitOne": "Start {n} auction",
+      "working": "Creating…",
+      "confirm": "Start {n} auctions, one per item? The items will be marked “for sale”.",
+      "doneOne": "{n} auction started.",
+      "doneOther": "{n} auctions started.",
+      "skipped": "{n} item(s) left out: sold, already in an auction or without a sale price.",
+      "failed": "{n} auction(s) couldn't be created. Try again in a moment.",
+      "see": "See the share",
+      "errorEnd": "Pick an end between one hour and 30 days from now.",
+      "errorLogin": "Sign in first.",
+      "errorGeneric": "The auctions couldn't be started. Try again in a moment.",
+      "bid": "Bid",
+      "startsAt": "Starts at {amount}",
+      "bestBid": "Top bid {amount}",
+      "bidsOne": "{n} bid",
+      "bidsOther": "{n} bids",
+      "endsOn": "ends {date}"
     }
   },
   "account": {
@@ -651,7 +688,13 @@
       "copied": "Link copied",
       "welcomeLabel": "Welcome note",
       "welcomePlaceholder": "Welcome to my place. If you have the key, come in.",
-      "welcomeHint": "Visible to everyone, before the password. Leave empty to show nothing."
+      "welcomeHint": "Visible to everyone, before the password. Leave empty to show nothing.",
+      "saleLabel": "Sale",
+      "saleOff": "No",
+      "saleOn": "Yes, this share is a sale",
+      "saleOffHint": "“Make an offer” only shows on items marked “for sale”.",
+      "saleOnHint": "Every item in the share shows “Make an offer” to visitors of the link. Offers land in your Sales tab.",
+      "saleBadge": "Sale"
     },
     "errors": {
       "invalidCredentials": "Incorrect email or password. No Tiroir account yet? It takes a minute to create one.",

@@ -19,7 +19,8 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   const id = typeof body.id === 'string' ? body.id : ''
   if (!/^[0-9a-f-]{36}$/i.test(id) || typeof body.isPrivate !== 'boolean' || typeof body.isArchived !== 'boolean'
     || (body.password != null && typeof body.password !== 'string')
-    || (body.welcome != null && typeof body.welcome !== 'string')) {
+    || (body.welcome != null && typeof body.welcome !== 'string')
+    || (body.saleMode !== undefined && typeof body.saleMode !== 'boolean')) {
     return res.status(400).json({ error: 'INVALID_INPUT' })
   }
 
@@ -43,6 +44,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   const merged = mergeShareOptions(link.options, {
     isPrivate: body.isPrivate, password: body.password as string | null,
     welcome: 'welcome' in body ? (body.welcome as string | null) : undefined,
+    saleMode: body.saleMode as boolean | undefined,
   })
   if (!merged.ok) return res.status(400).json({ error: merged.error })
 

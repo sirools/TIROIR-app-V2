@@ -267,6 +267,12 @@ const accountEn: AccountCopy = {
     welcomeLabel: 'Welcome note',
     welcomePlaceholder: 'Welcome to my place. If you have the key, come in.',
     welcomeHint: 'Visible to everyone, before the password. Leave empty to show nothing.',
+    saleLabel: 'Sale',
+    saleOff: 'No',
+    saleOn: 'Yes, this share is a sale',
+    saleOffHint: '“Make an offer” only shows on items marked “for sale”.',
+    saleOnHint: 'Every item in the share shows “Make an offer” to visitors of the link. Offers land in your Sales tab.',
+    saleBadge: 'Sale',
   },
   errors: {
     invalidCredentials: 'Incorrect email or password. No Tiroir account yet? It takes a minute to create one.',

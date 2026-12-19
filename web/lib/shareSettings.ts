@@ -19,6 +19,8 @@ export interface PublicShareOptions {
   contact_email: string | null
   /** Mot d'accueil du propriétaire, montré à tous avant le mot de passe. */
   welcome_message: string | null
+  /** « Ce partage est une vente » : « Faire une offre » sur chaque objet (lib/shareSale). */
+  sale_mode: boolean
 }
 
 
@@ -33,6 +35,7 @@ export function publicShareOptions(options: RawOptions): PublicShareOptions {
     contact_name: text(o.contact_name),
     contact_email: text(o.contact_email),
     welcome_message: cleanWelcome(o.welcome_message),
+    sale_mode: o.sale_mode === true,
   }
 }
 
@@ -67,8 +70,11 @@ export type MergeResult =
  * l'empreinte ; sinon elle reste telle quelle. Rendre privé un partage qui
  * n'a pas d'empreinte demande un mot de passe.
  */
-export function mergeShareOptions(current: RawOptions, input: { isPrivate: boolean; password?: string | null; welcome?: string | null }): MergeResult {
+export function mergeShareOptions(current: RawOptions, input: { isPrivate: boolean; password?: string | null; welcome?: string | null; saleMode?: boolean }): MergeResult {
   const next: Record<string, unknown> = { ...(current ?? {}), password_protected: input.isPrivate }
+  // undefined : réglage inchangé (client qui ne le connaît pas).
+  if (input.saleMode === true) next.sale_mode = true
+  else if (input.saleMode === false) delete next.sale_mode
   // undefined : le mot d'accueil n'est pas touché (client qui ne le connaît pas).
   if (input.welcome !== undefined) {
     const welcome = cleanWelcome(input.welcome)

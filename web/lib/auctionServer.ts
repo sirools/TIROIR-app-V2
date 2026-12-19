@@ -10,6 +10,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { publicAttributes } from './listing'
 import { outcome, minNextBid, type AuctionRow, type AuctionState, type BidRow, type NewAuction } from './auction'
 import { loadAuthors } from './shareSuggestions'
+import { planShareAuctions, type AuctionableObject, type BulkAuctionInput, type ShareAuctionBadge, type SkipReason } from './shareAuctions'
 import { ebayClient } from './channels/config'
 import { withdrawAfterStatus } from './channels/server'
 
@@ -166,6 +167,8 @@ export type CreateError = 'NOT_OWNED' | 'NOT_AVAILABLE' | 'ALREADY_IN_AUCTION' |
 /** Ouvre une vente sur des objets du compte, et les passe « en vente ». */
 export async function createAuction(
   admin: SupabaseClient, userId: string, input: NewAuction,
+  /** Empreinte déjà calculée (celle du partage d'où vient la vente) : prime sur input.password. */
+  opts: { passwordHash?: string | null } = {},
 ): Promise<{ ok: true; token: string } | { ok: false; error: CreateError }> {
   const { data: rows } = await admin.from('objects').select('id, status, value_currency').in('id', input.ids).eq('user_id', userId)
   if (!rows || rows.length !== input.ids.length) return { ok: false, error: 'NOT_OWNED' }
@@ -183,7 +186,7 @@ export async function createAuction(
   const { error } = await admin.from('auctions').insert({
     user_id: userId, token, title: input.title, object_ids: input.ids,
     start_price: input.startPrice, reserve_price: input.reservePrice, currency,
-    password_hash: input.password ? hashPassword(input.password) : null,
+    password_hash: opts.passwordHash !== undefined ? opts.passwordHash : input.password ? hashPassword(input.password) : null,
     ends_at: input.endsAt ?? new Date(now.getTime() + input.days * 86_400_000).toISOString(),
     // Colonne ajoutée par 20261216130000_encheres_cloture.sql : écrite seulement quand elle sert.
     ...(input.endsAt ? { ends_custom: true } : {}),
@@ -277,4 +280,97 @@ export async function listAuctions(admin: SupabaseClient, userId: string): Promi
     auctions: [...(own ?? []).map(a => summary(normalize(a), 'seller')), ...(joined ?? []).map(a => summary(normalize(a), 'bidder'))],
     ready: true,
   }
+}
+
+// ── Enchères par objet depuis un partage (lib/shareAuctions.ts) ─────────────
+
+type ShareLinkRow = { user_id: string; object_ids: string[] | null; options: Record<string, unknown> | null; expires_at: string | null; is_archived: boolean }
+
+async function loadShareLink(admin: SupabaseClient, shareToken: string): Promise<ShareLinkRow | null> {
+  if (!/^[A-Za-z0-9_-]{4,64}$/.test(shareToken)) return null
+  const { data } = await admin.from('share_links').select('user_id, object_ids, options, expires_at, is_archived').eq('token', shareToken).maybeSingle()
+  const link = data as ShareLinkRow | null
+  if (!link || link.is_archived || (link.expires_at && new Date(link.expires_at) < new Date())) return null
+  return link
+}
+
+/** Empreinte de la clé du partage, ou null s'il est public. */
+function shareHash(link: ShareLinkRow): string | null {
+  const o = link.options ?? {}
+  return o.password_protected === true && typeof o.password_hash === 'string' && o.password_hash ? o.password_hash : null
+}
+
+/** Les ventes ouvertes (non annulées, non remises, pas finies) du compte qui touchent ces objets. */
+async function openAuctionsOn(admin: SupabaseClient, userId: string, ids: string[]): Promise<AuctionRecord[]> {
+  if (!ids.length) return []
+  const { data } = await admin.from('auctions').select(COLUMNS)
+    .eq('user_id', userId).is('cancelled_at', null).is('handed_over_at', null)
+    .gt('ends_at', new Date().toISOString()).overlaps('object_ids', ids).limit(500)
+  return (data ?? []).map(normalize)
+}
+
+export type ShareAuctionsResult = { created: number; skipped: { id: string; reason: SkipReason }[]; failed: number }
+
+/**
+ * « Tout mettre aux enchères » : une vente par objet du partage, avec la même
+ * fin et la même clé que le partage. Réservé au propriétaire du partage.
+ */
+export async function createShareAuctions(
+  admin: SupabaseClient, userId: string, shareToken: string, input: BulkAuctionInput,
+): Promise<{ ok: true; result: ShareAuctionsResult } | { ok: false; error: 'NOT_FOUND' | 'EMPTY' }> {
+  const link = await loadShareLink(admin, shareToken)
+  if (!link || link.user_id !== userId) return { ok: false, error: 'NOT_FOUND' }
+  const ids = Array.isArray(link.object_ids) ? link.object_ids : []
+  if (!ids.length) return { ok: false, error: 'EMPTY' }
+  const { data: objects } = await admin.from('objects')
+    .select('id, title, status, quantity, sale_price, sale_price_lot').in('id', ids).eq('user_id', userId)
+  const running = new Set((await openAuctionsOn(admin, userId, ids)).flatMap(a => a.object_ids))
+  const plan = planShareAuctions((objects ?? []) as AuctionableObject[], running, input)
+  const passwordHash = shareHash(link)
+  let created = 0
+  let failed = 0
+  for (const p of plan.create) {
+    const r = await createAuction(admin, userId, {
+      ids: [p.id], title: p.title, startPrice: p.startPrice, reservePrice: p.reservePrice,
+      days: input.days, endsAt: input.endsAt, password: null,
+    }, { passwordHash })
+    if (r.ok) created++
+    else if (r.error === 'ALREADY_IN_AUCTION') plan.skipped.push({ id: p.id, reason: 'running' })
+    else failed++
+  }
+  return { ok: true, result: { created, skipped: plan.skipped, failed } }
+}
+
+/** Pour la page du partage : l'enchère en cours de chaque objet, ce qu'il faut battre et quand elle finit. */
+export async function shareAuctionBadges(admin: SupabaseClient, userId: string, ids: string[]): Promise<Record<string, ShareAuctionBadge>> {
+  const auctions = await openAuctionsOn(admin, userId, ids)
+  if (!auctions.length) return {}
+  const bids = await loadBids(admin, auctions.map(a => a.id))
+  const out: Record<string, ShareAuctionBadge> = {}
+  for (const a of auctions) {
+    const list = bids.get(a.id) ?? []
+    const top = list.reduce((m, b) => Math.max(m, b.amount), 0)
+    const badge: ShareAuctionBadge = { token: a.token, price: top || a.start_price, currency: a.currency, bids: list.length, endsAt: a.ends_at }
+    for (const id of a.object_ids) if (ids.includes(id)) out[id] = badge
+  }
+  return out
+}
+
+/**
+ * Le visiteur qui a ouvert le partage avec sa clé entre dans la vente sans la
+ * retaper : seulement si la vente est au propriétaire du partage, porte sur des
+ * objets du partage et a la même clé (la même empreinte). Renvoie la vente, ou
+ * null (le visiteur passe alors par la page de la vente et sa clé).
+ */
+export async function auctionFromShare(
+  admin: SupabaseClient, shareToken: string, auctionToken: string, shareUnlocked: (key: string) => boolean,
+): Promise<AuctionRecord | null> {
+  const [link, auction] = await Promise.all([loadShareLink(admin, shareToken), loadAuctionByToken(admin, auctionToken)])
+  if (!link || !auction || auction.user_id !== link.user_id) return null
+  const ids = new Set(Array.isArray(link.object_ids) ? link.object_ids : [])
+  if (!auction.object_ids.every(id => ids.has(id))) return null
+  const hash = shareHash(link)
+  if (hash === null) return auction.password_hash === null ? auction : null
+  if (auction.password_hash !== hash || !shareUnlocked(hash)) return null
+  return auction
 }
