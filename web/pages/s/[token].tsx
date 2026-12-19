@@ -3,6 +3,10 @@ import type { GetServerSidePropsContext } from 'next'
 import Head from 'next/head'
 import { cleanWelcome } from '../../lib/shareWelcome'
 import { canOffer, isSaleShare, saleHref } from '../../lib/shareSale'
+import { auctionsEnabled } from '../../lib/auction'
+import { shareAuctionBadges } from '../../lib/auctionServer'
+import type { ShareAuctionBadge } from '../../lib/shareAuctions'
+import BulkAuctionModal from '../../components/share/BulkAuctionModal'
 import Link from 'next/link'
 import { useRouter } from 'next/router'
 import { useEffect, useReducer, useState } from 'react'
@@ -98,6 +102,10 @@ interface Props {
   welcome?: string | null
   /** « Ce partage est une vente » (options.sale_mode, lib/shareSale). */
   saleShare?: boolean
+  /** Enchère en cours par objet (une vente par objet, lib/shareAuctions). */
+  auctions?: Record<string, ShareAuctionBadge>
+  /** Les enchères sont ouvertes sur le site (AUCTIONS). */
+  auctionsOn?: boolean
 }
 
 // ── Status helpers ─────────────────────────────────────────────────────────────
@@ -306,6 +314,8 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
       fields,
       expiresAt: link.expires_at ?? null,
       saleShare: isSaleShare(link.options),
+      auctionsOn: auctionsEnabled(),
+      auctions: auctionsEnabled() ? await shareAuctionBadges(supabase, link.user_id, objects.map(o => o.id)).catch(() => ({})) : {},
     },
   }
 }
@@ -430,10 +440,12 @@ function sortObjects(objects: SharedObject[], key: SortKey | null, dir: SortDir,
   })
 }
 
-export default function ShareV2Page({ token, title, objects, allowDownload, fields = ALL_FIELDS, expiresAt, error, gated, welcome, saleShare = false, suggestions }: Props) {
+export default function ShareV2Page({ token, title, objects, allowDownload, fields = ALL_FIELDS, expiresAt, error, gated, welcome, saleShare = false, auctions = {}, auctionsOn = false, suggestions }: Props) {
   const router = useRouter()
   const { t: { share: t }, locale } = useCopy()
   const tl = t.list
+  const ta = t.auctions
+  const [bulkOpen, setBulkOpen] = useState(false)
   const shareTitle = title ?? t.meta.defaultTitle
   const collection = suggestions?.collection ?? null
   const isOwner = suggestions?.isOwner ?? false
@@ -607,8 +619,17 @@ export default function ShareV2Page({ token, title, objects, allowDownload, fiel
     moneyTotals[col.key] = objects.reduce((sum, o) => sum + (col.total(o) ?? 0), 0)
   }
 
-  const offerable = (obj: SharedObject) => canOffer(obj, saleShare)
-  const anyOffer = objects.some(offerable)
+  const auctionOf = (obj: SharedObject): ShareAuctionBadge | null => auctions[obj.id] ?? null
+  const offerable = (obj: SharedObject) => !auctionOf(obj) && canOffer(obj, saleShare)
+  const anyOffer = objects.some(o => offerable(o) || auctionOf(o) !== null)
+  // Ce que « Tout mettre aux enchères » prendrait : ni vendu, ni déjà en vente aux enchères.
+  const auctionable = objects.filter(o => !auctionOf(o) && !['sold', 'given', 'lost'].includes(o.status ?? '')).length
+  const bidHref = (b: ShareAuctionBadge) => `/api/shares/${encodeURIComponent(token)}/encheres?a=${encodeURIComponent(b.token)}`
+  const bidLine = (b: ShareAuctionBadge) => [
+    fill(b.bids === 0 ? ta.startsAt : ta.bestBid, { amount: money(locale, b.price, b.currency) ?? `${b.price}` }),
+    fill(b.bids === 1 ? ta.bidsOne : ta.bidsOther, { n: b.bids }),
+    fill(ta.endsOn, { date: new Date(b.endsAt).toLocaleString(intlLocale(locale), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) }),
+  ].join(' · ')
 
   if (gated) {
     return (
@@ -684,6 +705,11 @@ export default function ShareV2Page({ token, title, objects, allowDownload, fiel
                   )}
                 </div>
                 <div className="hero-actions">
+                {isOwner && auctionsOn && auctionable > 0 && (
+                  <button type="button" className="suggest-btn" onClick={() => setBulkOpen(true)}>
+                    {ta.openButton}
+                  </button>
+                )}
                 {canSuggest && (
                   <button type="button" className="suggest-btn" onClick={openSuggest}>
                     <span aria-hidden>+</span> {tl.suggest}
@@ -776,6 +802,12 @@ export default function ShareV2Page({ token, title, objects, allowDownload, fiel
                         {obj.description && (
                           <p className="description">{obj.description}</p>
                         )}
+                        {auctionOf(obj) && (
+                          <>
+                            <p className="bid-line">{bidLine(auctionOf(obj)!)}</p>
+                            <a href={bidHref(auctionOf(obj)!)} className="offer-btn" onClick={e => e.stopPropagation()}>{ta.bid}</a>
+                          </>
+                        )}
                         {offerable(obj) && (
                           <Link href={saleHref(token, obj.id)} legacyBehavior passHref>
                             <a className="offer-btn" onClick={e => e.stopPropagation()}>{tl.makeOffer}</a>
@@ -854,6 +886,12 @@ export default function ShareV2Page({ token, title, objects, allowDownload, fiel
                           </td>
                           <td className="td-title">
                             {obj.title}
+                            {auctionOf(obj) && !selecting && (
+                              <>
+                                <span className="bid-line">{bidLine(auctionOf(obj)!)}</span>
+                                <a href={bidHref(auctionOf(obj)!)} className="offer-btn offer-btn-row" onClick={e => e.stopPropagation()}>{ta.bid}</a>
+                              </>
+                            )}
                             {offerable(obj) && !selecting && (
                               <>
                                 <br />
@@ -1048,6 +1086,15 @@ export default function ShareV2Page({ token, title, objects, allowDownload, fiel
           )}
         </main>
         <FooterTiroirWeb />
+
+        {bulkOpen && (
+          <BulkAuctionModal
+            token={token}
+            count={auctionable}
+            onClose={() => setBulkOpen(false)}
+            onDone={() => { setBulkOpen(false); router.replace(router.asPath) }}
+          />
+        )}
 
         {suggestStep && (
           <SuggestModal
@@ -1272,6 +1319,8 @@ export default function ShareV2Page({ token, title, objects, allowDownload, fiel
         .offer-btn:hover { filter: brightness(0.95); }
         .offer-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
         .offer-btn-row { margin-top: 6px; padding: 5px 10px; font-size: 12px; }
+        .bid-line { display: block; margin: 8px 0 0; font-size: 12px; font-weight: 600; color: var(--orange); }
+        .td-title .bid-line { margin-top: 4px; }
         .cta-btn {
           display: inline-block;
           background: #F26900; color: white;

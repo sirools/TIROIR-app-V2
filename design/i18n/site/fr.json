@@ -397,7 +397,40 @@
         "lost": "Perdu"
       }
     },
-    "$comment": "Textes share en français — référence de structure pour en, de, es\n(type ShareCopy). Importé par ../fr.ts sous la clé « share ».\n\nPages de partage (/s/<jeton>, sa fiche objet, l'aperçu de vente) et\nanciennes pages /share/… ; les marqueurs {n}, {date}… sont remplacés à\nl'affichage (fill). Tutoiement partout : ces pages s'adressent au grand\npublic (règle de ton : web/locales/README.md). « Vous convenez » (sale.step3)\nest un pluriel : l'acheteur et le propriétaire."
+    "$comment": "Textes share en français — référence de structure pour en, de, es\n(type ShareCopy). Importé par ../fr.ts sous la clé « share ».\n\nPages de partage (/s/<jeton>, sa fiche objet, l'aperçu de vente) et\nanciennes pages /share/… ; les marqueurs {n}, {date}… sont remplacés à\nl'affichage (fill). Tutoiement partout : ces pages s'adressent au grand\npublic (règle de ton : web/locales/README.md). « Vous convenez » (sale.step3)\nest un pluriel : l'acheteur et le propriétaire.",
+    "auctions": {
+      "openButton": "🔨 Tout mettre aux enchères",
+      "title": "Tout mettre aux enchères",
+      "intro": "Chaque objet de ce partage devient une enchère à part ({n} au total) : on enchérit vêtement par vêtement, le plus offrant l'emporte à la fin. Même lien, même clé.",
+      "startLabel": "Prix de départ : {percent} % du prix de vente",
+      "startHint": "Arrondi à l'euro. Les objets sans prix de vente sont laissés de côté.",
+      "reserveLabel": "Ne pas vendre sous le prix de vente",
+      "reserveHint": "Prix de réserve : en dessous, l'objet n'est pas vendu. Les enchérisseurs ne le voient pas.",
+      "endLabel": "Fin des enchères",
+      "dayOne": "{n} jour",
+      "dayOther": "{n} jours",
+      "endDate": "Date précise",
+      "rules": "Pour enchérir, il faut un compte Tiroir. À la fin, le plus offrant reçoit un message pour convenir de la remise ; s'il ne paie pas, le suivant prend le relais. Tu peux annuler une enchère depuis l'onglet Ventes.",
+      "cancel": "Annuler",
+      "submit": "Lancer {n} enchères",
+      "submitOne": "Lancer {n} enchère",
+      "working": "Création…",
+      "confirm": "Lancer {n} enchères, une par objet ? Les objets passent « en vente ».",
+      "doneOne": "{n} enchère lancée.",
+      "doneOther": "{n} enchères lancées.",
+      "skipped": "{n} objet(s) laissé(s) de côté : vendu, déjà aux enchères ou sans prix de vente.",
+      "failed": "{n} enchère(s) n'ont pas pu être créées. Réessaie dans un instant.",
+      "see": "Voir le partage",
+      "errorEnd": "Choisis une fin entre dans une heure et dans 30 jours.",
+      "errorLogin": "Connecte-toi d'abord.",
+      "errorGeneric": "Les enchères n'ont pas pu être lancées. Réessaie dans un instant.",
+      "bid": "Enchérir",
+      "startsAt": "Départ {amount}",
+      "bestBid": "Meilleure enchère {amount}",
+      "bidsOne": "{n} enchère",
+      "bidsOther": "{n} enchères",
+      "endsOn": "fin le {date}"
+    }
   },
   "account": {
     "$common": "Éléments communs aux écrans de connexion et d'inscription.",
