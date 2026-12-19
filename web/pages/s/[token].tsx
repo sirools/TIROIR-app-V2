@@ -2,6 +2,7 @@
 import type { GetServerSidePropsContext } from 'next'
 import Head from 'next/head'
 import { cleanWelcome } from '../../lib/shareWelcome'
+import { canOffer, isSaleShare, saleHref } from '../../lib/shareSale'
 import Link from 'next/link'
 import { useRouter } from 'next/router'
 import { useEffect, useReducer, useState } from 'react'
@@ -95,6 +96,8 @@ interface Props {
   gated?: boolean
   /** Mot d'accueil du propriétaire, montré avant le mot de passe (options.welcome_message). */
   welcome?: string | null
+  /** « Ce partage est une vente » (options.sale_mode, lib/shareSale). */
+  saleShare?: boolean
 }
 
 // ── Status helpers ─────────────────────────────────────────────────────────────
@@ -302,6 +305,7 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
       allowDownload: link.options?.allow_download ?? false,
       fields,
       expiresAt: link.expires_at ?? null,
+      saleShare: isSaleShare(link.options),
     },
   }
 }
@@ -426,7 +430,7 @@ function sortObjects(objects: SharedObject[], key: SortKey | null, dir: SortDir,
   })
 }
 
-export default function ShareV2Page({ token, title, objects, allowDownload, fields = ALL_FIELDS, expiresAt, error, gated, welcome, suggestions }: Props) {
+export default function ShareV2Page({ token, title, objects, allowDownload, fields = ALL_FIELDS, expiresAt, error, gated, welcome, saleShare = false, suggestions }: Props) {
   const router = useRouter()
   const { t: { share: t }, locale } = useCopy()
   const tl = t.list
@@ -603,6 +607,9 @@ export default function ShareV2Page({ token, title, objects, allowDownload, fiel
     moneyTotals[col.key] = objects.reduce((sum, o) => sum + (col.total(o) ?? 0), 0)
   }
 
+  const offerable = (obj: SharedObject) => canOffer(obj, saleShare)
+  const anyOffer = objects.some(offerable)
+
   if (gated) {
     return (
       <>
@@ -769,6 +776,11 @@ export default function ShareV2Page({ token, title, objects, allowDownload, fiel
                         {obj.description && (
                           <p className="description">{obj.description}</p>
                         )}
+                        {offerable(obj) && (
+                          <Link href={saleHref(token, obj.id)} legacyBehavior passHref>
+                            <a className="offer-btn" onClick={e => e.stopPropagation()}>{tl.makeOffer}</a>
+                          </Link>
+                        )}
                       </div>
                     </div>
                   ))}
@@ -840,7 +852,17 @@ export default function ShareV2Page({ token, title, objects, allowDownload, fiel
                               : <div className="row-thumb-placeholder">📦</div>
                             }
                           </td>
-                          <td className="td-title">{obj.title}</td>
+                          <td className="td-title">
+                            {obj.title}
+                            {offerable(obj) && !selecting && (
+                              <>
+                                <br />
+                                <Link href={saleHref(token, obj.id)} legacyBehavior passHref>
+                                  <a className="offer-btn offer-btn-row" onClick={e => e.stopPropagation()}>{tl.makeOffer}</a>
+                                </Link>
+                              </>
+                            )}
+                          </td>
                           <td>
                             {obj.status && (
                               <span className="status-row">
@@ -1008,13 +1030,20 @@ export default function ShareV2Page({ token, title, objects, allowDownload, fiel
                 </div>
               )}
 
-              <div className="app-cta">
-                <h2 className="app-cta-title">{tl.ctaTitle}</h2>
-                <p className="app-cta-sub">{tl.ctaSub}</p>
-                <Link href="/" legacyBehavior passHref>
-                  <a className="cta-btn">{t.common.discover} →</a>
-                </Link>
-              </div>
+              {anyOffer ? (
+                <div className="app-cta">
+                  <h2 className="app-cta-title">{tl.saleCtaTitle}</h2>
+                  <p className="app-cta-sub sale-cta-sub">{tl.saleCtaSub}</p>
+                </div>
+              ) : (
+                <div className="app-cta">
+                  <h2 className="app-cta-title">{tl.ctaTitle}</h2>
+                  <p className="app-cta-sub">{tl.ctaSub}</p>
+                  <Link href="/" legacyBehavior passHref>
+                    <a className="cta-btn">{t.common.discover} →</a>
+                  </Link>
+                </div>
+              )}
             </>
           )}
         </main>
@@ -1234,6 +1263,15 @@ export default function ShareV2Page({ token, title, objects, allowDownload, fiel
         }
         .app-cta-title { font-size: 22px; font-weight: 800; color: var(--ink); }
         .app-cta-sub { font-size: 14px; color: var(--muted); margin: 8px 0 20px; }
+        .sale-cta-sub { max-width: 520px; margin: 8px auto 0; line-height: 1.5; }
+        .offer-btn {
+          display: inline-flex; align-items: center; white-space: nowrap; margin-top: 10px;
+          padding: 8px 14px; border-radius: 10px; background: var(--orange); color: var(--white);
+          font-size: 13px; font-weight: 700; text-decoration: none;
+        }
+        .offer-btn:hover { filter: brightness(0.95); }
+        .offer-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+        .offer-btn-row { margin-top: 6px; padding: 5px 10px; font-size: 12px; }
         .cta-btn {
           display: inline-block;
           background: #F26900; color: white;

@@ -102,7 +102,10 @@
       "selectedOne": "{n} Objekt ausgewählt",
       "selectedOther": "{n} Objekte ausgewählt",
       "ctaTitle": "Erstelle dein eigenes Inventar",
-      "ctaSub": "TiROiR — fotografieren, katalogisieren, wiederfinden."
+      "ctaSub": "TiROiR — fotografieren, katalogisieren, wiederfinden.",
+      "makeOffer": "Angebot machen",
+      "saleCtaTitle": "Gefällt dir ein Stück?",
+      "saleCtaSub": "Klick auf „Angebot machen“: Dein Angebot geht privat an den Verkäufer, niemand sonst sieht es. Der Verkäufer entscheidet und antwortet dir in Tiroir."
     },
     "object": {
       "notFound": "Objekt nicht gefunden",
@@ -160,7 +163,8 @@
         "reset": "Zurück zur normalen Größe",
         "loupe": "Lupe",
         "loupeHandle": "Lupe, mit Maus, Finger oder Pfeiltasten verschieben"
-      }
+      },
+      "makeOffer": "Angebot machen →"
     },
     "sale": {
       "errorGated": "Diese Freigabe ist geschützt: Öffne sie zuerst und gib ihr Passwort ein.",
@@ -651,7 +655,13 @@
       "copied": "Link kopiert",
       "welcomeLabel": "Begrüßung",
       "welcomePlaceholder": "Willkommen bei mir. Wenn du den Schlüssel hast, komm herein.",
-      "welcomeHint": "Für alle sichtbar, vor dem Passwort. Leer lassen, um nichts anzuzeigen."
+      "welcomeHint": "Für alle sichtbar, vor dem Passwort. Leer lassen, um nichts anzuzeigen.",
+      "saleLabel": "Verkauf",
+      "saleOff": "Nein",
+      "saleOn": "Ja, diese Freigabe ist ein Verkauf",
+      "saleOffHint": "„Angebot machen“ erscheint nur bei Artikeln mit dem Status „zu verkaufen“.",
+      "saleOnHint": "Jeder Artikel der Freigabe zeigt Besuchern des Links „Angebot machen“. Angebote landen in deinem Tab Verkäufe.",
+      "saleBadge": "Verkauf"
     },
     "errors": {
       "invalidCredentials": "E-Mail oder Passwort falsch. Noch kein Tiroir-Konto? Es ist in einer Minute erstellt.",

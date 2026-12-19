@@ -105,7 +105,10 @@
       "selectedOne": "{n} objet sélectionné",
       "selectedOther": "{n} objets sélectionnés",
       "ctaTitle": "Crée ton inventaire personnel",
-      "ctaSub": "TiROiR — photographie, catalogue, retrouve."
+      "ctaSub": "TiROiR — photographie, catalogue, retrouve.",
+      "makeOffer": "Faire une offre",
+      "saleCtaTitle": "Une pièce te plaît ?",
+      "saleCtaSub": "Clique sur « Faire une offre » : ton offre part en privé au vendeur, personne d'autre ne la voit. Le vendeur choisit et te répond dans Tiroir."
     },
     "object": {
       "notFound": "Objet introuvable",
@@ -163,7 +166,8 @@
         "reset": "Revenir à la taille normale",
         "loupe": "Loupe",
         "loupeHandle": "Loupe, à déplacer avec la souris, le doigt ou les flèches"
-      }
+      },
+      "makeOffer": "Faire une offre →"
     },
     "sale": {
       "errorGated": "Ce partage est protégé : ouvre-le d’abord et saisis son mot de passe.",
@@ -664,7 +668,13 @@
       "copied": "Lien copié",
       "welcomeLabel": "Mot d'accueil",
       "welcomePlaceholder": "Bienvenue chez moi. Si tu as la clé, entre.",
-      "welcomeHint": "Visible par tout le monde, avant le mot de passe. Laisser vide pour ne rien afficher."
+      "welcomeHint": "Visible par tout le monde, avant le mot de passe. Laisser vide pour ne rien afficher.",
+      "saleLabel": "Vente",
+      "saleOff": "Non",
+      "saleOn": "Oui, ce partage est une vente",
+      "saleOffHint": "« Faire une offre » n'apparaît que sur les objets au statut « en vente ».",
+      "saleOnHint": "Chaque objet du partage montre « Faire une offre » aux visiteurs du lien. Les offres arrivent dans ton onglet Ventes.",
+      "saleBadge": "Vente"
     },
     "$errors": "Erreurs affichées (Supabase Auth via lib/authErrors.ts, et contrôles du formulaire).",
     "errors": {

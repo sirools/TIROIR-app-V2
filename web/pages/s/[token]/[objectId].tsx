@@ -2,6 +2,7 @@
 import type { GetServerSidePropsContext } from 'next'
 import Head from 'next/head'
 import Link from 'next/link'
+import { canOffer, isSaleShare, saleHref } from '../../../lib/shareSale'
 import { useState } from 'react'
 import { ZoomIn } from 'lucide-react'
 import { createClient } from '@supabase/supabase-js'
@@ -107,6 +108,8 @@ interface Props {
   gated?: boolean
   /** Le propriétaire regarde son propre partage : lien vers l'aperçu de vente. */
   isOwner?: boolean
+  /** Visiteur : la fiche de vente lui est ouverte (« Faire une offre »). */
+  offerOpen?: boolean
   /** Propriétaire au palier Pro ou Business : « Préparer une annonce ». */
   canList?: boolean
 }
@@ -297,11 +300,13 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
   }
 
   const canList = isOwner && canPrepareListing(owner?.plan, owner?.pro_expires_at)
+  // Visiteurs : « Faire une offre » si le partage est une vente ou l'objet en vente (lib/shareSale).
+  const offerOpen = !isOwner && canOffer(object, isSaleShare(link.options))
 
-  return { props: { token, object, images, zoomImages, documents, insurances, fields, isOwner, canList } }
+  return { props: { token, object, images, zoomImages, documents, insurances, fields, isOwner, canList, offerOpen } }
 }
 
-export default function SharedObjectDetailPage({ token, object, images, zoomImages, documents, insurances, fields = ALL_FIELDS, error, gated, isOwner = false, canList = false }: Props) {
+export default function SharedObjectDetailPage({ token, object, images, zoomImages, documents, insurances, fields = ALL_FIELDS, error, gated, isOwner = false, canList = false, offerOpen = false }: Props) {
   const { t: { share: t }, locale } = useCopy()
   const to = t.object
   const money = (amount: number, rawCurrency: string | null | undefined) => formatMoney(locale, amount, rawCurrency)
@@ -444,6 +449,12 @@ export default function SharedObjectDetailPage({ token, object, images, zoomImag
           {isOwner && (
             <Link href={`/s/${token}/${object.id}/vente`} legacyBehavior passHref>
               <a className="sale-preview">{to.salePreview}</a>
+            </Link>
+          )}
+
+          {offerOpen && (
+            <Link href={saleHref(token, object.id)} legacyBehavior passHref>
+              <a className="offer-cta">{to.makeOffer}</a>
             </Link>
           )}
 
@@ -798,6 +809,9 @@ const styles = `
   .detail-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
   .detail-title { font-size: 26px; font-weight: 800; line-height: 1.25; }
   .status-row { display: flex; align-items: center; gap: 6px; flex-shrink: 0; padding-top: 6px; }
+  .offer-cta { display: inline-flex; align-items: center; margin: 0 0 16px 12px; padding: 10px 18px; border-radius: 12px; background: var(--orange); color: var(--white); font-weight: 700; font-size: 14px; text-decoration: none; }
+  .offer-cta:hover { filter: brightness(0.95); }
+  .offer-cta:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
   .status-dot { width: 8px; height: 8px; border-radius: 50%; }
   .status-label { font-size: 13px; color: var(--muted); font-weight: 600; }
   .location { font-size: 13px; color: var(--text-tertiary); }

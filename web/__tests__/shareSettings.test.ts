@@ -17,13 +17,13 @@ const privateLink = {
 describe('options envoyées à « Mes partages »', () => {
   test('ni empreinte ni champ inutile à l’affichage', () => {
     const out = publicShareOptions(privateLink)
-    expect(out).toEqual({ password_protected: true, contact_name: 'Léa', contact_email: 'lea@example.com', welcome_message: null })
+    expect(out).toEqual({ password_protected: true, contact_name: 'Léa', contact_email: 'lea@example.com', welcome_message: null, sale_mode: false })
     expect(JSON.stringify(out)).not.toContain(OLD_HASH)
     expect(out).not.toHaveProperty('password_hash')
   })
 
   test('options absentes ou vides', () => {
-    expect(publicShareOptions(null)).toEqual({ password_protected: false, contact_name: null, contact_email: null, welcome_message: null })
+    expect(publicShareOptions(null)).toEqual({ password_protected: false, contact_name: null, contact_email: null, welcome_message: null, sale_mode: false })
     expect(publicShareOptions({ contact_name: '  ' }).contact_name).toBeNull()
   })
 

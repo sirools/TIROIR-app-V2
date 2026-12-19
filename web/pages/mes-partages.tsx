@@ -50,6 +50,7 @@ function ShareSettingsModal({
   const [isArchived, setIsArchived] = useState(share.isArchived)
   const [password, setPassword] = useState('')
   const [welcome, setWelcome] = useState(share.options.welcome_message ?? '')
+  const [saleMode, setSaleMode] = useState(!!share.options.sale_mode)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<'passwordRequired' | 'saveError' | null>(null)
 
@@ -71,7 +72,7 @@ function ShareSettingsModal({
       const res = await fetch('/api/shares/settings', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id: share.id, isPrivate, isArchived, password: isPrivate && trimmed ? trimmed : null, welcome }),
+        body: JSON.stringify({ id: share.id, isPrivate, isArchived, password: isPrivate && trimmed ? trimmed : null, welcome, saleMode }),
       }).catch(() => null)
       const data = res ? await res.json().catch(() => null) : null
 
@@ -133,6 +134,19 @@ function ShareSettingsModal({
               <span className="welcome-hint">{t.welcomeHint} · {welcome.length}/{WELCOME_MAX}</span>
             </label>
           )}
+        </div>
+
+        <div className="field">
+          <span className="field-label">{t.saleLabel}</span>
+          <div className="segmented">
+            <button type="button" className={`segment ${!saleMode ? 'active' : ''}`} onClick={() => setSaleMode(false)}>
+              {t.saleOff}
+            </button>
+            <button type="button" className={`segment ${saleMode ? 'active' : ''}`} onClick={() => setSaleMode(true)}>
+              {t.saleOn}
+            </button>
+          </div>
+          <p className="welcome-hint">{saleMode ? t.saleOnHint : t.saleOffHint}</p>
         </div>
 
         <div className="field">
@@ -312,6 +326,7 @@ export default function MesPartages({ shares: initialShares }: Props) {
                     <p className="card-meta">
                       {fill(share.objectCount !== 1 ? t.objectsMany : t.objectsOne, { n: share.objectCount })}
                       {share.options.password_protected && ` · ${t.private}`}
+                      {share.options.sale_mode && ` · ${t.saleBadge}`}
                     </p>
                     <p className="card-date">
                       {fill(t.createdOn, { date: day(share.createdAt) })}

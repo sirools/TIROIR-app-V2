@@ -104,6 +104,9 @@ const shareEn: ShareCopy = {
     selectedOther: '{n} items selected',
     ctaTitle: 'Create your own inventory',
     ctaSub: 'TiROiR — snap it, catalogue it, find it.',
+    makeOffer: 'Make an offer',
+    saleCtaTitle: 'See something you like?',
+    saleCtaSub: 'Click “Make an offer”: your offer goes privately to the seller, nobody else sees it. The seller decides and replies in Tiroir.',
   },
   object: {
     notFound: 'Item not found',
@@ -162,6 +165,7 @@ const shareEn: ShareCopy = {
       loupe: 'Magnifier',
       loupeHandle: 'Magnifier, move it with the mouse, your finger or the arrow keys',
     },
+    makeOffer: 'Make an offer →',
   },
   sale: {
     errorGated: 'This share is protected: open it first and enter its password.',

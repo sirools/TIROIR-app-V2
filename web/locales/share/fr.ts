@@ -114,6 +114,9 @@ const shareFr = {
     selectedOther: '{n} objets sélectionnés',
     ctaTitle: 'Crée ton inventaire personnel',
     ctaSub: 'TiROiR — photographie, catalogue, retrouve.',
+    makeOffer: 'Faire une offre',
+    saleCtaTitle: 'Une pièce te plaît ?',
+    saleCtaSub: 'Clique sur « Faire une offre » : ton offre part en privé au vendeur, personne d\'autre ne la voit. Le vendeur choisit et te répond dans Tiroir.',
   },
   object: {
     notFound: 'Objet introuvable',
@@ -172,6 +175,7 @@ const shareFr = {
       loupe: 'Loupe',
       loupeHandle: 'Loupe, à déplacer avec la souris, le doigt ou les flèches',
     },
+    makeOffer: 'Faire une offre →',
   },
   sale: {
     errorGated: 'Ce partage est protégé : ouvre-le d’abord et saisis son mot de passe.',

@@ -267,6 +267,12 @@ const accountDe: AccountCopy = {
     welcomeLabel: 'Begrüßung',
     welcomePlaceholder: 'Willkommen bei mir. Wenn du den Schlüssel hast, komm herein.',
     welcomeHint: 'Für alle sichtbar, vor dem Passwort. Leer lassen, um nichts anzuzeigen.',
+    saleLabel: 'Verkauf',
+    saleOff: 'Nein',
+    saleOn: 'Ja, diese Freigabe ist ein Verkauf',
+    saleOffHint: '„Angebot machen“ erscheint nur bei Artikeln mit dem Status „zu verkaufen“.',
+    saleOnHint: 'Jeder Artikel der Freigabe zeigt Besuchern des Links „Angebot machen“. Angebote landen in deinem Tab Verkäufe.',
+    saleBadge: 'Verkauf',
   },
   errors: {
     invalidCredentials: 'E-Mail oder Passwort falsch. Noch kein Tiroir-Konto? Es ist in einer Minute erstellt.',

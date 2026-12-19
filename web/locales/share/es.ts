@@ -104,6 +104,9 @@ const shareEs: ShareCopy = {
     selectedOther: '{n} objetos seleccionados',
     ctaTitle: 'Crea tu propio inventario',
     ctaSub: 'TiROiR — fotografía, cataloga, encuentra.',
+    makeOffer: 'Hacer una oferta',
+    saleCtaTitle: '¿Te gusta alguna pieza?',
+    saleCtaSub: 'Haz clic en «Hacer una oferta»: tu oferta llega en privado al vendedor, nadie más la ve. El vendedor elige y te responde en Tiroir.',
   },
   object: {
     notFound: 'Objeto no encontrado',
@@ -162,6 +165,7 @@ const shareEs: ShareCopy = {
       loupe: 'Lupa',
       loupeHandle: 'Lupa, muévela con el ratón, el dedo o las flechas',
     },
+    makeOffer: 'Hacer una oferta →',
   },
   sale: {
     errorGated: 'Este enlace está protegido: ábrelo primero e introduce su contraseña.',

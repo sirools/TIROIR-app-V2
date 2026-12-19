@@ -104,6 +104,9 @@ const shareDe: ShareCopy = {
     selectedOther: '{n} Objekte ausgewählt',
     ctaTitle: 'Erstelle dein eigenes Inventar',
     ctaSub: 'TiROiR — fotografieren, katalogisieren, wiederfinden.',
+    makeOffer: 'Angebot machen',
+    saleCtaTitle: 'Gefällt dir ein Stück?',
+    saleCtaSub: 'Klick auf „Angebot machen“: Dein Angebot geht privat an den Verkäufer, niemand sonst sieht es. Der Verkäufer entscheidet und antwortet dir in Tiroir.',
   },
   object: {
     notFound: 'Objekt nicht gefunden',
@@ -162,6 +165,7 @@ const shareDe: ShareCopy = {
       loupe: 'Lupe',
       loupeHandle: 'Lupe, mit Maus, Finger oder Pfeiltasten verschieben',
     },
+    makeOffer: 'Angebot machen →',
   },
   sale: {
     errorGated: 'Diese Freigabe ist geschützt: Öffne sie zuerst und gib ihr Passwort ein.',

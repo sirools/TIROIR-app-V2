@@ -102,7 +102,10 @@
       "selectedOne": "{n} item selected",
       "selectedOther": "{n} items selected",
       "ctaTitle": "Create your own inventory",
-      "ctaSub": "TiROiR — snap it, catalogue it, find it."
+      "ctaSub": "TiROiR — snap it, catalogue it, find it.",
+      "makeOffer": "Make an offer",
+      "saleCtaTitle": "See something you like?",
+      "saleCtaSub": "Click “Make an offer”: your offer goes privately to the seller, nobody else sees it. The seller decides and replies in Tiroir."
     },
     "object": {
       "notFound": "Item not found",
@@ -160,7 +163,8 @@
         "reset": "Back to normal size",
         "loupe": "Magnifier",
         "loupeHandle": "Magnifier, move it with the mouse, your finger or the arrow keys"
-      }
+      },
+      "makeOffer": "Make an offer →"
     },
     "sale": {
       "errorGated": "This share is protected: open it first and enter its password.",
@@ -651,7 +655,13 @@
       "copied": "Link copied",
       "welcomeLabel": "Welcome note",
       "welcomePlaceholder": "Welcome to my place. If you have the key, come in.",
-      "welcomeHint": "Visible to everyone, before the password. Leave empty to show nothing."
+      "welcomeHint": "Visible to everyone, before the password. Leave empty to show nothing.",
+      "saleLabel": "Sale",
+      "saleOff": "No",
+      "saleOn": "Yes, this share is a sale",
+      "saleOffHint": "“Make an offer” only shows on items marked “for sale”.",
+      "saleOnHint": "Every item in the share shows “Make an offer” to visitors of the link. Offers land in your Sales tab.",
+      "saleBadge": "Sale"
     },
     "errors": {
       "invalidCredentials": "Incorrect email or password. No Tiroir account yet? It takes a minute to create one.",
