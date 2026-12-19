@@ -104,7 +104,6 @@ Pas encore appliqué. Pour l'activer en pré-prod :
 3. Seulement ensuite, si besoin, une clé Resend en pré-prod.
 
 Ce que le garde-fou **ne couvre pas** : les e-mails de l'Auth Supabase
-(§ 1). Pour l'atelier, deux voies, à choisir (voir
-`strategie/atelier-gobelins.md`) : SMTP Resend sur le projet de pré-prod
-(les étudiants reçoivent leur lien à leur propre adresse, et rien d'autre),
-ou des comptes créés d'avance, sans e-mail du tout.
+(§ 1). Pour l'atelier, décidé le 19/12/2026 : comptes créés d'avance en
+`@atelier.tiroir.invalid` (`web/scripts/preprod-atelier-comptes.ts`), donc
+aucun e-mail de l'Auth non plus (voir `strategie/atelier-gobelins.md`).

@@ -84,17 +84,18 @@ garde élargie.
   `stripe`, mode test), objets et collections avec photos de démonstration
   (banque d'images libre de droits, déposée dans le seau de pré-prod), dépenses
   IA inventées pour nourrir les tableaux ;
-- **option** : crée d'avance les comptes étudiants de la promotion
-  (`etudiant01@atelier.tiroir.invalid`…, mot de passe affiché une fois, à
-  imprimer sur des cartes), rattachés au code de la promotion : l'atelier
-  tient alors **sans un seul e-mail**, même sans SMTP.
+- les comptes étudiants de la promotion, eux, existent déjà :
+  `scripts/preprod-atelier-comptes.ts` (codé le 19/12/2026, voie A retenue),
+  `etudiant01@atelier.tiroir.invalid`…, cartes imprimées, aucun e-mail. Le
+  script de remplissage reprend son étiquette de lot et ses verrous.
 
 ## 5. Remise à zéro après l'atelier
 
 `web/scripts/preprod-atelier-vider.ts`, mêmes verrous :
 
 1. supprime les comptes du lot `atelier-gobelins` (et leurs objets, photos,
-   abonnements, dépenses) ;
+   abonnements, dépenses) — pour les comptes étudiants, c'est déjà
+   `preprod-atelier-comptes.ts vider` ;
 2. purge la promotion de l'atelier par la purge existante
    (`purgeEndedCohorts`, après avoir avancé la date de fin) — les retours au
    questionnaire restent, sans lien avec une adresse ;

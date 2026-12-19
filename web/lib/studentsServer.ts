@@ -47,6 +47,22 @@ async function storagePathsOf(db: SupabaseClient, userId: string): Promise<strin
   return [...paths]
 }
 
+/**
+ * Supprime les photos d'un compte, puis le compte. Renvoie le nombre de
+ * fichiers supprimés ; lève une erreur portant `step` (storage / account).
+ * Aussi utilisée par scripts/preprod-atelier-comptes.ts (remise à zéro).
+ */
+export async function deleteAccountWithFiles(db: SupabaseClient, userId: string): Promise<number> {
+  const paths = await storagePathsOf(db, userId)
+  for (let i = 0; i < paths.length; i += 100) {
+    const { error: rmError } = await db.storage.from(BUCKET).remove(paths.slice(i, i + 100))
+    if (rmError) throw Object.assign(new Error(rmError.message), { step: 'storage' })
+  }
+  const { error: delError } = await db.auth.admin.deleteUser(userId)
+  if (delError) throw Object.assign(new Error(delError.message), { step: 'account' })
+  return paths.length
+}
+
 export async function purgeEndedCohorts(db: SupabaseClient): Promise<PurgeReport> {
   const report: PurgeReport = { cohorts: 0, accountsDeleted: 0, filesDeleted: 0, failures: [], purged: [] }
   const { data, error } = await db.rpc('student_cohorts_to_purge')
@@ -61,14 +77,7 @@ export async function purgeEndedCohorts(db: SupabaseClient): Promise<PurgeReport
     }
     for (const userId of row.user_ids) {
       try {
-        const paths = await storagePathsOf(db, userId)
-        for (let i = 0; i < paths.length; i += 100) {
-          const { error: rmError } = await db.storage.from(BUCKET).remove(paths.slice(i, i + 100))
-          if (rmError) throw Object.assign(new Error(rmError.message), { step: 'storage' })
-        }
-        report.filesDeleted += paths.length
-        const { error: delError } = await db.auth.admin.deleteUser(userId)
-        if (delError) throw Object.assign(new Error(delError.message), { step: 'account' })
+        report.filesDeleted += await deleteAccountWithFiles(db, userId)
         report.accountsDeleted++
       } catch (e) {
         report.failures.push({

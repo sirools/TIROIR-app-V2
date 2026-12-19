@@ -21,15 +21,14 @@
 2. **Le lien de connexion des étudiants est un e-mail de l'Auth Supabase**,
    que `EMAIL_SANDBOX` ne couvre pas. Sans SMTP personnalisé sur le projet de
    pré-prod, Supabase n'écrit qu'aux membres de l'équipe du projet : les
-   étudiants ne recevraient rien. Deux choix :
-   - **A (conseillé) : comptes créés d'avance**, sans aucun e-mail. Le script
-     de remplissage crée `etudiant01@atelier.tiroir.invalid`… rattachés à la
-     promotion, mots de passe imprimés sur des cartes. Zéro e-mail, zéro
-     adresse personnelle collectée. Nécessite le script (non codé).
-   - B : SMTP Resend sur le projet de pré-prod (Authentication → SMTP
-     Settings) et limite d'envoi relevée. Chaque étudiant reçoit son lien à
-     sa propre adresse, et rien d'autre. Collecte de vraies adresses (mention
-     d'information déjà affichée par `/etudiants`).
+   étudiants ne recevraient rien.
+   **Décidé le 19/12/2026 : comptes créés d'avance (voie A)**, sans aucun
+   e-mail. `web/scripts/preprod-atelier-comptes.ts` crée
+   `etudiant01@atelier.tiroir.invalid`… rattachés à la promotion (même
+   déclencheur que l'inscription par code), mots de passe imprimés sur des
+   cartes. Zéro e-mail, zéro adresse personnelle collectée, pas de SMTP à
+   brancher. (Voie écartée : SMTP Resend sur la pré-prod, chaque étudiant
+   recevant son lien à sa propre adresse.)
 3. **L'espace étudiant n'est pas en pré-prod** : aucun des trois brouillons
    SQL n'y est appliqué (vérifié le 19/12/2026 : ni `student_cohorts`, ni
    `spend_ai_student`, ni `student_groups`).
@@ -150,6 +149,24 @@ n'est pas posée en pré-prod). Le back-office bac à sable n'appelle pas l'IA.
 compte elle est facturée. Fiche de Torix mise à jour (`knowledge.ts`,
 fiche `etudiants`).
 
+### Créer les comptes et les cartes (voie A)
+
+La promotion doit exister, son **code être actif et l'espace ouvert** au
+moment de la création : le déclencheur `attach_student_cohort` refuse
+sinon. Le script refuse toute base autre que la pré-prod et écrit les cartes
+**hors du dépôt** (les mots de passe n'existent que là).
+
+```bash
+cd web && PREPROD_URL=https://qjcwunmfhgkflebguoxo.supabase.co PREPROD_SERVICE_KEY=<clé service de la pré-prod> SITE=<adresse publique de la pré-prod> CODE=GOBELINS-ATELIER COMPTES=30 CARTES=$HOME/Desktop/cartes-atelier.html npx vite-node scripts/preprod-atelier-comptes.ts creer
+```
+
+Clé service de la pré-prod : `supabase projects api-keys --project-ref
+qjcwunmfhgkflebguoxo`. Prévoir quelques comptes de plus que d'inscrits
+(30 pour 25). Imprimer `cartes-atelier.html` (8 cartes par page A4), puis
+le supprimer. Si les comptes sont créés la veille, on peut ensuite
+désactiver le code jusqu'au jour J : les comptes restent rattachés, l'IA
+attend la réactivation.
+
 ## 2. Déroulé de la demi-journée (3 h 30)
 
 | Heure | Durée | Quoi |
@@ -165,9 +182,10 @@ fiche `etudiants`).
 ## 3. Ce que font les étudiants, étape par étape
 
 **Atelier 1 — l'app**
-1. Ouvrir `<adresse publique de la pré-prod>/etudiants`.
-2. Entrer le code `GOBELINS-ATELIER` (voie B : et son adresse, puis ouvrir le
-   lien reçu) — voie A : se connecter avec la carte reçue.
+1. Prendre une carte. Ouvrir l'adresse écrite dessus
+   (`<adresse publique de la pré-prod>/login?next=/etudiants/atelier`).
+2. Se connecter avec l'adresse et le mot de passe de la carte : on arrive
+   dans l'atelier. Aucune adresse personnelle à donner.
 3. Dans l'atelier, photographier un objet à soi (une photo par objet).
 4. Lire la fiche proposée par l'IA : titre, catégorie, description, état.
    Noter ce qui est juste, ce qui est faux, ce qui manque.
@@ -204,11 +222,12 @@ fiche `etudiants`).
       (`preprod/EMAILS-preprod.md`, § 3). Les 30 notifications Market en
       attente : les marquer envoyées ou les supprimer, pour qu'aucune ne parte
       pendant l'atelier.
-- [ ] **Auth** : voie A (comptes créés, cartes imprimées) ou voie B (SMTP
-      branché, limite relevée, test d'un lien reçu sur un téléphone).
+- [ ] **Comptes et cartes** : `preprod-atelier-comptes.ts creer` lancé,
+      cartes imprimées, fichier des cartes supprimé ; une carte testée sur un
+      téléphone (connexion, arrivée dans l'atelier).
 - [ ] **Promotion active** : interrupteur ouvert, code activé, date de fin le
       jour J, 8 / 3, plafond 12 €, 30 étudiants.
-- [ ] **Parcours testé** de bout en bout avec un compte à soi : entrée, une
+- [ ] **Parcours testé** de bout en bout avec une carte : connexion, une
       photo, une fiche, une estimation, le questionnaire ; puis code
       désactivé → entrée refusée ; puis réactivé.
 - [ ] **Quotas** : le tableau de bord de la promotion affiche 0 dépense.
@@ -229,11 +248,12 @@ fiche `etudiants`).
    dans `/admin/etudiants` (ou attendre la purge de la nuit si `CRON_SECRET`
    est posé). Les réponses au questionnaire restent, sans lien avec une
    adresse.
-3. Supprimer les comptes et données du lot `atelier-gobelins` (script de
-   remise à zéro, `strategie/backoffice-bac-a-sable.md`, § 5) ; à défaut, à
-   la main dans Authentication → Users (tout ce qui finit en
-   `@atelier.tiroir.invalid`).
+3. Ramasser ce qui reste du lot `atelier-gobelins` (comptes, photos) :
+   ```bash
+   cd web && PREPROD_URL=https://qjcwunmfhgkflebguoxo.supabase.co PREPROD_SERVICE_KEY=<clé service de la pré-prod> npx vite-node scripts/preprod-atelier-comptes.ts vider
+   ```
+   Il ne touche qu'aux comptes qui portent l'étiquette du lot **et** une
+   adresse `etudiantNN@atelier.tiroir.invalid`.
 4. Remettre les réglages `app_settings` relevés la veille.
-5. Voie B : retirer le SMTP de la pré-prod ou remettre la limite d'envoi.
-6. Vérifier : 4 comptes en pré-prod comme avant l'atelier (ou le compte
+5. Vérifier : 4 comptes en pré-prod comme avant l'atelier (ou le compte
    attendu), dépense de la promotion figée dans le tableau de bord.
