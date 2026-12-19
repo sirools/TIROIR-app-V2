@@ -294,10 +294,40 @@ async function loadShareLink(admin: SupabaseClient, shareToken: string): Promise
   return link
 }
 
+/** Empreinte de la clé d'un partage (ses options), ou null s'il est public. */
+export function shareKeyOf(options: Record<string, unknown> | null | undefined): string | null {
+  const o = options ?? {}
+  return o.password_protected === true && typeof o.password_hash === 'string' && o.password_hash ? o.password_hash : null
+}
+
 /** Empreinte de la clé du partage, ou null s'il est public. */
 function shareHash(link: ShareLinkRow): string | null {
-  const o = link.options ?? {}
-  return o.password_protected === true && typeof o.password_hash === 'string' && o.password_hash ? o.password_hash : null
+  return shareKeyOf(link.options)
+}
+
+/**
+ * La clé d'un partage change (passé en public, remis en privé, nouveau mot
+ * de passe) : ses enchères en cours la suivent, sinon un partage rendu public
+ * montrerait « Enchérir » vers des ventes qui demandent encore l'ancienne clé.
+ * Seulement les ventes ouvertes du compte, sur des objets du partage, qui
+ * avaient exactement l'ancienne clé du partage (aucune clé s'il était public) :
+ * une vente ouverte à part, avec sa propre clé, ne bouge pas.
+ * Renvoie le nombre de ventes mises à jour.
+ */
+export async function syncShareAuctionKey(
+  admin: SupabaseClient, userId: string, objectIds: string[], from: string | null, to: string | null,
+): Promise<number> {
+  if (from === to || !objectIds.length) return 0
+  let q = admin.from('auctions').update({ password_hash: to })
+    .eq('user_id', userId).is('cancelled_at', null).is('handed_over_at', null)
+    .gt('ends_at', new Date().toISOString()).containedBy('object_ids', objectIds)
+  q = from === null ? q.is('password_hash', null) : q.eq('password_hash', from)
+  const { data, error } = await q.select('id')
+  if (error) {
+    console.error('syncShareAuctionKey', error.message)
+    return 0
+  }
+  return data?.length ?? 0
 }
 
 /** Les ventes ouvertes (non annulées, non remises, pas finies) du compte qui touchent ces objets. */
