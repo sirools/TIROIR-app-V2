@@ -1592,6 +1592,13 @@ const fr = {
     },
     open: '📤 Partager la vente',
     close: 'Fermer',
+    piece: {
+      title: 'Partage cette fiche',
+      hint: 'Envoie-la par SMS, par e-mail, sur les réseaux ou par AirDrop (« Autres applis » sur téléphone). Si le partage est protégé, donne la clé à part : elle n\'est jamais dans le message.',
+      text: '{title}, sur Tiroir',
+      safe: 'Le lien montre cette fiche, jamais l\'adresse du propriétaire ni le reste de son tiroir.',
+      open: '📤 Partager',
+    },
   },
   photos: {
     edit: 'Modifier les photos',

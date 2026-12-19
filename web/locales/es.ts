@@ -1578,6 +1578,13 @@ const es: Copy = {
     },
     open: '📤 Compartir la venta',
     close: 'Cerrar',
+    piece: {
+      title: 'Comparte esta ficha',
+      hint: 'Envíala por SMS, por correo, en redes o por AirDrop («Otras apps» en el móvil). Si el enlace está protegido, da la clave aparte: nunca va en el mensaje.',
+      text: '{title}, en Tiroir',
+      safe: 'El enlace solo muestra esta ficha, nunca la dirección del propietario ni el resto de su cajón.',
+      open: '📤 Compartir',
+    },
   },
   photos: {
     edit: 'Editar las fotos',

@@ -8,10 +8,13 @@ import { fill, useCopy } from '../../locales'
 import PartnerButton from './PartnerButton'
 import { emailShareUrl, facebookShareUrl, smsShareUrl, whatsappShareUrl } from './partners'
 
-/** `collection` : tout un partage (pages/s/[token].tsx), pas une seule annonce. */
-export default function ShareOut({ url, title, variant = 'annonce' }: { url: string; title: string; variant?: 'annonce' | 'collection' }) {
+/**
+ * `collection` : tout un partage (pages/s/[token].tsx), pas une seule annonce.
+ * `piece` : un objet d'un partage (pages/s/[token]/[objectId].tsx), par son propriétaire ou un visiteur.
+ */
+export default function ShareOut({ url, title, variant = 'annonce' }: { url: string; title: string; variant?: 'annonce' | 'collection' | 'piece' }) {
   const { t: { shareOut: all } } = useCopy()
-  const t = variant === 'collection' ? { ...all, ...all.collection } : all
+  const t = variant === 'collection' ? { ...all, ...all.collection } : variant === 'piece' ? { ...all, ...all.piece } : all
   const [copied, setCopied] = useState(false)
   const [native, setNative] = useState(false)
   const [failed, setFailed] = useState(false)
