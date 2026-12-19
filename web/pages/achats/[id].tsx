@@ -18,6 +18,7 @@ import PayBox from '../../components/sales/PayBox'
 import { requireOwner } from '../../lib/inventoryServer'
 import { getSaleOrder, payBoxData, salesPayments, type PayBoxData } from '../../lib/market/sales'
 import { amountsOf } from '../../lib/market/engine'
+import { invoicesOfOrder } from '../../lib/market/saleInvoiceServer'
 import { MARKETPLACE_FEE_RATE } from '../../lib/offers'
 import { fill, intlLocale, useCopy } from '../../locales'
 import { pillClass } from '../../components/sales/statusPill'
@@ -40,6 +41,8 @@ type Props = {
   releaseDays: number
   testMode: boolean
   justPaid: boolean
+  /** Factures et avoirs du vendeur (s'il facture) : liens PDF. */
+  invoices: { id: string; kind: 'facture' | 'avoir'; number: string }[]
 }
 
 function addressOf(raw: unknown): Address | null {
@@ -76,6 +79,7 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
       feeCents: a.sellerFeeHtCents + a.sellerFeeVatCents, netCents: a.sellerNetCents, payBy: order.pay_by,
       address, payBox, releaseDays: pay.cfg.releaseDays,
       testMode: pay.env.mode === 'test', justPaid: ctx.query.paye === '1',
+      invoices: (await invoicesOfOrder(admin, order.id, userId).catch(() => [])).map(i => ({ id: i.id, kind: i.kind, number: i.number })),
     } satisfies Props,
   }
 }
@@ -145,6 +149,21 @@ export default function OrderPage(p: Props) {
             )}
           </div>
 
+          {p.invoices.length > 0 && (
+            <div className="card invoices">
+              <p className="label">{t.order.invoices.title}</p>
+              <ul>
+                {p.invoices.map(i => (
+                  <li key={i.id}>
+                    <a href={`/api/sales/invoices/${i.id}/facture.pdf`} target="_blank" rel="noreferrer">
+                      📄 {fill(i.kind === 'avoir' ? t.order.invoices.credit : t.order.invoices.download, { number: i.number })}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
           {p.role === 'seller' && p.address && (
             <div className="card">
               <p className="label">{t.order.address}</p>
@@ -211,6 +230,8 @@ export default function OrderPage(p: Props) {
         h1 { font-size: var(--text-xxl); font-weight: 800; letter-spacing: -0.4px; line-height: 1.2; margin: 0 0 10px; overflow-wrap: anywhere; }
         .order-pill { margin: 0 0 18px; }
         .card { background: var(--white); border: 1px solid var(--border-light); border-radius: var(--radius); padding: 16px 18px; margin-bottom: 14px; }
+        .invoices ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+        .invoices a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
         dl { margin: 0; }
         dl div { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; font-size: 15px; font-variant-numeric: tabular-nums; }
         dt { color: var(--muted); }

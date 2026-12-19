@@ -17,6 +17,7 @@
 import type { StripeCall } from '../stripe/api'
 import { consumerInvoiceFooter, type Env } from '../stripeConfig'
 import type { OrderAmounts } from './fees'
+import { buyerOfSession, type BuyerDetails } from './saleInvoice'
 
 const obj = (v: unknown): Record<string, unknown> => (v && typeof v === 'object' ? v as Record<string, unknown> : {})
 const str = (v: unknown): string | null => (typeof v === 'string' && v ? v : null)
@@ -189,6 +190,8 @@ export type PaidSession = {
   chargeId: string | null
   amountTotal: number
   shippingAddress: Record<string, unknown> | null
+  /** Nom, adresse de facturation, n° de TVA : pour la facture du vendeur (saleInvoice.ts). */
+  buyer?: BuyerDetails | null
 }
 
 /** Session de paiement terminée et payée, avec sa charge (pour le transfert). */
@@ -207,6 +210,7 @@ export async function paidSession(stripe: StripeCall, s: Record<string, unknown>
   return {
     orderId, sessionId: String(s.id), paymentIntent: pi, chargeId,
     amountTotal: Number(s.amount_total ?? 0), shippingAddress: address,
+    buyer: buyerOfSession(s),
   }
 }
 

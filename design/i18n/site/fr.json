@@ -2838,6 +2838,10 @@
       "tax_recap": {
         "subject": "Tes ventes sur Tiroir en {year}",
         "body": "Voici le récapitulatif de tes ventes payées en ligne sur Tiroir en {year} : {sales} vente(s), {amount} versés sur ton compte, {fees} de commissions retenues. Par trimestre : {quarters}. Si tu as atteint 30 ventes ou plus de 2 000 €, ces informations sont aussi transmises à l'administration fiscale (DAC7)."
+      },
+      "sale_invoice": {
+        "subject": "Facture : « {title} »",
+        "body": "La facture (ou l'avoir) de la vente « {title} » est prête. Tu la retrouves en PDF sur la page de la commande, pour ta comptabilité."
       }
     }
   },
@@ -2930,7 +2934,12 @@
       "refundedBuyer": "Tu as été remboursé de la totalité. Selon ta banque, l'argent revient sous 5 à 10 jours.",
       "refundedSeller": "L'acheteur a été remboursé : la vente est annulée et l'objet est de nouveau à vendre. Aucune commission n'est retenue.",
       "taxNote": "Les revenus de tes ventes peuvent être à déclarer. Pour savoir si c'est ton cas : impots.gouv.fr et urssaf.fr ; voir aussi les",
-      "back": "← Mes commandes"
+      "back": "← Mes commandes",
+      "invoices": {
+        "title": "Facture",
+        "download": "Télécharger la facture {number} (PDF)",
+        "credit": "Télécharger l'avoir {number} (PDF)"
+      }
     },
     "shipping": {
       "label": "Envoi par la poste",
@@ -2987,6 +2996,42 @@
       "error": "L'enregistrement n'a pas marché, réessaie dans un instant.",
       "privacy": "Chiffrées, lues seulement pour la déclaration à l'administration fiscale, conservées 10 ans.",
       "terms": "Conditions des ventes"
+    },
+    "billing": {
+      "title": "Facturation (professionnels)",
+      "intro": "Vous vendez en tant que professionnel ? Remplissez votre fiche : chaque vente payée en ligne produit alors une facture à votre nom, envoyée à l'acheteur et à vous, numérotée sans trou. Un remboursement produit un avoir.",
+      "statusOn": "Factures activées pour vos ventes payées en ligne.",
+      "statusOff": "Pas de fiche : aucune facture n'est émise (vente entre particuliers).",
+      "open": "Remplir la fiche de facturation",
+      "update": "Modifier la fiche",
+      "save": "Enregistrer",
+      "cancel": "Annuler",
+      "saved": "Fiche enregistrée. Les prochaines ventes seront facturées à votre nom.",
+      "optional": "facultatif",
+      "fields": {
+        "legalName": "Raison sociale ou nom commercial",
+        "line1": "Adresse",
+        "line2": "Complément d'adresse",
+        "postalCode": "Code postal",
+        "city": "Ville",
+        "country": "Pays",
+        "siret": "SIRET (ou SIREN)",
+        "vatNumber": "N° de TVA intracommunautaire",
+        "regime": "Régime de TVA",
+        "prefix": "Préfixe des numéros"
+      },
+      "regimes": {
+        "franchise": "Franchise en base (TVA non applicable, art. 293 B du CGI)",
+        "tva": "TVA à 20 % (prix affichés TTC)",
+        "marge": "Régime de la marge (biens d'occasion)"
+      },
+      "prefixHint": "Exemple : TIROIR-2026-0001. Une série à part de vos autres factures.",
+      "accountant": "Faites valider le régime de TVA et les mentions par votre comptable.",
+      "invalid": "À vérifier : {fields}.",
+      "error": "Enregistrement impossible. Réessayez dans un instant.",
+      "listTitle": "Factures émises",
+      "listEmpty": "Aucune facture pour l'instant.",
+      "credit": "Avoir"
     }
   },
   "shareOut": {

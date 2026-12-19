@@ -29,12 +29,15 @@ import { MARKETPLACE_FEE_RATE, MARKETPLACE_MAX_EUR, MARKETPLACE_MIN_EUR } from '
 import { orderAmounts, snapshotOf } from '../../lib/market/fees'
 import { taxSummaryFor } from '../../lib/market/dac7Server'
 import TaxProfile, { type TaxSummary } from '../../components/sales/TaxProfile'
+import SellerBilling from '../../components/sales/SellerBilling'
+import { billingOf, invoicesOfSeller, type InvoiceSummary } from '../../lib/market/saleInvoiceServer'
+import type { SellerBilling as Billing } from '../../lib/market/saleInvoice'
 import { pillClass } from '../../components/sales/statusPill'
 
 /** Bloc « paiement en ligne » : null si le compte n'a pas accès au Market. */
 type Payments = { status: SellerStatus; testMode: boolean; example: { price: number; fee: number; net: number } }
 type OrderLine = { id: string; title: string; role: 'buyer' | 'seller'; status: string; totalCents: number }
-type Props = { sales: SaleRow[]; auctions: AuctionSummary[]; auctionsOn: boolean; offers: PendingOffer[]; payments: Payments | null; orders: OrderLine[]; tax: TaxSummary | null }
+type Props = { sales: SaleRow[]; auctions: AuctionSummary[]; auctionsOn: boolean; offers: PendingOffer[]; payments: Payments | null; orders: OrderLine[]; tax: TaxSummary | null; billing: { profile: Billing | null; invoices: InvoiceSummary[] } | null }
 
 /** Informations fiscales (DAC7) : pour un vendeur qui a ouvert les paiements en ligne. */
 async function loadTax(admin: Parameters<typeof marketAllowed>[0], userId: string, payments: Payments | null): Promise<TaxSummary | null> {
@@ -43,6 +46,13 @@ async function loadTax(admin: Parameters<typeof marketAllowed>[0], userId: strin
   const now = new Date()
   const s = await taxSummaryFor(admin, userId, env.mode, now)
   return { status: s.status, kind: s.kind, year: now.getUTCFullYear(), sales: s.year?.sales ?? 0, netCents: s.year?.netCents ?? 0, asked: s.asked }
+}
+
+/** Facturation (vendeur professionnel) : pour un vendeur qui a accès aux paiements en ligne. */
+async function loadBilling(admin: Parameters<typeof marketAllowed>[0], userId: string, payments: Payments | null): Promise<Props['billing']> {
+  if (!payments) return null
+  const [profile, invoices] = await Promise.all([billingOf(admin, userId), invoicesOfSeller(admin, userId)])
+  return { profile, invoices }
 }
 
 async function loadOrders(admin: Parameters<typeof marketAllowed>[0], userId: string): Promise<OrderLine[]> {
@@ -80,12 +90,15 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
     loadPayments(gate.owner.admin, gate.owner.userId).catch(e => { console.error('[ventes] paiements', (e as Error).message); return null }),
     loadOrders(gate.owner.admin, gate.owner.userId).catch(() => []),
   ])
-  const tax = await loadTax(gate.owner.admin, gate.owner.userId, payments).catch(e => { console.error('[ventes] DAC7', (e as Error).message); return null })
+  const [tax, billing] = await Promise.all([
+    loadTax(gate.owner.admin, gate.owner.userId, payments).catch(e => { console.error('[ventes] DAC7', (e as Error).message); return null }),
+    loadBilling(gate.owner.admin, gate.owner.userId, payments).catch(e => { console.error('[ventes] facturation', (e as Error).message); return null }),
+  ])
   // Sans les tables d'enchères en base, l'onglet garde ses annonces et ne montre pas la salle des ventes.
-  return { props: { sales, auctions: listed.auctions, auctionsOn: on && listed.ready, offers, payments, orders, tax } }
+  return { props: { sales, auctions: listed.auctions, auctionsOn: on && listed.ready, offers, payments, orders, tax, billing } }
 }
 
-export default function SalesPage({ sales, auctions, auctionsOn, offers, payments, orders, tax }: Props) {
+export default function SalesPage({ sales, auctions, auctionsOn, offers, payments, orders, tax, billing }: Props) {
   const { t: { inventory: { sales: t, auction: ta }, auctions: { board: tb }, sales: tp }, locale } = useCopy()
   const amountOf = (n: number, currency: string) =>
     n.toLocaleString(intlLocale(locale), { style: 'currency', currency, maximumFractionDigits: n % 1 ? 2 : 0 })
@@ -184,6 +197,8 @@ export default function SalesPage({ sales, auctions, auctionsOn, offers, payment
               </div>
             </section>
           )}
+
+          {billing && <SellerBilling billing={billing.profile} invoices={billing.invoices} />}
 
           {tax && <TaxProfile summary={tax} />}
 
