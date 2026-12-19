@@ -7,7 +7,7 @@
 // Logos construits au chargement du module : React explicite (tests hors Next).
 import React, { type ReactNode } from 'react'
 
-export type PartnerKey = 'facebook' | 'whatsapp' | 'nextdoor' | 'ebay' | 'leboncoin' | 'lien' | 'autre'
+export type PartnerKey = 'facebook' | 'whatsapp' | 'nextdoor' | 'ebay' | 'leboncoin' | 'lien' | 'autre' | 'sms' | 'email'
 
 type Partner = {
   /** Nom de marque, tel quel dans toutes les langues. */
@@ -29,6 +29,8 @@ const NEXTDOOR = 'M14.65 9.997a.069.069 0 0 0-.07.069v1.415c-.123-.177-.42-.37-.
 // Lien et « autres applis » : pictos maison, au trait, comme le reste du site.
 const LINK = 'M10 13a5 5 0 0 0 7.07 0l2.83-2.83a5 5 0 0 0-7.07-7.07L11.4 4.5M14 11a5 5 0 0 0-7.07 0L4.1 13.83a5 5 0 0 0 7.07 7.07l1.42-1.41'
 const MORE = 'M12 3v12M7.5 7.5 12 3l4.5 4.5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6'
+const SMS = 'M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12ZM8.5 12h.01M12 12h.01M15.5 12h.01'
+const MAIL = 'M4 6h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1Zm-1 1 9 6.5L21 7'
 const stroke = (d: string) => (
   <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d={d} fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" /></svg>
 )
@@ -46,8 +48,14 @@ export const PARTNERS: Record<PartnerKey, Partner> = {
   leboncoin: { name: 'leboncoin', stripe: 'var(--partner-leboncoin)', logo: <span className="wordmark" aria-hidden="true">leboncoin</span> },
   lien: { name: '', stripe: 'var(--ink)', logo: stroke(LINK) },
   autre: { name: '', stripe: 'var(--orange)', logo: stroke(MORE) },
+  sms: { name: '', stripe: 'var(--partner-whatsapp)', logo: stroke(SMS) },
+  email: { name: '', stripe: 'var(--ink)', logo: stroke(MAIL) },
 }
 
 // ── Adresses de partage (aucun suivi ajouté, l'adresse de la page telle quelle) ──
 export const facebookShareUrl = (url: string) => `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`
 export const whatsappShareUrl = (text: string, url: string) => `https://wa.me/?text=${encodeURIComponent(`${text}\n${url}`)}`
+// SMS : « sms:?&body= » est compris par iOS comme par Android.
+export const smsShareUrl = (text: string, url: string) => `sms:?&body=${encodeURIComponent(`${text}\n${url}`)}`
+export const emailShareUrl = (subject: string, text: string, url: string) =>
+  `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(`${text}\n\n${url}`)}`

@@ -1564,6 +1564,16 @@ const de: Copy = {
     newWindow: '(öffnet ein neues Fenster)',
     safe: 'Der Link zeigt die Anzeige, nie deine Adresse oder den Rest deiner Schublade.',
     copyFailed: 'Kopieren geht hier nicht: Markiere die Adresse und kopiere sie von Hand.',
+    sms: 'SMS',
+    email: 'E-Mail',
+    collection: {
+      title: 'Teile deinen Verkauf',
+      hint: 'Schick den Link per SMS, E-Mail oder in sozialen Netzwerken an deine Freunde. Ist die Freigabe geschützt, gib ihnen den Schlüssel getrennt: Er steht nie in der Nachricht.',
+      text: 'Mein Verkauf auf Tiroir: {title}',
+      safe: 'Der Link zeigt diese Freigabe, nie deine Adresse oder den Rest deiner Schublade.',
+    },
+    open: '📤 Verkauf teilen',
+    close: 'Schließen',
   },
   photos: {
     edit: 'Fotos bearbeiten',

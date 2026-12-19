@@ -2994,7 +2994,17 @@
     "more": "Autres applis",
     "newWindow": "(nouvelle fenêtre)",
     "safe": "Le lien montre l'annonce, jamais ton adresse ni le reste de ton tiroir.",
-    "copyFailed": "Copie impossible ici : sélectionne l'adresse et copie-la à la main."
+    "copyFailed": "Copie impossible ici : sélectionne l'adresse et copie-la à la main.",
+    "sms": "SMS",
+    "email": "E-mail",
+    "collection": {
+      "title": "Partage ta vente",
+      "hint": "Envoie le lien à tes amis par SMS, par e-mail ou sur les réseaux. Si le partage est protégé, donne-leur la clé à part : elle n'est jamais dans le message.",
+      "text": "Ma vente sur Tiroir : {title}",
+      "safe": "Le lien montre ce partage, jamais ton adresse ni le reste de ton tiroir."
+    },
+    "open": "📤 Partager la vente",
+    "close": "Fermer"
   },
   "photos": {
     "edit": "Modifier les photos",
