@@ -22,7 +22,7 @@ export default function PayBox({ data, loginHref, buyNow }: { data: PayBoxData; 
     return (
       <div className="paybox">
         <Link href={`/achats/${data.orderId}`} legacyBehavior passHref><a className="primary-btn">{t.seeOrder}</a></Link>
-        <style jsx>{styles}</style>
+        <style jsx>{`${styles}`}</style>
       </div>
     )
   }
@@ -64,11 +64,14 @@ export default function PayBox({ data, loginHref, buyNow }: { data: PayBoxData; 
       <p className="paybox-note">{t.noFees}</p>
       <p className="paybox-note">{t.termsBefore} <Link href="/conditions-ventes" legacyBehavior passHref><a target="_blank" rel="noopener noreferrer">{t.termsLink}<span className="sr"> {newWindow}</span></a></Link>.</p>
       {data.testMode && <p className="paybox-note">{t.order.testMode}</p>}
-      <style jsx>{styles}</style>
+      <style jsx>{`${styles}`}</style>
     </div>
   )
 }
 
+// Feuille passée en gabarit (`${styles}`) : styled-jsx lui donne sa propre
+// portée. Passée telle quelle ({styles}), elle prenait la portée partagée
+// « jsx-undefined » : deux composants s'écrasaient et la page perdait sa mise en page.
 const styles = `
   .paybox { margin-top: 14px; padding: 16px; border: 1px solid var(--border-light); border-radius: var(--radius); background: var(--white); }
   .paybox-title { margin: 0 0 8px; font-weight: 700; font-size: 15px; }
