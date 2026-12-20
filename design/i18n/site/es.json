@@ -1142,9 +1142,9 @@
       "perMonth": "/mes",
       "perSeat": "por usuario/mes",
       "plans": {
-        "free": "Objetos y colecciones ilimitados, {n} análisis al mes.",
-        "premium": "Para seguir el valor de su colección.",
-        "pro": "Para quienes viven de sus objetos.",
+        "free": "Para empezar, sin tarjeta bancaria.",
+        "premium": "Para una colección personal que crece.",
+        "pro": "Para profesionales que revenden un stock.",
         "business": "Para gestionar un stock en equipo."
       },
       "note": "IVA incluido.",
@@ -1234,43 +1234,42 @@
   "pricing": {
     "meta": {
       "title": "Precios — Tiroir",
-      "description": "Tiroir es gratis, con {free} acciones de IA al mes. Créditos de IA desde {pack}, Premium a {premium} al mes, Pro a {pro} al mes, Business bajo presupuesto."
+      "description": "Tiroir es gratis. Premium a {premium} al mes, Pro a {pro} al mes para profesionales, Business bajo presupuesto. Qué incluye cada plan y en qué se diferencian Premium y Pro."
     },
     "badge": "Precios",
-    "title": "Ordénalo todo. Sabe lo que vale.",
-    "sub": "Tiroir es gratis para todos. Paga solo cuando quieras ir más allá.",
+    "title": "Lo que paga, exactamente.",
+    "sub": "Tiroir es gratis para empezar. Premium y Pro añaden IA, fotos en alta definición y herramientas de venta. Cada línea de abajo es lo que el plan da de verdad.",
     "perMonth": "/mes",
     "perYear": "o {price} al año",
     "perSeat": "por usuario/mes",
     "soon": "Próximamente",
     "free": {
-      "tagline": "Para catalogar todo lo que tienes.",
+      "tagline": "Para ordenar y compartir lo que tienes.",
       "features": [
-        "Objetos y colecciones ilimitados",
-        "{n} acciones de IA al mes (identificación, estimación)",
-        "Compartir colecciones solo para ver",
+        "Colecciones, búsqueda y enlaces para compartir",
+        "Páginas de venta con ofertas",
         "Créditos de IA extra, cuando quieras"
       ],
       "start": "Empieza gratis",
-      "afterQuota": "Cuota mensual de IA, luego compra de créditos"
+      "afterQuota": "Sin tarjeta bancaria"
     },
     "premium": {
-      "tagline": "Para seguir el valor de su colección.",
+      "tagline": "Para una colección personal que crece.",
       "features": [
-        "Estimación automática con cuota mensual",
-        "Curva de evolución del valor y botón Actualizar",
-        "Fuentes resumidas en una línea",
-        "Enlaces compartidos protegidos con contraseña"
+        "Objetos ilimitados",
+        "Retoque de fotos con IA",
+        "Fotos en alta definición y zoom",
+        "Captura en ráfaga, hasta 50 fotos a la vez"
       ],
       "cta": "Pase a Premium"
     },
     "pro": {
-      "tagline": "Para quienes viven de sus objetos.",
+      "tagline": "Para profesionales que ordenan, valoran y revenden un stock.",
       "features": [
-        "IA incluida, sin recargas",
-        "Estimación por lotes",
-        "Detalle de fuentes y comparación de mercado",
-        "Exportación para el seguro"
+        "Todo Premium, con cuotas mucho más altas",
+        "Nuestra IA más precisa para fotos con varios objetos",
+        "Anuncios listos para publicar, hasta 50 a la vez",
+        "Factura a nombre de su empresa, IVA desglosado"
       ],
       "cta": "Pase a Pro"
     },
@@ -1285,7 +1284,7 @@
       "quote": "Bajo presupuesto",
       "billing": "Factura mensual"
     },
-    "note": "IVA incluido. Business se paga con factura.",
+    "note": "Precios con IVA, sin IVA indicado debajo. Business se paga con factura.",
     "credits": {
       "title": "Créditos de IA",
       "sub": "¿Necesitas más? Recarga cuando quieras, sin suscripción.",
@@ -1297,29 +1296,141 @@
     "faqTitle": "Preguntas frecuentes",
     "faq": [
       {
-        "q": "¿Qué es una acción de IA?",
-        "a": "Una identificación o una estimación de un objeto."
+        "q": "¿Qué diferencia hay entre Premium y Pro?",
+        "a": "Premium está hecho para una colección personal. Pro, para un stock que se mueve: cuotas de IA mucho más altas, nuestra IA más precisa, anuncios listos para publicar y factura a nombre de su empresa."
+      },
+      {
+        "q": "¿Qué es un análisis de IA? ¿Y una estimación de valor?",
+        "a": "Un análisis de IA es una foto leída por la IA para crear o completar la ficha de un objeto. Una estimación de valor busca anuncios comparables para situar su precio."
       },
       {
         "q": "¿Qué pasa cuando se agota mi cuota?",
-        "a": "Tiroir sigue funcionando; solo las acciones de IA necesitan créditos."
+        "a": "Tiroir sigue funcionando. En Gratis y Premium, los créditos de IA se compran por packs. En Pro, escríbanos: ampliamos su cuota."
+      },
+      {
+        "q": "¿Puedo pagar con factura?",
+        "a": "Sí, para Pro y Business: la factura se emite a nombre de su empresa, con IVA desglosado, y se paga por transferencia. Escríbanos para activarla."
       },
       {
         "q": "¿Influyen los socios en las estimaciones?",
-        "a": "No. Nuestros socios nunca influyen en las estimaciones: las ofertas comerciales están separadas de la estimación de valor."
+        "a": "No. Las estimaciones nunca están influidas por nuestros socios: las ofertas comerciales están separadas de la estimación de valor."
       },
       {
         "q": "¿Puedo cancelar?",
-        "a": "Cuando quiera, desde el App Store, el Play Store o su cuenta."
+        "a": "En cualquier momento, desde el App Store, el Play Store o su cuenta. Sus objetos siguen siendo suyos."
       }
     ],
     "final": {
       "title": "Empieza gratis.",
-      "sub": "Objetos y colecciones ilimitados, {n} acciones de IA al mes. Sin tarjeta."
+      "sub": "{objects} objetos y {n} análisis de IA al mes. Sin tarjeta bancaria."
     },
     "twoMonthsFree": "Dos meses gratis",
     "vatIncl": "IVA incl.",
-    "vatExcl": "{price} sin IVA"
+    "vatExcl": "{price} sin IVA",
+    "quotas": {
+      "objects": "Hasta {n} objetos",
+      "photos": "Hasta {n} fotos por objeto",
+      "analyses": "{n} análisis de IA al mes",
+      "estimates": "{n} estimaciones de valor al mes",
+      "enhances": "{n} retoques de foto con IA al mes"
+    },
+    "compare": {
+      "title": "Premium o Pro: la diferencia",
+      "sub": "Premium está pensado para una colección personal. Pro, para un stock que se mueve: más IA cada mes, una IA más precisa, anuncios listos para publicar y factura a nombre de su empresa.",
+      "caption": "Comparación de los planes Gratis, Premium y Pro",
+      "feature": "Qué incluye",
+      "yes": "Incluido",
+      "no": "No incluido",
+      "rows": [
+        {
+          "label": "Objetos",
+          "free": "{freeObjects}",
+          "premium": "Ilimitados",
+          "pro": "Ilimitados"
+        },
+        {
+          "label": "Análisis de IA al mes (una foto → una ficha)",
+          "free": "{freeAnalyses}",
+          "premium": "{premiumAnalyses}",
+          "pro": "{proAnalyses}"
+        },
+        {
+          "label": "Estimaciones de valor al mes (anuncios comparables)",
+          "free": "{freeEstimates}",
+          "premium": "{premiumEstimates}",
+          "pro": "{proEstimates}"
+        },
+        {
+          "label": "Retoques de foto con IA al mes",
+          "free": "no",
+          "premium": "{premiumEnhances}",
+          "pro": "{proEnhances}"
+        },
+        {
+          "label": "Fotos en alta definición y zoom",
+          "free": "no",
+          "premium": "yes",
+          "pro": "yes"
+        },
+        {
+          "label": "Captura en ráfaga",
+          "free": "10 fotos",
+          "premium": "50 fotos",
+          "pro": "50 fotos"
+        },
+        {
+          "label": "IA para fotos con varios objetos",
+          "free": "Estándar",
+          "premium": "Avanzada",
+          "pro": "La más precisa"
+        },
+        {
+          "label": "Páginas de venta, ofertas y factura de venta",
+          "free": "yes",
+          "premium": "yes",
+          "pro": "yes"
+        },
+        {
+          "label": "Anuncios listos para publicar (Leboncoin…)",
+          "free": "no",
+          "premium": "no",
+          "pro": "yes"
+        },
+        {
+          "label": "Factura a nombre de su empresa",
+          "free": "no",
+          "premium": "no",
+          "pro": "yes"
+        },
+        {
+          "label": "Cuando se agota la cuota",
+          "free": "Compra de créditos",
+          "premium": "Compra de créditos",
+          "pro": "Cuota ampliada a petición"
+        }
+      ]
+    },
+    "proDetail": {
+      "title": "Qué compra con Pro",
+      "items": [
+        "Una suscripción Tiroir Pro: {month} sin IVA al mes, o {year} sin IVA al año (dos meses gratis).",
+        "Todo Premium, con cuotas de IA mucho más altas, renovadas cada mes.",
+        "Herramientas para vender: anuncios listos para publicar, página de venta con ofertas, factura de venta entre profesionales.",
+        "Una factura en cada renovación, a nombre de su empresa, con el IVA desglosado. Pago con tarjeta o por transferencia con factura.",
+        "Sin permanencia: lo deja cuando quiera. Sus objetos siguen siendo suyos; la cuenta vuelve a ser gratuita."
+      ]
+    },
+    "founders": {
+      "badge": "Oferta Fundadores",
+      "title": "Para las diez primeras cuentas Pro",
+      "items": [
+        "El primer mes gratis.",
+        "Una hora de puesta en marcha con el fundador: sus 30 primeras piezas ordenadas y una página de venta publicada.",
+        "Su precio garantizado 24 meses, aunque cambien los planes."
+      ],
+      "note": "Sin permanencia. Pago con factura a nombre de su empresa.",
+      "cta": "Pedir cita"
+    }
   },
   "errors": {
     "notFoundTitle": "Página no encontrada",
