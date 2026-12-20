@@ -3038,7 +3038,8 @@
         "vatNumber": "This VAT number has the wrong format (e.g. FR12345678901).",
         "generic": "Saving didn't work. Please try again."
       }
-    }
+    },
+    "checkoutDonation": "Donation to {name}"
   },
   "shareOut": {
     "title": "Show your listing",

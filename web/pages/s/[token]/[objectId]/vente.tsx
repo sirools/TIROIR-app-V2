@@ -299,6 +299,8 @@ export default function SalePage({
   const tc = useCopy().t.messages.contact
   // Le vendeur voit sa fiche modifiable ; « Vue acheteur » la montre comme un acheteur.
   const [mode, setMode] = useState<'seller' | 'buyer'>('seller')
+  // Palier de don choisi (lib/charity.ts) ; le serveur l'ignore tant que le don n'est pas ouvert.
+  const [donation, setDonation] = useState(0)
 
   if (error || !sheet || !title) {
     const text = error === 'gated'
@@ -476,12 +478,12 @@ export default function SalePage({
               {sheet.range && (
                 <p className="muted small">{fill(ts.range, { min: money(sheet.range.min, sheet.currency), max: money(sheet.range.max, sheet.currency) })}</p>
               )}
-              {buyBox && !reserved && (
-                <PayBox data={buyBox} buyNow loginHref={viewer === 'guest' ? `/login?next=${encodeURIComponent(`/s/${token}/${objectId}/vente`)}` : null} />
-              )}
               {/* Don à une association : aperçu réservé au vendeur tant que l'accord n'est pas signé (lib/charity.ts). */}
               {!sheet.sold && price && (viewer === 'owner' || CHARITY.liveForBuyers) && (
-                <CharityTips price={price} currency={sheet.currency} money={money} />
+                <CharityTips price={price} currency={sheet.currency} money={money} onChange={setDonation} preview={!CHARITY.liveForBuyers} />
+              )}
+              {buyBox && !reserved && (
+                <PayBox data={buyBox} buyNow donationPercent={donation} loginHref={viewer === 'guest' ? `/login?next=${encodeURIComponent(`/s/${token}/${objectId}/vente`)}` : null} />
               )}
             </>
           )}

@@ -1695,6 +1695,7 @@ const en: Copy = {
         generic: 'Saving didn\'t work. Please try again.',
       },
     },
+    checkoutDonation: 'Donation to {name}',
   },
   shareOut: {
     title: 'Show your listing',

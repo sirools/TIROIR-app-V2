@@ -9,7 +9,7 @@ import { fill, intlLocale, useCopy } from '../../locales'
 import type { PayBoxData } from '../../lib/market/sales'
 import { SHIP_ZONES, type ShipZone } from '../../lib/market/shippingZones'
 
-export default function PayBox({ data, loginHref, buyNow }: { data: PayBoxData; loginHref: string | null; buyNow?: boolean }) {
+export default function PayBox({ data, loginHref, buyNow, donationPercent = 0 }: { data: PayBoxData; loginHref: string | null; buyNow?: boolean; donationPercent?: number }) {
   const { t: { sales: t, shareOut: { newWindow } }, locale } = useCopy()
   const [delivery, setDelivery] = useState<'hand' | ShipZone>('hand')
   const zones = SHIP_ZONES.filter(z => data.shipping[z] !== null)
@@ -31,7 +31,7 @@ export default function PayBox({ data, loginHref, buyNow }: { data: PayBoxData; 
   async function pay() {
     setBusy(true); setError(null)
     try {
-      const res = await fetch('/api/sales/pay', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...data.ref, delivery, locale }) })
+      const res = await fetch('/api/sales/pay', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...data.ref, delivery, locale, ...(donationPercent > 0 ? { donationPercent } : {}) }) })
       const body = await res.json().catch(() => ({})) as { url?: string; error?: string }
       if (res.ok && body.url) { window.location.href = body.url; return }
       if (res.status === 401 && loginHref) { window.location.href = loginHref; return }

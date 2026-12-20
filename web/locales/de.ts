@@ -1696,6 +1696,7 @@ const de: Copy = {
         generic: 'Speichern hat nicht geklappt. Bitte versuchen Sie es erneut.',
       },
     },
+    checkoutDonation: 'Spende an {name}',
   },
   shareOut: {
     title: 'Zeig deine Anzeige',

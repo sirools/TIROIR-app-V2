@@ -25,7 +25,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   const sale = await loadSale(adminSupabase(), ref)
   if (sale && !(await buyerAllowed(adminSupabase(), sale.sellerId, user.id))) return res.status(403).json({ error: PRO_REQUIRED })
   const r = await startSalePayment(adminSupabase(), {
-    ref, buyerId: user.id, buyerEmail: user.email ?? null, delivery: body.delivery,
+    ref, buyerId: user.id, buyerEmail: user.email ?? null, delivery: body.delivery, donationPercent: body.donationPercent,
     locale: asLocale(typeof body.locale === 'string' ? body.locale : undefined), origin: siteUrl(),
   })
   if (!r.ok) return res.status(r.error === 'STRIPE' || r.error === 'DB' ? 502 : r.error === 'OFF' ? 404 : 409).json({ error: r.error })

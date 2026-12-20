@@ -26,6 +26,8 @@ export type Actor = 'buyer' | 'seller' | 'admin' | 'cron' | 'stripe' | 'system'
 
 export type OrderRecord = {
   id: string
+  /** Don de l'acheteur à une association (lib/charity.ts), en plus du total ; 0 sans don. Absent des anciens tests. */
+  donation_cents?: number | null
   /** Nul pour une vente de Tiroir payée en ligne (offre, enchère, prix affiché : lib/market/sales.ts). */
   listing_id: string | null
   /** 'market' (annonce du Market) ou la vente d'où vient la commande. Absent des anciens tests. */
@@ -140,9 +142,11 @@ export async function markPaid(d: EngineDeps, paid: PaidSession): Promise<string
   if (!order) return 'commande inconnue'
   if (order.payment_intent_id === paid.paymentIntent && order.status !== 'en_attente_paiement') return 'déjà enregistré'
   const amounts = amountsOf(order)
+  // Le don à une association (lib/charity.ts) s'ajoute au total ; il ne change ni la commission ni la part du vendeur.
+  const expected = amounts.buyerTotalCents + (order.donation_cents ?? 0)
   // Payé trop tard (commande expirée entre-temps) ou payé deux fois : on rend l'argent.
-  if (order.status !== 'en_attente_paiement' || paid.amountTotal !== amounts.buyerTotalCents) {
-    const why = order.status !== 'en_attente_paiement' ? `paiement reçu au statut ${order.status}` : `montant ${paid.amountTotal} ≠ ${amounts.buyerTotalCents}`
+  if (order.status !== 'en_attente_paiement' || paid.amountTotal !== expected) {
+    const why = order.status !== 'en_attente_paiement' ? `paiement reçu au statut ${order.status}` : `montant ${paid.amountTotal} ≠ ${expected}`
     await refundBuyer(d.stripe, `${order.id}-${paid.paymentIntent}`, paid.paymentIntent, why)
     console.warn(`[market] ${order.id} : ${why} → remboursé`)
     return `remboursé (${why})`

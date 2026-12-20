@@ -4,16 +4,22 @@ import { useId, useState } from 'react'
 import { CHARITY, donationFor } from '../../lib/charity'
 import { fill, useCopy } from '../../locales'
 
-type Props = { price: number; currency: string; money: (n: number, currency: string) => string }
+type Props = {
+  price: number; currency: string; money: (n: number, currency: string) => string
+  /** Palier choisi, transmis au paiement (PayBox) quand le don est ouvert. */
+  onChange?: (percent: number) => void
+  /** Aperçu du vendeur (badge et mention de prototype). */
+  preview?: boolean
+}
 
-export default function CharityTips({ price, currency, money }: Props) {
+export default function CharityTips({ price, currency, money, onChange, preview = true }: Props) {
   const { t: { share: { sale: { charity: t } } } } = useCopy()
   const [tier, setTier] = useState<number>(CHARITY.defaultTier)
   const id = useId()
   const gift = donationFor(price, tier)
   return (
     <section className="charity" aria-labelledby={`${id}-title`}>
-      <p className="badge">{t.preview}</p>
+      {preview && <p className="badge">{t.preview}</p>}
       <h3 id={`${id}-title`}>{fill(t.title, { name: CHARITY.name })}</h3>
       <p className="lead">
         {fill(t.lead, { name: CHARITY.name })}{' '}
@@ -27,7 +33,7 @@ export default function CharityTips({ price, currency, money }: Props) {
             const amount = p === 0 ? null : money(donationFor(price, p), currency)
             return (
               <label key={p} className={`tier${tier === p ? ' on' : ''}`}>
-                <input type="radio" name={`${id}-tier`} value={p} checked={tier === p} onChange={() => setTier(p)} />
+                <input type="radio" name={`${id}-tier`} value={p} checked={tier === p} onChange={() => { setTier(p); onChange?.(p) }} />
                 <span className="pct">{label}</span>
                 {amount && <span className="amt">{amount}</span>}
               </label>
@@ -38,7 +44,7 @@ export default function CharityTips({ price, currency, money }: Props) {
       <p className="total" aria-live="polite">
         {gift > 0 ? fill(t.total, { gift: money(gift, currency), total: money(price + gift, currency) }) : t.noGift}
       </p>
-      <p className="note">{fill(t.previewNote, { name: CHARITY.name })}</p>
+      {preview && <p className="note">{fill(t.previewNote, { name: CHARITY.name })}</p>}
       <style jsx>{`
         .charity { margin: 16px 0 0; padding: 16px; border: 1px solid var(--border-light); border-radius: var(--radius); }
         .badge { display: inline-block; margin: 0 0 8px; padding: 2px 8px; border-radius: 999px; background: var(--surface-subtle); font-size: 12px; font-weight: 600; }
