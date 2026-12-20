@@ -1,4 +1,5 @@
 import type { GetServerSideProps } from 'next'
+import { hasSecondFactor, mfaRedirect } from '../lib/adminMfa'
 import { studentsAccessFor } from '../lib/studentsAccessServer'
 import { useState, useEffect } from 'react'
 import { Settings } from 'lucide-react'
@@ -2516,6 +2517,8 @@ export const getServerSideProps: GetServerSideProps = async (ctx) => {
     }
     return { notFound: true }
   }
+  // Second facteur exigé pour le back-office (lib/adminMfa.ts).
+  if (!(await hasSecondFactor(supabase, session.user.id))) return mfaRedirect(ctx.resolvedUrl)
 
   const since30d = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString()
   const since7d = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString()

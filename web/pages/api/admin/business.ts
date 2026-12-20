@@ -7,6 +7,7 @@
 // POST { action: 'resync_seats', org_id } → réaligne les sièges Stripe sur les membres
 //
 // Réservé aux admins (is_admin relu avec la clé service).
+import { hasSecondFactor, MFA_REQUIRED } from '../../../lib/adminMfa'
 import type { NextApiRequest, NextApiResponse } from 'next'
 import { createServerSupabaseClient } from '@supabase/auth-helpers-nextjs'
 import { adminSupabase } from '../../../lib/supabase'
@@ -19,11 +20,13 @@ const text = (v: unknown, max = 200): string | null => (typeof v === 'string' &&
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   res.setHeader('Cache-Control', 'private, no-store')
-  const { data: { user } } = await createServerSupabaseClient({ req, res }).auth.getUser()
+  const supabase = createServerSupabaseClient({ req, res })
+  const { data: { user } } = await supabase.auth.getUser()
   if (!user) return res.status(401).json({ error: 'Non authentifié' })
   const db = adminSupabase()
   const { data: me } = await db.from('profiles').select('is_admin').eq('id', user.id).single()
   if (!me?.is_admin) return res.status(403).json({ error: 'Accès refusé' })
+  if (!(await hasSecondFactor(supabase, user.id))) return res.status(401).json({ error: MFA_REQUIRED })
   if (req.method !== 'POST') return res.status(405).end()
 
   const action = req.body?.action

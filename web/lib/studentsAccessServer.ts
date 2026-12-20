@@ -1,6 +1,7 @@
 // Gardes serveur de /admin/etudiants : admin du back-office, ou
 // responsable d'au moins une promotion (lib/studentsAccess.ts). Tout autre
 // compte reçoit un 404, comme les autres pages du back-office.
+import { hasSecondFactor, mfaRedirect, MFA_REQUIRED } from './adminMfa'
 import type { GetServerSidePropsContext, GetServerSidePropsResult, NextApiRequest, NextApiResponse } from 'next'
 import { createServerSupabaseClient } from '@supabase/auth-helpers-nextjs'
 import type { User } from '@supabase/supabase-js'
@@ -28,13 +29,16 @@ export type StudentsPageGuard =
 export async function requireStudentsPage(ctx: GetServerSidePropsContext): Promise<StudentsPageGuard> {
   ctx.res.setHeader('Cache-Control', 'private, no-store')
   ctx.res.setHeader('X-Robots-Tag', 'noindex, nofollow')
-  const { data: { user } } = await serverSupabase(ctx).auth.getUser()
+  const supabase = serverSupabase(ctx)
+  const { data: { user } } = await supabase.auth.getUser()
   if (!user) {
     const next = encodeURIComponent(ctx.resolvedUrl)
     return { ok: false, result: { redirect: { destination: `/login?next=${next}`, permanent: false } } }
   }
   const access = await studentsAccessFor(user)
   if (!access) return { ok: false, result: { notFound: true } }
+  // Entré comme admin : second facteur exigé (un responsable de promotion n'en a pas besoin).
+  if (access.isAdmin && !(await hasSecondFactor(supabase, user.id))) return { ok: false, result: mfaRedirect(ctx.resolvedUrl) }
   return { ok: true, user, access }
 }
 
@@ -42,8 +46,10 @@ export async function requireStudentsPage(ctx: GetServerSidePropsContext): Promi
 export async function requireStudentsApi(req: NextApiRequest, res: NextApiResponse): Promise<StudentsAccess | null> {
   res.setHeader('Cache-Control', 'private, no-store')
   res.setHeader('X-Robots-Tag', 'noindex, nofollow')
-  const { data: { user } } = await createServerSupabaseClient({ req, res }).auth.getUser()
+  const supabase = createServerSupabaseClient({ req, res })
+  const { data: { user } } = await supabase.auth.getUser()
   const access = user ? await studentsAccessFor(user) : null
-  if (!access) { res.status(404).end(); return null }
+  if (!access || !user) { res.status(404).end(); return null }
+  if (access.isAdmin && !(await hasSecondFactor(supabase, user.id))) { res.status(401).json({ error: MFA_REQUIRED }); return null }
   return access
 }

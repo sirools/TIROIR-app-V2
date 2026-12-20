@@ -10,6 +10,7 @@
 // is_admin est relu avec la clé service, qui ne quitte jamais le serveur.
 // Le drapeau lui-même n'est pas modifiable par son propriétaire (cf.
 // migration 20260926140000_profiles_update_columns.sql).
+import { hasSecondFactor, mfaRedirect, MFA_REQUIRED } from './adminMfa'
 import type { GetServerSidePropsContext, GetServerSidePropsResult, NextApiRequest, NextApiResponse } from 'next'
 import { createServerSupabaseClient } from '@supabase/auth-helpers-nextjs'
 import type { User } from '@supabase/supabase-js'
@@ -30,6 +31,8 @@ export type AdminPageGuard =
  */
 export async function requireAdminPage(
   ctx: GetServerSidePropsContext,
+  // secondFactor: false pour la seule page de saisie du code (/admin/2fa).
+  { secondFactor = true }: { secondFactor?: boolean } = {},
 ): Promise<AdminPageGuard> {
   ctx.res.setHeader('Cache-Control', 'private, no-store')
   ctx.res.setHeader('X-Robots-Tag', 'noindex, nofollow')
@@ -54,6 +57,8 @@ export async function requireAdminPage(
     .single()
 
   if (!profile?.is_admin) return { ok: false, result: { notFound: true } }
+  // Admin, mais sans second facteur sur cette session : saisie du code.
+  if (secondFactor && !(await hasSecondFactor(supabase, user.id))) return { ok: false, result: mfaRedirect(ctx.resolvedUrl) }
 
   return { ok: true, user, isAdmin: true }
 }
@@ -66,14 +71,19 @@ export async function requireAdminPage(
 export async function requireAdminApi(req: NextApiRequest, res: NextApiResponse): Promise<User | null> {
   res.setHeader('Cache-Control', 'private, no-store')
   res.setHeader('X-Robots-Tag', 'noindex, nofollow')
-  const { data: { user } } = await createServerSupabaseClient({ req, res }).auth.getUser()
+  const supabase = createServerSupabaseClient({ req, res })
+  const { data: { user } } = await supabase.auth.getUser()
   if (user) {
     const { data: profile } = await adminSupabase()
       .from('profiles')
       .select('is_admin')
       .eq('id', user.id)
       .single()
-    if (profile?.is_admin) return user
+    if (profile?.is_admin) {
+      if (await hasSecondFactor(supabase, user.id)) return user
+      res.status(401).json({ error: MFA_REQUIRED })
+      return null
+    }
   }
   res.status(404).end()
   return null
@@ -111,7 +121,11 @@ export async function requireTorixOwnerApi(req: NextApiRequest, res: NextApiResp
       .select('is_admin')
       .eq('id', user.id)
       .single()
-    if (profile?.is_admin) return user
+    if (profile?.is_admin) {
+      if (await hasSecondFactor(supabase, user.id)) return user
+      res.status(401).json({ error: MFA_REQUIRED })
+      return null
+    }
   }
   res.status(404).end()
   return null
@@ -128,7 +142,8 @@ export async function requireMarketingPage(
   ctx.res.setHeader('Cache-Control', 'private, no-store')
   ctx.res.setHeader('X-Robots-Tag', 'noindex, nofollow')
 
-  const { data: { user } } = await serverSupabase(ctx).auth.getUser()
+  const supabase = serverSupabase(ctx)
+  const { data: { user } } = await supabase.auth.getUser()
   if (!user) {
     const next = encodeURIComponent(ctx.resolvedUrl)
     return { ok: false, result: { redirect: { destination: `/login?next=${next}`, permanent: false } } }
@@ -142,6 +157,8 @@ export async function requireMarketingPage(
     .eq('id', user.id)
     .single()
   const isAdmin = !!profile?.is_admin
+  // Un admin passe toujours par le second facteur, même ici.
+  if (isAdmin && !(await hasSecondFactor(supabase, user.id))) return { ok: false, result: mfaRedirect(ctx.resolvedUrl) }
   if (isAdmin || isMarketingMember(user)) return { ok: true, user, isAdmin }
   return { ok: false, result: { notFound: true } }
 }
