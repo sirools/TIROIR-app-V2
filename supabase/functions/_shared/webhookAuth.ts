@@ -49,3 +49,14 @@ export function isAuthorizedAny(header: string | null | undefined, secrets: read
   for (const secret of secrets) ok = isAuthorized(header, secret) || ok
   return ok
 }
+
+/**
+ * Lequel des secrets correspond à l'en-tête : son rang dans la liste, ou -1.
+ * Sert pendant une rotation à savoir lequel RevenueCat envoie, sans jamais
+ * écrire de valeur. Comme isAuthorizedAny, compare tous les secrets.
+ */
+export function matchingSecret(header: string | null | undefined, secrets: readonly (string | undefined | null)[]): number {
+  let found = -1
+  secrets.forEach((secret, i) => { if (isAuthorized(header, secret) && found === -1) found = i })
+  return found
+}

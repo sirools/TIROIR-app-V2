@@ -25,6 +25,7 @@ let user: { id: string } | null
 let rpc: (name: string, args: Record<string, unknown>) => Promise<{ data?: unknown; error: { message: string } | null }>
 
 vi.mock('../lib/supabase', () => ({ adminSupabase: () => db.admin }))
+vi.mock('../lib/proSalesServer', () => ({ buyerAllowed: async () => true }))
 vi.mock('@supabase/auth-helpers-nextjs', () => ({
   createPagesServerClient: () => ({ auth: { getUser: async () => ({ data: { user } }) } }),
 }))

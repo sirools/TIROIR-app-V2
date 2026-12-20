@@ -17,5 +17,24 @@
     "consentSubscription": "I ask for immediate access to my subscription and acknowledge that I lose my 14-day right of withdrawal. I accept the [terms and conditions]({cgu}).",
     "consentCredits": "I ask for immediate access to my credits and acknowledge that I lose my 14-day right of withdrawal. I accept the [terms and conditions]({cgu}).",
     "invoiceNote": "Immediate access requested by the customer: right of withdrawal waived."
+  },
+  "auth": {
+    "fallback": "If the button doesn’t work, copy this link into your browser:",
+    "confirmation": {
+      "subject": "Confirm your email address — Tiroir",
+      "title": "Welcome to Tiroir 👋",
+      "text": "Just one step left: confirm your email address to activate your account and start cataloguing your things.",
+      "button": "Confirm my address",
+      "footer": "You’re receiving this email because you just created a Tiroir account.",
+      "footerIgnore": "If it wasn’t you, you can ignore this message."
+    },
+    "recovery": {
+      "subject": "Reset your password — Tiroir",
+      "title": "Forgot your password?",
+      "text": "No worries. Click the button below to choose a new password.",
+      "button": "Reset my password",
+      "footer": "You’re receiving this email because a password reset was requested for your Tiroir account.",
+      "footerIgnore": "If it wasn’t you, you can ignore this message: your password stays the same."
+    }
   }
 }

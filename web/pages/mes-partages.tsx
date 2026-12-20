@@ -1,4 +1,6 @@
 import type { GetServerSideProps } from 'next'
+import ProSaleNotice from '../components/sales/ProSaleNotice'
+import { sellerIsPro } from '../lib/proSalesServer'
 import Head from 'next/head'
 import { useState } from 'react'
 import { serverSupabase, adminSupabase } from '../lib/supabase'
@@ -9,6 +11,7 @@ import { fill, intlLocale, useCopy } from '../locales'
 import ShareMosaic from '../components/share/ShareMosaic'
 import { loadShareMosaics } from '../lib/inventoryServer'
 import { publicShareOptions, type PublicShareOptions } from '../lib/shareSettings'
+import { WELCOME_MAX } from '../lib/shareWelcome'
 
 /** Jamais l'empreinte du mot de passe : seulement ce qui s'affiche (lib/shareSettings). */
 type ShareOptions = PublicShareOptions
@@ -31,16 +34,20 @@ interface ShareLinkCard {
 
 interface Props {
   shares: ShareLinkCard[]
+  /** Fiche de facturation remplie : ses ventes se font sur facture, entre professionnels (lib/proSales.ts). */
+  sellerPro?: boolean
 }
 
 // ── Modale de paramètres ────────────────────────────────────────────────────────
 
 function ShareSettingsModal({
   share,
+  sellerPro,
   onClose,
   onSaved,
 }: {
   share: ShareLinkCard
+  sellerPro: boolean
   onClose: () => void
   onSaved: (updated: { isArchived: boolean; options: ShareOptions }) => void
 }) {
@@ -48,6 +55,8 @@ function ShareSettingsModal({
   const [isPrivate, setIsPrivate] = useState(!!share.options.password_protected)
   const [isArchived, setIsArchived] = useState(share.isArchived)
   const [password, setPassword] = useState('')
+  const [welcome, setWelcome] = useState(share.options.welcome_message ?? '')
+  const [saleMode, setSaleMode] = useState(!!share.options.sale_mode)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<'passwordRequired' | 'saveError' | null>(null)
 
@@ -69,7 +78,7 @@ function ShareSettingsModal({
       const res = await fetch('/api/shares/settings', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id: share.id, isPrivate, isArchived, password: isPrivate && trimmed ? trimmed : null }),
+        body: JSON.stringify({ id: share.id, isPrivate, isArchived, password: isPrivate && trimmed ? trimmed : null, welcome, saleMode }),
       }).catch(() => null)
       const data = res ? await res.json().catch(() => null) : null
 
@@ -117,6 +126,34 @@ function ShareSettingsModal({
               onChange={e => setPassword(e.target.value)}
             />
           )}
+          {isPrivate && (
+            <label className="welcome-field">
+              <span className="field-label">{t.welcomeLabel}</span>
+              <textarea
+                className="welcome-input"
+                rows={4}
+                maxLength={WELCOME_MAX}
+                placeholder={t.welcomePlaceholder}
+                value={welcome}
+                onChange={e => setWelcome(e.target.value)}
+              />
+              <span className="welcome-hint">{t.welcomeHint} · {welcome.length}/{WELCOME_MAX}</span>
+            </label>
+          )}
+        </div>
+
+        <div className="field">
+          <span className="field-label">{t.saleLabel}</span>
+          <div className="segmented">
+            <button type="button" className={`segment ${!saleMode ? 'active' : ''}`} onClick={() => setSaleMode(false)}>
+              {t.saleOff}
+            </button>
+            <button type="button" className={`segment ${saleMode ? 'active' : ''}`} onClick={() => setSaleMode(true)}>
+              {t.saleOn}
+            </button>
+          </div>
+          <p className="welcome-hint">{saleMode ? t.saleOnHint : t.saleOffHint}</p>
+          {saleMode && sellerPro && <ProSaleNotice />}
         </div>
 
         <div className="field">
@@ -180,6 +217,12 @@ function ShareSettingsModal({
           width: 100%; margin-top: 10px; padding: 11px 14px; border-radius: 12px;
           border: 1px solid rgba(0,0,0,0.12); font-size: 14px; box-sizing: border-box;
         }
+        .welcome-field { display: block; margin-top: 16px; }
+        .welcome-input {
+          width: 100%; padding: 11px 14px; border-radius: 12px; resize: vertical;
+          border: 1px solid rgba(0,0,0,0.12); font: inherit; font-size: 14px; line-height: 1.45; box-sizing: border-box;
+        }
+        .welcome-hint { display: block; font-size: 12px; color: var(--muted); margin-top: 6px; line-height: 1.4; }
         .field-hint { font-size: 12px; color: #C0392B; margin-top: 8px; line-height: 1.4; }
         .modal-error { font-size: 13px; color: #C0392B; font-weight: 600; margin-bottom: 12px; }
         .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 8px; }
@@ -199,7 +242,7 @@ function ShareSettingsModal({
 
 // ── Page ──────────────────────────────────────────────────────────────────────
 
-export default function MesPartages({ shares: initialShares }: Props) {
+export default function MesPartages({ shares: initialShares, sellerPro = false }: Props) {
   const { t: { account: { myShares: t } }, locale } = useCopy()
   const now = Date.now()
   const [sortAsc, setSortAsc] = useState(false)
@@ -290,6 +333,7 @@ export default function MesPartages({ shares: initialShares }: Props) {
                     <p className="card-meta">
                       {fill(share.objectCount !== 1 ? t.objectsMany : t.objectsOne, { n: share.objectCount })}
                       {share.options.password_protected && ` · ${t.private}`}
+                      {share.options.sale_mode && ` · ${t.saleBadge}`}
                     </p>
                     <p className="card-date">
                       {fill(t.createdOn, { date: day(share.createdAt) })}
@@ -336,6 +380,7 @@ export default function MesPartages({ shares: initialShares }: Props) {
       {editingShare && (
         <ShareSettingsModal
           share={editingShare}
+          sellerPro={sellerPro}
           onClose={() => setEditingToken(null)}
           onSaved={({ isArchived, options }) => {
             setShares(prev => prev.map(s => s.token === editingShare.token ? { ...s, isArchived, options } : s))
@@ -473,5 +518,5 @@ export const getServerSideProps: GetServerSideProps = async (ctx) => {
     photos: mosaics[l.id] ?? [],
   }))
 
-  return { props: { shares } }
+  return { props: { shares, sellerPro: await sellerIsPro(admin, session.user.id) } }
 }

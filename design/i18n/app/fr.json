@@ -1014,5 +1014,10 @@
     "torixCloud": "Torix choisit le cloud : pas d’IA embarquée disponible ici.",
     "torixDoneHybrid": "Torix a rédigé la fiche sur ton appareil, puis l’a complétée dans le cloud.",
     "torixDoneCloud": "Torix a rédigé et complété la fiche dans le cloud."
+  },
+  "privacyScreen": {
+    "title": "Confidentialité",
+    "text": "Notre politique de confidentialité, toujours à jour, est sur tiroir.app. Elle s'ouvre dans ton navigateur.",
+    "open": "Lire la politique de confidentialité"
   }
 }

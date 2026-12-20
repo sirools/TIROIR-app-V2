@@ -10,6 +10,7 @@ import AdminLayout from '../components/admin/AdminLayout'
 // Jetons de design (couleurs, police, arrondi…) : seule source,
 // design/tokens.json → node design/generate.mjs.
 import '../styles/tokens.generated.css'
+import '../styles/ui.css'
 
 export default function MyApp({ Component, pageProps }: AppProps) {
   return (

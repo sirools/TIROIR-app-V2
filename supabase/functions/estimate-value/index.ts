@@ -1,10 +1,11 @@
 // ================================================================
 // estimate-value/index.ts
 // Estime la valeur marchande d'un objet via Claude + web_search.
-// Cherche des annonces similaires sur leboncoin, Vinted, etc.
+// Cherche des annonces similaires sur les sites de la région de l'utilisateur
+// (_shared/valueMarket.ts) ; la France par défaut.
 //
 // POST /functions/v1/estimate-value
-// Body : { object_id: string }
+// Body : { object_id: string, region?: string (ISO 3166, ex. 'US'), locale?: string }
 // Auth : JWT utilisateur
 //
 // Flux :
@@ -18,6 +19,9 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import { refundAi, refusal, spendAi } from '../_shared/aiSpend.ts'
 import { logAiUsage } from '../_shared/aiUsage.ts'
+import {
+  describeForEstimate, estimateSystemPrompt, estimateUserMessage, marketFor, summaryLanguage,
+} from '../_shared/valueMarket.ts'
 
 const CORS_HEADERS: Record<string, string> = {
   'Access-Control-Allow-Origin': '*',
@@ -95,38 +99,12 @@ Deno.serve(async (req: Request) => {
     }
 
     // ── Construction du prompt ────────────────────────────────────
-    const attrs = obj.attributes ?? {}
-    const parts: string[] = [`Objet : ${obj.title}`]
-    if (attrs.brand)     parts.push(`Marque : ${attrs.brand}`)
-    if (attrs.model)     parts.push(`Modèle : ${attrs.model}`)
-    if (attrs.category)  parts.push(`Catégorie : ${attrs.category}`)
-    if (attrs.color)     parts.push(`Couleur : ${attrs.color}`)
-    if (attrs.condition) parts.push(`État : ${attrs.condition}`)
-    if (obj.description) parts.push(`Description : ${obj.description}`)
-
-    const objectDescription = parts.join('\n')
-
-    const systemPrompt = `Tu es un expert en estimation de valeur marchande d'objets d'occasion en France.
-Tu dois chercher des annonces de vente similaires sur leboncoin, Vinted, Facebook Marketplace, eBay France et sites spécialisés.
-Tu dois retourner UNIQUEMENT un JSON valide avec cette structure :
-{
-  "market_value": <nombre, valeur médiane estimée en euros, SANS symbole>,
-  "value_min": <nombre, valeur basse>,
-  "value_max": <nombre, valeur haute>,
-  "currency": "€",
-  "confidence": "low" | "medium" | "high",
-  "sources": [
-    { "site": "leboncoin", "price": <nombre>, "url": "<url ou null>", "title": "<titre annonce>" }
-  ],
-  "summary": "<1-2 phrases expliquant l'estimation>"
-}
-Ne retourne rien d'autre que ce JSON.`
-
-    const userMessage = `Estime la valeur marchande actuelle de cet objet d'occasion en France, en cherchant des annonces similaires en vente :
-
-${objectDescription}
-
-Cherche sur leboncoin, Vinted, Facebook Marketplace et eBay France. Retourne le JSON demandé.`
+    // Marché de la région envoyée par l'app (devise, sites d'annonces),
+    // résumé dans la langue de l'app. Sans ces champs : France, français.
+    const market = marketFor(body.region)
+    const objectDescription = describeForEstimate(obj)
+    const systemPrompt = estimateSystemPrompt(market, summaryLanguage(body.locale))
+    const userMessage = estimateUserMessage(market, objectDescription)
 
     // ── Appel Claude avec web_search (boucle tool_use) ────────────
     const apiKey = Deno.env.get('ANTHROPIC_API_KEY')
@@ -249,7 +227,7 @@ Cherche sur leboncoin, Vinted, Facebook Marketplace et eBay France. Retourne le 
       .from('objects')
       .update({
         market_value: parsed.market_value,
-        value_currency: parsed.currency ?? '€',
+        value_currency: market.stored,
         value_sources: {
           sources: parsed.sources ?? [],
           confidence: parsed.confidence ?? 'medium',
@@ -273,6 +251,7 @@ Cherche sur leboncoin, Vinted, Facebook Marketplace et eBay France. Retourne le 
         iterations,
         sources: (parsed.sources ?? []).length,
         confidence: parsed.confidence ?? null,
+        region: market.region,
       },
     })
 
@@ -281,7 +260,7 @@ Cherche sur leboncoin, Vinted, Facebook Marketplace et eBay France. Retourne le 
       market_value: parsed.market_value,
       value_min: parsed.value_min,
       value_max: parsed.value_max,
-      currency: parsed.currency ?? '€',
+      currency: market.stored,
       confidence: parsed.confidence ?? 'medium',
       sources: parsed.sources ?? [],
       summary: parsed.summary ?? '',

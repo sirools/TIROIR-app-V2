@@ -8,7 +8,7 @@
 // NON_RENEWING_PURCHASE ; il crédite le compte et ne touche JAMAIS au plan
 // d'abonnement.
 import { creditsForProduct, duplicateSubscription, nextPlan, storeSubscriptionRow } from '../_shared/storeProducts.ts'
-import { isAuthorizedAny, MIN_SECRET_LENGTH, secretWeakness } from '../_shared/webhookAuth.ts'
+import { isAuthorizedAny, matchingSecret, MIN_SECRET_LENGTH, secretWeakness } from '../_shared/webhookAuth.ts'
 
 // deno-lint-ignore no-explicit-any
 type Db = any
@@ -38,6 +38,12 @@ export async function handleRevenueCatWebhook(req: Request, deps: WebhookDeps): 
   if (!isAuthorizedAny(req.headers.get('Authorization'), deps.secrets)) {
     console.warn('[revenuecat-webhook] Unauthorized request')
     return new Response('Unauthorized', { status: 401 })
+  }
+  // Rotation : dire lequel a servi (jamais sa valeur). secrets[0] est
+  // REVENUECAT_WEBHOOK_SECRET, secrets[1] REVENUECAT_WEBHOOK_SECRET_NEXT.
+  if (deps.secrets.filter(Boolean).length > 1) {
+    const used = matchingSecret(req.headers.get('Authorization'), deps.secrets)
+    console.log(`[revenuecat-webhook] secret utilisé : ${used === 0 ? 'principal (REVENUECAT_WEBHOOK_SECRET)' : 'nouveau (REVENUECAT_WEBHOOK_SECRET_NEXT)'}`)
   }
 
   let body: { event?: Record<string, any> }

@@ -1,5 +1,6 @@
 // pages/api/shares/settings.ts — réglages d'un partage depuis « Mes partages »
-// (visibilité, mot de passe, archivage).
+// (visibilité, mot de passe, archivage). Les enchères lancées depuis le
+// partage suivent sa clé (syncShareAuctionKey) : rendu public, plus de clé.
 //
 // Session vérifiée ; seuls les partages du compte sont touchés. Les options
 // sont fusionnées côté serveur avec celles en base (lib/shareSettings) :
@@ -9,6 +10,7 @@ import type { NextApiRequest, NextApiResponse } from 'next'
 import { createPagesServerClient } from '@supabase/auth-helpers-nextjs'
 import { adminSupabase } from '../../../lib/supabase'
 import { mergeShareOptions, publicShareOptions } from '../../../lib/shareSettings'
+import { shareKeyOf, syncShareAuctionKey } from '../../../lib/auctionServer'
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   if (req.method !== 'POST') {
@@ -18,7 +20,9 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   const body = (req.body ?? {}) as Record<string, unknown>
   const id = typeof body.id === 'string' ? body.id : ''
   if (!/^[0-9a-f-]{36}$/i.test(id) || typeof body.isPrivate !== 'boolean' || typeof body.isArchived !== 'boolean'
-    || (body.password != null && typeof body.password !== 'string')) {
+    || (body.password != null && typeof body.password !== 'string')
+    || (body.welcome != null && typeof body.welcome !== 'string')
+    || (body.saleMode !== undefined && typeof body.saleMode !== 'boolean')) {
     return res.status(400).json({ error: 'INVALID_INPUT' })
   }
 
@@ -29,7 +33,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   const admin = adminSupabase()
   const { data: link, error: readError } = await admin
     .from('share_links')
-    .select('id, options')
+    .select('id, options, object_ids')
     .eq('id', id)
     .eq('user_id', user.id)
     .maybeSingle()
@@ -39,7 +43,11 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   }
   if (!link) return res.status(404).json({ error: 'NOT_FOUND' })
 
-  const merged = mergeShareOptions(link.options, { isPrivate: body.isPrivate, password: body.password as string | null })
+  const merged = mergeShareOptions(link.options, {
+    isPrivate: body.isPrivate, password: body.password as string | null,
+    welcome: 'welcome' in body ? (body.welcome as string | null) : undefined,
+    saleMode: body.saleMode as boolean | undefined,
+  })
   if (!merged.ok) return res.status(400).json({ error: merged.error })
 
   const { error } = await admin
@@ -51,5 +59,9 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     console.error('shares/settings', error.message)
     return res.status(500).json({ error: 'INTERNAL_ERROR' })
   }
+  // Les enchères lancées depuis ce partage suivent sa clé (lib/auctionServer).
+  const objectIds = Array.isArray(link.object_ids) ? (link.object_ids as string[]) : []
+  await syncShareAuctionKey(admin, user.id, objectIds, shareKeyOf(link.options), shareKeyOf(merged.options))
+    .catch(e => console.error('shares/settings auctions', e instanceof Error ? e.message : e))
   return res.status(200).json({ isArchived: body.isArchived, options: publicShareOptions(merged.options) })
 }

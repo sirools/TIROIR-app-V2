@@ -14,6 +14,8 @@ const DEFAULTS: Record<string, Row> = {
   },
   thread_messages: { delivered_at: null, ip_hash: null },
   sale_offers: { status: 'open', delivered_at: null, notified_at: null, answered_at: null },
+  market_tax_profiles: { sealed: null, kind: null, requested_at: null, reminders: 0, last_reminder_at: null, held_at: null, completed_at: null },
+  market_tax_years: { recaps_at: null, declared_at: null },
   market_disputes: { decision: null, decided_at: null, decided_by: null, admin_note: null, photo_paths: [] },
 }
 
@@ -40,10 +42,13 @@ export function fakeDb(seed: Record<string, Row[]>, emails: Record<string, strin
     update(patch: Row) { this.op = 'update'; this.patch = patch; return this }
     delete() { this.op = 'delete'; return this }
     eq(col: string, v: unknown) { this.filters.push(r => r[col] === v); return this }
+    neq(col: string, v: unknown) { this.filters.push(r => r[col] !== v); return this }
     in(col: string, vs: unknown[]) { this.filters.push(r => vs.includes(r[col])); return this }
     is(col: string, v: null) { this.filters.push(r => r[col] === v); return this }
     not(col: string, _op: 'is', v: null) { this.filters.push(r => r[col] !== v); return this }
     gt(col: string, v: string) { this.filters.push(r => String(r[col]) > v); return this }
+    gte(col: string, v: string) { this.filters.push(r => r[col] != null && String(r[col]) >= v); return this }
+    lt(col: string, v: string) { this.filters.push(r => r[col] != null && String(r[col]) < v); return this }
     lte(col: string, v: string) { this.filters.push(r => String(r[col]) <= v); return this }
     contains(col: string, vs: unknown[]) { this.filters.push(r => Array.isArray(r[col]) && vs.every(v => (r[col] as unknown[]).includes(v))); return this }
     order(col: string, opts?: { ascending?: boolean }) { this.sort = { col, asc: opts?.ascending !== false }; return this }
@@ -63,6 +68,9 @@ export function fakeDb(seed: Record<string, Row[]>, emails: Record<string, strin
           const keys = this.op === 'upsert' ? [this.conflict] : UNIQUE[this.table] ?? []
           if (keys.some(k => this.clash(row, k))) {
             if (this.op === 'upsert' && this.ignore) continue
+            // Upsert : la ligne existante prend les colonnes envoyées (comme PostgREST).
+            const existing = this.op === 'upsert' ? this.clash(row, this.conflict) : undefined
+            if (existing) { Object.assign(existing, input); rows.push(existing); continue }
             return { data: null, error: { message: 'duplicate key value violates unique constraint' } }
           }
           all.push(row)

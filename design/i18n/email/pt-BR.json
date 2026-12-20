@@ -17,5 +17,24 @@
     "consentSubscription": "Solicito o acesso imediato à minha assinatura e reconheço que perco meu direito de arrependimento de 14 dias. Aceito os [termos e condições]({cgu}).",
     "consentCredits": "Solicito o acesso imediato aos meus créditos e reconheço que perco meu direito de arrependimento de 14 dias. Aceito os [termos e condições]({cgu}).",
     "invoiceNote": "Acesso imediato solicitado pelo cliente: renúncia ao direito de arrependimento."
+  },
+  "auth": {
+    "fallback": "Se o botão não funcionar, copie este link no seu navegador:",
+    "confirmation": {
+      "subject": "Confirme seu endereço de e-mail — Tiroir",
+      "title": "Boas-vindas ao Tiroir 👋",
+      "text": "Falta só um passo: confirme seu endereço de e-mail para ativar sua conta e começar a catalogar suas coisas.",
+      "button": "Confirmar meu endereço",
+      "footer": "Você está recebendo este e-mail porque acabou de criar uma conta no Tiroir.",
+      "footerIgnore": "Se não foi você, pode ignorar esta mensagem."
+    },
+    "recovery": {
+      "subject": "Redefina sua senha — Tiroir",
+      "title": "Esqueceu sua senha?",
+      "text": "Sem problemas. Clique no botão abaixo para escolher uma nova senha.",
+      "button": "Redefinir minha senha",
+      "footer": "Você está recebendo este e-mail porque foi solicitada a redefinição de senha da sua conta Tiroir.",
+      "footerIgnore": "Se não foi você, pode ignorar esta mensagem: sua senha continua a mesma."
+    }
   }
 }

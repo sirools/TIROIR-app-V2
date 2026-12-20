@@ -11,6 +11,7 @@ import { readFileSync, writeFileSync, existsSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { i18nOutputs, applyLanguagesToAppJson } from './i18n.mjs'
+import { authEmailOutputs } from './authEmails.mjs'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const tokens = JSON.parse(readFileSync(join(ROOT, 'design/tokens.json'), 'utf8'))
@@ -36,10 +37,19 @@ function css() {
     `  --radius: ${px(tokens.radius.default)};`,
     `  --shadow: ${tokens.shadow.default.value};`,
     `  --max: ${px(tokens.layout.max)};`,
+    // Échelles du site (mêmes valeurs que l'app) : rayons, tailles de texte, espacements.
+    ...Object.entries(tokens.radiusScale).filter(([n]) => !n.startsWith('$')).map(([n, v]) => `  --radius-${n}: ${v}px;`),
+    ...Object.entries(tokens.type.size).map(([n, v]) => `  --text-${n}: ${v}px;`),
+    ...Object.entries(tokens.space).filter(([n]) => !n.startsWith('$')).map(([n, v]) => `  --space-${n}: ${v}px;`),
     // Page de Noël : site, et e-mail du labyrinthe (noelTs) ; l'app ne les lit pas.
     ...Object.entries(tokens.colorNoel ?? {}).filter(([n]) => !n.startsWith('$')).map(([n, v]) => {
       if (!HEX.test(v)) throw new Error(`Couleur de Noël « ${n} » invalide : ${v}`)
       return `  --noel-${n}: ${v};`
+    }),
+    // Partenaires de partage et de vente : le liseret sous leur bouton.
+    ...Object.entries(tokens.colorPartner ?? {}).filter(([n]) => !n.startsWith('$')).map(([n, v]) => {
+      if (!HEX.test(v)) throw new Error(`Couleur de partenaire « ${n} » invalide : ${v}`)
+      return `  --partner-${n}: ${v};`
     }),
   ]
   return `/* ${HEADER} */\n:root {\n${lines.join('\n')}\n}\n`
@@ -108,6 +118,7 @@ function appJson() {
 }
 OUTPUTS.push(['mobile/app.json', appJson()])
 OUTPUTS.push(...i18nOutputs(ROOT))
+OUTPUTS.push(...authEmailOutputs(ROOT))
 
 const check = process.argv.includes('--check')
 let stale = 0

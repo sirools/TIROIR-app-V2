@@ -272,6 +272,15 @@ const accountFr = {
     expiresOn: 'Expire le {date}',
     copyLink: 'Copier le lien',
     copied: 'Lien copié',
+    welcomeLabel: 'Mot d\'accueil',
+    welcomePlaceholder: 'Bienvenue chez moi. Si tu as la clé, entre.',
+    welcomeHint: 'Visible par tout le monde, avant le mot de passe. Laisser vide pour ne rien afficher.',
+    saleLabel: 'Vente',
+    saleOff: 'Non',
+    saleOn: 'Oui, ce partage est une vente',
+    saleOffHint: '« Faire une offre » n\'apparaît que sur les objets au statut « en vente ».',
+    saleOnHint: 'Chaque objet du partage montre « Faire une offre » aux visiteurs du lien. Les offres arrivent dans ton onglet Ventes.',
+    saleBadge: 'Vente',
   },
   // Erreurs affichées (Supabase Auth via lib/authErrors.ts, et contrôles du formulaire).
   errors: {

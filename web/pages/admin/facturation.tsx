@@ -27,7 +27,7 @@ import { loadRevenueReport } from '../../lib/revenueLoad'
 import { disputeStatusLabel, type PaymentHealth } from '../../lib/stripe/health'
 import { loadPaymentHealth } from '../../lib/stripe/healthLoad'
 import { lastMonths, monthRange, vatByMonth, type VatMonth } from '../../lib/stripe/vatExport'
-import { fetchPaidInvoices } from '../../lib/stripe/vatLoad'
+import { fetchCreditNotes, fetchPaidInvoices } from '../../lib/stripe/vatLoad'
 import { stripeClient } from '../../lib/stripe/api'
 
 type OrgLine = {
@@ -339,7 +339,7 @@ async function loadVat(now: Date): Promise<VatMonth[] | null> {
   const from = monthRange(months[months.length - 1])!.start
   const to = monthRange(months[0])!.end
   try {
-    return vatByMonth(await fetchPaidInvoices(stripeClient(env), from, to, 20), months)
+    return vatByMonth(await fetchPaidInvoices(stripeClient(env), from, to, 20), months, await fetchCreditNotes(stripeClient(env), from))
   } catch (e) {
     console.error('[facturation] TVA', (e as Error).message)
     return null

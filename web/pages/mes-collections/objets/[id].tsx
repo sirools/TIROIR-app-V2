@@ -18,6 +18,8 @@ import { suggestCondition } from '../../../lib/channels/ebayMapping'
 import { canonicalAttributeKey } from '../../../lib/listing'
 import { loadChannels } from '../../../lib/channels/server'
 import SellElsewhere, { type SellElsewhereProps } from '../../../components/channels/SellElsewhere'
+import PartnerButton from '../../../components/share/PartnerButton'
+import PhotoEditor from '../../../components/photos/PhotoEditor'
 import { fill, intlLocale, useCopy } from '../../../locales'
 
 type Props = {
@@ -132,6 +134,7 @@ export default function InventoryObjectPage({ object: o, canList, canAuction, ch
                   ))}
                 </div>
               )}
+              <div className="photo-tools"><PhotoEditor objectId={o.id} /></div>
             </div>
 
             <div className="info">
@@ -144,13 +147,13 @@ export default function InventoryObjectPage({ object: o, canList, canAuction, ch
               <div className="block">
                 <label htmlFor="object-status">{t.statusLabel}</label>
                 <div className="status-row">
-                  <span className="dot" style={{ background: STATUS_COLOR[status ?? ''] ?? '#9CA3AF' }} />
+                  <span className="dot" style={{ background: STATUS_COLOR[status ?? ''] ?? 'var(--text-tertiary)' }} />
                   <select id="object-status" value={status ?? ''} disabled={busy} onChange={e => changeStatus(e.target.value as Status)}>
                     {status && !(STATUSES as readonly string[]).includes(status) && <option value={status}>{status}</option>}
                     {STATUSES.map(s => <option key={s} value={s}>{labelOf(s)}</option>)}
                   </select>
                 </div>
-                <div role="status" aria-live="polite">{failed && <p className="alert">{ti.statusFailed}</p>}</div>
+                <div role="alert">{failed && <p className="notice notice-error status-notice">{ti.statusFailed}</p>}</div>
                 {status === 'for_sale' && o.listed_at && <p className="note">{fill(t.listedSince, { date: day(o.listed_at) })}</p>}
                 {status === 'sold' && o.sold_at && (
                   <p className="note">
@@ -174,13 +177,13 @@ export default function InventoryObjectPage({ object: o, canList, canAuction, ch
                 </div>
               )}
 
+              {(canList || (canAuction && !['sold', 'given', 'lost'].includes(status ?? ''))) && (
+                <section className="block sell" aria-labelledby="sell-title">
+                  <h2 id="sell-title">{t.sellTitle}</h2>
               {canList && (
-                <Link
-                  href={`/mes-collections/annonces?ids=${encodeURIComponent(o.id)}&from=${encodeURIComponent(`/mes-collections/objets/${o.id}`)}`}
-                  legacyBehavior passHref
-                >
-                  <a className="primary-btn">{t.sell}</a>
-                </Link>
+                <PartnerButton partner="leboncoin" emphasis internal href={`/mes-collections/annonces?ids=${encodeURIComponent(o.id)}&from=${encodeURIComponent(`/mes-collections/objets/${o.id}`)}`}>
+                  {t.sellShort}
+                </PartnerButton>
               )}
 
               {canAuction && !['sold', 'given', 'lost'].includes(status ?? '') && (
@@ -188,8 +191,10 @@ export default function InventoryObjectPage({ object: o, canList, canAuction, ch
                   href={`/ventes/nouvelle?ids=${encodeURIComponent(o.id)}&from=${encodeURIComponent(`/mes-collections/objets/${o.id}`)}`}
                   legacyBehavior passHref
                 >
-                  <a className="ghost-btn">{ti.auction.action}</a>
+                  <a className="ghost-btn block">{ti.auction.action}</a>
                 </Link>
+              )}
+                </section>
               )}
 
               {channels && !['sold', 'given', 'lost'].includes(status ?? '') && (
@@ -234,10 +239,11 @@ export default function InventoryObjectPage({ object: o, canList, canAuction, ch
         .photo img { width: 100%; height: 100%; object-fit: contain; display: block; }
         .no-photo { color: var(--text-tertiary); font-size: 14px; }
         .thumbs { display: flex; gap: 8px; margin-top: 10px; overflow-x: auto; padding-bottom: 4px; }
+        .photo-tools { margin-top: 10px; }
         .thumbs button { flex: none; width: 68px; height: 68px; padding: 0; border: 2px solid transparent; border-radius: 10px; overflow: hidden; background: var(--beige); cursor: pointer; }
         .thumbs button.on { border-color: var(--orange); }
         .thumbs img { width: 100%; height: 100%; object-fit: cover; display: block; }
-        .title { font-size: 28px; font-weight: 800; letter-spacing: -0.5px; line-height: 1.2; margin: 0 0 6px; overflow-wrap: anywhere; }
+        .title { font-size: var(--text-xxl); font-weight: 800; letter-spacing: -0.5px; line-height: 1.2; margin: 0 0 6px; overflow-wrap: anywhere; }
         .sub { margin: 0 0 20px; font-size: 13px; color: var(--muted); }
         .block { background: var(--white); border: 1px solid var(--border-light); border-radius: var(--radius); padding: 16px 18px; margin-bottom: 14px; }
         h2, label { display: block; font-size: 13px; font-weight: 700; margin: 0 0 10px; }
@@ -245,18 +251,18 @@ export default function InventoryObjectPage({ object: o, canList, canAuction, ch
         .dot { width: 10px; height: 10px; border-radius: 999px; flex-shrink: 0; }
         select { flex: 1; min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1.5px solid var(--border); background: var(--white); color: var(--ink); font: inherit; font-size: 15px; }
         .note { margin: 10px 0 0; font-size: 13px; color: var(--muted); line-height: 1.45; }
-        .alert { margin: 10px 0 0; padding: 10px 14px; border-radius: 10px; border: 1.5px solid var(--orange); font-size: 14px; }
+        .status-notice { margin: 10px 0 0; }
+        .sell { display: grid; gap: 10px; }
+        .sell h2 { margin: 0; }
+        .sell :global(.partner-btn) { width: 100%; }
         .values { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; font-size: 14px; }
         .pair { display: contents; }
         dt { color: var(--muted); }
         dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
         dd.strong { font-weight: 700; font-size: 16px; }
         .text { margin: 0; font-size: 15px; line-height: 1.55; white-space: pre-wrap; }
-        .primary-btn { display: flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 18px; margin-bottom: 14px; border-radius: 12px; background: var(--orange); color: var(--white); font-size: 15px; font-weight: 700; text-decoration: none; }
-        .primary-btn:hover { background: var(--orange-700); }
-        .ghost-btn { display: flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 18px; margin-bottom: 14px; border-radius: 12px; border: 1.5px solid var(--orange); color: var(--orange-700); font-size: 15px; font-weight: 700; text-decoration: none; }
         .foot { margin: 6px 0 0; font-size: 13px; color: var(--muted); }
-        select:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
+        select:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
         @media (max-width: 760px) {
           .layout { grid-template-columns: minmax(0, 1fr); gap: 20px; }
           .title { font-size: 24px; }

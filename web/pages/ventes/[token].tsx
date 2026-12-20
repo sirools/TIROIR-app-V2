@@ -11,6 +11,8 @@
 // Sans paiement : à la fin, Tiroir affiche le meilleur enchérisseur,
 // vendeur et acheteur s'arrangent. Ce que voit un invité est composé par
 // lib/auctionServer.ts : ni emplacement, ni notes, ni prix de réserve.
+import { sellerIsPro } from '../../lib/proSalesServer'
+import ProSaleNotice from '../../components/sales/ProSaleNotice'
 import type { GetServerSidePropsContext } from 'next'
 import Head from 'next/head'
 import Link from 'next/link'
@@ -31,11 +33,17 @@ import { asLocale, localePrefix } from '../../lib/localeRouting'
 import { auctionImagePath, oneLineDescription, siteOrigin, type LinkPreview } from '../../lib/linkPreview'
 import PreviewTags from '../../components/share/PreviewTags'
 import PayBox from '../../components/sales/PayBox'
+import ShareOut from '../../components/share/ShareOut'
+import PhotoEditor from '../../components/photos/PhotoEditor'
+import TorixAdvice from '../../components/sales/TorixAdvice'
+import { loadAdvice, type AdviceView } from '../../lib/saleAdviceServer'
 import { payBoxData, type PayBoxData } from '../../lib/market/sales'
+import { pillClass } from '../../components/sales/statusPill'
 
 type Props = {
   /** Gagnant (ou membre suivant) : payer en ligne, si le vendeur le reçoit. */
   payBox: PayBoxData | null
+  advice?: AdviceView | null
   token: string; view: AuctionView | null; gated: boolean; loggedIn: boolean; canContact: boolean
   /** Pseudo du vendeur dans la messagerie (à défaut, son prénom). */
   sellerPseudo: string
@@ -43,6 +51,8 @@ type Props = {
   needsPseudo: boolean
   /** Balises d'aperçu (Facebook, messageries). */
   preview?: LinkPreview
+  /** Vendeur professionnel : vente sur facture, entre professionnels (lib/proSales.ts). */
+  proSale?: boolean
 }
 
 export async function getServerSideProps(ctx: GetServerSidePropsContext) {
@@ -93,20 +103,24 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
   const money = (n: number) => n.toLocaleString(intlLocale(locale), { style: 'currency', currency: view.currency, maximumFractionDigits: n % 1 ? 2 : 0 })
   const top = view.bids.reduce((m, b) => Math.max(m, b.amount), 0)
   const end = new Date(view.endsAt).toLocaleString(intlLocale(locale), { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris' })
+  const proSale = await sellerIsPro(admin, auction.user_id)
   const description = view.state === 'open'
     ? fill(ta.ogOpen, {
       price: money(top || view.startPrice),
       bids: view.bids.length ? fill(view.bids.length === 1 ? ta.bidsOne : ta.bidsOther, { n: view.bids.length }) : ta.noBid,
       end, min: money(view.nextBid),
     })
-    : ta.ogClosed
+    : proSale ? ta.ogClosedPro : ta.ogClosed
   const preview: LinkPreview = {
     url,
     image: auction.password_hash ? null : `${origin}${auctionImagePath(token)}`,
     description: oneLineDescription(description),
   }
   const payBox = viewerId && viewerId !== auction.user_id && view.state === 'won' ? await payBoxData(admin, { source: 'auction', token }, viewerId) : null
-  return { props: { token, view, gated: false, loggedIn: viewerId !== null, canContact, sellerPseudo, needsPseudo, preview, payBox } }
+  // Conseils de Torix : sur le premier lot (une vente d'un seul objet, le plus souvent).
+  const firstLot = auction.object_ids[0]
+  const advice = firstLot ? await loadAdvice(admin, firstLot, viewerId === auction.user_id).catch(() => null) : null
+  return { props: { token, view, gated: false, loggedIn: viewerId !== null, canContact, sellerPseudo, needsPseudo, preview, payBox, advice, proSale } }
 }
 
 function Avatar({ who }: { who: Person }) {
@@ -119,16 +133,16 @@ function Avatar({ who }: { who: Person }) {
     )
 }
 
-export default function AuctionPage({ token, view, gated, loggedIn, canContact, sellerPseudo, needsPseudo, preview, payBox }: Props) {
+export default function AuctionPage({ token, view, gated, loggedIn, canContact, sellerPseudo, needsPseudo, preview, payBox, advice = null, proSale = false }: Props) {
   const router = useRouter()
-  const { t: { inventory: { auction: t }, auctions: ta, share, layout, messages: { contact: tm } }, locale } = useCopy()
+  const { t: { inventory: { auction: t }, auctions: ta, share, layout, messages: { contact: tm }, photos: tp }, locale } = useCopy()
   const [password, setPassword] = useState('')
   const [passwordWrong, setPasswordWrong] = useState(false)
   const [amount, setAmount] = useState('')
   const [bidError, setBidError] = useState<string | null>(null)
   const [busy, setBusy] = useState<string | null>(null)
   const [manageFailed, setManageFailed] = useState(false)
-  const [copied, setCopied] = useState(false)
+  const [hammerChanged, setHammerChanged] = useState(false)
   const [photo, setPhoto] = useState(0)
   const [now, setNow] = useState<number | null>(null)
 
@@ -178,6 +192,19 @@ export default function AuctionPage({ token, view, gated, loggedIn, canContact, 
     void refresh()
   }
 
+  // Adjuger maintenant au meilleur enchérisseur affiché ; si une enchère est arrivée entre-temps, on recharge.
+  async function hammer(bidId: string, confirmText: string) {
+    if (busy || !window.confirm(confirmText)) return
+    setBusy('hammer')
+    setManageFailed(false)
+    setHammerChanged(false)
+    const r = await call({ action: 'hammer', bidId }).catch(() => ({ ok: false, error: null }))
+    setBusy(null)
+    if (!r.ok && r.error === 'CHANGED') setHammerChanged(true)
+    else if (!r.ok) setManageFailed(true)
+    void refresh()
+  }
+
   async function manage(action: 'cancel' | 'handed_over', confirmText: string) {
     if (busy || !window.confirm(confirmText)) return
     setBusy(action)
@@ -188,13 +215,6 @@ export default function AuctionPage({ token, view, gated, loggedIn, canContact, 
     else setManageFailed(true)
   }
 
-  async function copyLink() {
-    try {
-      await navigator.clipboard.writeText(window.location.href.split('?')[0])
-      setCopied(true)
-      setTimeout(() => setCopied(false), 1800)
-    } catch { /* le lien reste dans la barre d'adresse */ }
-  }
 
   const Header = loggedIn ? HeaderApp : HeaderTiroirWeb
   const loginHref = `/login?next=${encodeURIComponent(`/ventes/${token}`)}`
@@ -216,8 +236,8 @@ export default function AuctionPage({ token, view, gated, loggedIn, canContact, 
               <p>{t.passwordPrompt}</p>
               <label htmlFor="auction-gate">{t.passwordField}</label>
               <input id="auction-gate" type="password" value={password} onChange={e => setPassword(e.target.value)} autoFocus />
-              <div role="status" aria-live="polite">{passwordWrong && <p className="alert">{t.passwordWrong}</p>}</div>
-              <button type="submit" className="primary" disabled={busy !== null || !password}>{t.passwordSubmit}</button>
+              <div role="alert">{passwordWrong && <p className="notice notice-error">{t.passwordWrong}</p>}</div>
+              <button type="submit" className="primary-btn block" disabled={busy !== null || !password}>{t.passwordSubmit}</button>
             </form>
           </main>
           <FooterTiroirWeb />
@@ -231,10 +251,7 @@ export default function AuctionPage({ token, view, gated, loggedIn, canContact, 
           p { margin: 0 0 16px; font-size: 14px; color: var(--muted); line-height: 1.45; }
           label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 6px; }
           input { width: 100%; min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1.5px solid var(--border); font: inherit; font-size: 16px; margin-bottom: 14px; }
-          .alert { margin: 0 0 14px; padding: 10px 14px; border-radius: 10px; border: 1.5px solid var(--orange); color: var(--ink); }
-          .primary { width: 100%; min-height: 46px; border-radius: 10px; border: 0; background: var(--orange); color: var(--white); font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
-          button:disabled { opacity: 0.5; cursor: default; }
-          input:focus-visible, button:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
+          input:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
         `}</style>
       </>
     )
@@ -244,6 +261,9 @@ export default function AuctionPage({ token, view, gated, loggedIn, canContact, 
   const day = (iso: string) => new Date(iso).toLocaleDateString(intlLocale(locale), { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })
   const attrLabel = (key: string) => (share.attrs as Record<string, string>)[key] ?? key.charAt(0).toUpperCase() + key.slice(1).replace(/_/g, ' ')
   const left = now === null ? null : timeLeft(view.endsAt, now)
+  // Le meilleur enchérisseur : le plus haut montant, le premier arrivé à égalité (comme topBid).
+  const leader = view.bids.reduce<AuctionView['bids'][number] | null>(
+    (best, b) => !best || b.amount > best.amount || (b.amount === best.amount && b.at < best.at) ? b : best, null)
   const leftText = left
     ? [left.days ? fill(t.days, { n: left.days }) : '', left.days || left.hours ? fill(t.hours, { n: left.hours }) : '', left.days ? '' : fill(t.minutes, { n: left.minutes })].filter(Boolean).join(' ')
     : ''
@@ -267,6 +287,7 @@ export default function AuctionPage({ token, view, gated, loggedIn, canContact, 
         <main className="main">
           {isSeller && <Link href="/ventes" legacyBehavior passHref><a className="back-link">{t.back}</a></Link>}
           <p className="kicker">{t.privateSale} · {fill(t.soldBy, { name: view.seller.firstName })}</p>
+          {proSale && <ProSaleNotice />}
           <h1 className="page-title">{view.title}</h1>
 
           <div className="layout">
@@ -280,6 +301,13 @@ export default function AuctionPage({ token, view, gated, loggedIn, canContact, 
                     <button key={i} type="button" className={i === photo ? 'on' : ''} aria-pressed={i === photo} aria-label={fill(t.photoAlt, { n: i + 1, title: p.title })} onClick={() => setPhoto(i)}>
                       <img src={p.src} alt="" loading="lazy" />
                     </button>
+                  ))}
+                </div>
+              )}
+              {isSeller && view.state !== 'cancelled' && (
+                <div className="photo-tools">
+                  {view.lots.map(lot => (
+                    <PhotoEditor key={lot.id} objectId={lot.id} label={view.lots.length > 1 ? `${tp.edit} · ${lot.title}` : undefined} />
                   ))}
                 </div>
               )}
@@ -299,7 +327,7 @@ export default function AuctionPage({ token, view, gated, loggedIn, canContact, 
 
             <div className="right">
               <div className="block price">
-                <span className={`state state-${view.state}`}>{t.state[view.state]}</span>
+                <span className={`${pillClass(view.state)} state`}>{t.state[view.state]}</span>
                 <p className="price-label">{top !== null ? t.currentPrice : t.startPrice}</p>
                 <p className="amount">{money(top ?? view.startPrice)}</p>
                 <p className="meta">
@@ -337,15 +365,16 @@ export default function AuctionPage({ token, view, gated, loggedIn, canContact, 
                         />
                         <span aria-hidden="true">{view.currency === 'EUR' ? '€' : view.currency}</span>
                       </div>
-                      <button type="submit" className="primary" disabled={busy !== null || !amount.trim()}>{busy === 'bid' ? t.bidding : t.bid}</button>
+                      <button type="submit" className="primary-btn bid-btn" disabled={busy !== null || !amount.trim()} aria-busy={busy === 'bid'}>{busy === 'bid' ? t.bidding : t.bid}</button>
                     </div>
                     <p className="hint" id="auction-bid-min">{fill(t.minimum, { amount: money(view.nextBid) })}</p>
-                    <div role="status" aria-live="polite">{bidError && <p className="alert">{bidError}</p>}</div>
+                    <div role="alert">{bidError && <p className="notice notice-error tool-notice">{bidError}</p>}</div>
+                    {bidError === t.bidErrors.PRO_REQUIRED && <ProSaleNotice kind="buyer" />}
                   </form>
                 )}
                 {open && view.viewer === 'anonymous' && (
                   <div className="signin">
-                    <Link href={loginHref} legacyBehavior passHref><a className="primary link">{t.signInToBid}</a></Link>
+                    <Link href={loginHref} legacyBehavior passHref><a className="primary-btn block">{t.signInToBid}</a></Link>
                     <p className="hint">{t.signInHint} <Link href={`/inscription?next=${encodeURIComponent(`/ventes/${token}`)}`} legacyBehavior passHref><a>{t.createAccount}</a></Link></p>
                   </div>
                 )}
@@ -354,25 +383,47 @@ export default function AuctionPage({ token, view, gated, loggedIn, canContact, 
                 )}
               </div>
 
+              {isSeller && open && preview?.url && (
+                <div className="block">
+                  <ShareOut url={preview.url} title={view.title} />
+                </div>
+              )}
+              {open && view.lots[0] && (isSeller || advice) && (
+                <TorixAdvice
+                  objectId={view.lots[0].id} role={isSeller ? 'seller' : 'buyer'} initial={advice}
+                  title={view.title} price={money(view.bids.reduce((m, b) => Math.max(m, b.amount), 0) || view.startPrice)}
+                  url={preview?.url ?? `/ventes/${token}`}
+                />
+              )}
+
               {isSeller && (
                 <div className="block">
                   <h2>{t.sellerTools}</h2>
                   <p className="hint">{view.reservePrice !== null ? fill(t.reserveIs, { amount: money(view.reservePrice) }) : t.noReserve}</p>
                   <div className="tools">
-                    {view.state !== 'cancelled' && <button type="button" className="ghost" onClick={copyLink}>{copied ? t.copied : t.copyLink}</button>}
                     {view.state === 'won' && view.winner && (
-                      <button type="button" className="primary" disabled={busy !== null} onClick={() => manage('handed_over', fill(t.markHandedConfirm, { name: view.winner?.who.firstName ?? '' }))}>
+                      <button type="button" className="primary-btn" disabled={busy !== null} onClick={() => manage('handed_over', fill(t.markHandedConfirm, { name: view.winner?.who.firstName ?? '' }))}>
                         {t.markHanded}
                       </button>
                     )}
+                    {open && leader && view.reserveMet && (
+                      <button type="button" className="primary-btn" disabled={busy !== null}
+                        onClick={() => hammer(leader.id, fill(t.hammerConfirm, { name: leader.who.firstName || '—', amount: money(leader.amount) }))}>
+                        {fill(t.hammer, { name: leader.who.firstName || '—', amount: money(leader.amount) })}
+                      </button>
+                    )}
                     {open && view.bids.length === 0 && (
-                      <button type="button" className="text-btn" disabled={busy !== null} onClick={() => manage('cancel', t.withdrawConfirm)}>{t.withdraw}</button>
+                      <button type="button" className="danger-btn" disabled={busy !== null} onClick={() => manage('cancel', t.withdrawConfirm)}>{t.withdraw}</button>
                     )}
                     {view.state === 'unsold' && (
-                      <button type="button" className="ghost" disabled={busy !== null} onClick={() => manage('cancel', t.withdrawUnsold)}>{t.withdrawUnsold}</button>
+                      <button type="button" className="danger-btn" disabled={busy !== null} onClick={() => manage('cancel', t.withdrawUnsold)}>{t.withdrawUnsold}</button>
                     )}
                   </div>
-                  <div role="status" aria-live="polite">{manageFailed && <p className="alert">{t.manageFailed}</p>}</div>
+                  {open && leader && view.reserveMet && <p className="hint">{t.hammerHint}</p>}
+                  <div role="alert">
+                    {manageFailed && <p className="notice notice-error tool-notice">{t.manageFailed}</p>}
+                    {hammerChanged && <p className="notice notice-error tool-notice">{t.hammerChanged}</p>}
+                  </div>
                 </div>
               )}
 
@@ -381,7 +432,7 @@ export default function AuctionPage({ token, view, gated, loggedIn, canContact, 
                   <h2>{layout.navMessages}</h2>
                   <p className="hint">{tm.sellerHint}</p>
                   <div className="tools">
-                    <Link href="/messages" legacyBehavior passHref><a className="ghost link">{tm.sellerLink}</a></Link>
+                    <Link href="/messages" legacyBehavior passHref><a className="ghost-btn compact">{tm.sellerLink}</a></Link>
                   </div>
                 </div>
               )}
@@ -422,23 +473,22 @@ export default function AuctionPage({ token, view, gated, loggedIn, canContact, 
         .thumbs button { flex: none; width: 64px; height: 64px; padding: 0; border: 2px solid transparent; border-radius: 10px; overflow: hidden; background: var(--beige); cursor: pointer; }
         .thumbs button.on { border-color: var(--orange); }
         .thumbs img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .photo-tools { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
         .block { background: var(--white); border: 1px solid var(--border-light); border-radius: var(--radius); padding: 16px 18px; margin-bottom: 14px; }
-        h2 { font-size: 15px; font-weight: 700; margin: 0 0 10px; }
+        h2 { font-size: var(--text-md); font-weight: 700; margin: 0 0 10px; }
         .text { margin: 0; font-size: 15px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
         .attrs { margin: 12px 0 0; display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; font-size: 14px; }
         .row { display: contents; }
         dt { color: var(--muted); }
         dd { margin: 0; text-align: right; overflow-wrap: anywhere; }
-        .state { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; background: var(--beige); color: var(--ink); margin-bottom: 12px; }
-        .state-open { background: #F0FDF4; color: #166534; }
-        .state-won, .state-handed { background: #FFFBEB; color: #92400E; }
+        .state { margin-bottom: 12px; }
         .price-label { margin: 0; font-size: 13px; font-weight: 600; color: var(--muted); }
         .amount { margin: 2px 0 4px; font-size: 36px; font-weight: 800; letter-spacing: -0.5px; line-height: 1.1; font-variant-numeric: tabular-nums; }
         .meta { margin: 0; font-size: 14px; color: var(--muted); }
         .reserve { margin: 8px 0 0; font-size: 13px; font-weight: 600; color: var(--muted); }
-        .reserve.met { color: #166534; }
+        .reserve.met { color: var(--success); }
         .standing { margin: 8px 0 0; font-size: 14px; font-weight: 700; color: var(--orange-700); }
-        .standing.lead { color: #166534; }
+        .standing.lead { color: var(--success); }
         .result { margin: 14px 0 0; font-size: 15px; font-weight: 600; line-height: 1.45; }
         .result p { margin: 0; }
         .hint { margin: 6px 0 0; font-size: 13px; font-weight: 400; line-height: 1.45; color: var(--muted); }
@@ -450,13 +500,9 @@ export default function AuctionPage({ token, view, gated, loggedIn, canContact, 
         .money span { font-weight: 700; }
         input[type='text'], textarea { width: 100%; min-width: 0; min-height: 46px; padding: 10px 12px; border-radius: 10px; border: 1.5px solid var(--border); background: var(--white); color: var(--ink); font: inherit; font-size: 16px; }
         textarea { resize: vertical; line-height: 1.4; }
-        .primary { min-height: 46px; padding: 0 20px; border-radius: 10px; border: 0; background: var(--orange); color: var(--white); font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; flex-shrink: 0; }
-        .primary.link { display: flex; align-items: center; justify-content: center; text-decoration: none; }
-        .ghost.link { display: inline-flex; align-items: center; text-decoration: none; }
-        .ghost { min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1.5px solid var(--orange); background: transparent; color: var(--orange-700); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
-        .text-btn { min-height: 44px; padding: 0 4px; border: 0; background: none; font: inherit; font-size: 14px; font-weight: 600; color: var(--muted); text-decoration: underline; cursor: pointer; }
+        .bid-btn { flex-shrink: 0; }
         .tools { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
-        .alert { margin: 10px 0 0; padding: 10px 14px; border-radius: 10px; border: 1.5px solid var(--orange); font-size: 14px; }
+        .tool-notice { margin: 10px 0 0; }
         .bids { display: block; list-style: none; margin: 0; padding: 0; }
         .bids li { display: flex; align-items: center; gap: 10px; padding: 7px 0; font-size: 14px; }
         .bids li + li { border-top: 1px solid var(--border-light); }
@@ -465,8 +511,7 @@ export default function AuctionPage({ token, view, gated, loggedIn, canContact, 
         .bids .when { margin-left: auto; }
         .bid-amount { font-weight: 700; font-variant-numeric: tabular-nums; min-width: 72px; text-align: right; }
         .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-        button:disabled { opacity: 0.5; cursor: default; }
-        input:focus-visible, textarea:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
+        input:focus-visible, textarea:focus-visible, .thumbs button:focus-visible, a:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
         @media (max-width: 820px) {
           .layout { grid-template-columns: minmax(0, 1fr); gap: 16px; }
           .page-title { font-size: 24px; margin-bottom: 16px; }

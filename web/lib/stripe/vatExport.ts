@@ -3,7 +3,8 @@
 //
 // Prestations de services : la TVA est exigible à l'encaissement. Une
 // facture compte donc dans le mois de son paiement (status_transitions.
-// paid_at), pas de son émission. Les ventes des stores n'y sont pas :
+// paid_at), pas de son émission. Un avoir (commission rendue sur une vente
+// remboursée) compte en négatif dans le mois où il est émis. Les ventes des stores n'y sont pas :
 // Apple et Google facturent et reversent eux-mêmes la TVA.
 //
 // Module pur (sans réseau), testable ; la route API pagine chez Stripe.
@@ -29,7 +30,7 @@ export type VatRow = {
   email: string
   country: string
   customerVat: string
-  kind: 'abonnement' | 'crédits' | 'business' | 'autre'
+  kind: 'abonnement' | 'crédits' | 'business' | 'commission' | 'avoir' | 'autre'
   ht: number
   vat: number
   ttc: number
@@ -42,14 +43,36 @@ function kindOf(i: Obj): VatRow['kind'] {
   const subMeta = obj(obj(i.subscription_details).metadata)
   const parentMeta = obj(obj(obj(i.parent).subscription_details).metadata)
   if (meta.kind === 'credits') return 'crédits'
+  if (meta.kind === 'market_commission') return 'commission'
   if (subMeta.org_id || parentMeta.org_id) return 'business'
   if (subMeta.kind === 'individual' || parentMeta.kind === 'individual' || i.subscription) return 'abonnement'
   return 'autre'
 }
 
-/** Factures payées dans le mois → lignes de l'export (centimes → euros). */
-export function vatRows(invoices: unknown[], range: { start: number; end: number }): VatRow[] {
-  return invoices.map(obj)
+/** Avoirs émis dans le mois → lignes négatives de l'export. */
+function creditRows(notes: unknown[], range: { start: number; end: number }): VatRow[] {
+  return notes.map(obj)
+    .filter(n => n.status !== 'void' && num(n.created) >= range.start && num(n.created) < range.end)
+    .map(n => {
+      const total = num(n.total)
+      const ht = typeof n.total_excluding_tax === 'number' ? n.total_excluding_tax : total
+      return {
+        paidAt: new Date(num(n.created) * 1000).toISOString().slice(0, 10),
+        number: str(n.number),
+        customer: '', email: '', country: '', customerVat: '',
+        kind: 'avoir' as const,
+        ht: -ht / 100,
+        vat: -(total - ht) / 100,
+        ttc: -total / 100,
+        currency: str(n.currency).toUpperCase(),
+        url: str(n.pdf),
+      }
+    })
+}
+
+/** Factures payées (et avoirs émis) dans le mois → lignes de l'export (centimes → euros). */
+export function vatRows(invoices: unknown[], range: { start: number; end: number }, creditNotes: unknown[] = []): VatRow[] {
+  const paid: VatRow[] = invoices.map(obj)
     .filter(i => i.status === 'paid')
     .filter(i => {
       const paid = num(obj(i.status_transitions).paid_at)
@@ -77,6 +100,7 @@ export function vatRows(invoices: unknown[], range: { start: number; end: number
         url: str(i.hosted_invoice_url),
       }
     })
+  return [...paid, ...creditRows(creditNotes, range)]
     .sort((a, b) => a.paidAt.localeCompare(b.paidAt) || a.number.localeCompare(b.number))
 }
 
@@ -111,11 +135,11 @@ export function lastMonths(now: Date, count: number): string[] {
 export type VatMonth = { month: string; invoices: number; ht: number; vat: number; ttc: number }
 
 /** TVA collectée par mois de paiement (euros, arrondis au centime). */
-export function vatByMonth(invoices: unknown[], months: string[]): VatMonth[] {
+export function vatByMonth(invoices: unknown[], months: string[], creditNotes: unknown[] = []): VatMonth[] {
   const r2 = (n: number) => Math.round(n * 100) / 100
   return months.map(month => {
     const range = monthRange(month)
-    const rows = range ? vatRows(invoices, range) : []
+    const rows = range ? vatRows(invoices, range, creditNotes) : []
     return {
       month,
       invoices: rows.length,

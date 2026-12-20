@@ -1,6 +1,17 @@
 // pages/s/[token].tsx — Page publique V2 (share_links table)
 import type { GetServerSidePropsContext } from 'next'
 import Head from 'next/head'
+import { cleanWelcome } from '../../lib/shareWelcome'
+import { canOffer, isSaleShare, saleHref } from '../../lib/shareSale'
+import { auctionsEnabled } from '../../lib/auction'
+import { shareAuctionBadges } from '../../lib/auctionServer'
+import type { ShareAuctionBadge } from '../../lib/shareAuctions'
+import BulkAuctionModal from '../../components/share/BulkAuctionModal'
+import ShareOut from '../../components/share/ShareOut'
+import LikeButton from '../../components/share/LikeButton'
+import { likeable, type LikeState } from '../../lib/likes'
+import { onOtherPlatform } from '../../lib/bridges'
+import { anonIdOf, likesOn } from '../../lib/likesServer'
 import Link from 'next/link'
 import { useRouter } from 'next/router'
 import { useEffect, useReducer, useState } from 'react'
@@ -32,6 +43,8 @@ interface SharedObject {
   title: string
   description: string | null
   status: string | null
+  /** 'vinted' ou 'vestiaire_collective' : « En vente ailleurs » (lib/bridges.ts). */
+  listing_platform?: string | null
   location_note: string | null
   cover_url: string | null
   attributes: Record<string, string | number | boolean | null> | null
@@ -92,6 +105,16 @@ interface Props {
   expiresAt?: string | null
   error?: 'not_found' | 'expired'
   gated?: boolean
+  /** Mot d'accueil du propriétaire, montré avant le mot de passe (options.welcome_message). */
+  welcome?: string | null
+  /** « Ce partage est une vente » (options.sale_mode, lib/shareSale). */
+  saleShare?: boolean
+  /** Enchère en cours par objet (une vente par objet, lib/shareAuctions). */
+  auctions?: Record<string, ShareAuctionBadge>
+  /** Les enchères sont ouvertes sur le site (AUCTIONS). */
+  auctionsOn?: boolean
+  /** « J'aime » des objets à vendre : nombre, et si ce visiteur aime (lib/likes). */
+  likes?: Record<string, LikeState>
 }
 
 // ── Status helpers ─────────────────────────────────────────────────────────────
@@ -165,7 +188,7 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
 
   // Clé SIGNÉE exigée (le cookie non signé `<ts>.ok` se fabriquait à la main).
   if (link.options?.password_protected && !hasSignedCookie(token, ctx.req, link.options?.password_hash)) {
-    return { props: { token, title: link.title ?? null, objects: [], allowDownload: false, fields: ALL_FIELDS, gated: true } }
+    return { props: { token, title: link.title ?? null, objects: [], allowDownload: false, fields: ALL_FIELDS, gated: true, welcome: cleanWelcome(link.options?.welcome_message) } }
   }
 
   /**
@@ -194,7 +217,7 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
    * La colonne n'est donc même pas demandée à la base.
    */
   const columns = [
-    'id', 'title', 'status', 'quantity', 'created_at',
+    'id', 'title', 'status', 'quantity', 'created_at', 'listing_platform',
     ...(fields.description ? ['description'] : []),
     ...(fields.location ? ['location_note'] : []),
     ...(fields.attributes ? ['attributes'] : []),
@@ -290,6 +313,15 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
     suggestLocked: Boolean(link.options?.password_protected) && !hasSignedCookie(token, ctx.req, link.options?.password_hash),
   }
 
+  const auctions: Record<string, ShareAuctionBadge> = auctionsEnabled()
+    ? await shareAuctionBadges(supabase, link.user_id, objects.map(o => o.id)).catch(() => ({}))
+    : {}
+  // Le cœur : sur les objets qu'on peut acheter, pas pour le propriétaire.
+  const likeIds = suggestions.isOwner ? [] : objects
+    .filter(o => !auctions[o.id]?.sold && likeable(o, isSaleShare(link.options), Boolean(auctions[o.id])))
+    .map(o => o.id)
+  const likes = await likesOn(supabase, likeIds, { userId: viewerId, anonId: anonIdOf(ctx.req) }).catch(() => ({}))
+
   return {
     props: {
       suggestions,
@@ -299,13 +331,17 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
       allowDownload: link.options?.allow_download ?? false,
       fields,
       expiresAt: link.expires_at ?? null,
+      saleShare: isSaleShare(link.options),
+      auctionsOn: auctionsEnabled(),
+      auctions,
+      likes,
     },
   }
 }
 
 // ── Formulaire mot de passe ─────────────────────────────────────────────────────
 
-function PasswordForm({ token }: { token: string }) {
+function PasswordForm({ token, welcome }: { token: string; welcome: string | null }) {
   const { t: { share: { password: t } }, locale } = useCopy()
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
@@ -336,9 +372,19 @@ function PasswordForm({ token }: { token: string }) {
 
   return (
     <div className="password-gate">
-      <div className="password-icon">🔒</div>
-      <h1 className="password-title">{t.title}</h1>
-      <p className="password-sub">{t.sub}</p>
+      {welcome ? (
+        <>
+          <div className="password-icon" aria-hidden="true">🔑</div>
+          <h1 className="welcome-message">{welcome}</h1>
+          <p className="password-sub">{t.sub}</p>
+        </>
+      ) : (
+        <>
+          <div className="password-icon">🔒</div>
+          <h1 className="password-title">{t.title}</h1>
+          <p className="password-sub">{t.sub}</p>
+        </>
+      )}
       <form onSubmit={onSubmit} className="password-form">
         <input
           type="password"
@@ -360,6 +406,10 @@ function PasswordForm({ token }: { token: string }) {
         }
         .password-icon { font-size: 48px; margin-bottom: 8px; }
         .password-title { font-size: 24px; font-weight: 800; color: var(--ink); }
+        .welcome-message {
+          max-width: 560px; margin: 0 0 4px; white-space: pre-line; overflow-wrap: anywhere;
+          font-size: 22px; font-weight: 700; line-height: 1.4; color: var(--ink);
+        }
         .password-sub { font-size: 14px; color: var(--muted); margin-bottom: 16px; }
         .password-form { display: flex; gap: 8px; width: 100%; max-width: 360px; }
         .password-input {
@@ -409,10 +459,14 @@ function sortObjects(objects: SharedObject[], key: SortKey | null, dir: SortDir,
   })
 }
 
-export default function ShareV2Page({ token, title, objects, allowDownload, fields = ALL_FIELDS, expiresAt, error, gated, suggestions }: Props) {
+export default function ShareV2Page({ token, title, objects, allowDownload, fields = ALL_FIELDS, expiresAt, error, gated, welcome, saleShare = false, auctions = {}, auctionsOn = false, likes = {}, suggestions }: Props) {
   const router = useRouter()
   const { t: { share: t }, locale } = useCopy()
   const tl = t.list
+  const ta = t.auctions
+  const [bulkOpen, setBulkOpen] = useState(false)
+  const [shareOpen, setShareOpen] = useState(false)
+  const { t: { shareOut: tso } } = useCopy()
   const shareTitle = title ?? t.meta.defaultTitle
   const collection = suggestions?.collection ?? null
   const isOwner = suggestions?.isOwner ?? false
@@ -586,6 +640,20 @@ export default function ShareV2Page({ token, title, objects, allowDownload, fiel
     moneyTotals[col.key] = objects.reduce((sum, o) => sum + (col.total(o) ?? 0), 0)
   }
 
+  const auctionOf = (obj: SharedObject): ShareAuctionBadge | null => auctions[obj.id] ?? null
+  const offerable = (obj: SharedObject) => !auctionOf(obj) && canOffer(obj, saleShare)
+  const anyOffer = objects.some(o => offerable(o) || (auctionOf(o) !== null && !auctionOf(o)!.sold))
+  // Ce que « Tout mettre aux enchères » prendrait : ni vendu, ni déjà en vente aux enchères.
+  const auctionable = objects.filter(o => !auctionOf(o) && !['sold', 'given', 'lost'].includes(o.status ?? '')).length
+  const bidHref = (b: ShareAuctionBadge) => `/api/shares/${encodeURIComponent(token)}/encheres?a=${encodeURIComponent(b.token)}`
+  const bidLine = (b: ShareAuctionBadge) => b.sold
+    ? fill(ta.sold, { amount: money(locale, b.price, b.currency) ?? `${b.price}` })
+    : [
+    fill(b.bids === 0 ? ta.startsAt : ta.bestBid, { amount: money(locale, b.price, b.currency) ?? `${b.price}` }),
+    fill(b.bids === 1 ? ta.bidsOne : ta.bidsOther, { n: b.bids }),
+    fill(ta.endsOn, { date: new Date(b.endsAt).toLocaleString(intlLocale(locale), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) }),
+  ].join(' · ')
+
   if (gated) {
     return (
       <>
@@ -596,7 +664,7 @@ export default function ShareV2Page({ token, title, objects, allowDownload, fiel
         <div className="root">
           <HeaderTiroirWeb />
           <main className="main">
-            <PasswordForm token={token} />
+            <PasswordForm token={token} welcome={welcome ?? null} />
           </main>
           <FooterTiroirWeb />
         </div>
@@ -660,6 +728,16 @@ export default function ShareV2Page({ token, title, objects, allowDownload, fiel
                   )}
                 </div>
                 <div className="hero-actions">
+                {isOwner && (
+                  <button type="button" className="suggest-btn" aria-expanded={shareOpen} aria-controls="share-sale-panel" onClick={() => setShareOpen(o => !o)}>
+                    {shareOpen ? tso.close : tso.open}
+                  </button>
+                )}
+                {isOwner && auctionsOn && auctionable > 0 && (
+                  <button type="button" className="suggest-btn" onClick={() => setBulkOpen(true)}>
+                    {ta.openButton}
+                  </button>
+                )}
                 {canSuggest && (
                   <button type="button" className="suggest-btn" onClick={openSuggest}>
                     <span aria-hidden>+</span> {tl.suggest}
@@ -685,6 +763,12 @@ export default function ShareV2Page({ token, title, objects, allowDownload, fiel
                 </div>
                 </div>
               </div>
+
+              {isOwner && shareOpen && (
+                <div id="share-sale-panel" className="share-sale-panel">
+                  <ShareOut url={`/s/${token}`} title={shareTitle} variant="collection" />
+                </div>
+              )}
 
               {justSuggested && (
                 <p className="suggest-ok" role="status">
@@ -712,6 +796,9 @@ export default function ShareV2Page({ token, title, objects, allowDownload, fiel
                 />
               )}
 
+              {view === 'grid' && Object.keys(likes).length > 0 && (
+                <p className="likes-note">{suggestions?.isLoggedIn ? t.likes.memberNote : t.likes.guestNote}</p>
+              )}
               {view === 'grid' ? (
                 <div className="grid">
                   {objects.map(obj => (
@@ -732,6 +819,11 @@ export default function ShareV2Page({ token, title, objects, allowDownload, fiel
                         {isLot(obj.quantity) && (
                           <span className="qty-badge">×{obj.quantity}</span>
                         )}
+                        {likes[obj.id] && (
+                          <span className="like-slot">
+                            <LikeButton token={token} objectId={obj.id} initial={likes[obj.id]} />
+                          </span>
+                        )}
                       </div>
                       <div className="card-body">
                         <h2 className="card-title">{obj.title}</h2>
@@ -746,11 +838,23 @@ export default function ShareV2Page({ token, title, objects, allowDownload, fiel
                             </span>
                           </div>
                         )}
+                        {onOtherPlatform(obj) && <p className="elsewhere">{tl.elsewhere}</p>}
                         {fields.location && obj.location_note && (
                           <p className="location">📍 {obj.location_note}</p>
                         )}
                         {obj.description && (
                           <p className="description">{obj.description}</p>
+                        )}
+                        {auctionOf(obj) && (
+                          <>
+                            <p className="bid-line">{bidLine(auctionOf(obj)!)}</p>
+                            {!auctionOf(obj)!.sold && <a href={bidHref(auctionOf(obj)!)} className="offer-btn" onClick={e => e.stopPropagation()}>{ta.bid}</a>}
+                          </>
+                        )}
+                        {offerable(obj) && (
+                          <Link href={saleHref(token, obj.id)} legacyBehavior passHref>
+                            <a className="offer-btn" onClick={e => e.stopPropagation()}>{tl.makeOffer}</a>
+                          </Link>
                         )}
                       </div>
                     </div>
@@ -823,7 +927,23 @@ export default function ShareV2Page({ token, title, objects, allowDownload, fiel
                               : <div className="row-thumb-placeholder">📦</div>
                             }
                           </td>
-                          <td className="td-title">{obj.title}</td>
+                          <td className="td-title">
+                            {obj.title}
+                            {auctionOf(obj) && !selecting && (
+                              <>
+                                <span className="bid-line">{bidLine(auctionOf(obj)!)}</span>
+                                {!auctionOf(obj)!.sold && <a href={bidHref(auctionOf(obj)!)} className="offer-btn offer-btn-row" onClick={e => e.stopPropagation()}>{ta.bid}</a>}
+                              </>
+                            )}
+                            {offerable(obj) && !selecting && (
+                              <>
+                                <br />
+                                <Link href={saleHref(token, obj.id)} legacyBehavior passHref>
+                                  <a className="offer-btn offer-btn-row" onClick={e => e.stopPropagation()}>{tl.makeOffer}</a>
+                                </Link>
+                              </>
+                            )}
+                          </td>
                           <td>
                             {obj.status && (
                               <span className="status-row">
@@ -991,17 +1111,33 @@ export default function ShareV2Page({ token, title, objects, allowDownload, fiel
                 </div>
               )}
 
-              <div className="app-cta">
-                <h2 className="app-cta-title">{tl.ctaTitle}</h2>
-                <p className="app-cta-sub">{tl.ctaSub}</p>
-                <Link href="/" legacyBehavior passHref>
-                  <a className="cta-btn">{t.common.discover} →</a>
-                </Link>
-              </div>
+              {anyOffer ? (
+                <div className="app-cta">
+                  <h2 className="app-cta-title">{tl.saleCtaTitle}</h2>
+                  <p className="app-cta-sub sale-cta-sub">{tl.saleCtaSub}</p>
+                </div>
+              ) : (
+                <div className="app-cta">
+                  <h2 className="app-cta-title">{tl.ctaTitle}</h2>
+                  <p className="app-cta-sub">{tl.ctaSub}</p>
+                  <Link href="/" legacyBehavior passHref>
+                    <a className="cta-btn">{t.common.discover} →</a>
+                  </Link>
+                </div>
+              )}
             </>
           )}
         </main>
         <FooterTiroirWeb />
+
+        {bulkOpen && (
+          <BulkAuctionModal
+            token={token}
+            count={auctionable}
+            onClose={() => setBulkOpen(false)}
+            onDone={() => { setBulkOpen(false); router.replace(router.asPath) }}
+          />
+        )}
 
         {suggestStep && (
           <SuggestModal
@@ -1162,6 +1298,9 @@ export default function ShareV2Page({ token, title, objects, allowDownload, fiel
           transform: translateY(-2px);
         }
         .card-cover { aspect-ratio: 1; overflow: hidden; background: var(--border-light); position: relative; }
+        .like-slot { position: absolute; left: 8px; bottom: 8px; }
+        .elsewhere { margin: 4px 0 0; font-size: 13px; font-weight: 600; color: var(--muted); }
+        .likes-note { margin: 0 0 12px; font-size: 13px; color: var(--muted); }
         .qty-badge {
           position: absolute; top: 8px; right: 8px;
           padding: 2px 7px; border-radius: 999px;
@@ -1217,6 +1356,18 @@ export default function ShareV2Page({ token, title, objects, allowDownload, fiel
         }
         .app-cta-title { font-size: 22px; font-weight: 800; color: var(--ink); }
         .app-cta-sub { font-size: 14px; color: var(--muted); margin: 8px 0 20px; }
+        .sale-cta-sub { max-width: 520px; margin: 8px auto 0; line-height: 1.5; }
+        .offer-btn {
+          display: inline-flex; align-items: center; white-space: nowrap; margin-top: 10px;
+          padding: 8px 14px; border-radius: 10px; background: var(--orange); color: var(--white);
+          font-size: 13px; font-weight: 700; text-decoration: none;
+        }
+        .offer-btn:hover { filter: brightness(0.95); }
+        .offer-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+        .offer-btn-row { margin-top: 6px; padding: 5px 10px; font-size: 12px; }
+        .share-sale-panel { margin: 0 0 24px; padding: 20px; background: var(--white); border: 1px solid var(--border-light); border-radius: var(--radius); }
+        .bid-line { display: block; margin: 8px 0 0; font-size: 12px; font-weight: 600; color: var(--orange); }
+        .td-title .bid-line { margin-top: 4px; }
         .cta-btn {
           display: inline-block;
           background: #F26900; color: white;

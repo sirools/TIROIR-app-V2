@@ -19,13 +19,15 @@ import { orderAmounts, parseSnapshot, type OrderAmounts } from './fees'
 import { dueAction, releaseAtFrom, shipByFrom, type OrderStatus } from './rules'
 import { HAND_DAYS } from './saleRules'
 import {
-  chargeOfPaymentIntent, commissionInvoice, refundBuyer, reverseTransfer, transferToSeller, type PaidSession,
+  chargeOfPaymentIntent, commissionCreditNote, commissionInvoice, refundBuyer, reverseTransfer, transferToSeller, type PaidSession,
 } from './stripe'
 
 export type Actor = 'buyer' | 'seller' | 'admin' | 'cron' | 'stripe' | 'system'
 
 export type OrderRecord = {
   id: string
+  /** Don de l'acheteur à une association (lib/charity.ts), en plus du total ; 0 sans don. Absent des anciens tests. */
+  donation_cents?: number | null
   /** Nul pour une vente de Tiroir payée en ligne (offre, enchère, prix affiché : lib/market/sales.ts). */
   listing_id: string | null
   /** 'market' (annonce du Market) ou la vente d'où vient la commande. Absent des anciens tests. */
@@ -61,6 +63,8 @@ export type NotificationKind =
   | 'outbid' | 'won' | 'ended_sold' | 'ended_unsold' | 'second_chance' | 'payment_expired'
   | 'paid_buyer' | 'paid_seller' | 'shipped' | 'received_seller' | 'funds_released'
   | 'refunded_buyer' | 'refunded_seller' | 'dispute_seller' | 'dispute_decided'
+  | 'tax_request' | 'tax_reminder' | 'tax_held' | 'tax_recap'
+  | 'sale_invoice'
 
 export interface MarketStore {
   getOrder(id: string): Promise<OrderRecord | null>
@@ -71,7 +75,12 @@ export interface MarketStore {
   hasOpenDispute(orderId: string): Promise<boolean>
   closeOpenDisputes(orderId: string, decision: 'release' | 'refund', by: string | null, note: string | null): Promise<void>
   sellerAccount(userId: string, mode: 'test' | 'live'): Promise<string | null>
-  customerOf(userId: string, mode: 'test' | 'live'): Promise<string | null>
+  /**
+   * Client Stripe d'un membre, pour ses factures de commission. Avec `stripe`,
+   * créé s'il n'existe pas : un vendeur qui n'a jamais enregistré de carte
+   * n'en a pas (sans quoi sa facture n'était jamais émise).
+   */
+  customerOf(userId: string, mode: 'test' | 'live', stripe?: StripeCall): Promise<string | null>
   /** Listing et objet suivent la commande : vendu, ou remis en vente possible. */
   listingSold(order: OrderRecord, at: string): Promise<void>
   listingBackToSeller(order: OrderRecord): Promise<void>
@@ -82,8 +91,15 @@ export interface MarketStore {
   listingInfo(listingId: string): Promise<{ seller_id: string; title: string; bidders: string[] } | null>
   saveInvoice(orderId: string, party: 'seller' | 'buyer', inv: { id: string; number: string | null; htCents: number; vatCents: number; hostedUrl: string | null; pdfUrl: string | null }): Promise<void>
   hasInvoice(orderId: string, party: 'seller' | 'buyer'): Promise<boolean>
+  /** Factures de commission de la commande pas encore annulées par un avoir. */
+  invoicesToCredit(orderId: string): Promise<{ party: 'seller' | 'buyer'; stripe_invoice_id: string }[]>
+  saveCreditNote(orderId: string, party: 'seller' | 'buyer', note: { id: string; number: string | null; pdfUrl: string | null }): Promise<void>
+  /** DAC7 : versements retenus tant que le vendeur n'a pas donné ses informations fiscales (après deux relances). */
+  payoutHeld(sellerId: string): Promise<boolean>
   purgeAddresses(now: string): Promise<number>
   enqueue(n: Notification): Promise<void>
+  /** Vente de Tiroir facturée par le vendeur : avoir au remboursement (saleInvoiceServer). */
+  creditSaleInvoice?(orderId: string): Promise<void>
 }
 
 export type EngineDeps = {
@@ -126,9 +142,11 @@ export async function markPaid(d: EngineDeps, paid: PaidSession): Promise<string
   if (!order) return 'commande inconnue'
   if (order.payment_intent_id === paid.paymentIntent && order.status !== 'en_attente_paiement') return 'déjà enregistré'
   const amounts = amountsOf(order)
+  // Le don à une association (lib/charity.ts) s'ajoute au total ; il ne change ni la commission ni la part du vendeur.
+  const expected = amounts.buyerTotalCents + (order.donation_cents ?? 0)
   // Payé trop tard (commande expirée entre-temps) ou payé deux fois : on rend l'argent.
-  if (order.status !== 'en_attente_paiement' || paid.amountTotal !== amounts.buyerTotalCents) {
-    const why = order.status !== 'en_attente_paiement' ? `paiement reçu au statut ${order.status}` : `montant ${paid.amountTotal} ≠ ${amounts.buyerTotalCents}`
+  if (order.status !== 'en_attente_paiement' || paid.amountTotal !== expected) {
+    const why = order.status !== 'en_attente_paiement' ? `paiement reçu au statut ${order.status}` : `montant ${paid.amountTotal} ≠ ${expected}`
     await refundBuyer(d.stripe, `${order.id}-${paid.paymentIntent}`, paid.paymentIntent, why)
     console.warn(`[market] ${order.id} : ${why} → remboursé`)
     return `remboursé (${why})`
@@ -185,9 +203,12 @@ export async function markDisputed(d: EngineDeps, order: OrderRecord, buyerId: s
 }
 
 // ── Libération des fonds ────────────────────────────────────────────
-export async function releaseFunds(d: EngineDeps, order: OrderRecord, actor: Actor, note?: string): Promise<'released' | 'already'> {
+export async function releaseFunds(d: EngineDeps, order: OrderRecord, actor: Actor, note?: string): Promise<'released' | 'already' | 'held'> {
   if (order.status === 'fonds_verses') return 'already'
   if (!['expedie', 'recu', 'litige'].includes(order.status)) throw new MarketError('BAD_STATUS')
+  // DAC7 (CGI art. 1649 ter A) : versement retenu, même par l'admin, jusqu'aux
+  // informations fiscales ; la commande reste due et part au passage suivant.
+  if (!order.transfer_id && await d.store.payoutHeld(order.seller_id)) return 'held'
   if (order.status === 'litige' && actor !== 'admin') throw new MarketError('DISPUTED')
   if (order.card_dispute_id && actor !== 'admin') throw new MarketError('CARD_DISPUTE')
   const destination = await d.store.sellerAccount(order.seller_id, order.stripe_mode)
@@ -218,6 +239,34 @@ export async function releaseFunds(d: EngineDeps, order: OrderRecord, actor: Act
 }
 
 /** Factures de commission (vendeur, acheteur). Une erreur n'empêche pas le versement : elle est notée pour l'admin. */
+/**
+ * Vente remboursée après versement : la commission, déjà facturée, est rendue.
+ * Chaque facture de la commande est annulée par un avoir (une seule fois :
+ * enregistré, et clé d'idempotence chez Stripe). Une erreur ne bloque pas le
+ * remboursement : elle est notée sur la commande (back-office) et l'avoir est
+ * retenté si le remboursement repasse (webhook rejoué, clic de l'admin).
+ */
+async function creditInvoices(d: EngineDeps, order: OrderRecord): Promise<void> {
+  // Facture du vendeur à l'acheteur : annulée par un avoir (jamais bloquant).
+  if (d.store.creditSaleInvoice) await d.store.creditSaleInvoice(order.id).catch(e => console.error(`[market] avoir de vente ${order.id}`, (e as Error).message))
+  const errors: string[] = []
+  for (const inv of await d.store.invoicesToCredit(order.id)) {
+    try {
+      const note = await commissionCreditNote(d.stripe, {
+        orderId: order.id, party: inv.party, invoiceId: inv.stripe_invoice_id,
+        memo: `Vente ${order.id.slice(0, 8)} remboursée : commission rendue.`,
+      })
+      await d.store.saveCreditNote(order.id, inv.party, note)
+    } catch (e) {
+      errors.push(`avoir ${inv.party}: ${(e as Error).message}`)
+    }
+  }
+  if (errors.length) {
+    console.error(`[market] avoirs ${order.id}`, errors)
+    await d.store.annotateOrder(order.id, { invoice_error: errors.join(' | ').slice(0, 500) })
+  }
+}
+
 async function issueInvoices(d: EngineDeps, order: OrderRecord, a: OrderAmounts): Promise<void> {
   const parties: { party: 'seller' | 'buyer'; userId: string; ht: number; label: string }[] = [
     { party: 'seller', userId: order.seller_id, ht: a.sellerFeeHtCents, label: 'Commission Tiroir Market (vendeur)' },
@@ -227,7 +276,7 @@ async function issueInvoices(d: EngineDeps, order: OrderRecord, a: OrderAmounts)
   for (const p of parties) {
     if (p.ht <= 0 || await d.store.hasInvoice(order.id, p.party)) continue
     try {
-      const customer = await d.store.customerOf(p.userId, order.stripe_mode)
+      const customer = await d.store.customerOf(p.userId, order.stripe_mode, d.stripe)
       if (!customer) throw new Error('client Stripe absent')
       const inv = await commissionInvoice(d.stripe, {
         orderId: order.id, party: p.party, customer, htCents: p.ht, taxRateId: d.cfg.vatBps > 0 ? d.taxRateId : null, // franchise : pas de TVA sur la facture
@@ -251,7 +300,7 @@ async function issueInvoices(d: EngineDeps, order: OrderRecord, a: OrderAmounts)
  * annulé (reversal).
  */
 export async function refundOrder(d: EngineDeps, order: OrderRecord, actor: Actor, reason: string): Promise<'refunded' | 'already'> {
-  if (order.status === 'rembourse') return 'already'
+  if (order.status === 'rembourse') { await creditInvoices(d, order); return 'already' }
   if (!['paye', 'expedie', 'recu', 'litige', 'fonds_verses'].includes(order.status)) throw new MarketError('BAD_STATUS')
   if (order.status === 'fonds_verses' && actor !== 'admin') throw new MarketError('ALREADY_RELEASED')
   if (!order.payment_intent_id) throw new MarketError('NOT_PAID')
@@ -265,6 +314,7 @@ export async function refundOrder(d: EngineDeps, order: OrderRecord, actor: Acto
   }, actor, reason)
   if (!ok) return 'already'
   if (order.status === 'litige') await d.store.closeOpenDisputes(order.id, 'refund', null, reason)
+  await creditInvoices(d, order)
   await d.store.listingBackToSeller(order)
   await d.store.enqueue({ key: `refunded_buyer:${order.id}`, userId: order.buyer_id, kind: 'refunded_buyer', payload: { orderId: order.id } })
   await d.store.enqueue({ key: `refunded_seller:${order.id}`, userId: order.seller_id, kind: 'refunded_seller', payload: { orderId: order.id } })
@@ -272,7 +322,7 @@ export async function refundOrder(d: EngineDeps, order: OrderRecord, actor: Acto
 }
 
 // ── Échéances (cron) ────────────────────────────────────────────────
-export type TickReport = { closed: number; won: number; expired: number; refunded: number; released: number; purged: number; errors: string[] }
+export type TickReport = { closed: number; won: number; expired: number; refunded: number; released: number; held: number; purged: number; errors: string[] }
 
 /** Notifications d'une clôture : gagnant, vendeur, enchérisseurs. */
 async function notifyClosing(d: EngineDeps, listingId: string | null, orderId: string | null): Promise<void> {
@@ -295,7 +345,7 @@ async function notifyClosing(d: EngineDeps, listingId: string | null, orderId: s
 }
 
 export async function tick(d: EngineDeps): Promise<TickReport> {
-  const report: TickReport = { closed: 0, won: 0, expired: 0, refunded: 0, released: 0, purged: 0, errors: [] }
+  const report: TickReport = { closed: 0, won: 0, expired: 0, refunded: 0, released: 0, held: 0, purged: 0, errors: [] }
   const fail = (what: string, e: unknown) => report.errors.push(`${what}: ${(e as Error).message}`)
 
   // 1. Clôtures.
@@ -323,7 +373,9 @@ export async function tick(d: EngineDeps): Promise<TickReport> {
       } else if (action === 'refund_not_shipped') {
         if (await refundOrder(d, order, 'cron', 'non expédié dans le délai') === 'refunded') report.refunded++
       } else if (action === 'release') {
-        if (await releaseFunds(d, order, 'cron', 'libération automatique') === 'released') report.released++
+        const r = await releaseFunds(d, order, 'cron', 'libération automatique')
+        if (r === 'released') report.released++
+        else if (r === 'held') report.held++
       }
     } catch (e) { fail(`commande ${order.id}`, e) }
   }
@@ -354,7 +406,7 @@ export async function sellerRefund(d: EngineDeps, order: OrderRecord, sellerId: 
  * e-mails aux deux.
  */
 export async function noteExternalRefund(d: EngineDeps, order: OrderRecord, refundId: string | null): Promise<'noted' | 'already' | 'ignored'> {
-  if (order.status === 'rembourse') return 'already'
+  if (order.status === 'rembourse') { await creditInvoices(d, order); return 'already' }
   if (!['paye', 'expedie', 'recu', 'litige', 'fonds_verses'].includes(order.status)) return 'ignored'
   if (order.transfer_id) await reverseTransfer(d.stripe, order.id, order.transfer_id)
   const now = nowOf(d)
@@ -364,6 +416,7 @@ export async function noteExternalRefund(d: EngineDeps, order: OrderRecord, refu
   }, 'stripe', 'remboursé depuis le tableau de bord Stripe')
   if (!ok) return 'already'
   if (order.status === 'litige') await d.store.closeOpenDisputes(order.id, 'refund', null, 'remboursé depuis Stripe')
+  await creditInvoices(d, order)
   await d.store.listingBackToSeller(order)
   await d.store.enqueue({ key: `refunded_buyer:${order.id}`, userId: order.buyer_id, kind: 'refunded_buyer', payload: { orderId: order.id } })
   await d.store.enqueue({ key: `refunded_seller:${order.id}`, userId: order.seller_id, kind: 'refunded_seller', payload: { orderId: order.id } })

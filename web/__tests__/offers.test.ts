@@ -33,6 +33,12 @@ const guest = { name: 'voisin16', email: GUEST_EMAIL }
 const AMOUNT = /2\s?300\s?€/u
 
 vi.mock('../lib/supabase', () => ({ adminSupabase: () => db.admin }))
+// Deux voies (lib/proSales.ts) : un vendeur de PRO_SELLERS vend entre professionnels ; les acheteurs de PROS sont des entreprises.
+const PRO_SELLERS = new Set<string>()
+const PROS = new Set<string>()
+vi.mock('../lib/proSalesServer', () => ({
+  buyerAllowed: async (_a: unknown, sellerId: string, id: string | null | undefined) => !PRO_SELLERS.has(sellerId) || (!!id && PROS.has(id)),
+}))
 vi.mock('@supabase/auth-helpers-nextjs', () => ({
   createPagesServerClient: () => ({ auth: { getUser: async () => ({ data: { user } }) } }),
 }))
@@ -251,6 +257,23 @@ describe('la route /api/offers', () => {
 
     test('un invité est renvoyé vers la vente', async () => {
       expect(await post({ ...offerBody, name: 'voisin16', email: GUEST_EMAIL })).toEqual({ status: 409, json: { error: 'IN_AUCTION', auction: 'enchere16e' } })
+    })
+
+    describe('vendeur professionnel : vente entre professionnels', () => {
+      beforeEach(() => { PRO_SELLERS.add(SELLER) })
+      afterEach(() => { PRO_SELLERS.clear(); PROS.clear() })
+
+      test('un invité est refusé, avec le lien de la vente', async () => {
+        expect(await post({ ...offerBody, name: 'voisin16', email: GUEST_EMAIL })).toEqual({ status: 401, json: { error: 'PRO_REQUIRED', auction: 'enchere16e' } })
+      })
+
+      test('un membre sans fiche entreprise est refusé ; avec, il enchérit', async () => {
+        user = { id: BUYER }
+        expect(await post(offerBody)).toEqual({ status: 403, json: { error: 'PRO_REQUIRED', auction: 'enchere16e' } })
+        PROS.add(BUYER)
+        ;(db.admin as unknown as { rpc: unknown }).rpc = async () => ({ error: null })
+        expect((await post({ ...offerBody, amount: '2600' })).status).toBe(201)
+      })
     })
 
     test('un membre enchérit ; trop bas, c’est refusé', async () => {

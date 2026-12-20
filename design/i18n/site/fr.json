@@ -12,7 +12,9 @@
       "saleItem": "{title} — à vendre sur Tiroir",
       "ogSale": "{price} · {condition}. Fais une offre à {owner} sur Tiroir : vente entre particuliers, paiement et remise en main propre.",
       "ogSaleNoCondition": "{price}. Fais une offre à {owner} sur Tiroir : vente entre particuliers, paiement et remise en main propre.",
-      "ogImageAlt": "Photo de « {title} »"
+      "ogImageAlt": "Photo de « {title} »",
+      "ogSalePro": "{price} · {condition}. Faites une offre à {owner} sur Tiroir : vente sur facture, entre professionnels.",
+      "ogSaleNoConditionPro": "{price}. Faites une offre à {owner} sur Tiroir : vente sur facture, entre professionnels."
     },
     "common": {
       "backToShare": "Retour au partage",
@@ -105,11 +107,14 @@
       "selectedOne": "{n} objet sélectionné",
       "selectedOther": "{n} objets sélectionnés",
       "ctaTitle": "Crée ton inventaire personnel",
-      "ctaSub": "TiROiR — photographie, catalogue, retrouve."
+      "ctaSub": "TiROiR — photographie, catalogue, retrouve.",
+      "makeOffer": "Faire une offre",
+      "saleCtaTitle": "Une pièce te plaît ?",
+      "saleCtaSub": "Clique sur « Faire une offre » : ton offre part en privé au vendeur, personne d'autre ne la voit. Le vendeur choisit et te répond dans Tiroir.",
+      "elsewhere": "En vente ailleurs"
     },
     "object": {
       "notFound": "Objet introuvable",
-      "salePreview": "Voir en vente (prototype) →",
       "salePrice": "Prix de vente",
       "yourEstimate": "Ton estimation",
       "estimatedMarketValue": "Valeur marchande estimée",
@@ -163,6 +168,29 @@
         "reset": "Revenir à la taille normale",
         "loupe": "Loupe",
         "loupeHandle": "Loupe, à déplacer avec la souris, le doigt ou les flèches"
+      },
+      "makeOffer": "Faire une offre →",
+      "seller": {
+        "badge": "Mode vendeur",
+        "intro": "C'est ta pièce : ce bloc n'est visible que par toi. Les acheteurs voient la fiche sans lui.",
+        "stateAuction": "Aux enchères jusqu'au {date} · {price} · {bids}",
+        "stateAwarded": "Adjugée à {price} : à remettre au gagnant",
+        "stateElsewhere": "En vente sur {platform}",
+        "stateForSale": "En vente",
+        "stateSold": "Vendue",
+        "stateIdle": "Pas en vente",
+        "bidsOne": "{n} enchère",
+        "bidsOther": "{n} enchères",
+        "noBid": "aucune enchère",
+        "likesOne": "{n} j'aime",
+        "likesOther": "{n} j'aime",
+        "viewSale": "Modifier la fiche de vente",
+        "manageAuction": "Gérer l'enchère",
+        "edit": "Voir dans mon inventaire",
+        "allSales": "Toutes mes ventes →",
+        "platformsTitle": "Autres plateformes",
+        "viewSheet": "← Fiche du partage",
+        "introSale": "C'est ta pièce : tu la modifies ici, en direct. Pas de brouillon, c'est la même fiche que dans l'app."
       }
     },
     "sale": {
@@ -229,10 +257,50 @@
         "PSEUDO_REQUIRED": "Choisis un pseudo de 3 à 24 caractères : lettres, chiffres, point, tiret ou tiret bas.",
         "PSEUDO_TAKEN": "Ce pseudo est déjà pris. Choisis-en un autre.",
         "generic": "L’offre n’est pas partie. Réessaie.",
-        "RESERVED": "Cet objet vient d’être réservé."
+        "RESERVED": "Cet objet vient d’être réservé.",
+        "PRO_REQUIRED": "Ce vendeur vend sur facture, entre professionnels : connectez-vous et renseignez votre fiche entreprise pour acheter."
       },
       "reserved": "Réservé",
-      "reservedText": "{owner} a accepté une offre : l’objet est réservé."
+      "reservedText": "{owner} a accepté une offre : l’objet est réservé.",
+      "edit": {
+        "modeLabel": "Affichage de la fiche",
+        "sellerView": "Vue vendeur",
+        "buyerView": "Vue acheteur",
+        "buyerNote": "Voici ta fiche telle que la voit un acheteur. Repasse en vue vendeur pour la modifier.",
+        "edit": "Modifier",
+        "save": "Enregistrer",
+        "saving": "Enregistrement…",
+        "cancel": "Annuler",
+        "titleLabel": "Titre",
+        "priceLabel": "Prix de vente (€)",
+        "priceHint": "Le prix de toute la pièce (du lot entier s'il y en a plusieurs). Laisse vide pour « prix à discuter ».",
+        "descriptionLabel": "Description",
+        "descriptionEmpty": "Pas encore de description.",
+        "conditionLabel": "État",
+        "lockedAuction": "Figé pendant l'enchère : on ne change pas les règles en cours de route.",
+        "lockedReserved": "Figé : une offre a été acceptée.",
+        "errors": {
+          "INVALID_PRICE": "Ce prix n'est pas valable.",
+          "TOO_LONG": "C'est trop long.",
+          "EMPTY_TITLE": "Le titre ne peut pas être vide.",
+          "LOCKED": "Ce champ est figé pour l'instant (enchère ou offre acceptée).",
+          "AUTH_REQUIRED": "Reconnecte-toi pour modifier ta fiche.",
+          "generic": "L'enregistrement n'a pas marché. Réessaie."
+        }
+      },
+      "memberPro": "Membre de Tiroir · vente entre professionnels, sur facture",
+      "charity": {
+        "preview": "Aperçu — visible par toi seul",
+        "title": "Ajouter un don pour {name}",
+        "lead": "Un don en pourcentage du prix, versé à {name}, qui habille gratuitement des personnes en recherche d'emploi pour leurs entretiens.",
+        "learnMore": "En savoir plus",
+        "newTab": "nouvel onglet",
+        "legend": "Montant du don",
+        "none": "Pas de don",
+        "total": "Don : {gift} · total payé : {total}",
+        "noGift": "Aucun don ajouté.",
+        "previewNote": "Prototype : aucun don n'est encaissé et les acheteurs ne voient pas encore ce bloc. Il leur sera montré après un accord avec {name}."
+      }
     },
     "$listing": "« Préparer une annonce » (web/pages/s/[token]/annonces.tsx) : réservé au propriétaire, paliers Pro et Business — vouvoiement.",
     "listing": {
@@ -393,7 +461,51 @@
         "lost": "Perdu"
       }
     },
-    "$comment": "Textes share en français — référence de structure pour en, de, es\n(type ShareCopy). Importé par ../fr.ts sous la clé « share ».\n\nPages de partage (/s/<jeton>, sa fiche objet, l'aperçu de vente) et\nanciennes pages /share/… ; les marqueurs {n}, {date}… sont remplacés à\nl'affichage (fill). Tutoiement partout : ces pages s'adressent au grand\npublic (règle de ton : web/locales/README.md). « Vous convenez » (sale.step3)\nest un pluriel : l'acheteur et le propriétaire."
+    "$comment": "Textes share en français — référence de structure pour en, de, es\n(type ShareCopy). Importé par ../fr.ts sous la clé « share ».\n\nPages de partage (/s/<jeton>, sa fiche objet, l'aperçu de vente) et\nanciennes pages /share/… ; les marqueurs {n}, {date}… sont remplacés à\nl'affichage (fill). Tutoiement partout : ces pages s'adressent au grand\npublic (règle de ton : web/locales/README.md). « Vous convenez » (sale.step3)\nest un pluriel : l'acheteur et le propriétaire.",
+    "auctions": {
+      "openButton": "🔨 Tout mettre aux enchères",
+      "title": "Tout mettre aux enchères",
+      "intro": "Chaque objet de ce partage devient une enchère à part ({n} au total) : on enchérit vêtement par vêtement, le plus offrant l'emporte à la fin. Même lien, même clé.",
+      "startLabel": "Prix de départ : {percent} % du prix de vente",
+      "startHint": "Arrondi à l'euro. Les objets sans prix de vente sont laissés de côté.",
+      "reserveLabel": "Ne pas vendre sous le prix de vente",
+      "reserveHint": "Prix de réserve : en dessous, l'objet n'est pas vendu. Les enchérisseurs ne le voient pas.",
+      "endLabel": "Fin des enchères",
+      "dayOne": "{n} jour",
+      "dayOther": "{n} jours",
+      "endDate": "Date précise",
+      "rules": "Pour enchérir, il faut un compte Tiroir. À la fin, le plus offrant reçoit un message pour convenir de la remise ; s'il ne paie pas, le suivant prend le relais. Tu peux annuler une enchère depuis l'onglet Ventes.",
+      "cancel": "Annuler",
+      "submit": "Lancer {n} enchères",
+      "submitOne": "Lancer {n} enchère",
+      "working": "Création…",
+      "confirm": "Lancer {n} enchères, une par objet ? Les objets passent « en vente ».",
+      "doneOne": "{n} enchère lancée.",
+      "doneOther": "{n} enchères lancées.",
+      "skipped": "{n} objet(s) laissé(s) de côté : vendu, déjà aux enchères, en vente ailleurs ou sans prix de vente.",
+      "failed": "{n} enchère(s) n'ont pas pu être créées. Réessaie dans un instant.",
+      "see": "Voir le partage",
+      "errorEnd": "Choisis une fin entre dans une heure et dans 30 jours.",
+      "errorLogin": "Connecte-toi d'abord.",
+      "errorGeneric": "Les enchères n'ont pas pu être lancées. Réessaie dans un instant.",
+      "bid": "Enchérir",
+      "startsAt": "Départ {amount}",
+      "bestBid": "Meilleure enchère {amount}",
+      "bidsOne": "{n} enchère",
+      "bidsOther": "{n} enchères",
+      "endsOn": "fin le {date}",
+      "sold": "🔨 Adjugée · {amount}"
+    },
+    "likes": {
+      "like": "J'aime",
+      "unlike": "Je n'aime plus",
+      "countOne": "{n} j'aime",
+      "countOther": "{n} j'aime",
+      "memberNote": "Le vendeur voit que tu aimes cette pièce.",
+      "guestNote": "Ton « j'aime » est anonyme. Connecte-toi pour que le vendeur sache que c'est toi.",
+      "error": "Le « j'aime » n'est pas passé. Réessaie.",
+      "rateLimited": "Beaucoup de « j'aime » d'un coup : réessaie dans quelques minutes."
+    }
   },
   "account": {
     "$common": "Éléments communs aux écrans de connexion et d'inscription.",
@@ -661,7 +773,16 @@
       "opensOther": "{n} ouvertures",
       "expiresOn": "Expire le {date}",
       "copyLink": "Copier le lien",
-      "copied": "Lien copié"
+      "copied": "Lien copié",
+      "welcomeLabel": "Mot d'accueil",
+      "welcomePlaceholder": "Bienvenue chez moi. Si tu as la clé, entre.",
+      "welcomeHint": "Visible par tout le monde, avant le mot de passe. Laisser vide pour ne rien afficher.",
+      "saleLabel": "Vente",
+      "saleOff": "Non",
+      "saleOn": "Oui, ce partage est une vente",
+      "saleOffHint": "« Faire une offre » n'apparaît que sur les objets au statut « en vente ».",
+      "saleOnHint": "Chaque objet du partage montre « Faire une offre » aux visiteurs du lien. Les offres arrivent dans ton onglet Ventes.",
+      "saleBadge": "Vente"
     },
     "$errors": "Erreurs affichées (Supabase Auth via lib/authErrors.ts, et contrôles du formulaire).",
     "errors": {
@@ -1109,9 +1230,9 @@
       "perMonth": "/mois",
       "perSeat": "par siège/mois",
       "plans": {
-        "free": "Objets et collections illimités, {n} analyses par mois.",
-        "premium": "Pour suivre la valeur de votre collection.",
-        "pro": "Pour ceux qui vivent de leurs objets.",
+        "free": "Pour commencer, sans carte bancaire.",
+        "premium": "Pour une collection personnelle qui grandit.",
+        "pro": "Pour les professionnels qui revendent un stock.",
         "business": "Pour gérer un stock en équipe."
       },
       "note": "Prix TTC.",
@@ -1146,48 +1267,97 @@
       "label": "Collecte Ulule",
       "close": "Fermer",
       "text": "La collecte Tiroir est en ligne sur Ulule — soutiens le projet jusqu’au 21 décembre →"
+    },
+    "market": {
+      "eyebrow": "Tiroir Marketplace",
+      "beta": "bêta",
+      "title": "Ce qui dort chez toi fait le bonheur d'à côté.",
+      "sub": "Vends tes objets en ligne, de voisin à voisin : paiement sécurisé, remise en main propre ou envoi. Chaque objet qui change de main reste en circulation au lieu de finir à la benne.",
+      "items": [
+        {
+          "title": "Paiement protégé",
+          "text": "L'argent est gardé jusqu'à ce que l'acheteur ait l'objet en main."
+        },
+        {
+          "title": "5 % de commission, rien de plus",
+          "text": "Pas d'abonnement pour vendre : Tiroir se rémunère seulement quand ça se vend."
+        },
+        {
+          "title": "Le local, puis la Toile",
+          "text": "Ton quartier d’abord, puis Facebook, WhatsApp ou leboncoin en un geste."
+        }
+      ],
+      "animLabel": "Des objets qui passent de maison en maison autour d'un tiroir : l'économie circulaire.",
+      "investors": {
+        "title": "Vous investissez dans les places de marché ?",
+        "text": "Tiroir Marketplace est en bêta, ouverte sur invitation. Elle est pilotée par son fondateur avec Torix, l'intelligence artificielle maison. Parlons-en.",
+        "cta": "Écrire au fondateur"
+      },
+      "contact": {
+        "title": "Écrire au fondateur",
+        "intro": "Votre message arrive directement dans la boîte de Clément, qui vous répond personnellement.",
+        "name": "Votre nom",
+        "email": "Votre e-mail",
+        "company": "Fonds ou société",
+        "optional": "(facultatif)",
+        "message": "Votre message",
+        "placeholder": "Qui êtes-vous, et ce qui vous intéresse dans Tiroir Marketplace…",
+        "send": "Envoyer",
+        "sending": "Envoi…",
+        "cancel": "Annuler",
+        "close": "Fermer",
+        "privacy": "Votre adresse sert seulement à vous répondre. Rien n'est enregistré sur le site.",
+        "sentTitle": "Message envoyé",
+        "sentText": "Merci. Clément vous répond par e-mail, en général sous deux jours ouvrés.",
+        "errors": {
+          "name": "Indiquez votre nom.",
+          "email": "Vérifiez votre adresse e-mail.",
+          "message": "Votre message doit faire au moins 10 caractères.",
+          "rate": "Plusieurs messages viennent d'être envoyés depuis cette connexion. Réessayez dans une heure.",
+          "send": "Le message n'est pas parti. Réessayez dans un instant, ou écrivez à hello@tiroir.app."
+        }
+      }
     }
   },
   "pricing": {
     "meta": {
       "title": "Tarifs — Tiroir",
-      "description": "Tiroir est gratuit, avec {free} actions IA par mois. Crédits IA dès {pack}, Premium à {premium} par mois, Pro à {pro} par mois, Business sur devis."
+      "description": "Tiroir est gratuit. Premium à {premium} par mois, Pro à {pro} par mois pour les professionnels, Business sur devis. Le détail de chaque formule et la différence entre Premium et Pro."
     },
     "badge": "Tarifs",
-    "title": "Range tout. Sache ce que ça vaut.",
-    "sub": "Tiroir est gratuit pour tout le monde. Tu ne paies que si tu vas plus loin.",
+    "title": "Ce que vous payez, exactement.",
+    "sub": "Tiroir est gratuit pour commencer. Premium et Pro ajoutent de l’IA, des photos en haute définition et des outils de vente. Chaque ligne ci-dessous est ce que la formule donne vraiment.",
     "perMonth": "/mois",
     "perYear": "ou {price} par an",
     "perSeat": "par siège/mois",
     "soon": "Bientôt disponible",
     "free": {
-      "tagline": "Pour cataloguer tout ce que tu possèdes.",
+      "tagline": "Pour ranger et partager ce que tu possèdes.",
       "features": [
-        "Objets et collections illimités",
-        "{n} actions IA par mois (identification, estimation)",
-        "Partage de collections en lecture seule",
+        "Collections, recherche et partage par lien",
+        "Pages de vente avec offres",
         "Crédits IA en plus, à la demande"
       ],
       "start": "Commencer gratuitement",
-      "afterQuota": "Quota IA mensuel, puis achat de crédits"
+      "afterQuota": "Sans carte bancaire"
     },
     "premium": {
-      "tagline": "Pour suivre la valeur de votre collection.",
+      "tagline": "Pour une collection personnelle qui grandit.",
       "features": [
-        "Estimation automatique avec quota mensuel",
-        "Courbe de suivi de valeur et bouton Actualiser",
-        "Sources résumées en une ligne",
-        "Liens de partage protégés par mot de passe"
+        "Objets illimités",
+        "Retouches photo par l’IA",
+        "Photos en haute définition et zoom",
+        "Ajout en rafale, jusqu’à 50 photos d’un coup"
       ],
       "cta": "Passer Premium"
     },
     "pro": {
-      "tagline": "Pour ceux qui vivent de leurs objets.",
+      "tagline": "Pour les professionnels qui rangent, chiffrent et revendent un stock.",
       "features": [
-        "IA incluse, sans recharge",
-        "Estimation en lot",
-        "Détail des sources et comparaison marché",
-        "Export assurance"
+        "Tout le Premium, avec des quotas bien plus hauts",
+        "Notre IA la plus précise pour les photos de plusieurs objets",
+        "Annonces prêtes à publier, jusqu’à 50 d’un coup",
+        "Facture au nom de votre société, TVA détaillée"
       ],
       "cta": "Passer Pro"
     },
@@ -1202,7 +1372,7 @@
       "quote": "Sur devis",
       "billing": "Facture mensuelle"
     },
-    "note": "Prix TTC. Business se règle sur facture.",
+    "note": "Prix TTC, hors taxes indiqué en dessous. Business se règle sur facture.",
     "credits": {
       "title": "Crédits IA",
       "sub": "Besoin de plus ? Recharge quand tu veux, sans abonnement.",
@@ -1214,12 +1384,20 @@
     "faqTitle": "Questions fréquentes",
     "faq": [
       {
-        "q": "Qu’est-ce qu’une action IA ?",
-        "a": "Une identification ou une estimation d’objet."
+        "q": "Quelle est la différence entre Premium et Pro ?",
+        "a": "Le Premium est fait pour une collection personnelle. Le Pro est fait pour un stock qui tourne : des quotas d’IA bien plus hauts, notre IA la plus précise, des annonces prêtes à publier et une facture au nom de votre société."
+      },
+      {
+        "q": "Qu’est-ce qu’une analyse IA ? Et une estimation de valeur ?",
+        "a": "Une analyse IA, c’est une photo lue par l’IA pour créer ou compléter la fiche d’un objet. Une estimation de valeur cherche des annonces comparables pour situer son prix."
       },
       {
         "q": "Que se passe-t-il quand mon quota est épuisé ?",
-        "a": "Tiroir reste utilisable ; seules les actions IA demandent des crédits."
+        "a": "Tiroir reste utilisable. En gratuit et en Premium, des crédits IA s’achètent à l’unité. En Pro, écrivez-nous : nous ajustons votre quota."
+      },
+      {
+        "q": "Puis-je payer sur facture ?",
+        "a": "Oui, pour Pro et Business : la facture est établie au nom de votre société, TVA détaillée, et se règle par virement. Écrivez-nous pour l’ouvrir."
       },
       {
         "q": "Les estimations sont-elles influencées par des partenaires ?",
@@ -1227,18 +1405,122 @@
       },
       {
         "q": "Puis-je résilier ?",
-        "a": "À tout moment, depuis l’App Store, le Play Store ou votre compte."
+        "a": "À tout moment, depuis l’App Store, le Play Store ou votre compte. Vos objets restent à vous."
       }
     ],
     "final": {
       "title": "Commence gratuitement.",
-      "sub": "Objets et collections illimités, {n} actions IA par mois. Aucune carte bancaire requise."
+      "sub": "{objects} objets et {n} analyses IA par mois. Aucune carte bancaire requise."
     },
     "$twoMonthsFree": "Mention de l'annuel : 10 mois payés pour 12 (grille du 08/11/2026).",
     "twoMonthsFree": "Deux mois offerts",
     "$vatIncl": "Après un prix TTC (assujetti à la TVA) ; vatExcl : le même prix hors taxes.",
     "vatIncl": "TTC",
-    "vatExcl": "soit {price} HT"
+    "vatExcl": "soit {price} HT",
+    "quotas": {
+      "objects": "Jusqu’à {n} objets",
+      "photos": "Jusqu’à {n} photos par objet",
+      "analyses": "{n} analyses IA par mois",
+      "estimates": "{n} estimations de valeur par mois",
+      "enhances": "{n} retouches photo IA par mois"
+    },
+    "compare": {
+      "title": "Premium ou Pro : la différence",
+      "sub": "Le Premium est pensé pour une collection personnelle. Le Pro, pour un stock qui tourne : plus d’IA chaque mois, une IA plus précise, des annonces prêtes à publier et une facture au nom de votre société.",
+      "caption": "Comparaison des formules Gratuit, Premium et Pro",
+      "feature": "Ce qui est inclus",
+      "yes": "Inclus",
+      "no": "Non inclus",
+      "rows": [
+        {
+          "label": "Objets",
+          "free": "{freeObjects}",
+          "premium": "Illimités",
+          "pro": "Illimités"
+        },
+        {
+          "label": "Analyses IA par mois (une photo → une fiche)",
+          "free": "{freeAnalyses}",
+          "premium": "{premiumAnalyses}",
+          "pro": "{proAnalyses}"
+        },
+        {
+          "label": "Estimations de valeur par mois (annonces comparables)",
+          "free": "{freeEstimates}",
+          "premium": "{premiumEstimates}",
+          "pro": "{proEstimates}"
+        },
+        {
+          "label": "Retouches photo IA par mois",
+          "free": "no",
+          "premium": "{premiumEnhances}",
+          "pro": "{proEnhances}"
+        },
+        {
+          "label": "Photos en haute définition et zoom",
+          "free": "no",
+          "premium": "yes",
+          "pro": "yes"
+        },
+        {
+          "label": "Ajout en rafale",
+          "free": "10 photos",
+          "premium": "50 photos",
+          "pro": "50 photos"
+        },
+        {
+          "label": "IA pour les photos de plusieurs objets",
+          "free": "Standard",
+          "premium": "Avancée",
+          "pro": "La plus précise"
+        },
+        {
+          "label": "Pages de vente, offres et facture de vente",
+          "free": "yes",
+          "premium": "yes",
+          "pro": "yes"
+        },
+        {
+          "label": "Annonces prêtes à publier (Leboncoin…)",
+          "free": "no",
+          "premium": "no",
+          "pro": "yes"
+        },
+        {
+          "label": "Facture au nom de votre société",
+          "free": "no",
+          "premium": "no",
+          "pro": "yes"
+        },
+        {
+          "label": "Quand le quota est atteint",
+          "free": "Crédits à l’achat",
+          "premium": "Crédits à l’achat",
+          "pro": "Quota ajusté sur demande"
+        }
+      ]
+    },
+    "proDetail": {
+      "title": "Ce que vous achetez avec Pro",
+      "items": [
+        "Un abonnement Tiroir Pro : {month} HT par mois, ou {year} HT par an (deux mois offerts).",
+        "Tout le Premium, avec des quotas d’IA bien plus hauts, renouvelés chaque mois.",
+        "Des outils pour vendre : annonces prêtes à publier, page de vente avec offres, facture de vente entre professionnels.",
+        "Une facture à chaque échéance, au nom de votre société, avec la TVA détaillée. Paiement par carte, ou par virement sur facture.",
+        "Sans engagement : vous arrêtez quand vous voulez. Vos objets restent à vous ; le compte repasse simplement en gratuit."
+      ]
+    },
+    "founders": {
+      "badge": "Offre Fondateurs",
+      "title": "Pour les dix premiers comptes Pro",
+      "items": [
+        "Le premier mois offert.",
+        "Une heure de mise en route avec le fondateur : vos 30 premières pièces rangées et une page de vente publiée.",
+        "Votre tarif garanti 24 mois, même si la grille change."
+      ],
+      "note": "Sans engagement. Paiement sur facture au nom de votre société.",
+      "cta": "Prendre rendez-vous"
+    }
   },
   "errors": {
     "notFoundTitle": "Page introuvable",
@@ -1590,7 +1872,7 @@
       "creating": "Création…",
       "ready": "Lien créé.",
       "copy": "Copier le lien",
-      "copied": "Copié",
+      "copied": "Lien copié",
       "manage": "Régler ce partage",
       "failed": "Le lien n’a pas pu être créé. Réessaie.",
       "close": "Fermer"
@@ -1613,7 +1895,9 @@
       "sell": "Mettre en vente sur Leboncoin",
       "editInApp": "Pour modifier cette fiche, ouvre l’app.",
       "statusLabel": "Statut",
-      "addedOn": "Ajouté le {date}"
+      "addedOn": "Ajouté le {date}",
+      "sellShort": "Préparer mon annonce",
+      "sellTitle": "Vendre cet objet"
     },
     "home": {
       "metaTitle": "Accueil — Tiroir",
@@ -1674,7 +1958,44 @@
       "asking": "Prix demandé : {price}",
       "soldFor": "Prix obtenu : {price}",
       "onPlatform": "sur {platform}",
-      "leboncoin": "Leboncoin"
+      "leboncoin": "Leboncoin",
+      "likes": {
+        "title": "Pièces aimées",
+        "intro": "Le nombre de « j'aime » de chaque pièce. Tu vois le nom des personnes connectées ; les autres sont comptées sans nom.",
+        "countOne": "1 j'aime",
+        "countOther": "{n} j'aime",
+        "by": "par {names}",
+        "others": "et {n} sans compte",
+        "allGuests": "sans compte"
+      },
+      "bridges": {
+        "title": "Vinted et Vestiaire Collective : remettre en vente sans double vente",
+        "intro": "Tant qu'une pièce est aux enchères ou adjugée, les autres plateformes restent bloquées. À la fin, les invendues sont prêtes : Tiroir prépare l'annonce, tu la colles sur Vinted ou sur Vestiaire Collective. Une pièce en vente ailleurs n'accepte plus d'enchère ni d'offre ici.",
+        "inAuction": "Aux enchères jusqu'au {date} : autres plateformes bloquées",
+        "awarded": "Adjugée : à remettre au gagnant, autres plateformes bloquées",
+        "ready": "Prête pour Vinted ou Vestiaire Collective",
+        "listed": "En vente sur {platform}",
+        "listedPrice": "En vente sur {platform} à {price}",
+        "prepare": "Préparer l'annonce",
+        "close": "Fermer",
+        "platformLabel": "Où la mettre en vente ?",
+        "priceLabel": "Prix fixe (€)",
+        "priceLine": "Prix : {price}",
+        "textLabel": "Texte de l'annonce, à coller sur {platform}",
+        "copy": "Copier le texte",
+        "copied": "Texte copié",
+        "open": "Ouvrir {platform}",
+        "photosHint": "Ajoute les photos depuis ton téléphone.",
+        "vestiaireHint": "Sur Vestiaire Collective, clique sur « Vendre ». La plateforme a ses propres règles de mise en ligne (marques acceptées, contrôle des pièces).",
+        "markListed": "C'est en ligne sur {platform}",
+        "markSold": "Vendue sur {platform}",
+        "soldPrice": "Prix de vente (€)",
+        "confirmSold": "Confirmer la vente",
+        "withdraw": "Retirer de {platform}",
+        "invalidPrice": "Indique un prix entre 1 € et 100 000 €.",
+        "notAllowed": "Impossible pour cette pièce maintenant : elle est peut-être aux enchères. Recharge la page.",
+        "error": "Ça n'a pas marché. Réessaie dans un instant."
+      }
     },
     "persona": {
       "$comment": "Profil choisi à l'inscription (web/lib/personas.ts) : offre gratuite comprise — tutoiement.",
@@ -1792,7 +2113,8 @@
         "OWN_AUCTION": "Tu ne peux pas enchérir sur ta propre vente.",
         "PASSWORD_REQUIRED": "Saisis d’abord le mot de passe du lien.",
         "generic": "L’offre n’est pas partie. Réessaie.",
-        "RATE_LIMITED": "Trop d’enchères en peu de temps. Réessaie dans une heure."
+        "RATE_LIMITED": "Trop d’enchères en peu de temps. Réessaie dans une heure.",
+        "PRO_REQUIRED": "Ce vendeur vend sur facture, entre professionnels : connectez-vous et renseignez votre fiche entreprise pour acheter."
       },
       "signInToBid": "Connecte-toi pour enchérir",
       "signInHint": "Il faut un compte Tiroir pour enchérir. C’est gratuit.",
@@ -1828,7 +2150,12 @@
       "notFoundText": "Ce lien n’existe pas ou plus.",
       "ogOpen": "Enchère en cours : {price} · {bids} · fin le {end}. Offre minimale : {min}. Paiement et remise en main propre.",
       "ogClosed": "Vente aux enchères privée sur Tiroir, entre particuliers.",
-      "ogProtected": "Vente privée protégée par un mot de passe."
+      "ogProtected": "Vente privée protégée par un mot de passe.",
+      "hammer": "🔨 Adjuger à {name} pour {amount}",
+      "hammerConfirm": "Adjuger maintenant à {name} pour {amount} ? La vente s’arrête tout de suite : plus personne ne peut enchérir, {name} reçoit un message et vous convenez de la remise.",
+      "hammerHint": "Pas besoin d’attendre la fin : si le prix te convient, adjuge au meilleur enchérisseur.",
+      "hammerChanged": "Une nouvelle enchère vient d’arriver : regarde le nouveau montant avant d’adjuger.",
+      "ogClosedPro": "Vente aux enchères privée sur Tiroir, entre professionnels."
     },
     "channels": {
       "$comment": "Vendre ailleurs : diffuser un objet sur eBay et Nextdoor depuis sa fiche (web/lib/channels, drapeau MULTI_CHANNEL_SELLING). Ouvert à tous les membres — tutoiement.",
@@ -1936,7 +2263,9 @@
       },
       "listingOpen": "Voir l’annonce",
       "listingStart": "départ {price}",
-      "listingUpdated": "le {date}"
+      "listingUpdated": "le {date}",
+      "publishShort": "Publier l'annonce",
+      "nextdoorShort": "Partager au quartier"
     }
   },
   "express": {
@@ -2502,7 +2831,19 @@
         "review": "Stripe vérifie tes informations, en général en quelques minutes. Tes ventes se règlent en main propre en attendant.",
         "active": "Les acheteurs peuvent te payer en ligne."
       },
-      "payTerms": "Conditions des ventes"
+      "payTerms": "Conditions des ventes",
+      "payBank": "Versements sur : {bank} ···· {last4}",
+      "payBankError": "Le dernier versement vers {bank} ···· {last4} a échoué : vérifie ton RIB dans « Mes versements (Stripe) ».",
+      "payBankUnknown": "ta banque",
+      "payBankNone": "Aucun compte bancaire enregistré chez Stripe pour l'instant.",
+      "payBankPrivacy": "Ton RIB est enregistré chez Stripe, jamais chez Tiroir : nous n'en voyons que la banque et les 4 derniers chiffres.",
+      "payStepsTitle": "Relier ton compte Stripe à Tiroir, pas à pas",
+      "payStep1": "Clique sur « Recevoir les paiements en ligne » : tu arrives sur une page sécurisée de Stripe, le service de paiement de Tiroir.",
+      "payStep2": "Crée ton compte Stripe, ou connecte-toi si tu en as déjà un. Si tu vends en tant que pro, utilise l'adresse e-mail de ton entreprise.",
+      "payStep3": "Renseigne ton identité (et ton entreprise si tu es pro), puis ton RIB : celui de ton compte bancaire professionnel si tu es pro.",
+      "payStep4": "Valide : tu reviens sur Tiroir. Dès que Stripe a vérifié tes informations (souvent quelques minutes), tes ventes te sont versées sur ce compte.",
+      "payStepDone": "fait",
+      "payBankEndsWith": "se terminant par {last4}"
     }
   },
   "market": {
@@ -2781,6 +3122,26 @@
       "dispute_decided": {
         "subject": "Litige clos sur « {title} »",
         "body": "Le litige sur « {title} » est clos. Le détail de la décision est dans la commande."
+      },
+      "tax_request": {
+        "subject": "Tes informations fiscales pour tes ventes",
+        "body": "Tu approches du seuil au-delà duquel Tiroir doit déclarer tes ventes à l'administration fiscale (30 ventes ou 2 000 € dans l'année, directive européenne DAC7). Donne-nous ton nom, ta date de naissance, ton adresse et ton numéro fiscal dans Mes ventes : ça prend deux minutes."
+      },
+      "tax_reminder": {
+        "subject": "Rappel : tes informations fiscales",
+        "body": "Il nous manque toujours tes informations fiscales pour déclarer tes ventes (DAC7). Sans elles, la loi nous oblige à retenir tes prochains versements jusqu'à ce que tu les donnes."
+      },
+      "tax_held": {
+        "subject": "Tes versements sont en attente",
+        "body": "Malgré deux rappels, il nous manque tes informations fiscales : la loi (DAC7) nous oblige à retenir tes versements. Ils repartent dès que tu les as données dans Mes ventes."
+      },
+      "tax_recap": {
+        "subject": "Tes ventes sur Tiroir en {year}",
+        "body": "Voici le récapitulatif de tes ventes payées en ligne sur Tiroir en {year} : {sales} vente(s), {amount} versés sur ton compte, {fees} de commissions retenues. Par trimestre : {quarters}. Si tu as atteint 30 ventes ou plus de 2 000 €, ces informations sont aussi transmises à l'administration fiscale (DAC7)."
+      },
+      "sale_invoice": {
+        "subject": "Facture : « {title} »",
+        "body": "La facture (ou l'avoir) de la vente « {title} » est prête. Tu la retrouves en PDF sur la page de la commande, pour ta comptabilité."
       }
     }
   },
@@ -2790,7 +3151,12 @@
     "loginToPay": "Se connecter pour payer",
     "payOnline": "Payer en ligne",
     "deliveryHand": "Remise en main propre",
-    "deliveryPost": "Envoi par la poste (+ {amount} de port)",
+    "deliveryZones": {
+      "fr": "Envoi en France (+ {amount} de port)",
+      "eu": "Envoi en Europe (+ {amount} de port)",
+      "world": "Envoi hors d'Europe (+ {amount} de port)"
+    },
+    "deliveryCustoms": "Hors de l'Union européenne, des droits de douane peuvent t'être demandés à la réception.",
     "total": "Total : {amount}",
     "noFees": "Paiement sécurisé par Stripe. Rien en plus du prix et du port.",
     "payBefore": "À payer avant le {date}.",
@@ -2815,7 +3181,8 @@
       "generic": "Ça n'a pas marché. Réessaie dans un instant.",
       "REASON": "Choisis le problème.",
       "BODY": "Explique ce qui s'est passé.",
-      "BAD_STATUS": "Cette étape n'est plus possible pour cette commande."
+      "BAD_STATUS": "Cette étape n'est plus possible pour cette commande.",
+      "PRO_REQUIRED": "Ce vendeur vend sur facture, entre professionnels : connectez-vous et renseignez votre fiche entreprise pour acheter."
     },
     "order": {
       "metaTitle": "Commande · Tiroir",
@@ -2872,21 +3239,249 @@
       "refundConfirm": "Rembourser l'acheteur ? Il récupère la totalité de son paiement (prix et port) et la vente est annulée. Ça ne peut pas être défait.",
       "refundedBuyer": "Tu as été remboursé de la totalité. Selon ta banque, l'argent revient sous 5 à 10 jours.",
       "refundedSeller": "L'acheteur a été remboursé : la vente est annulée et l'objet est de nouveau à vendre. Aucune commission n'est retenue.",
-      "taxNote": "Les revenus de tes ventes peuvent être à déclarer. Pour savoir si c'est ton cas : impots.gouv.fr et urssaf.fr ; voir aussi les"
+      "taxNote": "Les revenus de tes ventes peuvent être à déclarer. Pour savoir si c'est ton cas : impots.gouv.fr et urssaf.fr ; voir aussi les",
+      "back": "← Mes commandes",
+      "invoices": {
+        "title": "Facture",
+        "download": "Télécharger la facture {number} (PDF)",
+        "credit": "Télécharger l'avoir {number} (PDF)"
+      }
     },
     "shipping": {
       "label": "Envoi par la poste",
-      "hint": "Port payé par l'acheteur, en plus du prix. Laisse vide pour la remise en main propre seulement.",
+      "hint": "Port payé par l'acheteur, en plus du prix, selon où il habite. Laisse vide une zone où tu n'envoies pas ; tout vide : remise en main propre seulement.",
       "save": "Enregistrer",
       "saved": "Enregistré",
-      "invalid": "Montant de port invalide (0 à 1 000 €)."
+      "invalid": "Montant de port invalide (0 à 1 000 €, par zone).",
+      "offline": "Pas de réseau : le port n'est pas enregistré. Réessaie.",
+      "zones": {
+        "fr": "France",
+        "eu": "Europe",
+        "world": "Reste du monde"
+      },
+      "zonesHint": "Europe : l'Union européenne, le Royaume-Uni, la Suisse, la Norvège… Hors de l'Union, prévois une déclaration en douane ; les droits d'entrée sont à la charge de l'acheteur."
     },
     "board": {
-      "title": "Paiements en ligne",
+      "title": "Commandes",
       "buying": "Achat",
       "selling": "Vente"
     },
     "termsBefore": "En payant, tu acceptes les",
-    "termsLink": "conditions des ventes"
+    "termsLink": "conditions des ventes",
+    "tax": {
+      "title": "Informations fiscales",
+      "status": {
+        "none": "Rien à faire pour l'instant. Si tu approches de 30 ventes ou 2 000 € dans l'année, on te demandera ces informations : la loi (directive européenne DAC7) oblige Tiroir à déclarer ces vendeurs à l'administration fiscale.",
+        "requested": "Tu approches du seuil de 30 ventes ou 2 000 € dans l'année : Tiroir doit déclarer tes ventes à l'administration fiscale (DAC7). Donne-nous tes informations fiscales, ça prend deux minutes.",
+        "held": "Tes versements sont en attente : malgré deux rappels, il nous manque tes informations fiscales, et la loi (DAC7) nous oblige à les retenir. Ils repartent dès que tu les as données.",
+        "complete": "Tes informations fiscales sont enregistrées. Tu peux les mettre à jour si elles changent."
+      },
+      "year": "En {year} : {sales} vente(s) versée(s), {amount}.",
+      "open": "Donner mes informations fiscales",
+      "update": "Mettre à jour",
+      "cancel": "Annuler",
+      "save": "Enregistrer",
+      "saved": "Enregistré, merci.",
+      "optional": "facultatif",
+      "kindLabel": "Tu vends en tant que",
+      "individual": "Particulier",
+      "entity": "Société ou entrepreneur",
+      "fields": {
+        "firstName": "Prénom",
+        "lastName": "Nom",
+        "birthDate": "Date de naissance",
+        "legalName": "Raison sociale",
+        "line1": "Adresse",
+        "line2": "Complément d'adresse",
+        "postalCode": "Code postal",
+        "city": "Ville",
+        "country": "Pays de résidence",
+        "tin": "Numéro fiscal",
+        "tinCountry": "Pays qui a délivré le numéro",
+        "vatNumber": "Numéro de TVA",
+        "iban": "IBAN"
+      },
+      "tinHint": "En France : les 13 chiffres de ton numéro fiscal, en haut de ton avis d'impôt.",
+      "tinHintEntity": "En France : ton numéro SIREN (9 chiffres).",
+      "ibanHint": "Le compte où Stripe te verse tes ventes.",
+      "invalid": "Vérifie : {fields}.",
+      "error": "L'enregistrement n'a pas marché, réessaie dans un instant.",
+      "privacy": "Chiffrées, lues seulement pour la déclaration à l'administration fiscale, conservées 10 ans.",
+      "terms": "Conditions des ventes"
+    },
+    "billing": {
+      "title": "Facturation (professionnels)",
+      "intro": "Vous vendez en tant que professionnel ? Remplissez votre fiche : vos ventes deviennent des ventes sur facture, entre professionnels. Seules des entreprises (avec leur fiche entreprise) peuvent alors faire une offre, enchérir ou payer. Chaque vente payée en ligne produit une facture à votre nom, envoyée à l'acheteur et à vous, numérotée sans trou. Un remboursement produit un avoir. Sans fiche, vous vendez comme particulier, à qui vous voulez.",
+      "statusOn": "Factures activées : vos ventes se font entre professionnels, sur facture.",
+      "statusOff": "Pas de fiche : vos ventes restent des ventes entre particuliers, sans facture, ouvertes à tous.",
+      "open": "Remplir la fiche de facturation",
+      "update": "Modifier la fiche",
+      "save": "Enregistrer",
+      "cancel": "Annuler",
+      "saved": "Fiche enregistrée. Les prochaines ventes seront facturées à votre nom.",
+      "optional": "facultatif",
+      "fields": {
+        "legalName": "Raison sociale ou nom commercial",
+        "line1": "Adresse",
+        "line2": "Complément d'adresse",
+        "postalCode": "Code postal",
+        "city": "Ville",
+        "country": "Pays",
+        "siret": "SIRET (ou SIREN)",
+        "vatNumber": "N° de TVA intracommunautaire",
+        "regime": "Régime de TVA",
+        "prefix": "Préfixe des numéros"
+      },
+      "regimes": {
+        "franchise": "Franchise en base (TVA non applicable, art. 293 B du CGI)",
+        "tva": "TVA à 20 % (prix affichés TTC)",
+        "marge": "Régime de la marge (biens d'occasion)"
+      },
+      "prefixHint": "Exemple : TIROIR-2026-0001. Une série à part de vos autres factures.",
+      "accountant": "Faites valider le régime de TVA et les mentions par votre comptable.",
+      "invalid": "À vérifier : {fields}.",
+      "error": "Enregistrement impossible. Réessayez dans un instant.",
+      "listTitle": "Factures émises",
+      "listEmpty": "Aucune facture pour l'instant.",
+      "credit": "Avoir"
+    },
+    "proSale": {
+      "title": "Vente sur facture, entre professionnels.",
+      "text": "Le vendeur et l'acheteur sont des entreprises : chaque vente payée en ligne a sa facture, au nom de l'entreprise qui achète.",
+      "buyerLink": "Remplir ma fiche entreprise →",
+      "sellerLink": "Remplir ma fiche de facturation →"
+    },
+    "proBuyer": {
+      "metaTitle": "Fiche entreprise — Tiroir",
+      "title": "Votre fiche entreprise",
+      "intro": "Ce vendeur vend sur facture, entre professionnels. Pour faire une offre, enchérir ou payer, renseignez l'entreprise qui achète : elle figurera sur vos factures.",
+      "viaBilling": "Votre fiche de facturation de vendeur suffit déjà pour acheter. Remplissez celle-ci seulement si vous achetez au nom d'une autre entreprise.",
+      "legalName": "Raison sociale",
+      "country": "Pays (code à deux lettres)",
+      "countryHint": "FR pour la France, BE pour la Belgique, DE pour l'Allemagne…",
+      "siret": "SIRET (ou SIREN)",
+      "companyId": "Numéro d'immatriculation de l'entreprise",
+      "vatNumber": "N° de TVA intracommunautaire (facultatif)",
+      "checkNote": "Tiroir vérifie le format du numéro, pas l'existence de l'entreprise : vous déclarez agir pour elle.",
+      "saved": "Fiche enregistrée.",
+      "save": "Enregistrer",
+      "saving": "Enregistrement…",
+      "saveAndBack": "Enregistrer et revenir à la vente",
+      "back": "Revenir à la vente",
+      "errors": {
+        "legalName": "Indiquez la raison sociale.",
+        "country": "Indiquez le pays en deux lettres (FR, BE…).",
+        "siret": "Ce SIRET (14 chiffres) ou SIREN (9 chiffres) n'est pas valable.",
+        "companyId": "Indiquez le numéro d'immatriculation (lettres et chiffres).",
+        "vatNumber": "Ce numéro de TVA n'a pas le bon format (ex. FR12345678901).",
+        "generic": "L'enregistrement n'a pas marché. Réessayez."
+      }
+    },
+    "checkoutDonation": "Don à {name}"
+  },
+  "shareOut": {
+    "title": "Fais voir ton annonce",
+    "hint": "Partage ta page de vente là où sont tes proches et tes voisins : on y voit la photo, le prix et le bouton pour faire une offre.",
+    "text": "À vendre sur Tiroir : {title}",
+    "copy": "Copier le lien",
+    "copied": "Lien copié",
+    "copiedHint": "Lien copié : colle-le où tu veux, sur un groupe, un forum, une messagerie.",
+    "more": "Autres applis",
+    "newWindow": "(nouvelle fenêtre)",
+    "safe": "Le lien montre l'annonce, jamais ton adresse ni le reste de ton tiroir.",
+    "copyFailed": "Copie impossible ici : sélectionne l'adresse et copie-la à la main.",
+    "sms": "SMS",
+    "email": "E-mail",
+    "collection": {
+      "title": "Partage ta vente",
+      "hint": "Envoie le lien à tes amis par SMS, par e-mail ou sur les réseaux. Si le partage est protégé, donne-leur la clé à part : elle n'est jamais dans le message.",
+      "text": "Ma vente sur Tiroir : {title}",
+      "safe": "Le lien montre ce partage, jamais ton adresse ni le reste de ton tiroir."
+    },
+    "open": "📤 Partager la vente",
+    "close": "Fermer",
+    "piece": {
+      "title": "Partage cette fiche",
+      "hint": "Envoie-la par SMS, par e-mail, sur les réseaux ou par AirDrop (« Autres applis » sur téléphone). Si le partage est protégé, donne la clé à part : elle n'est jamais dans le message.",
+      "text": "{title}, sur Tiroir",
+      "safe": "Le lien montre cette fiche, jamais l'adresse du propriétaire ni le reste de son tiroir.",
+      "open": "📤 Partager"
+    }
+  },
+  "photos": {
+    "edit": "Modifier les photos",
+    "title": "Photos de l’objet",
+    "intro": "Ce sont les photos de la fiche de ton objet : les changer ici les change aussi dans tes ventes et dans l’aperçu partagé. La première est la photo de couverture.",
+    "loading": "Chargement des photos…",
+    "photoAlt": "Photo {n}",
+    "cover": "Couverture",
+    "before": "Avancer la photo {n}",
+    "after": "Reculer la photo {n}",
+    "makeCover": "Mettre la photo {n} en couverture",
+    "remove": "Retirer la photo {n}",
+    "removeConfirm": "Retirer cette photo de l’objet ? Elle disparaît aussi de tes ventes.",
+    "locked": "Des mises ont été faites sur une enchère de cet objet : tu peux ajouter des photos, plus en retirer.",
+    "add": "Ajouter des photos",
+    "addHint": "Glisse tes photos ici, ou touche pour choisir dans ta galerie.",
+    "addHintFree": "Glisse tes photos ici, ou touche pour choisir. Encore {n} possible(s) sur {max} avec l’offre gratuite.",
+    "full": "L’offre gratuite permet {max} photos par objet. Retire une photo, ou passe à Premium pour en ajouter plus.",
+    "uploading": "Envoi : {done} sur {total}…",
+    "saving": "Enregistrement…",
+    "done": "Terminé",
+    "close": "Fermer",
+    "errors": {
+      "load": "Les photos ne se chargent pas. Réessaie dans un instant.",
+      "save": "Le changement n’est pas enregistré. Réessaie.",
+      "upload": "L’envoi n’a pas abouti. Vérifie ta connexion et réessaie.",
+      "type": "Seules les images sont acceptées.",
+      "size": "Une photo dépasse 25 Mo : choisis-en une plus légère.",
+      "limit": "Limite de photos atteinte pour cet objet : les photos en trop n’ont pas été ajoutées.",
+      "locked": "Des mises ont été faites : cette photo ne peut plus être retirée.",
+      "last": "Un objet garde au moins une photo."
+    }
+  },
+  "torixAdvice": {
+    "sellerTitle": "Trouver tes acheteurs",
+    "buyerTitle": "Avant d’acheter",
+    "whoName": "Torix",
+    "whoTag": "l’IA de Tiroir",
+    "who": "Je cherche sur le web les groupes et communautés où se trouvent tes acheteurs — Facebook, Nextdoor, eBay, leboncoin, forums — puis je te dis comment leur présenter ton objet.",
+    "whoBuyer": "J’ai préparé ce qu’il faut vérifier avant d’acheter cet objet.",
+    "ask": "Trouver des acheteurs",
+    "thinking": "Je cherche…",
+    "searchQ": "{q}",
+    "places": "Où publier",
+    "placesHint": "Chaque bouton copie ton annonce et ouvre le lieu : il ne te reste qu’à coller, ajouter tes photos et publier.",
+    "searchTag": "à chercher",
+    "copyOpen": "Copier et ouvrir",
+    "copied": "Copiée, colle-la",
+    "newWindow": "{name}, dans une nouvelle fenêtre",
+    "warning": "À revoir sur ta fiche",
+    "audience": "Qui achète",
+    "sellerPrice": "Ton prix",
+    "timing": "Quand publier",
+    "pitch": "Ton accroche",
+    "sources": "Pour en savoir plus",
+    "buyerPreview": "Ce que voient les acheteurs",
+    "checks": "À vérifier",
+    "questions": "À demander",
+    "buyerPrice": "Le prix",
+    "note": "Idées trouvées sur le web : vérifie-les avant de t’y fier.",
+    "again": "Relancer la recherche",
+    "againHint": "Une nouvelle recherche par jour au plus. Chacune compte comme une estimation dans ton quota IA.",
+    "errors": {
+      "quota": "Tu as utilisé toutes tes estimations du mois.",
+      "failed": "Je n’ai pas réussi à conclure cette fois. Réessaie dans un moment."
+    },
+    "entryTitle": "Où sont tes acheteurs ?",
+    "entryText": "Groupes Facebook, Nextdoor, eBay, leboncoin, forums : Tiroir cherche pour toi où publier ton annonce.",
+    "cancel": "Annuler la recherche",
+    "cancelHint": "Fermer la fenêtre annule la recherche, sans rien compter dans ton quota.",
+    "stepsLabel": "Étapes",
+    "stepSearch": "Recherche",
+    "stepPlaces": "Où publier",
+    "stepTips": "Conseils",
+    "close": "Fermer",
+    "done": "Terminé"
   }
 }

@@ -13,5 +13,24 @@
     "consentSubscription": "Solicito o acesso imediato à minha subscrição e reconheço que perco o meu direito de livre resolução de 14 dias. Aceito os [termos e condições]({cgu}).",
     "consentCredits": "Solicito o acesso imediato aos meus créditos e reconheço que perco o meu direito de livre resolução de 14 dias. Aceito os [termos e condições]({cgu}).",
     "invoiceNote": "Acesso imediato solicitado pelo cliente: renúncia ao direito de livre resolução."
+  },
+  "auth": {
+    "fallback": "Se o botão não funcionar, copia este link para o teu navegador:",
+    "confirmation": {
+      "subject": "Confirma o teu endereço de e-mail — Tiroir",
+      "title": "Boas-vindas ao Tiroir 👋",
+      "text": "Falta só um passo: confirma o teu endereço de e-mail para ativar a tua conta e começar a catalogar as tuas coisas.",
+      "button": "Confirmar o meu endereço",
+      "footer": "Estás a receber este e-mail porque acabaste de criar uma conta no Tiroir.",
+      "footerIgnore": "Se não foste tu, podes ignorar esta mensagem."
+    },
+    "recovery": {
+      "subject": "Redefine a tua palavra-passe — Tiroir",
+      "title": "Esqueceste-te da palavra-passe?",
+      "text": "Não te preocupes. Clica no botão abaixo para escolher uma nova palavra-passe.",
+      "button": "Redefinir a minha palavra-passe",
+      "footer": "Estás a receber este e-mail porque foi pedida a redefinição da palavra-passe da tua conta Tiroir.",
+      "footerIgnore": "Se não foste tu, podes ignorar esta mensagem: a tua palavra-passe mantém-se."
+    }
   }
 }

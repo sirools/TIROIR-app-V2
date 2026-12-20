@@ -9,6 +9,7 @@
 //
 // Mêmes règles d'accès que la page : lien valide, mot de passe si le
 // partage en a un (vérifié par la route), objet inclus dans le partage.
+import { onOtherPlatform } from './bridges'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { BODY_MAX } from './messaging'
 import { currencyOf } from './saleSheet'
@@ -50,7 +51,7 @@ export async function loadOfferTarget(
   if (!ids.includes(objectId)) return { ok: false, error: 'NOT_FOUND' }
 
   const { data: o } = await admin.from('objects')
-    .select('id, user_id, title, status, value_currency').eq('id', objectId).maybeSingle()
+    .select('id, user_id, title, status, value_currency, listing_platform').eq('id', objectId).maybeSingle()
   // L'objet doit appartenir à celui qui a fait le partage.
   if (!o || o.user_id !== link.user_id) return { ok: false, error: 'NOT_FOUND' }
 
@@ -69,7 +70,8 @@ export async function loadOfferTarget(
       title: (o.title as string | null) ?? 'Tiroir',
       currency: currencyOf(o.value_currency as string | null),
       passwordHash: (link.options?.password_protected ? link.options?.password_hash : null) ?? null,
-      closed: GONE.includes(String(o.status ?? '')),
+      // En vente ailleurs (Vinted, Vestiaire Collective) : plus d'offre ici, pour ne pas vendre deux fois (lib/bridges.ts).
+      closed: GONE.includes(String(o.status ?? '')) || onOtherPlatform(o as { status: string | null; listing_platform: string | null }),
       auctionToken: (running?.[0]?.token as string | undefined) ?? null,
       reserved: !!accepted?.length || wonAtAuction,
     },

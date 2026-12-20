@@ -17,5 +17,24 @@
     "consentSubscription": "Ich verlange den sofortigen Zugang zu meinem Abonnement und bestätige, dass ich mein 14-tägiges Widerrufsrecht verliere. Ich akzeptiere die [AGB]({cgu}).",
     "consentCredits": "Ich verlange den sofortigen Zugang zu meinen Credits und bestätige, dass ich mein 14-tägiges Widerrufsrecht verliere. Ich akzeptiere die [AGB]({cgu}).",
     "invoiceNote": "Sofortiger Zugang auf Wunsch des Kunden: Verzicht auf das Widerrufsrecht."
+  },
+  "auth": {
+    "fallback": "Falls die Schaltfläche nicht funktioniert, kopiere diesen Link in deinen Browser:",
+    "confirmation": {
+      "subject": "Bestätige deine E-Mail-Adresse — Tiroir",
+      "title": "Willkommen bei Tiroir 👋",
+      "text": "Nur noch ein Schritt: Bestätige deine E-Mail-Adresse, um dein Konto zu aktivieren und deine Sachen zu erfassen.",
+      "button": "Adresse bestätigen",
+      "footer": "Du erhältst diese E-Mail, weil du gerade ein Konto bei Tiroir erstellt hast.",
+      "footerIgnore": "Falls du das nicht warst, kannst du diese Nachricht ignorieren."
+    },
+    "recovery": {
+      "subject": "Setze dein Passwort zurück — Tiroir",
+      "title": "Passwort vergessen?",
+      "text": "Kein Problem. Klicke auf die Schaltfläche unten, um ein neues Passwort zu wählen.",
+      "button": "Passwort zurücksetzen",
+      "footer": "Du erhältst diese E-Mail, weil für dein Tiroir-Konto das Zurücksetzen des Passworts angefordert wurde.",
+      "footerIgnore": "Falls du das nicht warst, kannst du diese Nachricht ignorieren: Dein Passwort bleibt unverändert."
+    }
   }
 }

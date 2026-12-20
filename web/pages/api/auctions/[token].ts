@@ -4,6 +4,7 @@
 //   bid          un invité connecté enchérit ;
 //   cancel       le vendeur retire sa vente ;
 //   handed_over  le vendeur déclare l'objet remis au gagnant.
+//   hammer       le vendeur adjuge maintenant au meilleur enchérisseur (bidId).
 //
 // Écrire au vendeur ne passe plus par ici : c'est une conversation privée
 // (pages/api/messages/contact.ts). L'ancien fil public a été retiré.
@@ -11,6 +12,8 @@
 // Pour enchérir : une session vérifiée, et le mot de passe du
 // lien s'il en a un (le vendeur en est dispensé). La règle de l'offre est
 // appliquée en base, vente verrouillée (place_auction_bid).
+import { buyerAllowed } from '../../../lib/proSalesServer'
+import { PRO_REQUIRED } from '../../../lib/proSales'
 import type { NextApiRequest, NextApiResponse } from 'next'
 import { createPagesServerClient } from '@supabase/auth-helpers-nextjs'
 import { serialize } from 'cookie'
@@ -19,7 +22,7 @@ import { COOKIE_MAX_AGE_SEC, makeCookieName } from '../../../lib/shareAuth'
 import { hasSignedCookie, signedCookieValue } from '../../../lib/shareCookieSignature'
 import { auctionsEnabled, parseAmount } from '../../../lib/auction'
 import { auctionCookieKey, bidAllowed, hashPassword, loadAuctionByToken, manageAuction } from '../../../lib/auctionServer'
-import { currentLeader, notifyBid } from '../../../lib/auctionClose'
+import { currentLeader, hammerAuction, notifyBid } from '../../../lib/auctionClose'
 import { originOf } from '../../../lib/messagingServer'
 
 const BID_ERRORS: Record<string, number> = { AUCTION_NOT_FOUND: 404, AUCTION_CLOSED: 409, OWN_AUCTION: 403, BID_TOO_LOW: 409 }
@@ -63,11 +66,23 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     return res.status(200).json({ ok: true })
   }
 
+  if (action === 'hammer') {
+    // Adjuger maintenant, au meilleur enchérisseur que le vendeur a vu (bidId).
+    if (!isSeller) return res.status(404).json({ error: 'NOT_FOUND' })
+    const bidId = typeof body.bidId === 'string' ? body.bidId : ''
+    if (!bidId) return res.status(400).json({ error: 'BAD_REQUEST' })
+    const result = await hammerAuction(admin, auction, bidId, originOf(req))
+    if (!result.ok) return res.status(result.error === 'DB' ? 500 : 409).json({ error: result.error })
+    return res.status(200).json({ ok: true, amount: result.amount })
+  }
+
   if (!isSeller && auction.password_hash && !hasSignedCookie(cookieKey, req, auction.password_hash)) {
     return res.status(403).json({ error: 'PASSWORD_REQUIRED' })
   }
 
   if (action === 'bid') {
+    // Vendeur professionnel : vente entre professionnels (lib/proSales.ts), l'enchérisseur est une entreprise.
+    if (!(await buyerAllowed(admin, auction.user_id, user.id))) return res.status(403).json({ error: PRO_REQUIRED })
     const amount = parseAmount(body.amount)
     if (amount === null) return res.status(400).json({ error: 'INVALID_AMOUNT' })
     if (!(await bidAllowed(admin, user.id))) return res.status(429).json({ error: 'RATE_LIMITED' })

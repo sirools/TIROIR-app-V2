@@ -24,6 +24,7 @@ const nextConfig = {
   experimental: {
     outputFileTracingIncludes: {
       '/api/shares/[token]/export.pdf': ['./node_modules/pdfkit/js/data/**/*'],
+      '/api/sales/invoices/[id]/facture.pdf': ['./node_modules/pdfkit/js/data/**/*'],
       // Le savoir de Clément, lu par Torix côté serveur seulement.
       '/api/torix/ask': ['./components/torix/savoir.md'],
       // L'export Lottie de la page de Noël, s'il est déposé : la page
@@ -58,6 +59,8 @@ const nextConfig = {
       { source: '/partages', destination: '/mes-partages', permanent: false },
       { source: '/collections', destination: '/mes-collections', permanent: false },
       { source: '/tarifs', destination: '/pricing', permanent: false },
+      // L'app (jusqu'à la 4.4.0) ouvrait /terms depuis ses réglages : vers les CGU.
+      { source: '/terms', destination: '/cgu', permanent: false },
     ]
   },
 

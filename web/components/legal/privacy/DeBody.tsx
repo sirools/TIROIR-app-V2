@@ -82,7 +82,7 @@ export default function DeBody() {
         <p><strong>Nextdoor.</strong> Die Schaltfläche „Auf Nextdoor teilen“ öffnet die Nextdoor-Website mit einem vorausgefüllten Text (Titel, Preis, kurze Beschreibung, Link). TiROiR sendet nichts an Nextdoor und erhält keine Daten aus Ihrem Nextdoor-Konto; wir vermerken nur, dass Sie das Teilen geöffnet haben.</p>
       </LegalSection>
 
-      <LegalSection title="10. Nachrichten, Angebote und Verkäufe unter Privatpersonen">
+      <LegalSection title="10. Nachrichten, Angebote und Verkäufe zwischen Mitgliedern">
         <p>Wenn Sie einer verkaufenden Person schreiben oder ihr ein Angebot machen (Verkaufsseite, Auktion), läuft der Austausch über die privaten Nachrichten von TiROiR. Ohne Konto fragen wir nach einem Nutzernamen und einer E-Mail-Adresse.</p>
         <ul>
           <li>Ihre E-Mail-Adresse wird der verkaufenden Person <strong>nie angezeigt</strong>, auch keiner anderen Person: Sichtbar ist nur Ihr Nutzername. Sie wird vor dem Speichern verschlüsselt (AES-256).</li>
@@ -106,6 +106,18 @@ export default function DeBody() {
         </ul>
         <p>Zwecke und Rechtsgrundlagen: Durchführung des Verkaufs und der Zahlung (Art. 6 Abs. 1 lit. b DSGVO); gesetzliche Buchführungs- und Steuerpflichten (Art. 6 Abs. 1 lit. c DSGVO); Betrugsbekämpfung (berechtigtes Interesse, Art. 6 Abs. 1 lit. f DSGVO).</p>
         <p>Speicherdauer: Bestellungen und Rechnungen 10 Jahre (Buchführungspflicht); DAC7-Daten 10 Jahre nach dem gemeldeten Jahr (Artikel L102 AG des französischen livre des procédures fiscales); die Lieferadresse 90 Tage nach Abschluss des Verkaufs.</p>
+      </LegalSection>
+
+      <LegalSection title="10 ter. Verkäufe zwischen Unternehmen">
+        <p>Ein Verkäufer, der seine Rechnungsangaben ausfüllt, verkauft gewerblich, auf Rechnung (siehe die <a href="/conditions-ventes">Verkaufsbedingungen</a>). Nur Unternehmen können ihm dann ein Angebot machen, bieten oder bezahlen; ein Angebot ohne Konto ist nicht möglich.</p>
+        <ul>
+        <li><strong>Rechnungsangaben des Verkäufers</strong>: Firmenname, Adresse, Land, SIRET, USt-IdNr. falls vorhanden, Umsatzsteuerregelung und Rechnungspräfix.</li>
+        <li><strong>Unternehmensangaben des Käufers</strong>: Firmenname, Land, SIRET oder Registernummer, USt-IdNr. falls vorhanden. Wir prüfen das Format der Nummern; wir fragen kein Register ab.</li>
+        <li>Diese Angaben stehen auf Rechnungen und Gutschriften: die des Verkäufers sieht der Käufer, die des Käufers der Verkäufer, nur für Verkäufe zwischen ihnen.</li>
+        <li><strong>Auszahlungskonto</strong>: Es bleibt bei Stripe. Um es dem Verkäufer unter „Meine Verkäufe“ anzuzeigen, lesen wir bei Stripe den Namen der Bank und die letzten 4 Ziffern der IBAN, ohne sie zu speichern.</li>
+        </ul>
+        <p>Zwecke und Rechtsgrundlagen: gewerbliche Verkäufe Unternehmen vorbehalten und Rechnungen ausstellen (Vertragserfüllung, Art. 6 Abs. 1 lit. b DSGVO; buchhalterische und steuerliche Pflichten, Art. 6 Abs. 1 lit. c).</p>
+        <p>Speicherdauer: die Angaben, solange das Konto besteht (Sie können sie jederzeit ändern, sie werden mit dem Konto gelöscht); die Rechnungen und Gutschriften, die sie enthalten, 10 Jahre (Aufbewahrungspflicht).</p>
       </LegalSection>
 
       <LegalSection title="11. Minderjährige">

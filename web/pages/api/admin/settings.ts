@@ -1,4 +1,5 @@
 import type { NextApiRequest, NextApiResponse } from 'next'
+import { hasSecondFactor, MFA_REQUIRED } from '../../../lib/adminMfa'
 import { createServerSupabaseClient } from '@supabase/auth-helpers-nextjs'
 import { adminSupabase } from '../../../lib/supabase'
 
@@ -21,6 +22,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     .single()
 
   if (!profile?.is_admin) return res.status(403).json({ error: 'Accès refusé' })
+  if (!(await hasSecondFactor(supabase, session.user.id))) return res.status(401).json({ error: MFA_REQUIRED })
 
   const {
     free_ai_quota_monthly, free_objects_max, free_photos_per_object,

@@ -19,6 +19,7 @@ import {
 import { useLocalSearchParams, useRouter, useFocusEffect } from 'expo-router'
 import { useTranslation } from 'react-i18next'
 import i18n from 'i18next'
+import { currentRegion } from '@/i18n/region'
 import * as ImagePicker from 'expo-image-picker'
 import * as ImageManipulator from 'expo-image-manipulator'
 import * as FileSystem from 'expo-file-system/legacy'
@@ -2705,8 +2706,10 @@ export default function ObjectScreen() {
     try {
       const { data: { session } } = await supabase.auth.getSession()
       if (!session) throw new Error(t('documents.notAuthenticated'))
+      // Marché de la région choisie (devise, sites d'annonces), résumé dans
+      // la langue de l'app : supabase/functions/_shared/valueMarket.ts.
       const res = await invokeAI('estimate-value', {
-        body: { object_id: object.id },
+        body: { object_id: object.id, region: await currentRegion(), locale: i18n.language },
       })
       // Le motif vit dans le corps de la réponse : `invoke` ne rend qu'un
       // « non-2xx status code ».

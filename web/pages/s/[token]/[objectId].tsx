@@ -2,12 +2,23 @@
 import type { GetServerSidePropsContext } from 'next'
 import Head from 'next/head'
 import Link from 'next/link'
+import { canOffer, isSaleShare, saleHref } from '../../../lib/shareSale'
+import LikeButton from '../../../components/share/LikeButton'
+import SellerPanel, { type SellerPanelData } from '../../../components/share/SellerPanel'
+import { sellerPanelFor } from '../../../lib/sellerPanelServer'
+import type { ShareAuctionBadge } from '../../../lib/shareAuctions'
+import { likeable, type LikeState } from '../../../lib/likes'
+import { onOtherPlatform } from '../../../lib/bridges'
+import { anonIdOf, likesOn } from '../../../lib/likesServer'
+import { auctionsEnabled } from '../../../lib/auction'
+import { shareAuctionBadges } from '../../../lib/auctionServer'
 import { useState } from 'react'
 import { ZoomIn } from 'lucide-react'
 import { createClient } from '@supabase/supabase-js'
 import HeaderTiroirWeb from '../../../components/layout/HeaderTiroirWeb'
 import FooterTiroirWeb from '../../../components/layout/FooterTiroirWeb'
 import PhotoZoomViewer from '../../../components/share/PhotoZoomViewer'
+import ShareOut from '../../../components/share/ShareOut'
 import { hasPhotoZoom, zoomPaths, zoomUrls } from '../../../lib/photoZoom'
 import { hasSignedCookie } from '../../../lib/shareCookieSignature'
 import { serverSupabase } from '../../../lib/supabase'
@@ -37,6 +48,8 @@ interface ObjectDetail {
   title: string
   description: string | null
   status: string | null
+  /** 'vinted' ou 'vestiaire_collective' : en vente ailleurs (lib/bridges.ts). */
+  listing_platform?: string | null
   location_note: string | null
   attributes: Record<string, string> | null
   // Valeur marchande
@@ -107,8 +120,16 @@ interface Props {
   gated?: boolean
   /** Le propriétaire regarde son propre partage : lien vers l'aperçu de vente. */
   isOwner?: boolean
+  /** Visiteur : la fiche de vente lui est ouverte (« Faire une offre »). */
+  offerOpen?: boolean
   /** Propriétaire au palier Pro ou Business : « Préparer une annonce ». */
   canList?: boolean
+  /** Le cœur, sur un objet à vendre, pour un visiteur (lib/likes). */
+  like?: LikeState | null
+  /** Le visiteur est connecté : son « j'aime » porte son nom. */
+  loggedIn?: boolean
+  /** Le vendeur regarde sa propre pièce : le bloc « mode vendeur » (components/share/SellerPanel). */
+  seller?: SellerPanelData | null
 }
 
 // Libellés (statuts, types de document, confiance, périodicité) :
@@ -188,7 +209,7 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
    * laisserait la donnée lisible dans le code source.
    */
   const columns = [
-    'id', 'title', 'status', 'quantity', 'created_at',
+    'id', 'title', 'status', 'quantity', 'created_at', 'listing_platform',
     ...(fields.description ? ['description'] : []),
     ...(fields.location ? ['location_note'] : []),
     ...(fields.attributes ? ['attributes'] : []),
@@ -289,19 +310,39 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
 
   // Prototype de vente (v4/docs/vente.md) : proposé à son seul propriétaire.
   let isOwner = false
+  let viewerId: string | null = null
   try {
     const { data } = await serverSupabase(ctx).auth.getUser()
+    viewerId = data.user?.id ?? null
     isOwner = !!data.user && data.user.id === link.user_id
   } catch {
     isOwner = false
   }
 
   const canList = isOwner && canPrepareListing(owner?.plan, owner?.pro_expires_at)
+  // Visiteurs : « Faire une offre » si le partage est une vente ou l'objet en vente (lib/shareSale).
+  const offerOpen = !isOwner && canOffer(object, isSaleShare(link.options))
 
-  return { props: { token, object, images, zoomImages, documents, insurances, fields, isOwner, canList } }
+  const badge: ShareAuctionBadge | undefined = auctionsEnabled()
+    ? (await shareAuctionBadges(supabase, link.user_id, [object.id]).catch(() => ({})) as Record<string, ShareAuctionBadge>)[object.id]
+    : undefined
+
+  // Le cœur : objet à vendre (ou aux enchères, pas encore adjugé), pour un visiteur.
+  let like: LikeState | null = null
+  if (!isOwner && !badge?.sold && likeable(object, isSaleShare(link.options), Boolean(badge))) {
+    like = (await likesOn(supabase, [object.id], { userId: viewerId, anonId: anonIdOf(ctx.req) }).catch(() => ({})) as Record<string, LikeState>)[object.id] ?? null
+  }
+
+  // Le vendeur : état de vente, enchère, « j'aime » reçus et ponts vers les autres plateformes.
+  let seller: SellerPanelData | null = null
+  if (isOwner) {
+    seller = await sellerPanelFor(supabase, link.user_id, object, badge)
+  }
+
+  return { props: { token, object, images, zoomImages, documents, insurances, fields, isOwner, canList, offerOpen, like, loggedIn: viewerId !== null, seller } }
 }
 
-export default function SharedObjectDetailPage({ token, object, images, zoomImages, documents, insurances, fields = ALL_FIELDS, error, gated, isOwner = false, canList = false }: Props) {
+export default function SharedObjectDetailPage({ token, object, images, zoomImages, documents, insurances, fields = ALL_FIELDS, error, gated, isOwner = false, canList = false, offerOpen = false, like = null, loggedIn = false, seller = null }: Props) {
   const { t: { share: t }, locale } = useCopy()
   const to = t.object
   const money = (amount: number, rawCurrency: string | null | undefined) => formatMoney(locale, amount, rawCurrency)
@@ -310,6 +351,18 @@ export default function SharedObjectDetailPage({ token, object, images, zoomImag
   const [viewerOpen, setViewerOpen] = useState(false)
   // Brief V4 : le détail de la valeur se replie, et s'ouvre dans le flux.
   const [valueOpen, setValueOpen] = useState(false)
+  const { t: { shareOut: tso } } = useCopy()
+  const [shareOpen, setShareOpen] = useState(false)
+  // Téléphone : la feuille de partage du système (SMS, AirDrop, WhatsApp…) ; sinon, ou si elle échoue, le panneau.
+  async function sharePiece() {
+    if (shareOpen) { setShareOpen(false); return }
+    if (object && typeof navigator !== 'undefined' && typeof navigator.share === 'function' && window.matchMedia?.('(pointer: coarse)').matches) {
+      const url = `${window.location.origin}/s/${token}/${object.id}`
+      try { await navigator.share({ title: object.title, text: fill(tso.piece.text, { title: object.title }), url }); return }
+      catch (e) { if (e instanceof DOMException && e.name === 'AbortError') return }
+    }
+    setShareOpen(true)
+  }
   const pageTitle = gated
     ? t.meta.protected
     : error || !object ? t.meta.objectNotFound : fill(t.meta.pageTitle, { title: object.title })
@@ -441,16 +494,29 @@ export default function SharedObjectDetailPage({ token, object, images, zoomImag
             <a className="back-link">← {t.common.backToShare}</a>
           </Link>
 
-          {isOwner && (
-            <Link href={`/s/${token}/${object.id}/vente`} legacyBehavior passHref>
-              <a className="sale-preview">{to.salePreview}</a>
+          {offerOpen && (
+            <Link href={saleHref(token, object.id)} legacyBehavior passHref>
+              <a className="offer-cta">{to.makeOffer}</a>
             </Link>
           )}
 
-          {canList && (
-            <Link href={`/s/${token}/annonces?ids=${encodeURIComponent(object.id)}`} legacyBehavior passHref>
-              <a className="sale-preview">{t.listing.entryOne}</a>
-            </Link>
+          {isOwner && seller && (
+            <SellerPanel
+              token={token}
+              objectId={object.id}
+              data={seller}
+              listingHref={canList ? `/s/${token}/annonces?ids=${encodeURIComponent(object.id)}` : null}
+            />
+          )}
+
+          {/* Partager cette fiche : sur téléphone, la feuille de partage (SMS, AirDrop…) ; ailleurs, le panneau. */}
+          <button type="button" className="share-piece" aria-expanded={shareOpen} aria-controls="share-piece-panel" onClick={sharePiece}>
+            {shareOpen ? tso.close : tso.piece.open}
+          </button>
+          {shareOpen && (
+            <div id="share-piece-panel" className="share-piece-panel">
+              <ShareOut url={`/s/${token}/${object.id}`} title={object.title} variant="piece" />
+            </div>
           )}
 
           {/* ── Bento : Galerie + Infos ── */}
@@ -503,6 +569,14 @@ export default function SharedObjectDetailPage({ token, object, images, zoomImag
                   </div>
                 )}
               </div>
+
+              {onOtherPlatform(object) && <p className="elsewhere">{t.list.elsewhere}</p>}
+              {like && (
+                <div className="like-row">
+                  <LikeButton token={token} objectId={object.id} initial={like} size="detail" />
+                  <p className="like-note">{loggedIn ? t.likes.memberNote : t.likes.guestNote}</p>
+                </div>
+              )}
 
               {fields.location && object.location_note && <p className="location">📍 {object.location_note}</p>}
               {fields.description && object.description && <p className="description">{object.description}</p>}
@@ -744,7 +818,6 @@ const styles = `
   .value-toggle-chevron { color: var(--muted); }
   .value-detail { display: flex; flex-direction: column; gap: 12px; padding-top: 8px; }
 
-  .sale-preview { display: inline-block; margin: 0 0 16px 12px; padding: 6px 12px; border-radius: 999px; background: var(--orange); color: var(--white); font-size: 13px; font-weight: 700; text-decoration: none; }
 
   * { box-sizing: border-box; margin: 0; padding: 0; }
   .root {
@@ -798,6 +871,16 @@ const styles = `
   .detail-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
   .detail-title { font-size: 26px; font-weight: 800; line-height: 1.25; }
   .status-row { display: flex; align-items: center; gap: 6px; flex-shrink: 0; padding-top: 6px; }
+  .offer-cta { display: inline-flex; align-items: center; margin: 0 0 16px 12px; padding: 10px 18px; border-radius: 12px; background: var(--orange); color: var(--white); font-weight: 700; font-size: 14px; text-decoration: none; }
+  .offer-cta:hover { filter: brightness(0.95); }
+  .elsewhere { margin: 0 0 14px; font-size: 14px; font-weight: 600; color: var(--muted); }
+  .like-row { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin: 0 0 14px; }
+  .like-note { margin: 0; font-size: 13px; color: var(--muted); }
+  .share-piece { display: inline-flex; align-items: center; margin: 0 0 16px 12px; padding: 10px 18px; border-radius: 12px; border: 1.5px solid var(--border); background: var(--white); color: var(--ink); font: inherit; font-weight: 700; font-size: 14px; cursor: pointer; }
+  .share-piece:hover { border-color: var(--ink); }
+  .share-piece:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .share-piece-panel { margin: 0 0 16px; }
+  .offer-cta:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
   .status-dot { width: 8px; height: 8px; border-radius: 50%; }
   .status-label { font-size: 13px; color: var(--muted); font-weight: 600; }
   .location { font-size: 13px; color: var(--text-tertiary); }

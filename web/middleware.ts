@@ -3,7 +3,7 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { routeFor } from './lib/backofficeRouting'
 import { isLinkPreviewBot } from './lib/linkPreview'
-import { asLocale, isRecipientPage, recipientLocale, retiredLocaleRedirect, untranslatedRedirect } from './lib/localeRouting'
+import { asLocale, isLegalPage, isRecipientPage, legalPageLocale, recipientLocale, retiredLocaleRedirect, untranslatedRedirect } from './lib/localeRouting'
 
 export function middleware(req: NextRequest) {
   const route = routeFor(
@@ -22,11 +22,15 @@ export function middleware(req: NextRequest) {
   // porte une autre langue que le français (/de/s/…) est respecté.
   // Un robot d'aperçu (Facebook, WhatsApp…) lit l'adresse telle qu'elle a été collée :
   // pas de redirection selon sa langue, l'aperçu garde la langue du lien.
-  if (route.action === 'next' && req.nextUrl.locale === 'fr' && isRecipientPage(req.nextUrl.pathname) && !isLinkPreviewBot(req.headers.get('user-agent'))) {
+  // Même chose pour les pages légales (CGU, confidentialité, conditions
+  // des ventes), ouvertes depuis l'app par un lien sans langue.
+  const legal = isLegalPage(req.nextUrl.pathname)
+  if (route.action === 'next' && req.nextUrl.locale === 'fr' && (legal || isRecipientPage(req.nextUrl.pathname)) && !isLinkPreviewBot(req.headers.get('user-agent'))) {
     const chosen = asLocale(req.cookies.get('NEXT_LOCALE')?.value)
+    const acceptLanguage = req.headers.get('accept-language')
     const lang = req.cookies.has('NEXT_LOCALE')
       ? (chosen === 'fr' ? null : chosen)
-      : recipientLocale(req.headers.get('accept-language'))
+      : legal ? legalPageLocale(acceptLanguage) : recipientLocale(acceptLanguage)
     if (lang) {
       const url = req.nextUrl.clone()
       url.locale = lang

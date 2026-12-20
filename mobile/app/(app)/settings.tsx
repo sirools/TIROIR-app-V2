@@ -5,6 +5,8 @@ import {
 } from 'react-native'
 import { useRouter } from 'expo-router'
 import { useTranslation } from 'react-i18next'
+import i18next from 'i18next'
+import { legalUrl } from '@/lib/legalLinks'
 import { ArrowLeft, ChevronRight, Lock, FileText, Shield, Trash2, Languages, Globe, Compass } from 'lucide-react-native'
 import { supabase } from '@/lib/supabase'
 import { useAuth } from '@/features/auth/AuthContext'
@@ -197,13 +199,13 @@ export default function SettingsScreen() {
           <SettingsRow
             icon={<Shield size={18} color={Colors.textSecondary} strokeWidth={1.5} />}
             label={t('settings.privacyPolicy')}
-            onPress={() => Linking.openURL('https://tiroir.app/privacy')}
+            onPress={() => Linking.openURL(legalUrl('privacy', i18next.language))}
           />
           <View style={styles.separator} />
           <SettingsRow
             icon={<FileText size={18} color={Colors.textSecondary} strokeWidth={1.5} />}
             label={t('settings.terms')}
-            onPress={() => Linking.openURL('https://tiroir.app/terms')}
+            onPress={() => Linking.openURL(legalUrl('cgu', i18next.language))}
           />
         </View>
 

@@ -67,7 +67,8 @@ export const TOPICS: Topic[] = [
     answer:
       'Deux fournisseurs : Anthropic (Claude) pour le texte et la vision, Google (Gemini) pour les images.\n' +
       '• Haiku 4.5 : analyse de scène, fiches, brouillons, assistant.\n' +
-      '• Sonnet 4.6 + recherche web : estimation de valeur.\n' +
+      '• Sonnet 4.6 + recherche web : estimation de valeur, sur les sites d’annonces de la région choisie dans l’app (douze pays, devise du pays, France par défaut) et résumée dans la langue de l’app.\n' +
+      '• Haiku 4.5 + recherche web : conseils de vente (où trouver les acheteurs, quoi vérifier avant d’acheter).\n' +
       '• Sonnet 5 / Opus 5 : scènes des forfaits payants.\n' +
       '• Gemini 2.5 Flash Image : retouche photo et vignettes.\n' +
       '• Fiche express (build hackathon seulement, derrière un drapeau) : Firebase AI Logic — modèle embarqué d’abord (Chrome sur le site, Apple Foundation Models sur iPhone, après lecture de la photo par Vision), Gemini 3.5 Flash-Lite dans le cloud ensuite.\n' +
@@ -106,6 +107,7 @@ export const TOPICS: Topic[] = [
     answer:
       'Par appel, mesuré : scène 0,74 c en Haiku, 4,2 c en Sonnet, 12,5 c en Opus ; fiche objet 0,15 c.\n' +
       'Image Gemini : 3,9 c. Estimation de valeur : environ 5 à 10 c — pas encore mesurée, c’est une estimation.\n' +
+      'Conseils de vente : 6,1 c au premier appel mesuré (3 recherches web à 1 c, ~29 000 tokens lus), une fois par vente et par jour au plus.\n' +
       'Les postes les plus chers : les images et l’estimation de valeur.',
   },
   {

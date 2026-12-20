@@ -5,6 +5,7 @@
 //
 // En haut : ce qui demande une décision (litiges, contestations bancaires,
 // fonds retenus depuis longtemps, factures en erreur).
+import { CHARITY, DONATION_DUE_STATUSES, donationLedger } from '../../lib/charity'
 import { useState } from 'react'
 import type { GetServerSideProps } from 'next'
 import Head from 'next/head'
@@ -14,6 +15,7 @@ import { adminSupabase } from '../../lib/supabase'
 import { adminNavFor, type AdminNav } from '../../lib/adminNav'
 import { marketConfig, marketStripeEnv, marketSwitchOn } from '../../lib/market/config'
 import { loadAdminMarket, type AdminOrderRow } from '../../lib/market/server'
+import { dac7Year, type Dac7AdminRow } from '../../lib/market/dac7Server'
 
 type ListingRow = Awaited<ReturnType<typeof loadAdminMarket>>['listings'][number]
 type Props = {
@@ -24,6 +26,10 @@ type Props = {
   members: number
   listings: ListingRow[]
   orders: AdminOrderRow[]
+  dac7: { year: number; declaredAt: string | null; rows: Dac7AdminRow[] }[]
+  /** Dons des acheteurs à reverser aux associations (lib/charity.ts), par mois. */
+  donations: ReturnType<typeof donationLedger>
+  donationsLive: boolean
 }
 
 export const getServerSideProps: GetServerSideProps<Props> = async (ctx) => {
@@ -32,15 +38,27 @@ export const getServerSideProps: GetServerSideProps<Props> = async (ctx) => {
   const db = adminSupabase()
   const cfg = marketConfig()
   const env = marketStripeEnv()
-  const [{ listings, orders }, { count }] = await Promise.all([
+  const year = new Date().getUTCFullYear()
+  const [{ listings, orders }, { count }, dac7, donations] = await Promise.all([
     loadAdminMarket(db, cfg),
     db.from('market_access').select('user_id', { count: 'exact', head: true }),
+    env
+      ? Promise.all([year - 1, year].filter(y => y >= 2026).map(async y => ({ year: y, ...(await dac7Year(db, env.mode, y)) })))
+          .catch(e => { console.error('[admin/market] DAC7', (e as Error).message); return [] })
+      : Promise.resolve([]),
+    // Dons à reverser : payés et pas rendus (un remboursement intégral rend aussi le don).
+    env
+      ? Promise.resolve(db.from('market_orders').select('donation_cents, donation_charity, status, paid_at')
+          .eq('stripe_mode', env.mode).gt('donation_cents', 0).in('status', [...DONATION_DUE_STATUSES]).limit(5000))
+          .then(({ data, error }) => { if (error) throw error; return donationLedger(data ?? []) })
+          .catch(e => { console.error('[admin/market] dons', (e as Error).message); return [] })
+      : Promise.resolve([]),
   ])
   return {
     props: {
       adminNav: adminNavFor(guard.user, guard.isAdmin),
       switchOn: marketSwitchOn(), stripeMode: env?.mode ?? null, holdAlertDays: cfg.holdAlertDays,
-      members: count ?? 0, listings, orders,
+      members: count ?? 0, listings, orders, dac7, donations, donationsLive: CHARITY.liveForBuyers,
     },
   }
 }
@@ -104,7 +122,46 @@ function OrderCard({ o, onDone }: { o: AdminOrderRow; onDone: (msg: string) => v
   )
 }
 
-export default function AdminMarketPage({ switchOn, stripeMode, holdAlertDays, members, listings, orders }: Props) {
+const FICHE: Record<string, string> = { none: 'pas demandée', requested: 'demandée', held: 'versements retenus', complete: 'complète' }
+
+function Dac7Year({ y, onDone }: { y: Props['dac7'][number]; onDone: (msg: string) => void }) {
+  const reportable = y.rows.filter(r => r.reportable)
+  const missing = reportable.filter(r => r.status !== 'complete').length
+  const current = y.year === new Date().getUTCFullYear()
+  async function declared() {
+    const res = await fetch('/api/admin/dac7', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ year: y.year }) })
+    onDone(res.ok ? `Déclaration DAC7 ${y.year} notée comme déposée.` : 'Échec.')
+  }
+  return (
+    <div className="card">
+      <div className="row">
+        <b>{y.year}{current ? ' (en cours)' : ''}</b>
+        <span className="badge">{y.rows.length} vendeur(s) payé(s)</span>
+        <span className="badge">{reportable.length} à déclarer</span>
+        {missing > 0 && <span className="badge">{missing} fiche(s) manquante(s)</span>}
+        {y.declaredAt && <span className="badge">déposée le {when(y.declaredAt)}</span>}
+      </div>
+      {y.rows.length > 0 && (
+        <table>
+          <thead><tr><th>Vendeur</th><th>Ventes</th><th>Net versé</th><th>Commissions</th><th>À déclarer</th><th>Fiche</th></tr></thead>
+          <tbody>
+            {y.rows.map(r => (
+              <tr key={r.sellerId}><td>{r.sellerId.slice(0, 8)}</td><td>{r.sales}</td><td>{eur(r.netCents)}</td><td>{eur(r.feeCents)}</td><td>{r.reportable ? 'oui' : 'non'}</td><td>{FICHE[r.status]}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+      {!current && reportable.length > 0 && (
+        <div className="decide">
+          <a className="btn" href={`/api/admin/dac7?year=${y.year}`}>Télécharger le CSV</a>
+          {!y.declaredAt && <button type="button" onClick={declared}>Déclaration déposée</button>}
+        </div>
+      )}
+    </div>
+  )
+}
+
+export default function AdminMarketPage({ switchOn, stripeMode, holdAlertDays, members, listings, orders, dac7, donations, donationsLive }: Props) {
   const router = useRouter()
   const [message, setMessage] = useState<string | null>(null)
   const urgent = orders.filter(o => o.dispute || o.cardDispute || o.holdAlert || o.invoiceError)
@@ -140,7 +197,33 @@ export default function AdminMarketPage({ switchOn, stripeMode, holdAlertDays, m
         </tbody>
       </table>
 
+      <h2 id="dac7">Déclaration DAC7</h2>
+      <p className="meta">
+        Vendeurs à déclarer : 30 ventes ou plus, ou plus de 2 000 € versés dans l&apos;année (CGI art. 1649 ter A).
+        Dépôt avant le 31 janvier sur impots.gouv.fr (espace professionnel, formulaire en ligne DPI-DAC7), à partir du CSV.
+        Les récapitulatifs partent seuls aux vendeurs à partir du 2 janvier.
+      </p>
+      {dac7.length === 0 ? <p className="meta">Market non configuré.</p> : dac7.map(y => <Dac7Year key={y.year} y={y} onDone={done} />)}
+
+      <h2 id="dons">Dons à reverser</h2>
+      <p className="meta">
+        {donationsLive
+          ? <>Dons ajoutés par les acheteurs, payés et non remboursés. Ils restent sur le solde Stripe de Tiroir (le vendeur ne reçoit que sa part) : à reverser à l&apos;association, avec ce relevé.</>
+          : <>Fermé : les acheteurs ne voient pas encore les paliers de don, et aucun don n&apos;est encaissé (lib/charity.ts, en attente de l&apos;accord de {CHARITY.name}).</>}
+      </p>
+      {donations.length > 0 && (
+        <table>
+          <thead><tr><th>Mois</th><th>Association</th><th>Dons</th><th>Montant</th></tr></thead>
+          <tbody>
+            {donations.map(d => (
+              <tr key={`${d.charity}-${d.month}`}><td>{d.month}</td><td>{d.charity === CHARITY.id ? CHARITY.name : d.charity}</td><td>{d.count}</td><td>{eur(d.cents)}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+
       <style jsx>{`
+        .btn { display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border-radius: 8px; border: 1.5px solid var(--border); background: var(--white); color: inherit; font-weight: 700; text-decoration: none; }
         .page { max-width: 980px; margin: 0 auto; padding: 24px 16px 64px; font-family: var(--font-body); color: var(--ink); }
         h1 { font-size: 26px; margin: 0 0 6px; }
         h2 { font-size: 18px; margin: 28px 0 10px; }

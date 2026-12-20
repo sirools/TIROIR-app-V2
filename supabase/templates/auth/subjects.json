@@ -1,0 +1,4 @@
+{
+  "confirmation": "{{ $lang := printf \"%v\" .Data.locale }}{{ if or (eq $lang \"en\") (eq $lang \"da\") }}Confirm your email address — Tiroir{{ else if (eq $lang \"es\") }}Confirma tu dirección de correo — Tiroir{{ else if (eq $lang \"de\") }}Bestätige deine E-Mail-Adresse — Tiroir{{ else if (eq $lang \"pt-BR\") }}Confirme seu endereço de e-mail — Tiroir{{ else if (eq $lang \"pt-PT\") }}Confirma o teu endereço de e-mail — Tiroir{{ else }}Confirme ton adresse email — Tiroir{{ end }}",
+  "recovery": "{{ $lang := printf \"%v\" .Data.locale }}{{ if or (eq $lang \"en\") (eq $lang \"da\") }}Reset your password — Tiroir{{ else if (eq $lang \"es\") }}Restablece tu contraseña — Tiroir{{ else if (eq $lang \"de\") }}Setze dein Passwort zurück — Tiroir{{ else if (eq $lang \"pt-BR\") }}Redefina sua senha — Tiroir{{ else if (eq $lang \"pt-PT\") }}Redefine a tua palavra-passe — Tiroir{{ else }}Réinitialise ton mot de passe — Tiroir{{ end }}"
+}

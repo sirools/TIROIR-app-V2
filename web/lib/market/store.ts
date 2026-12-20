@@ -5,10 +5,11 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import type { Actor, MarketStore, OrderRecord } from './engine'
 import { marketConfig } from './config'
 import { expireSaleOrder, saleSold, type SaleOrder } from './sales'
+import { creditSaleInvoice } from './saleInvoiceServer'
 
 const isSale = (o: OrderRecord) => !!o.source && o.source !== 'market'
 
-export const ORDER_COLUMNS = 'id, source, object_id, sale_offer_id, auction_id, title, listing_id, buyer_id, seller_id, stripe_mode, rank, status, hand_delivery, fee_snapshot, price_cents, shipping_cents, buyer_total_cents, seller_net_cents, payment_intent_id, charge_id, transfer_id, refund_id, card_dispute_id, pay_by, paid_at, ship_by, shipped_at, release_at, released_at'
+export const ORDER_COLUMNS = 'id, source, object_id, sale_offer_id, auction_id, title, listing_id, buyer_id, seller_id, stripe_mode, rank, status, hand_delivery, fee_snapshot, price_cents, shipping_cents, buyer_total_cents, seller_net_cents, payment_intent_id, charge_id, transfer_id, refund_id, card_dispute_id, pay_by, paid_at, ship_by, shipped_at, release_at, released_at, donation_cents'
 
 const fail = (what: string, error: { message: string } | null) => {
   if (error) throw new Error(`${what} : ${error.message}`)
@@ -47,9 +48,14 @@ export function supabaseMarketStore(db: SupabaseClient): MarketStore {
       const { data } = await db.from('market_sellers').select('stripe_account_id').eq('user_id', userId).eq('stripe_mode', mode).maybeSingle()
       return (data?.stripe_account_id as string | undefined) ?? null
     },
-    async customerOf(userId, mode) {
+    async customerOf(userId, mode, stripe) {
       const { data } = await db.from('market_customers').select('stripe_customer_id').eq('user_id', userId).eq('stripe_mode', mode).maybeSingle()
-      return (data?.stripe_customer_id as string | undefined) ?? null
+      const existing = (data?.stripe_customer_id as string | undefined) ?? null
+      if (existing || !stripe) return existing
+      // Import à l'appel : server.ts importe déjà ce fichier.
+      const { ensureCustomer } = await import('./server')
+      const { data: u } = await db.auth.admin.getUserById(userId)
+      return ensureCustomer(db, stripe, userId, u?.user?.email ?? null, mode)
     },
     async listingSold(order, at) {
       if (isSale(order)) return saleSold(db, order as SaleOrder, at)
@@ -121,6 +127,22 @@ export function supabaseMarketStore(db: SupabaseClient): MarketStore {
       const { data } = await db.from('market_invoices').select('order_id').eq('order_id', orderId).eq('party', party).maybeSingle()
       return !!data
     },
+    async payoutHeld(sellerId) {
+      const { data, error } = await db.from('market_tax_profiles').select('held_at, completed_at').eq('user_id', sellerId).maybeSingle()
+      fail('market_tax_profiles', error)
+      return !!data?.held_at && !data?.completed_at
+    },
+    async invoicesToCredit(orderId) {
+      const { data, error } = await db.from('market_invoices').select('party, stripe_invoice_id').eq('order_id', orderId).is('credit_note_id', null)
+      fail('market_invoices (avoirs)', error)
+      return (data ?? []) as { party: 'seller' | 'buyer'; stripe_invoice_id: string }[]
+    },
+    async saveCreditNote(orderId, party, note) {
+      const { error } = await db.from('market_invoices')
+        .update({ credit_note_id: note.id, credit_note_number: note.number, credit_note_pdf: note.pdfUrl, credited_at: new Date().toISOString() })
+        .eq('order_id', orderId).eq('party', party)
+      fail('market_invoices (avoir)', error)
+    },
     async purgeAddresses(now) {
       const { data, error } = await db.from('market_orders').update({ shipping_address: null })
         .lte('purge_after', now).not('shipping_address', 'is', null).select('id')
@@ -131,6 +153,9 @@ export function supabaseMarketStore(db: SupabaseClient): MarketStore {
       const { error } = await db.from('market_notifications')
         .upsert({ dedupe_key: n.key, user_id: n.userId, kind: n.kind, payload: n.payload ?? {} }, { onConflict: 'dedupe_key', ignoreDuplicates: true })
       if (error) console.error('[market] file d’e-mails', error.message)
+    },
+    async creditSaleInvoice(orderId) {
+      await creditSaleInvoice(db, orderId)
     },
   }
 }

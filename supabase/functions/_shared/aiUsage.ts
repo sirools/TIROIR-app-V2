@@ -93,7 +93,11 @@ interface LogParams {
   usage: TokenUsage
   durationMs: number
   meta?: Record<string, unknown>
+  /** Recherches web facturées à part (10 $ les 1 000, tarif Anthropic). */
+  webSearches?: number
 }
+
+export const WEB_SEARCH_USD = 0.01
 
 /**
  * Écriture de télémétrie, jamais bloquante : elle ne doit pas faire
@@ -101,7 +105,7 @@ interface LogParams {
  */
 export function logAiUsage(
   admin: { from: (t: string) => { insert: (row: Record<string, unknown>) => PromiseLike<{ error: { message: string } | null }> } },
-  { userId, feature, model, usage, durationMs, meta }: LogParams,
+  { userId, feature, model, usage, durationMs, meta, webSearches = 0 }: LogParams,
 ): void {
   admin.from('ai_usage').insert({
     user_id: userId,
@@ -111,7 +115,7 @@ export function logAiUsage(
     output_tokens: usage.output_tokens ?? 0,
     cache_read_input_tokens: usage.cache_read_input_tokens ?? 0,
     cache_creation_input_tokens: usage.cache_creation_input_tokens ?? 0,
-    cost_usd: costUsd(model, usage),
+    cost_usd: costUsd(model, usage) + webSearches * WEB_SEARCH_USD,
     duration_ms: durationMs,
     meta: meta ?? {},
   }).then(({ error }) => {

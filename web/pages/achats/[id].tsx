@@ -11,15 +11,17 @@ import type { GetServerSidePropsContext } from 'next'
 import Head from 'next/head'
 import Link from 'next/link'
 import { useRouter } from 'next/router'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import HeaderApp from '../../components/layout/HeaderApp'
 import FooterTiroirWeb from '../../components/layout/FooterTiroirWeb'
 import PayBox from '../../components/sales/PayBox'
 import { requireOwner } from '../../lib/inventoryServer'
 import { getSaleOrder, payBoxData, salesPayments, type PayBoxData } from '../../lib/market/sales'
 import { amountsOf } from '../../lib/market/engine'
+import { invoicesOfOrder } from '../../lib/market/saleInvoiceServer'
 import { MARKETPLACE_FEE_RATE } from '../../lib/offers'
 import { fill, intlLocale, useCopy } from '../../locales'
+import { pillClass } from '../../components/sales/statusPill'
 
 type Address = { name: string | null; lines: string[] }
 type Props = {
@@ -39,6 +41,8 @@ type Props = {
   releaseDays: number
   testMode: boolean
   justPaid: boolean
+  /** Factures et avoirs du vendeur (s'il facture) : liens PDF. */
+  invoices: { id: string; kind: 'facture' | 'avoir'; number: string }[]
 }
 
 function addressOf(raw: unknown): Address | null {
@@ -75,6 +79,7 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
       feeCents: a.sellerFeeHtCents + a.sellerFeeVatCents, netCents: a.sellerNetCents, payBy: order.pay_by,
       address, payBox, releaseDays: pay.cfg.releaseDays,
       testMode: pay.env.mode === 'test', justPaid: ctx.query.paye === '1',
+      invoices: (await invoicesOfOrder(admin, order.id, userId).catch(() => [])).map(i => ({ id: i.id, kind: i.kind, number: i.number })),
     } satisfies Props,
   }
 }
@@ -89,9 +94,11 @@ export default function OrderPage(p: Props) {
   const status = (p.role === 'buyer' ? t.order.statusBuyer : t.order.statusSeller) as Record<string, string>
 
   // Retour de Stripe : le webhook enregistre le paiement en quelques secondes.
+  // Dix essais au plus (30 s), puis la page reste telle quelle.
+  const tries = useRef(0)
   useEffect(() => {
-    if (!p.justPaid || p.status !== 'en_attente_paiement') return
-    const timer = setTimeout(() => void router.replace(router.asPath), 3000)
+    if (!p.justPaid || p.status !== 'en_attente_paiement' || tries.current >= 10) return
+    const timer = setTimeout(() => { tries.current += 1; void router.replace(router.asPath) }, 3000)
     return () => clearTimeout(timer)
   }, [p.justPaid, p.status, router])
 
@@ -120,11 +127,12 @@ export default function OrderPage(p: Props) {
       <div className="root">
         <HeaderApp />
         <main className="main">
+          <Link href="/ventes#commandes" legacyBehavior passHref><a className="back-link">{t.order.back}</a></Link>
           <p className="kicker">{p.role === 'buyer' ? t.order.title : t.order.titleSeller}</p>
           <h1>{p.title}</h1>
-          <p className={`pill pill-${p.status}`}>{status[p.status] ?? p.status}</p>
+          <p className={`${pillClass(p.status)} order-pill`}>{status[p.status] ?? p.status}</p>
 
-          {p.justPaid && p.status === 'en_attente_paiement' && <p className="note" role="status">{t.order.thanks}</p>}
+          {p.justPaid && p.status === 'en_attente_paiement' && <p className="notice notice-info" role="status" aria-busy="true">{t.order.thanks}</p>}
 
           <div className="card">
             <dl>
@@ -140,6 +148,21 @@ export default function OrderPage(p: Props) {
               })}</p>
             )}
           </div>
+
+          {p.invoices.length > 0 && (
+            <div className="card invoices">
+              <p className="label">{t.order.invoices.title}</p>
+              <ul>
+                {p.invoices.map(i => (
+                  <li key={i.id}>
+                    <a href={`/api/sales/invoices/${i.id}/facture.pdf`} target="_blank" rel="noreferrer">
+                      📄 {fill(i.kind === 'avoir' ? t.order.invoices.credit : t.order.invoices.download, { number: i.number })}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
 
           {p.role === 'seller' && p.address && (
             <div className="card">
@@ -169,27 +192,27 @@ export default function OrderPage(p: Props) {
               </fieldset>
               <textarea value={text} onChange={e => setText(e.target.value)} maxLength={4000} rows={5} placeholder={t.order.reportPlaceholder} aria-label={t.order.reportPlaceholder} />
               <div className="actions">
-                <button type="submit" className="primary" disabled={busy || !reason || !text.trim()}>{t.order.reportSend}</button>
-                <button type="button" className="ghost" disabled={busy} onClick={() => setReporting(false)}>{t.order.reportCancel}</button>
+                <button type="submit" className="primary-btn" disabled={busy || !reason || !text.trim()}>{t.order.reportSend}</button>
+                <button type="button" className="text-btn" disabled={busy} onClick={() => setReporting(false)}>{t.order.reportCancel}</button>
               </div>
             </form>
           )}
 
-          {error && <p className="error" role="alert">{error}</p>}
+          {error && <p className="notice notice-error" role="alert">{error}</p>}
           <div className="actions">
             {p.role === 'seller' && p.status === 'paye' && (
-              <button type="button" className="primary" disabled={busy} onClick={() => act('handed')}>{p.handDelivery ? t.order.handed : t.order.shipped}</button>
+              <button type="button" className="primary-btn" disabled={busy} onClick={() => act('handed')}>{p.handDelivery ? t.order.handed : t.order.shipped}</button>
             )}
             {p.role === 'buyer' && ['paye', 'expedie'].includes(p.status) && (
-              <button type="button" className="primary" disabled={busy} onClick={() => act('received')}>{t.order.received}</button>
+              <button type="button" className="primary-btn" disabled={busy} onClick={() => act('received')}>{t.order.received}</button>
             )}
             {p.role === 'buyer' && ['paye', 'expedie'].includes(p.status) && !reporting && (
-              <button type="button" className="ghost" disabled={busy} onClick={() => setReporting(true)}>{t.order.report}</button>
+              <button type="button" className="ghost-btn" disabled={busy} onClick={() => setReporting(true)}>{t.order.report}</button>
             )}
             {p.role === 'seller' && ['paye', 'expedie', 'litige'].includes(p.status) && (
-              <button type="button" className="ghost" disabled={busy} onClick={() => act('refund')}>{t.order.refund}</button>
+              <button type="button" className="danger-btn" disabled={busy} onClick={() => act('refund')}>{t.order.refund}</button>
             )}
-            <Link href="/messages" legacyBehavior passHref><a className="ghost">{t.order.messages}</a></Link>
+            <Link href="/messages" legacyBehavior passHref><a className="ghost-btn">{t.order.messages}</a></Link>
           </div>
           {p.role === 'seller' && (
             // Information fiscale à chaque transaction (CGI art. 242 bis).
@@ -204,12 +227,11 @@ export default function OrderPage(p: Props) {
         .root { min-height: 100vh; background: var(--beige-2); font-family: var(--font-body); color: var(--ink); display: flex; flex-direction: column; }
         .main { flex: 1; width: 100%; max-width: 640px; margin: 0 auto; padding: 40px 16px 64px; }
         .kicker { margin: 0 0 4px; font-size: 13px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
-        h1 { font-size: 28px; font-weight: 800; letter-spacing: -0.4px; line-height: 1.2; margin: 0 0 10px; overflow-wrap: anywhere; }
-        .pill { display: inline-block; margin: 0 0 18px; padding: 4px 12px; border-radius: 999px; font-size: 13px; font-weight: 700; background: var(--beige); }
-        .pill-paye, .pill-en_attente_paiement { background: #FFFBEB; color: #92400E; }
-        .pill-fonds_verses, .pill-recu { background: #F0FDF4; color: #166534; }
-        .pill-litige { background: #FEF2F2; color: #991B1B; }
+        h1 { font-size: var(--text-xxl); font-weight: 800; letter-spacing: -0.4px; line-height: 1.2; margin: 0 0 10px; overflow-wrap: anywhere; }
+        .order-pill { margin: 0 0 18px; }
         .card { background: var(--white); border: 1px solid var(--border-light); border-radius: var(--radius); padding: 16px 18px; margin-bottom: 14px; }
+        .invoices ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+        .invoices a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
         dl { margin: 0; }
         dl div { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; font-size: 15px; font-variant-numeric: tabular-nums; }
         dt { color: var(--muted); }
@@ -220,19 +242,11 @@ export default function OrderPage(p: Props) {
         .label { margin: 0 0 6px; font-weight: 700; font-size: 14px; }
         address { font-style: normal; font-size: 15px; line-height: 1.5; }
         .note { margin: 0 0 14px; font-size: 14px; line-height: 1.5; color: var(--muted); }
-        .error { color: #991B1B; font-size: 14px; }
         .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
-        .primary { min-height: 46px; padding: 0 18px; border-radius: 10px; border: 0; background: var(--orange); color: var(--white); font-size: 15px; font-weight: 700; cursor: pointer; font-family: inherit; }
-        .primary:disabled { opacity: .6; }
         .report fieldset { border: 0; padding: 0; margin: 0 0 10px; }
-        .radio { display: flex; align-items: center; gap: 8px; padding: 6px 0; font-size: 15px; cursor: pointer; }
-        textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--border-light); border-radius: 10px; font: inherit; font-size: 15px; resize: vertical; }
-        textarea:focus-visible { outline: 2px solid var(--orange); outline-offset: 1px; }
-        .pill-rembourse, .pill-expire { background: var(--beige); color: var(--muted); }
-        .ghost { background: none; cursor: pointer; font-family: inherit; }
-        .ghost:disabled { opacity: .6; }
-        .ghost { display: inline-flex; align-items: center; min-height: 46px; padding: 0 16px; border-radius: 10px; border: 1.5px solid var(--orange); color: var(--orange-700); font-size: 14px; font-weight: 700; text-decoration: none; }
-        .primary:focus-visible, .ghost:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
+        .radio { display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: 15px; cursor: pointer; }
+        textarea { width: 100%; padding: 10px 12px; border: 1.5px solid var(--border); border-radius: 10px; font: inherit; font-size: 15px; resize: vertical; }
+        textarea:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
       `}</style>
     </>
   )

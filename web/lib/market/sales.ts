@@ -11,6 +11,7 @@
 // Tant que le vendeur n'a pas activé « Recevoir les paiements en ligne »
 // (compte Stripe actif, et compte ouvert au Market), rien ne change : la
 // vente se règle en main propre. Règles pures : saleRules.ts.
+import { CHARITY, donationColumns, donationPercentOf } from '../charity'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { StripeCall } from '../stripe/api'
 import { stripeClient } from '../stripe/api'
@@ -18,7 +19,7 @@ import { outcome, type BidRow } from '../auction'
 import { loadAuctionByToken, type AuctionRecord } from '../auctionServer'
 import { loadOfferTarget } from '../offerServer'
 import { formatAmount, openPurchaseThread, openWinnerThread } from '../messagingServer'
-import { COPIES } from '../../locales'
+import { COPIES, fill } from '../../locales'
 import { localePrefix, type Locale } from '../localeRouting'
 import { marketAllowed } from './access'
 import { marketConfig, marketStripeEnv, type MarketConfig, type MarketStripeEnv } from './config'
@@ -29,9 +30,11 @@ import { orderAmounts, snapshotOf } from './fees'
 import { loadSeller } from './server'
 import { sellerStatus, checkoutExpiry } from './stripe'
 import { deliveryOf, nextBidder, payBlock, payByOf, toCents, type PayBlock, type SaleSource } from './saleRules'
+import { sellerInvoices } from './saleInvoiceServer'
+import { NO_SHIPPING, ZONE_COUNTRIES, type ShippingRates, type ShipZone } from './shippingZones'
 
 export const LIVE = ['en_attente_paiement', 'paye', 'expedie', 'recu', 'litige'] as const
-const SALE_ORDER_COLUMNS = 'id, source, object_id, sale_offer_id, auction_id, title, listing_id, buyer_id, seller_id, stripe_mode, rank, status, hand_delivery, fee_snapshot, price_cents, shipping_cents, buyer_total_cents, seller_net_cents, payment_intent_id, charge_id, transfer_id, refund_id, card_dispute_id, pay_by, paid_at, ship_by, shipped_at, release_at, released_at, checkout_session_id, checkout_url, checkout_expires_at, created_at'
+const SALE_ORDER_COLUMNS = 'id, source, object_id, sale_offer_id, auction_id, title, listing_id, buyer_id, seller_id, stripe_mode, rank, status, hand_delivery, shipping_zone, fee_snapshot, price_cents, shipping_cents, buyer_total_cents, seller_net_cents, payment_intent_id, charge_id, transfer_id, refund_id, card_dispute_id, pay_by, paid_at, ship_by, shipped_at, release_at, released_at, checkout_session_id, checkout_url, checkout_expires_at, created_at, donation_cents'
 
 export type SaleOrder = OrderRecord & {
   source: SaleSource | 'market'
@@ -39,6 +42,8 @@ export type SaleOrder = OrderRecord & {
   sale_offer_id: string | null
   auction_id: string | null
   title: string | null
+  /** Zone d'envoi payée ; null : main propre, ou commande d'avant les zones (France). */
+  shipping_zone?: ShipZone | null
   checkout_session_id: string | null
   checkout_url: string | null
   checkout_expires_at: string | null
@@ -76,18 +81,22 @@ export async function sellerPayable(admin: SupabaseClient, env: MarketStripeEnv,
   return sellerStatus(await loadSeller(admin, sellerId, env.mode)) === 'active'
 }
 
-/** Port fixé par le vendeur pour cet objet (null : pas d'envoi). */
-export async function shippingOf(admin: SupabaseClient, objectId: string | null): Promise<number | null> {
-  if (!objectId) return null
-  const { data } = await admin.from('market_sale_settings').select('shipping_cents').eq('object_id', objectId).maybeSingle()
-  return typeof data?.shipping_cents === 'number' ? data.shipping_cents : null
+/** Port fixé par le vendeur pour cet objet, zone par zone (null : pas d'envoi dans la zone). */
+export async function shippingOf(admin: SupabaseClient, objectId: string | null): Promise<ShippingRates> {
+  if (!objectId) return NO_SHIPPING
+  const { data } = await admin.from('market_sale_settings').select('shipping_cents, shipping_eu_cents, shipping_world_cents').eq('object_id', objectId).maybeSingle()
+  const n = (v: unknown) => typeof v === 'number' ? v : null
+  return { fr: n(data?.shipping_cents), eu: n(data?.shipping_eu_cents), world: n(data?.shipping_world_cents) }
 }
 
-export async function saveShipping(admin: SupabaseClient, sellerId: string, objectId: string, cents: number | null): Promise<boolean> {
+export async function saveShipping(admin: SupabaseClient, sellerId: string, objectId: string, rates: ShippingRates): Promise<boolean> {
   const { data: o } = await admin.from('objects').select('user_id').eq('id', objectId).maybeSingle()
   if (!o || o.user_id !== sellerId) return false
   const { error } = await admin.from('market_sale_settings')
-    .upsert({ object_id: objectId, seller_id: sellerId, shipping_cents: cents, updated_at: new Date().toISOString() }, { onConflict: 'object_id' })
+    .upsert({
+      object_id: objectId, seller_id: sellerId, shipping_cents: rates.fr, shipping_eu_cents: rates.eu, shipping_world_cents: rates.world,
+      updated_at: new Date().toISOString(),
+    }, { onConflict: 'object_id' })
   if (error) console.error('[ventes] port', error.message)
   return !error
 }
@@ -207,7 +216,7 @@ export async function loadSale(admin: SupabaseClient, ref: SaleRef, now: number 
 
 export type PayState =
   | { can: false; why: PayBlock | SaleError | 'OFF' }
-  | { can: true; sale: Sale; shippingCents: number | null; sellerNetCents: number }
+  | { can: true; sale: Sale; shipping: ShippingRates; sellerNetCents: number }
 
 /**
  * Ce que voit ce compte : peut-il payer cette vente en ligne, et pourquoi
@@ -224,14 +233,15 @@ export async function payState(admin: SupabaseClient, ref: SaleRef, viewerId: st
   const block = payBlock({ priceCents: sale.priceCents, currency: sale.currency, sellerActive: await sellerPayable(admin, pay.env, sale.sellerId) })
   if (block) return { can: false, why: block }
   const net = orderAmounts(sale.priceCents, 0, snapshotOf(pay.cfg)).sellerNetCents
-  return { can: true, sale, shippingCents: await shippingOf(admin, sale.objectId), sellerNetCents: net }
+  return { can: true, sale, shipping: await shippingOf(admin, sale.objectId), sellerNetCents: net }
 }
 
 /** Ce dont le bouton « Payer » a besoin (page de vente, fil d'une offre, enchère). */
 export type PayBoxData = {
   ref: SaleRef
   priceCents: number
-  shippingCents: number | null
+  /** Port par zone ; tout à null : remise en main propre seulement. */
+  shipping: ShippingRates
   orderId: string | null
   orderStatus: string | null
   payBy: string | null
@@ -246,7 +256,7 @@ export async function payBoxData(admin: SupabaseClient, ref: SaleRef, viewerId: 
     const { sale } = state
     const pay = salesPayments()!
     return {
-      ref, priceCents: sale.priceCents, shippingCents: state.shippingCents,
+      ref, priceCents: sale.priceCents, shipping: state.shipping,
       orderId: sale.order?.id ?? null, orderStatus: sale.order?.status ?? null, payBy: sale.order?.pay_by ?? null,
       testMode: pay.env.mode === 'test',
     }
@@ -333,12 +343,17 @@ export type CheckoutLabels = { shipping: string; description: string }
  */
 export async function createSaleCheckout(stripe: StripeCall, p: {
   order: SaleOrder; amountsTotal: number; labels: CheckoutLabels; locale: Locale; successUrl: string; cancelUrl: string; expiresAt: number; email: string | null
+  /** Le vendeur facture (fiche de facturation) : adresse de facturation et n° de TVA demandés. */
+  invoicing?: boolean
+  /** Don de l'acheteur à une association (lib/charity.ts) : une ligne à part. */
+  donation?: { cents: number; label: string } | null
 }): Promise<{ id: string; url: string }> {
   const { order } = p
   const meta = { kind: 'market_order', order_id: order.id }
   const line = (name: string, cents: number) => ({ price_data: { currency: 'eur', unit_amount: cents, product_data: { name } }, quantity: 1 })
   const lines = [line(order.title ?? 'Tiroir', order.price_cents)]
   if (order.shipping_cents > 0) lines.push(line(p.labels.shipping, order.shipping_cents))
+  if (p.donation && p.donation.cents > 0) lines.push(line(p.donation.label, p.donation.cents))
   return stripe<{ id: string; url: string }>('POST', '/v1/checkout/sessions', {
     mode: 'payment',
     // « Managed Payments » est activé par défaut sur le compte Stripe : il refuse
@@ -349,14 +364,18 @@ export async function createSaleCheckout(stripe: StripeCall, p: {
     line_items: lines,
     customer_email: p.email ?? undefined,
     payment_intent_data: { transfer_group: `market_${order.id}`, metadata: meta, description: p.labels.description },
-    ...(order.hand_delivery ? {} : { shipping_address_collection: { allowed_countries: ['FR'] } }),
+    // L'adresse n'est acceptée que dans les pays de la zone payée (ancienne commande sans zone : la France).
+    ...(order.hand_delivery ? {} : { shipping_address_collection: { allowed_countries: ZONE_COUNTRIES[order.shipping_zone ?? 'fr'] } }),
+    // Facture du vendeur : nom et adresse de l'acheteur, et sa raison sociale
+    // et son n° de TVA s'il achète pour une entreprise (facultatifs : Apple Pay reste en tête).
+    ...(p.invoicing ? { billing_address_collection: 'required', tax_id_collection: { enabled: true } } : {}),
     metadata: { ...meta, expected_total: String(p.amountsTotal) },
     client_reference_id: order.id,
     expires_at: p.expiresAt,
     locale: (['fr', 'en', 'de', 'es'] as string[]).includes(p.locale) ? p.locale : 'fr',
     success_url: p.successUrl,
     cancel_url: p.cancelUrl,
-  }, { idempotencyKey: `sale-checkout-${order.id}-${order.hand_delivery ? 'h' : 'p'}-${order.shipping_cents}-${p.expiresAt}` })
+  }, { idempotencyKey: `sale-checkout-${order.id}-${order.hand_delivery ? 'h' : `p${order.shipping_zone ?? 'fr'}`}-${order.shipping_cents}-${p.expiresAt}${p.invoicing ? '-f' : ''}` })
 }
 
 export type PayError = SaleError | PayBlock | 'OFF' | 'DB' | 'NO_SHIPPING' | 'DELIVERY' | 'EXPIRED' | 'PAID' | 'STRIPE'
@@ -367,6 +386,8 @@ export type PayError = SaleError | PayBlock | 'OFF' | 'DB' | 'NO_SHIPPING' | 'DE
  */
 export async function startSalePayment(admin: SupabaseClient, input: {
   ref: SaleRef; buyerId: string; buyerEmail: string | null; delivery: unknown; locale: Locale; origin: string; now?: number
+  /** Palier de don choisi par l'acheteur (lib/charity.ts) ; ramené à 0 tant que le don n'est pas ouvert. */
+  donationPercent?: unknown
 }): Promise<{ ok: true; url: string; orderId: string } | { ok: false; error: PayError }> {
   const now = input.now ?? Date.now()
   const pay = salesPayments()
@@ -388,8 +409,10 @@ export async function startSalePayment(admin: SupabaseClient, input: {
   if (order.checkout_session_id) {
     await stripe('POST', `/v1/checkout/sessions/${order.checkout_session_id}/expire`).catch(() => null)
   }
+  // Don : écrit seulement quand il est ouvert (sinon les colonnes, peut-être absentes, ne sont pas touchées).
+  const donation = CHARITY.liveForBuyers ? donationColumns(order.price_cents, donationPercentOf(input.donationPercent)) : null
   const { data: changed, error } = await admin.from('market_orders')
-    .update({ hand_delivery: delivery.handDelivery, shipping_cents: delivery.shippingCents, last_actor: 'buyer' })
+    .update({ hand_delivery: delivery.handDelivery, shipping_cents: delivery.shippingCents, shipping_zone: delivery.zone, last_actor: 'buyer', ...(donation ?? {}) })
     .eq('id', order.id).eq('status', 'en_attente_paiement').select(SALE_ORDER_COLUMNS)
   if (error || !changed?.length) return { ok: false, error: error ? 'DB' : 'PAID' }
   order = changed[0] as SaleOrder
@@ -398,7 +421,9 @@ export async function startSalePayment(admin: SupabaseClient, input: {
   const page = `${input.origin}${localePrefix(input.locale)}/achats/${order.id}`
   try {
     const session = await createSaleCheckout(stripe, {
-      order, amountsTotal: amountsOf(order).buyerTotalCents, locale: input.locale, email: input.buyerEmail,
+      order, amountsTotal: amountsOf(order).buyerTotalCents + (order.donation_cents ?? 0), locale: input.locale, email: input.buyerEmail,
+      invoicing: await sellerInvoices(admin, sale.sellerId),
+      donation: order.donation_cents ? { cents: order.donation_cents, label: fill(t.checkoutDonation, { name: CHARITY.name }) } : null,
       labels: { shipping: t.checkoutShipping, description: `Tiroir — ${order.title ?? ''}`.slice(0, 200) },
       successUrl: `${page}?paye=1`, cancelUrl: page, expiresAt: checkoutExpiry(Date.parse(order.pay_by), now),
     })

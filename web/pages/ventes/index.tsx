@@ -22,16 +22,43 @@ import { fill, intlLocale, useCopy } from '../../locales'
 import { marketAllowed } from '../../lib/market/access'
 import { marketConfig, marketStripeEnv } from '../../lib/market/config'
 import { loadSeller, syncSeller } from '../../lib/market/server'
-import { sellerStatus, type SellerStatus } from '../../lib/market/stripe'
+import { payoutBank, sellerStatus, type PayoutBank, type SellerStatus } from '../../lib/market/stripe'
 import { ordersOf } from '../../lib/market/sales'
 import { stripeClient } from '../../lib/stripe/api'
 import { MARKETPLACE_FEE_RATE, MARKETPLACE_MAX_EUR, MARKETPLACE_MIN_EUR } from '../../lib/offers'
 import { orderAmounts, snapshotOf } from '../../lib/market/fees'
+import { taxSummaryFor } from '../../lib/market/dac7Server'
+import TaxProfile, { type TaxSummary } from '../../components/sales/TaxProfile'
+import SellerBilling from '../../components/sales/SellerBilling'
+import { billingOf, invoicesOfSeller, type InvoiceSummary } from '../../lib/market/saleInvoiceServer'
+import type { SellerBilling as Billing } from '../../lib/market/saleInvoice'
+import { pillClass } from '../../components/sales/statusPill'
+import { likesForSeller, type SellerLikes } from '../../lib/likesServer'
+import { bridgeBoard, type BridgeRow } from '../../lib/bridgesServer'
+import BridgeBoard from '../../components/sales/BridgeBoard'
 
 /** Bloc « paiement en ligne » : null si le compte n'a pas accès au Market. */
-type Payments = { status: SellerStatus; testMode: boolean; example: { price: number; fee: number; net: number } }
+type Payments = { status: SellerStatus; testMode: boolean; example: { price: number; fee: number; net: number }; bank: PayoutBank | null }
 type OrderLine = { id: string; title: string; role: 'buyer' | 'seller'; status: string; totalCents: number }
-type Props = { sales: SaleRow[]; auctions: AuctionSummary[]; auctionsOn: boolean; offers: PendingOffer[]; payments: Payments | null; orders: OrderLine[] }
+type Props = { sales: SaleRow[]; auctions: AuctionSummary[]; auctionsOn: boolean; offers: PendingOffer[]; payments: Payments | null; orders: OrderLine[]; tax: TaxSummary | null; billing: { profile: Billing | null; invoices: InvoiceSummary[] } | null; likes: SellerLikes[]; bridges: BridgeRow[] }
+
+/** Informations fiscales (DAC7) : pour un vendeur qui a ouvert les paiements en ligne. */
+async function loadTax(admin: Parameters<typeof marketAllowed>[0], userId: string, payments: Payments | null): Promise<TaxSummary | null> {
+  const env = marketStripeEnv()
+  if (!env || !payments || payments.status === 'none') return null
+  const now = new Date()
+  const s = await taxSummaryFor(admin, userId, env.mode, now)
+  return { status: s.status, kind: s.kind, year: now.getUTCFullYear(), sales: s.year?.sales ?? 0, netCents: s.year?.netCents ?? 0, asked: s.asked }
+}
+
+/** Facturation (vendeur professionnel) : pour un vendeur qui a accès aux paiements en ligne. */
+// La fiche de facturation s'affiche même avant l'ouverture du paiement en
+// ligne : le vendeur pro la remplit à l'avance, et la première vente payée
+// produit sa facture sans attendre.
+async function loadBilling(admin: Parameters<typeof marketAllowed>[0], userId: string): Promise<Props['billing']> {
+  const [profile, invoices] = await Promise.all([billingOf(admin, userId), invoicesOfSeller(admin, userId)])
+  return { profile, invoices }
+}
 
 async function loadOrders(admin: Parameters<typeof marketAllowed>[0], userId: string): Promise<OrderLine[]> {
   if (!marketStripeEnv()) return []
@@ -51,7 +78,13 @@ async function loadPayments(admin: Parameters<typeof marketAllowed>[0], userId: 
     try { seller = await syncSeller(admin, stripeClient(env), seller.stripe_account_id) } catch (e) { console.error('[ventes] stripe', (e as Error).message) }
   }
   const a = orderAmounts(300_000, 0, snapshotOf(marketConfig()))
+  // Le RIB reste chez Stripe : on n'en relit que la banque et les 4 derniers chiffres.
+  let bank: PayoutBank | null = null
+  if (seller && sellerStatus(seller) !== 'none') {
+    try { bank = await payoutBank(stripeClient(env), seller.stripe_account_id) } catch (e) { console.error('[ventes] rib', (e as Error).message) }
+  }
   return {
+    bank,
     status: sellerStatus(seller), testMode: env.mode === 'test',
     example: { price: a.priceCents / 100, fee: (a.sellerFeeHtCents + a.sellerFeeVatCents) / 100, net: a.sellerNetCents / 100 },
   }
@@ -61,18 +94,24 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
   const gate = await requireOwner(ctx)
   if ('redirect' in gate) return gate
   const on = auctionsEnabled()
-  const [sales, listed, offers, payments, orders] = await Promise.all([
+  const [sales, listed, offers, payments, orders, likes, bridges] = await Promise.all([
     loadSales(gate.owner),
     on ? listAuctions(gate.owner.admin, gate.owner.userId) : Promise.resolve({ auctions: [], ready: false }),
     listPendingOffers(gate.owner.admin, gate.owner.userId).catch(() => []),
     loadPayments(gate.owner.admin, gate.owner.userId).catch(e => { console.error('[ventes] paiements', (e as Error).message); return null }),
     loadOrders(gate.owner.admin, gate.owner.userId).catch(() => []),
+    likesForSeller(gate.owner.admin, gate.owner.userId).catch(e => { console.error('[ventes] j’aime', (e as Error).message); return [] }),
+    bridgeBoard(gate.owner.admin, gate.owner.userId).catch(e => { console.error('[ventes] ponts', (e as Error).message); return [] }),
+  ])
+  const [tax, billing] = await Promise.all([
+    loadTax(gate.owner.admin, gate.owner.userId, payments).catch(e => { console.error('[ventes] DAC7', (e as Error).message); return null }),
+    loadBilling(gate.owner.admin, gate.owner.userId).catch(e => { console.error('[ventes] facturation', (e as Error).message); return null }),
   ])
   // Sans les tables d'enchères en base, l'onglet garde ses annonces et ne montre pas la salle des ventes.
-  return { props: { sales, auctions: listed.auctions, auctionsOn: on && listed.ready, offers, payments, orders } }
+  return { props: { sales, auctions: listed.auctions, auctionsOn: on && listed.ready, offers, payments, orders, tax, billing, likes, bridges } }
 }
 
-export default function SalesPage({ sales, auctions, auctionsOn, offers, payments, orders }: Props) {
+export default function SalesPage({ sales, auctions, auctionsOn, offers, payments, orders, tax, billing, likes = [], bridges = [] }: Props) {
   const { t: { inventory: { sales: t, auction: ta }, auctions: { board: tb }, sales: tp }, locale } = useCopy()
   const amountOf = (n: number, currency: string) =>
     n.toLocaleString(intlLocale(locale), { style: 'currency', currency, maximumFractionDigits: n % 1 ? 2 : 0 })
@@ -146,7 +185,7 @@ export default function SalesPage({ sales, auctions, auctionsOn, offers, payment
             <section className="pay" aria-labelledby="pay-title">
               <div className="pay-head">
                 <h2 id="pay-title">{tb.payTitle}</h2>
-                <span className={`pill pay-${payments.status}`}>{tb.payStatus[payments.status]}</span>
+                <span className={pillClass(payments.status)}>{tb.payStatus[payments.status]}</span>
               </div>
               <p className="pay-hint">{tb.payStatusHint[payments.status]}</p>
               <p className="pay-text">{fill(tb.payIntro, { min: eur(MARKETPLACE_MIN_EUR), max: eur(MARKETPLACE_MAX_EUR) })}</p>
@@ -158,7 +197,39 @@ export default function SalesPage({ sales, auctions, auctionsOn, offers, payment
               <p className="pay-note">{tb.payExampleNote}</p>
               <p className="pay-note"><Link href="/conditions-ventes" legacyBehavior passHref><a>{tb.payTerms}</a></Link></p>
               {payments.testMode && <p className="pay-note">{tb.payTest}</p>}
-              {payError && <p className="pay-error" role="alert">{tb.payError}</p>}
+              {payments.status !== 'active' && (
+                <div className="pay-steps">
+                  <p className="pay-steps-title">{tb.payStepsTitle}</p>
+                  <ol>
+                    {[tb.payStep1, tb.payStep2, tb.payStep3, tb.payStep4].map((step, i) => (
+                      <li key={i} className={payments.status !== 'none' && i === 0 ? 'done' : undefined}>
+                        {step}
+                        {payments.status !== 'none' && i === 0 && <span className="done-mark"> — {tb.payStepDone}</span>}
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+              )}
+              {payments.status !== 'none' && (
+                <p
+                  className={`pay-bank${payments.bank?.status === 'error' ? ' pay-bank-error' : ''}`}
+                  role={payments.bank?.status === 'error' ? 'alert' : undefined}
+                >
+                  {payments.bank
+                    ? (() => {
+                      const vars = { bank: payments.bank.bankName ?? tb.payBankUnknown, last4: payments.bank.last4 }
+                      const tpl = payments.bank.status === 'error' ? tb.payBankError : tb.payBank
+                      // Lecteurs d'écran : « se terminant par 1234 », pas « point point point point 1234 ».
+                      return <>
+                        <span aria-hidden="true">{fill(tpl, vars)}</span>
+                        <span className="sr-only">{fill(tpl.replace('···· {last4}', tb.payBankEndsWith), vars)}</span>
+                      </>
+                    })()
+                    : tb.payBankNone}
+                  {' '}<span className="pay-note">{tb.payBankPrivacy}</span>
+                </p>
+              )}
+              {payError && <p className="notice notice-error" role="alert">{tb.payError}</p>}
               <div className="pay-actions">
                 {payments.status !== 'active' && payments.status !== 'review' && (
                   <button type="button" className="primary-btn" disabled={payBusy} onClick={() => goStripe('onboard')}>
@@ -172,8 +243,12 @@ export default function SalesPage({ sales, auctions, auctionsOn, offers, payment
             </section>
           )}
 
+          {billing && <SellerBilling billing={billing.profile} invoices={billing.invoices} />}
+
+          {tax && <TaxProfile summary={tax} />}
+
           {orders.length > 0 && (
-            <div className="group">
+            <div className="group" id="commandes">
               <h2>{tp.board.title} <span>{orders.length}</span></h2>
               <ul className="list">
                 {orders.map(o => (
@@ -184,7 +259,7 @@ export default function SalesPage({ sales, auctions, auctionsOn, offers, payment
                           <span className="title">{o.title}</span>
                           <span className="facts">{o.role === 'buyer' ? tp.board.buying : tp.board.selling} · {amountOf(o.totalCents / 100, 'EUR')}</span>
                         </span>
-                        <span className={`pill order-${o.status}`}>{((o.role === 'buyer' ? tp.order.statusBuyer : tp.order.statusSeller) as Record<string, string>)[o.status] ?? o.status}</span>
+                        <span className={pillClass(o.status)}>{((o.role === 'buyer' ? tp.order.statusBuyer : tp.order.statusSeller) as Record<string, string>)[o.status] ?? o.status}</span>
                       </a>
                     </Link>
                   </li>
@@ -205,11 +280,43 @@ export default function SalesPage({ sales, auctions, auctionsOn, offers, payment
                           <span className="title">{o.title}</span>
                           <span className="facts">{fill(tb.offerLine, { name: o.from, amount: amountOf(o.amount, o.currency) })} · {day(o.at)}</span>
                         </span>
-                        <span className="pill pill-open">{tb.openOffer}</span>
+                        <span className={pillClass('open')}>{tb.openOffer}</span>
                       </a>
                     </Link>
                   </li>
                 ))}
+              </ul>
+            </div>
+          )}
+
+          {bridges.length > 0 && <BridgeBoard rows={bridges} />}
+
+          {likes.length > 0 && (
+            <div className="group" id="jaime">
+              <h2>{t.likes.title} <span>{likes.reduce((n, l) => n + l.count, 0)}</span></h2>
+              <p className="section-intro">{t.likes.intro}</p>
+              <ul className="list">
+                {likes.map(l => {
+                  const guests = l.count - l.members.length
+                  const who = l.members.length
+                    ? [fill(t.likes.by, { names: l.members.join(', ') }), guests > 0 ? fill(t.likes.others, { n: guests }) : ''].filter(Boolean).join(' ')
+                    : t.likes.allGuests
+                  return (
+                    <li key={l.objectId}>
+                      <Link href={`/s/${l.shareToken}/${l.objectId}`} legacyBehavior passHref>
+                        <a className="row">
+                          <span className="thumb">
+                            {l.thumb ? <img src={l.thumb} alt="" loading="lazy" /> : <span aria-hidden="true">📦</span>}
+                          </span>
+                          <span className="text">
+                            <span className="title">{l.title}</span>
+                            <span className="facts">{fill(l.count === 1 ? t.likes.countOne : t.likes.countOther, { n: l.count })} · {who}</span>
+                          </span>
+                        </a>
+                      </Link>
+                    </li>
+                  )
+                })}
               </ul>
             </div>
           )}
@@ -238,7 +345,7 @@ export default function SalesPage({ sales, auctions, auctionsOn, offers, payment
                                 <span className="title">{a.title}</span>
                                 <span className="facts">{auctionFacts(a)}{g.key === 'hand' ? ` · ${tb.handOverHint}` : ''}</span>
                               </span>
-                              <span className={`pill pill-${a.state}`}>{ta.state[a.state]}</span>
+                              <span className={pillClass(a.state)}>{ta.state[a.state]}</span>
                             </a>
                           </Link>
                         </li>
@@ -250,7 +357,7 @@ export default function SalesPage({ sales, auctions, auctionsOn, offers, payment
             </div>
           )}
 
-          {sales.length === 0 && (
+          {sales.length === 0 && orders.length === 0 && offers.length === 0 && auctions.length === 0 && (
             <div className="empty">
               <p className="empty-title">{t.empty}</p>
               <p>{t.emptyHint}</p>
@@ -287,12 +394,11 @@ export default function SalesPage({ sales, auctions, auctionsOn, offers, payment
         * { box-sizing: border-box; }
         .root { min-height: 100vh; background: var(--beige-2); font-family: var(--font-body); color: var(--ink); display: flex; flex-direction: column; }
         .main { flex: 1; width: 100%; max-width: 860px; margin: 0 auto; padding: 40px 16px 64px; }
-        .page-title { font-size: 32px; font-weight: 800; letter-spacing: -0.5px; line-height: 1.15; margin: 0 0 8px; }
+        .page-title { font-size: var(--text-xxl); font-weight: 800; letter-spacing: -0.5px; line-height: 1.15; margin: 0 0 8px; }
         .intro { font-size: 15px; color: var(--muted); margin: 0 0 28px; }
         .empty { background: var(--white); border: 1px solid var(--border-light); border-radius: var(--radius); padding: 24px; font-size: 15px; line-height: 1.5; color: var(--muted); }
         .empty p { margin: 0 0 12px; max-width: 60ch; }
         .empty-title { color: var(--ink); font-weight: 700; }
-        .ghost-btn { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1.5px solid var(--orange); color: var(--orange-700); font-size: 14px; font-weight: 700; text-decoration: none; }
         .group { margin-bottom: 28px; }
         .pay { background: var(--white); border: 1px solid var(--border-light); border-radius: var(--radius); padding: 18px 20px; margin-bottom: 28px; }
         .pay-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
@@ -301,27 +407,26 @@ export default function SalesPage({ sales, auctions, auctionsOn, offers, payment
         .pay-hint { font-weight: 600; }
         .pay-text, .pay-note { color: var(--muted); }
         .pay-note { font-size: 13px !important; }
+        .pay-bank { margin: 12px 0 0; font-weight: 600; }
+        .pay-bank-error { color: var(--error); }
+        .pay-bank .pay-note { font-weight: 400; display: block; margin-top: 2px; }
+        .pay-steps { margin: 14px 0 0; padding: 14px 16px; border: 1px solid var(--border-light); border-radius: var(--radius); }
+        .pay-steps-title { margin: 0 0 8px; font-weight: 600; font-size: 14px; }
+        .pay-steps ol { margin: 0; padding-left: 22px; color: var(--muted); font-size: 14px; }
+        .pay-steps li { display: list-item; list-style: decimal outside; margin: 0 0 6px; }
+        .pay-steps li.done { color: var(--ink); }
+        .done-mark { font-weight: 600; }
+        .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
         .pay-example { font-weight: 700; font-variant-numeric: tabular-nums; }
-        .pay-error { color: #991B1B; }
         .pay-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
-        .primary-btn { min-height: 44px; padding: 0 18px; border-radius: 10px; border: 0; background: var(--orange); color: var(--white); font-size: 14px; font-weight: 700; cursor: pointer; font-family: inherit; }
-        button.ghost-btn { background: none; cursor: pointer; font-family: inherit; }
-        .primary-btn:disabled, button.ghost-btn:disabled { opacity: .6; cursor: default; }
-        .primary-btn:focus-visible, button.ghost-btn:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
-        .pay-none, .pay-incomplete { background: #FFFBEB; color: #92400E; }
-        .pay-review { background: var(--beige); }
-        .pay-active { background: #F0FDF4; color: #166534; }
-        .order-paye, .order-en_attente_paiement { background: #FFFBEB; color: #92400E; }
-        .order-fonds_verses, .order-recu { background: #F0FDF4; color: #166534; }
-        .order-litige { background: #FEF2F2; color: #991B1B; }
-        h2 { font-size: 15px; font-weight: 700; margin: 0 0 12px; display: flex; align-items: baseline; gap: 8px; }
+        h2 { font-size: var(--text-md); font-weight: 700; margin: 0 0 12px; display: flex; align-items: baseline; gap: 8px; }
         h2 span { font-size: 13px; font-weight: 400; color: var(--muted); }
         /* display : la remise à zéro du site met les listes en ligne. */
         .list { display: block; list-style: none; margin: 0; padding: 0; background: var(--white); border: 1px solid var(--border-light); border-radius: var(--radius); overflow: hidden; }
         .list li + li { border-top: 1px solid var(--border-light); }
         .row { display: flex; align-items: center; gap: 14px; padding: 10px 14px; text-decoration: none; color: inherit; }
         .row:hover { background: var(--surface-subtle); }
-        .row:focus-visible, .ghost-btn:focus-visible { outline: 2px solid var(--orange); outline-offset: -2px; }
+        .row:focus-visible { outline: 2px solid var(--orange); outline-offset: -2px; }
         .thumb { width: 56px; height: 56px; border-radius: 10px; overflow: hidden; background: var(--beige); flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 22px; }
         .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
         .text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
@@ -332,9 +437,6 @@ export default function SalesPage({ sales, auctions, auctionsOn, offers, payment
         .sub { margin-bottom: 16px; }
         h3 { font-size: 13px; font-weight: 700; color: var(--muted); margin: 0 0 8px; }
         .text { flex: 1; }
-        .pill { flex-shrink: 0; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; background: var(--beige); white-space: nowrap; }
-        .pill-open { background: #F0FDF4; color: #166534; }
-        .pill-won, .pill-handed { background: #FFFBEB; color: #92400E; }
       `}</style>
     </>
   )

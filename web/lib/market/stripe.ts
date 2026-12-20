@@ -17,6 +17,7 @@
 import type { StripeCall } from '../stripe/api'
 import { consumerInvoiceFooter, type Env } from '../stripeConfig'
 import type { OrderAmounts } from './fees'
+import { buyerOfSession, type BuyerDetails } from './saleInvoice'
 
 const obj = (v: unknown): Record<string, unknown> => (v && typeof v === 'object' ? v as Record<string, unknown> : {})
 const str = (v: unknown): string | null => (typeof v === 'string' && v ? v : null)
@@ -55,6 +56,33 @@ export async function onboardingLink(stripe: StripeCall, accountId: string, retu
 export async function dashboardLink(stripe: StripeCall, accountId: string): Promise<string> {
   const link = await stripe<{ url: string }>('POST', `/v1/accounts/${accountId}/login_links`, {})
   return link.url
+}
+
+/**
+ * Le compte bancaire de versement du vendeur, tel que Stripe le garde : la
+ * banque et les 4 derniers chiffres de l'IBAN, jamais l'IBAN entier. Tiroir
+ * ne stocke rien (décision du 20/12/2026) : relu chez Stripe à l'affichage.
+ */
+export type PayoutBank = { bankName: string | null; last4: string; country: string | null; status: 'ok' | 'error' }
+
+export function payoutBankOf(list: Record<string, unknown>): PayoutBank | null {
+  const rows = (Array.isArray(list.data) ? list.data : []).map(obj).filter(r => r.object === 'bank_account' && str(r.last4))
+  const row = rows.find(r => r.default_for_currency === true) ?? rows[0]
+  if (!row) return null
+  const last4 = String(row.last4).replace(/[^0-9A-Za-z]/g, '').slice(-4)
+  if (!last4) return null
+  return {
+    bankName: str(row.bank_name),
+    last4,
+    country: str(row.country),
+    // Stripe marque « errored » un compte sur lequel un versement a échoué.
+    status: row.status === 'errored' || row.status === 'verification_failed' ? 'error' : 'ok',
+  }
+}
+
+export async function payoutBank(stripe: StripeCall, accountId: string): Promise<PayoutBank | null> {
+  const list = await stripe<Record<string, unknown>>('GET', `/v1/accounts/${accountId}/external_accounts`, { object: 'bank_account', limit: 5 })
+  return payoutBankOf(list)
 }
 
 export type SellerState = {
@@ -189,6 +217,8 @@ export type PaidSession = {
   chargeId: string | null
   amountTotal: number
   shippingAddress: Record<string, unknown> | null
+  /** Nom, adresse de facturation, n° de TVA : pour la facture du vendeur (saleInvoice.ts). */
+  buyer?: BuyerDetails | null
 }
 
 /** Session de paiement terminée et payée, avec sa charge (pour le transfert). */
@@ -207,6 +237,7 @@ export async function paidSession(stripe: StripeCall, s: Record<string, unknown>
   return {
     orderId, sessionId: String(s.id), paymentIntent: pi, chargeId,
     amountTotal: Number(s.amount_total ?? 0), shippingAddress: address,
+    buyer: buyerOfSession(s),
   }
 }
 
@@ -290,4 +321,28 @@ export async function commissionInvoice(stripe: StripeCall, p: {
     id: invoice.id, number: str(paid.number), htCents: total - tax, vatCents: tax,
     hostedUrl: str(paid.hosted_invoice_url), pdfUrl: str(paid.invoice_pdf),
   }
+}
+
+export type CreditNoteResult = { id: string; number: string | null; pdfUrl: string | null }
+
+/**
+ * Avoir annulant une facture de commission (vente remboursée après versement :
+ * Tiroir rend sa commission). Avoir intégral de la ligne, TVA comprise ; la
+ * facture ayant été réglée hors Stripe (commission retenue sur la vente),
+ * l'avoir l'est aussi (`out_of_band_amount`). Idempotent par commande.
+ */
+export async function commissionCreditNote(stripe: StripeCall, p: {
+  orderId: string; party: 'seller' | 'buyer'; invoiceId: string; memo: string
+}): Promise<CreditNoteResult> {
+  const invoice = await stripe('GET', `/v1/invoices/${p.invoiceId}`)
+  const lines = await stripe<{ data: { id: string; quantity?: number | null }[] }>('GET', `/v1/invoices/${p.invoiceId}/lines`, { limit: 10 })
+  const note = await stripe('POST', '/v1/credit_notes', {
+    invoice: p.invoiceId,
+    lines: lines.data.map(l => ({ type: 'invoice_line_item', invoice_line_item: l.id, quantity: l.quantity ?? 1 })),
+    out_of_band_amount: Number(invoice.total ?? 0),
+    reason: 'order_change',
+    memo: p.memo.slice(0, 500),
+    metadata: { kind: 'market_commission_credit', order_id: p.orderId, party: p.party },
+  }, { idempotencyKey: `market-credit-${p.party}-${p.orderId}` })
+  return { id: String(note.id), number: str(note.number), pdfUrl: str(note.pdf) }
 }

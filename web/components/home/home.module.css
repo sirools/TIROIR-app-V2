@@ -805,3 +805,106 @@
   .fmResult { margin-top: 0; text-align: center; }
   .fmLegal { text-align: center; }
 }
+
+/* ── Tiroir Marketplace (bêta) : l'économie circulaire en mouvement ── */
+.marketSection { background: var(--beige); }
+.beta {
+  display: inline-block; margin-left: 6px; padding: 2px 8px; border-radius: 999px;
+  background: var(--white); border: 1px solid var(--border-light);
+  font-size: 11px; letter-spacing: 0.04em; text-transform: none; font-weight: 700;
+}
+.marketGrid { display: grid; gap: 24px; align-items: center; }
+.ceWrap { display: flex; justify-content: center; }
+.ce { width: min(100%, 380px); height: auto; overflow: visible; }
+.ceOrbit { fill: none; stroke: var(--border); stroke-width: 2; }
+.ceOrbitFlow { fill: none; stroke: var(--orange); stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: 2 16; opacity: 0.7; }
+.ceHouse { fill: var(--white); stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
+.ceDoor { fill: var(--sage); stroke: none; }
+.ceBox { fill: var(--white); stroke: var(--ink); stroke-width: 2.5; }
+.ceFront { fill: var(--orange); }
+.ceHandle { fill: var(--white); }
+.ceBubble { fill: var(--white); stroke: var(--border-light); stroke-width: 1.5; }
+.ceObject { fill: var(--ink); stroke: var(--ink); stroke-width: 0; }
+.ceObject circle, .ceObject path[fill='none'] { stroke-width: 2; }
+.ceCut { fill: var(--white); }
+.ceKeep { transform: rotate(calc(-1 * var(--a))); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .ceSpin { animation: ceSpin 24s linear infinite; }
+  .ceKeep { animation: ceKeep 24s linear infinite; }
+  .ceOrbitFlow { animation: ceFlow 3s linear infinite; }
+  .ceSlide { animation: ceSlide 6s var(--ease) infinite; }
+  .ceHouse { animation: ceGlow 6s ease-in-out infinite; }
+  .ceSpin:hover, .ce:hover .ceSpin, .ce:hover .ceKeep { animation-play-state: paused; }
+}
+@keyframes ceSpin { to { transform: rotate(360deg); } }
+@keyframes ceKeep {
+  from { transform: rotate(calc(-1 * var(--a))); }
+  to { transform: rotate(calc(-1 * var(--a) - 360deg)); }
+}
+@keyframes ceFlow { to { stroke-dashoffset: -18; } }
+@keyframes ceSlide { 0%, 60%, 100% { transform: translateY(0); } 30% { transform: translateY(6px); } }
+@keyframes ceGlow { 0%, 100% { opacity: 1; } 50% { opacity: 0.75; } }
+
+.investors {
+  margin-top: 32px; padding: 20px; border-radius: 16px; background: var(--white);
+  border: 1px solid var(--border-light); display: grid; gap: 14px; align-items: center;
+}
+.investorsTitle { margin: 0 0 4px; font-size: 18px; font-weight: 800; letter-spacing: -0.01em; }
+.investorsCta {
+  justify-self: start; display: inline-flex; align-items: center; min-height: 48px; padding: 0 20px;
+  border-radius: 12px; background: var(--ink); color: var(--white); font-weight: 700; text-decoration: none;
+}
+.investorsCta:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
+
+@media (min-width: 1000px) {
+  .marketGrid { grid-template-columns: 1.1fr 0.9fr; gap: 48px; }
+  .investors { grid-template-columns: 1fr auto; padding: 24px 28px; }
+  .investorsCta { justify-self: end; }
+}
+.marketSection .lead { margin-bottom: 18px; }
+.investorsCta { border: 0; font: inherit; font-weight: 700; cursor: pointer; }
+
+/* Fenêtre « Écrire au fondateur » (dialog natif). Le dialog couvre l'écran
+ * et fait lui-même le fond noir transparent (::backdrop ne voit pas les
+ * variables du site) ; le panneau blanc est au centre. */
+.contactDialog {
+  position: fixed; inset: 0; z-index: 100; width: 100vw; height: 100dvh; max-width: none; max-height: none;
+  margin: 0; padding: 16px; border: 0; overflow: auto; box-sizing: border-box;
+  background: color-mix(in srgb, var(--ink) 60%, transparent); color: var(--ink);
+}
+.contactDialog[open] { display: flex; align-items: center; justify-content: center; }
+/* Fermée : invisible (la remise à zéro du site affiche les dialog même fermés). */
+.contactDialog:not([open]) { display: none; }
+.contactDialog::backdrop { background: transparent; }
+.contactPanel {
+  position: relative; width: min(100%, 520px); max-height: 100%; overflow: auto; margin: auto;
+  border-radius: var(--radius-lg); background: var(--white); box-shadow: var(--shadow);
+}
+.contactClose {
+  position: absolute; top: 12px; left: 12px; display: inline-flex; align-items: center; justify-content: center;
+  width: 44px; height: 44px; padding: 0; border: 0; border-radius: var(--radius-full);
+  background: var(--surface-subtle); color: var(--ink); cursor: pointer;
+}
+.contactClose:hover { background: var(--beige); }
+.contactClose:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.contactBody { display: grid; gap: 14px; padding: 64px 24px 24px; }
+.contactTitle { margin: 0; font-size: var(--text-lg); font-weight: 800; letter-spacing: -0.01em; }
+.contactLabel { display: grid; gap: 6px; font-size: var(--text-sm); font-weight: 700; }
+.contactLabel small { font-weight: 400; color: var(--muted); }
+.contactLabel input, .contactLabel textarea {
+  width: 100%; box-sizing: border-box; min-height: 44px; padding: 10px 12px; border-radius: var(--radius-md);
+  border: 1.5px solid var(--border); background: var(--white); color: var(--ink); font: inherit; font-size: 16px; font-weight: 400;
+}
+.contactLabel textarea { resize: vertical; min-height: 132px; line-height: 1.45; }
+.contactLabel input:focus-visible, .contactLabel textarea:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
+.contactLabel [aria-invalid='true'] { border-color: var(--error); }
+.contactTrap { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.contactPrivacy { margin: 0; font-size: var(--text-sm); color: var(--muted); }
+.contactActions { display: flex; justify-content: flex-end; align-items: center; gap: 12px; flex-wrap: wrap; }
+@media (prefers-reduced-motion: no-preference) {
+  .contactDialog[open] { animation: contactFade 160ms ease-out; }
+  .contactDialog[open] .contactPanel { animation: contactIn 200ms var(--ease, ease-out); }
+}
+@keyframes contactIn { from { opacity: 0; transform: translateY(8px); } }
+@keyframes contactFade { from { opacity: 0; } }

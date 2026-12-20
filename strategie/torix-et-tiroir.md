@@ -59,6 +59,7 @@ décide, pour chaque demande, si elle mérite de coûter quelque chose.
 | `chat-turn` — analyse des brouillons | Claude Haiku 4.5 | ~0,2 c (*estimé*) |
 | `assistant-chat` — assistant | Claude Haiku 4.5 | ~0,1 c / message (*estimé*) |
 | **`estimate-value` — estimation de valeur** | **Claude Sonnet 4.6 + recherche web** | **~5 à 10 c (*estimé, non mesuré*)** |
+| `sale-advice` — conseils de vente de Torix (où vendre, quoi vérifier), une fois par vente et par jour, ajouté le 2026-12-17 | Claude Haiku 4.5 + recherche web (3 au plus, 1 c chacune) | 6,1 c mesuré au premier appel (16/12 : 3 recherches, ~29 000 tokens lus) ; compté comme une estimation dans le quota |
 | **`enhance-object-photo`, `scene-thumbnail` — images** | **Gemini 2.5 Flash Image** | **3,9 c / image** |
 | Torix Voix (`web/pages/api/torix/voix.ts`) — paroles en MP3, propriétaire seul | Google Cloud Text-to-Speech, voix Standard | 4 M caractères gratuits par mois, puis 4 $ / million (tarif public Google, relevé le 2026-11-30) |
 
