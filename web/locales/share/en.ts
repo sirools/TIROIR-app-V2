@@ -107,6 +107,7 @@ const shareEn: ShareCopy = {
     makeOffer: 'Make an offer',
     saleCtaTitle: 'See something you like?',
     saleCtaSub: 'Click “Make an offer”: your offer goes privately to the seller, nobody else sees it. The seller decides and replies in Tiroir.',
+    elsewhere: 'For sale elsewhere',
   },
   object: {
     notFound: 'Item not found',
@@ -410,7 +411,7 @@ const shareEn: ShareCopy = {
     confirm: 'Start {n} auctions, one per item? The items will be marked “for sale”.',
     doneOne: '{n} auction started.',
     doneOther: '{n} auctions started.',
-    skipped: '{n} item(s) left out: sold, already in an auction or without a sale price.',
+    skipped: '{n} item(s) left out: sold, already at auction, for sale elsewhere or without a sale price.',
     failed: '{n} auction(s) couldn\'t be created. Try again in a moment.',
     see: 'See the share',
     errorEnd: 'Pick an end between one hour and 30 days from now.',

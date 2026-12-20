@@ -14,8 +14,10 @@ export function isSaleShare(options: Record<string, unknown> | null | undefined)
   return options?.sale_mode === true
 }
 
-export function canOffer(obj: { status: string | null }, saleShare: boolean): boolean {
+export function canOffer(obj: { status: string | null; listing_platform?: string | null }, saleShare: boolean): boolean {
   if (obj.status === 'sold' || obj.status === 'given' || obj.status === 'lost') return false
+  // En vente sur Vinted (lib/vinted.ts) : pas d'offre dans Tiroir en même temps.
+  if (obj.status === 'for_sale' && obj.listing_platform === 'vinted') return false
   return saleShare || obj.status === 'for_sale'
 }
 

@@ -107,6 +107,7 @@ const shareEs: ShareCopy = {
     makeOffer: 'Hacer una oferta',
     saleCtaTitle: '¿Te gusta alguna pieza?',
     saleCtaSub: 'Haz clic en «Hacer una oferta»: tu oferta llega en privado al vendedor, nadie más la ve. El vendedor elige y te responde en Tiroir.',
+    elsewhere: 'En venta en otro sitio',
   },
   object: {
     notFound: 'Objeto no encontrado',
@@ -410,7 +411,7 @@ const shareEs: ShareCopy = {
     confirm: '¿Lanzar {n} subastas, una por objeto? Los objetos pasan a «en venta».',
     doneOne: '{n} subasta lanzada.',
     doneOther: '{n} subastas lanzadas.',
-    skipped: '{n} objeto(s) fuera: vendido, ya en subasta o sin precio de venta.',
+    skipped: '{n} objeto(s) apartado(s): vendido, ya en subasta, en venta en otro sitio o sin precio de venta.',
     failed: 'No se han podido crear {n} subasta(s). Vuelve a intentarlo en un momento.',
     see: 'Ver el enlace',
     errorEnd: 'Elige un final entre dentro de una hora y dentro de 30 días.',

@@ -59,7 +59,9 @@ export function summarize(
  * (partage en vente, objet « en vente », ou aux enchères), jamais un objet
  * vendu, donné ou perdu.
  */
-export function likeable(obj: { status: string | null }, saleShare: boolean, inAuction: boolean): boolean {
+export function likeable(obj: { status: string | null; listing_platform?: string | null }, saleShare: boolean, inAuction: boolean): boolean {
   if (obj.status === 'sold' || obj.status === 'given' || obj.status === 'lost') return false
+  // En vente sur Vinted : la pièce n'est plus vendue ici (lib/vinted.ts).
+  if (obj.status === 'for_sale' && obj.listing_platform === 'vinted') return false
   return saleShare || inAuction || obj.status === 'for_sale'
 }

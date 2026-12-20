@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { canOffer, isSaleShare, saleHref } from '../../../lib/shareSale'
 import LikeButton from '../../../components/share/LikeButton'
 import { likeable, type LikeState } from '../../../lib/likes'
+import { onVinted } from '../../../lib/vinted'
 import { anonIdOf, likesOn } from '../../../lib/likesServer'
 import { auctionsEnabled } from '../../../lib/auction'
 import { shareAuctionBadges } from '../../../lib/auctionServer'
@@ -44,6 +45,8 @@ interface ObjectDetail {
   title: string
   description: string | null
   status: string | null
+  /** 'vinted' : en vente sur Vinted (lib/vinted.ts). */
+  listing_platform?: string | null
   location_note: string | null
   attributes: Record<string, string> | null
   // Valeur marchande
@@ -201,7 +204,7 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
    * laisserait la donnée lisible dans le code source.
    */
   const columns = [
-    'id', 'title', 'status', 'quantity', 'created_at',
+    'id', 'title', 'status', 'quantity', 'created_at', 'listing_platform',
     ...(fields.description ? ['description'] : []),
     ...(fields.location ? ['location_note'] : []),
     ...(fields.attributes ? ['attributes'] : []),
@@ -560,6 +563,7 @@ export default function SharedObjectDetailPage({ token, object, images, zoomImag
                 )}
               </div>
 
+              {onVinted(object) && <p className="elsewhere">{t.list.elsewhere}</p>}
               {like && (
                 <div className="like-row">
                   <LikeButton token={token} objectId={object.id} initial={like} size="detail" />
@@ -863,6 +867,7 @@ const styles = `
   .status-row { display: flex; align-items: center; gap: 6px; flex-shrink: 0; padding-top: 6px; }
   .offer-cta { display: inline-flex; align-items: center; margin: 0 0 16px 12px; padding: 10px 18px; border-radius: 12px; background: var(--orange); color: var(--white); font-weight: 700; font-size: 14px; text-decoration: none; }
   .offer-cta:hover { filter: brightness(0.95); }
+  .elsewhere { margin: 0 0 14px; font-size: 14px; font-weight: 600; color: var(--muted); }
   .like-row { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin: 0 0 14px; }
   .like-note { margin: 0; font-size: 13px; color: var(--muted); }
   .share-piece { display: inline-flex; align-items: center; margin: 0 0 16px 12px; padding: 10px 18px; border-radius: 12px; border: 1.5px solid var(--border); background: var(--white); color: var(--ink); font: inherit; font-weight: 700; font-size: 14px; cursor: pointer; }

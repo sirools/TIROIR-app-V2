@@ -117,6 +117,7 @@ const shareFr = {
     makeOffer: 'Faire une offre',
     saleCtaTitle: 'Une pièce te plaît ?',
     saleCtaSub: 'Clique sur « Faire une offre » : ton offre part en privé au vendeur, personne d\'autre ne la voit. Le vendeur choisit et te répond dans Tiroir.',
+    elsewhere: 'En vente ailleurs',
   },
   object: {
     notFound: 'Objet introuvable',
@@ -425,7 +426,7 @@ const shareFr = {
     confirm: 'Lancer {n} enchères, une par objet ? Les objets passent « en vente ».',
     doneOne: '{n} enchère lancée.',
     doneOther: '{n} enchères lancées.',
-    skipped: '{n} objet(s) laissé(s) de côté : vendu, déjà aux enchères ou sans prix de vente.',
+    skipped: '{n} objet(s) laissé(s) de côté : vendu, déjà aux enchères, en vente ailleurs ou sans prix de vente.',
     failed: '{n} enchère(s) n\'ont pas pu être créées. Réessaie dans un instant.',
     see: 'Voir le partage',
     errorEnd: 'Choisis une fin entre dans une heure et dans 30 jours.',

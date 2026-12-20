@@ -45,7 +45,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   const { data: { user } } = await createPagesServerClient({ req, res }).auth.getUser()
   if (user?.id === link.user_id) return res.status(403).json({ error: 'OWN_LISTING' })
 
-  const { data: obj } = await admin.from('objects').select('status').eq('id', objectId).eq('user_id', link.user_id).maybeSingle()
+  const { data: obj } = await admin.from('objects').select('status, listing_platform').eq('id', objectId).eq('user_id', link.user_id).maybeSingle()
   if (!obj) return res.status(404).json({ error: 'NOT_FOUND' })
   const badges = auctionsEnabled() ? await shareAuctionBadges(admin, link.user_id, [objectId]).catch(() => ({})) : {}
   const badge = (badges as Record<string, ShareAuctionBadge>)[objectId]

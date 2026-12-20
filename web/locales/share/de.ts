@@ -107,6 +107,7 @@ const shareDe: ShareCopy = {
     makeOffer: 'Angebot machen',
     saleCtaTitle: 'Gefällt dir ein Stück?',
     saleCtaSub: 'Klick auf „Angebot machen“: Dein Angebot geht privat an den Verkäufer, niemand sonst sieht es. Der Verkäufer entscheidet und antwortet dir in Tiroir.',
+    elsewhere: 'Woanders im Verkauf',
   },
   object: {
     notFound: 'Objekt nicht gefunden',
@@ -410,7 +411,7 @@ const shareDe: ShareCopy = {
     confirm: '{n} Auktionen starten, eine pro Artikel? Die Artikel werden auf „zu verkaufen“ gesetzt.',
     doneOne: '{n} Auktion gestartet.',
     doneOther: '{n} Auktionen gestartet.',
-    skipped: '{n} Artikel ausgelassen: verkauft, schon in einer Auktion oder ohne Verkaufspreis.',
+    skipped: '{n} Gegenstand/Gegenstände ausgelassen: verkauft, schon in einer Auktion, woanders im Verkauf oder ohne Verkaufspreis.',
     failed: '{n} Auktion(en) konnten nicht erstellt werden. Versuch es gleich noch einmal.',
     see: 'Freigabe ansehen',
     errorEnd: 'Wähle ein Ende zwischen in einer Stunde und in 30 Tagen.',
