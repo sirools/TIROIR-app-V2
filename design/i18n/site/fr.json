@@ -431,6 +431,16 @@
       "bidsOther": "{n} enchères",
       "endsOn": "fin le {date}",
       "sold": "🔨 Adjugée · {amount}"
+    },
+    "likes": {
+      "like": "J'aime",
+      "unlike": "Je n'aime plus",
+      "countOne": "{n} j'aime",
+      "countOther": "{n} j'aime",
+      "memberNote": "Le vendeur voit que tu aimes cette pièce.",
+      "guestNote": "Ton « j'aime » est anonyme. Connecte-toi pour que le vendeur sache que c'est toi.",
+      "error": "Le « j'aime » n'est pas passé. Réessaie.",
+      "rateLimited": "Beaucoup de « j'aime » d'un coup : réessaie dans quelques minutes."
     }
   },
   "account": {
@@ -1709,7 +1719,16 @@
       "asking": "Prix demandé : {price}",
       "soldFor": "Prix obtenu : {price}",
       "onPlatform": "sur {platform}",
-      "leboncoin": "Leboncoin"
+      "leboncoin": "Leboncoin",
+      "likes": {
+        "title": "Pièces aimées",
+        "intro": "Le nombre de « j'aime » de chaque pièce. Tu vois le nom des personnes connectées ; les autres sont comptées sans nom.",
+        "countOne": "1 j'aime",
+        "countOther": "{n} j'aime",
+        "by": "par {names}",
+        "others": "et {n} sans compte",
+        "allGuests": "sans compte"
+      }
     },
     "persona": {
       "$comment": "Profil choisi à l'inscription (web/lib/personas.ts) : offre gratuite comprise — tutoiement.",

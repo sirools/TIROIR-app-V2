@@ -424,6 +424,16 @@ const shareEn: ShareCopy = {
     endsOn: 'ends {date}',
     sold: '🔨 Sold · {amount}',
   },
+  likes: {
+    like: 'Like',
+    unlike: 'Unlike',
+    countOne: '{n} like',
+    countOther: '{n} likes',
+    memberNote: 'The seller can see that you like this piece.',
+    guestNote: 'Your like is anonymous. Sign in so the seller knows it\'s you.',
+    error: 'Your like didn\'t go through. Please try again.',
+    rateLimited: 'Lots of likes at once: try again in a few minutes.',
+  },
 }
 
 export default shareEn

@@ -8,6 +8,9 @@ import { shareAuctionBadges } from '../../lib/auctionServer'
 import type { ShareAuctionBadge } from '../../lib/shareAuctions'
 import BulkAuctionModal from '../../components/share/BulkAuctionModal'
 import ShareOut from '../../components/share/ShareOut'
+import LikeButton from '../../components/share/LikeButton'
+import { likeable, type LikeState } from '../../lib/likes'
+import { anonIdOf, likesOn } from '../../lib/likesServer'
 import Link from 'next/link'
 import { useRouter } from 'next/router'
 import { useEffect, useReducer, useState } from 'react'
@@ -107,6 +110,8 @@ interface Props {
   auctions?: Record<string, ShareAuctionBadge>
   /** Les enchères sont ouvertes sur le site (AUCTIONS). */
   auctionsOn?: boolean
+  /** « J'aime » des objets à vendre : nombre, et si ce visiteur aime (lib/likes). */
+  likes?: Record<string, LikeState>
 }
 
 // ── Status helpers ─────────────────────────────────────────────────────────────
@@ -305,6 +310,15 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
     suggestLocked: Boolean(link.options?.password_protected) && !hasSignedCookie(token, ctx.req, link.options?.password_hash),
   }
 
+  const auctions: Record<string, ShareAuctionBadge> = auctionsEnabled()
+    ? await shareAuctionBadges(supabase, link.user_id, objects.map(o => o.id)).catch(() => ({}))
+    : {}
+  // Le cœur : sur les objets qu'on peut acheter, pas pour le propriétaire.
+  const likeIds = suggestions.isOwner ? [] : objects
+    .filter(o => !auctions[o.id]?.sold && likeable(o, isSaleShare(link.options), Boolean(auctions[o.id])))
+    .map(o => o.id)
+  const likes = await likesOn(supabase, likeIds, { userId: viewerId, anonId: anonIdOf(ctx.req) }).catch(() => ({}))
+
   return {
     props: {
       suggestions,
@@ -316,7 +330,8 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
       expiresAt: link.expires_at ?? null,
       saleShare: isSaleShare(link.options),
       auctionsOn: auctionsEnabled(),
-      auctions: auctionsEnabled() ? await shareAuctionBadges(supabase, link.user_id, objects.map(o => o.id)).catch(() => ({})) : {},
+      auctions,
+      likes,
     },
   }
 }
@@ -441,7 +456,7 @@ function sortObjects(objects: SharedObject[], key: SortKey | null, dir: SortDir,
   })
 }
 
-export default function ShareV2Page({ token, title, objects, allowDownload, fields = ALL_FIELDS, expiresAt, error, gated, welcome, saleShare = false, auctions = {}, auctionsOn = false, suggestions }: Props) {
+export default function ShareV2Page({ token, title, objects, allowDownload, fields = ALL_FIELDS, expiresAt, error, gated, welcome, saleShare = false, auctions = {}, auctionsOn = false, likes = {}, suggestions }: Props) {
   const router = useRouter()
   const { t: { share: t }, locale } = useCopy()
   const tl = t.list
@@ -778,6 +793,9 @@ export default function ShareV2Page({ token, title, objects, allowDownload, fiel
                 />
               )}
 
+              {view === 'grid' && Object.keys(likes).length > 0 && (
+                <p className="likes-note">{suggestions?.isLoggedIn ? t.likes.memberNote : t.likes.guestNote}</p>
+              )}
               {view === 'grid' ? (
                 <div className="grid">
                   {objects.map(obj => (
@@ -797,6 +815,11 @@ export default function ShareV2Page({ token, title, objects, allowDownload, fiel
                             doit pas se lire comme un exemplaire unique. */}
                         {isLot(obj.quantity) && (
                           <span className="qty-badge">×{obj.quantity}</span>
+                        )}
+                        {likes[obj.id] && (
+                          <span className="like-slot">
+                            <LikeButton token={token} objectId={obj.id} initial={likes[obj.id]} />
+                          </span>
                         )}
                       </div>
                       <div className="card-body">
@@ -1271,6 +1294,8 @@ export default function ShareV2Page({ token, title, objects, allowDownload, fiel
           transform: translateY(-2px);
         }
         .card-cover { aspect-ratio: 1; overflow: hidden; background: var(--border-light); position: relative; }
+        .like-slot { position: absolute; left: 8px; bottom: 8px; }
+        .likes-note { margin: 0 0 12px; font-size: 13px; color: var(--muted); }
         .qty-badge {
           position: absolute; top: 8px; right: 8px;
           padding: 2px 7px; border-radius: 999px;

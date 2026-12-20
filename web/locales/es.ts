@@ -597,6 +597,15 @@ const es: Copy = {
       soldFor: 'Precio obtenido: {price}',
       onPlatform: 'en {platform}',
       leboncoin: 'Leboncoin',
+      likes: {
+        title: 'Piezas que gustan',
+        intro: 'Cuántos «me gusta» tiene cada pieza. Ves el nombre de quienes habían iniciado sesión; los demás se cuentan sin nombre.',
+        countOne: '1 me gusta',
+        countOther: '{n} me gusta',
+        by: 'de {names}',
+        others: 'y {n} sin cuenta',
+        allGuests: 'sin cuenta',
+      },
     },
     persona: {
       label: 'Tu perfil',

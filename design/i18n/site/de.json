@@ -422,6 +422,16 @@
       "bidsOther": "{n} Gebote",
       "endsOn": "endet am {date}",
       "sold": "🔨 Zugeschlagen · {amount}"
+    },
+    "likes": {
+      "like": "Gefällt mir",
+      "unlike": "Gefällt mir nicht mehr",
+      "countOne": "{n} Like",
+      "countOther": "{n} Likes",
+      "memberNote": "Der Verkäufer sieht, dass dir dieses Teil gefällt.",
+      "guestNote": "Dein Like ist anonym. Melde dich an, damit der Verkäufer weiß, dass du es bist.",
+      "error": "Dein Like wurde nicht gespeichert. Versuch es noch einmal.",
+      "rateLimited": "Viele Likes auf einmal: Versuch es in ein paar Minuten noch einmal."
     }
   },
   "account": {
@@ -1404,7 +1414,16 @@
       "asking": "Verlangter Preis: {price}",
       "soldFor": "Erzielter Preis: {price}",
       "onPlatform": "bei {platform}",
-      "leboncoin": "Leboncoin"
+      "leboncoin": "Leboncoin",
+      "likes": {
+        "title": "Beliebte Teile",
+        "intro": "Wie viele Likes jedes Teil hat. Du siehst die Namen angemeldeter Personen; die anderen werden ohne Namen gezählt.",
+        "countOne": "1 Like",
+        "countOther": "{n} Likes",
+        "by": "von {names}",
+        "others": "und {n} ohne Konto",
+        "allGuests": "ohne Konto"
+      }
     },
     "persona": {
       "label": "Dein Profil",

@@ -439,6 +439,16 @@ const shareFr = {
     endsOn: 'fin le {date}',
     sold: '🔨 Adjugée · {amount}',
   },
+  likes: {
+    like: 'J\'aime',
+    unlike: 'Je n\'aime plus',
+    countOne: '{n} j\'aime',
+    countOther: '{n} j\'aime',
+    memberNote: 'Le vendeur voit que tu aimes cette pièce.',
+    guestNote: 'Ton « j\'aime » est anonyme. Connecte-toi pour que le vendeur sache que c\'est toi.',
+    error: 'Le « j\'aime » n\'est pas passé. Réessaie.',
+    rateLimited: 'Beaucoup de « j\'aime » d\'un coup : réessaie dans quelques minutes.',
+  },
 }
 
 export type ShareCopy = typeof shareFr

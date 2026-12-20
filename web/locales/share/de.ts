@@ -424,6 +424,16 @@ const shareDe: ShareCopy = {
     endsOn: 'endet am {date}',
     sold: '🔨 Zugeschlagen · {amount}',
   },
+  likes: {
+    like: 'Gefällt mir',
+    unlike: 'Gefällt mir nicht mehr',
+    countOne: '{n} Like',
+    countOther: '{n} Likes',
+    memberNote: 'Der Verkäufer sieht, dass dir dieses Teil gefällt.',
+    guestNote: 'Dein Like ist anonym. Melde dich an, damit der Verkäufer weiß, dass du es bist.',
+    error: 'Dein Like wurde nicht gespeichert. Versuch es noch einmal.',
+    rateLimited: 'Viele Likes auf einmal: Versuch es in ein paar Minuten noch einmal.',
+  },
 }
 
 export default shareDe

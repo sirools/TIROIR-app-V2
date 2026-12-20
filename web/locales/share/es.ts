@@ -424,6 +424,16 @@ const shareEs: ShareCopy = {
     endsOn: 'termina el {date}',
     sold: '🔨 Adjudicada · {amount}',
   },
+  likes: {
+    like: 'Me gusta',
+    unlike: 'Ya no me gusta',
+    countOne: '{n} me gusta',
+    countOther: '{n} me gusta',
+    memberNote: 'El vendedor ve que te gusta esta pieza.',
+    guestNote: 'Tu «me gusta» es anónimo. Inicia sesión para que el vendedor sepa que eres tú.',
+    error: 'Tu «me gusta» no se ha guardado. Inténtalo de nuevo.',
+    rateLimited: 'Muchos «me gusta» de golpe: vuelve a intentarlo en unos minutos.',
+  },
 }
 
 export default shareEs

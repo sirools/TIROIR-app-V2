@@ -422,6 +422,16 @@
       "bidsOther": "{n} bids",
       "endsOn": "ends {date}",
       "sold": "🔨 Sold · {amount}"
+    },
+    "likes": {
+      "like": "Like",
+      "unlike": "Unlike",
+      "countOne": "{n} like",
+      "countOther": "{n} likes",
+      "memberNote": "The seller can see that you like this piece.",
+      "guestNote": "Your like is anonymous. Sign in so the seller knows it's you.",
+      "error": "Your like didn't go through. Please try again.",
+      "rateLimited": "Lots of likes at once: try again in a few minutes."
     }
   },
   "account": {
@@ -1555,7 +1565,16 @@
       "asking": "Asking price: {price}",
       "soldFor": "Price obtained: {price}",
       "onPlatform": "on {platform}",
-      "leboncoin": "Leboncoin"
+      "leboncoin": "Leboncoin",
+      "likes": {
+        "title": "Liked pieces",
+        "intro": "How many likes each piece has. You see the names of people who were signed in; the others are counted without a name.",
+        "countOne": "1 like",
+        "countOther": "{n} likes",
+        "by": "by {names}",
+        "others": "and {n} without an account",
+        "allGuests": "without an account"
+      }
     },
     "persona": {
       "label": "Your profile",
