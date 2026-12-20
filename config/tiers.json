@@ -16,7 +16,7 @@
       "payment": "none",
       "price": { "monthly": 0 },
       "quotas": {
-        "aiActionsMonthly": { "value": 20, "setting": "free_ai_quota_monthly" },
+        "aiActionsMonthly": { "value": 10, "setting": "free_ai_quota_monthly" },
         "objectsMax": { "value": null, "setting": "free_objects_max", "decision": "pending", "$comment": "Grille V4 : objets illimités ; la base garde un plafond réglable (FALLBACK du site : 100)." },
         "photosPerObject": { "value": 3, "setting": "free_photos_per_object" }
       },
