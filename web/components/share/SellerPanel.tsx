@@ -71,11 +71,7 @@ export default function SellerPanel({ token, objectId, data, listingHref, contex
           <Link href={`/s/${token}/${objectId}/vente`} legacyBehavior passHref>
             <a className="btn btn-primary">{t.viewSale}</a>
           </Link>
-        ) : (
-          <Link href={`/s/${token}/${objectId}`} legacyBehavior passHref>
-            <a className="btn">{t.viewSheet}</a>
-          </Link>
-        )}
+        ) : null}
         {a && (
           <Link href={`/ventes/${a.token}`} legacyBehavior passHref>
             <a className="btn">{t.manageAuction}</a>

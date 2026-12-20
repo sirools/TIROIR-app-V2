@@ -186,7 +186,7 @@ export default function BridgeBoard({ rows, variant = 'board' }: { rows: BridgeR
         .locked .text { opacity: 0.75; }
         .thumb { width: 56px; height: 56px; border-radius: 10px; overflow: hidden; background: var(--beige); flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 22px; }
         .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
-        .text { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+        .text { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1 1 180px; }
         .title { font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
         .facts { font-size: 13px; color: var(--muted); }
         .actions { display: flex; gap: 8px; flex-wrap: wrap; }

@@ -308,7 +308,7 @@ export default function SalePage({
           <Link href={`/s/${token}`} legacyBehavior passHref><a className="link">← {t.common.backToShare}</a></Link>
         </main>
         <FooterTiroirWeb />
-        <style jsx>{styles}</style>
+        <style jsx>{`${styles}`}</style>
       </>
     )
   }
@@ -403,6 +403,7 @@ export default function SalePage({
         )}
         {viewer === 'owner' && seller && mode === 'buyer' && <p className="buyer-note">{te.buyerNote}</p>}
 
+        <div className="layout">
         <section className="gallery">
           {images.length ? (
             <>
@@ -440,6 +441,7 @@ export default function SalePage({
           {viewer === 'owner' && <div className="photo-tools"><PhotoEditor objectId={objectId} /></div>}
         </section>
 
+        <div className="info">
         {editable('title', te.titleLabel, <h1 className="title">{title}</h1>)}
 
         <section className="price-card">
@@ -528,24 +530,26 @@ export default function SalePage({
           </div>
           <p className="muted small">{ts.handInPerson}</p>
         </section>}
+          {!sheet.sold && viewer === 'owner' && offersLive && (
+            <div className="owner-bar">
+              <p className="muted small">{ts.ownObject}</p>
+              <Link href="/messages" legacyBehavior passHref><a className="link strong">{ts.openMessages}</a></Link>
+              {canAuction && (
+                <Link
+                  href={`/ventes/nouvelle?ids=${encodeURIComponent(objectId)}&from=${encodeURIComponent(`/s/${token}/${objectId}/vente`)}`}
+                  legacyBehavior passHref
+                >
+                  <a className="link strong">{tAuction}</a>
+                </Link>
+              )}
+              {ownerShipping && <ShippingSetting objectId={objectId} rates={ownerShipping} />}
+            </div>
+          )}
+        </div>
+        </div>
       </main>
       <FooterTiroirWeb />
 
-      {!sheet.sold && viewer === 'owner' && offersLive && (
-        <div className="bar owner-bar">
-          <p className="muted small">{ts.ownObject}</p>
-          <Link href="/messages" legacyBehavior passHref><a className="link strong">{ts.openMessages}</a></Link>
-          {canAuction && (
-            <Link
-              href={`/ventes/nouvelle?ids=${encodeURIComponent(objectId)}&from=${encodeURIComponent(`/s/${token}/${objectId}/vente`)}`}
-              legacyBehavior passHref
-            >
-              <a className="link strong">{tAuction}</a>
-            </Link>
-          )}
-          {ownerShipping && <ShippingSetting objectId={objectId} rates={ownerShipping} />}
-        </div>
-      )}
       {!sheet.sold && !reserved && (viewer !== 'owner' || !offersLive) && (
         <div className="bar">
           {/* Un seul bouton plein par écran : « Acheter » quand il existe, l'offre passe en secondaire. */}
@@ -635,13 +639,26 @@ export default function SalePage({
         </div>
       )}
 
-      <style jsx>{styles}</style>
+      <style jsx>{`${styles}`}</style>
     </>
   )
 }
 
+// Feuille passée en gabarit (`${styles}`) : styled-jsx lui donne sa propre
+// portée. Passée telle quelle ({styles}), elle prenait la portée partagée
+// « jsx-undefined » : deux composants s'écrasaient et la page perdait sa mise en page.
 const styles = `
-  .wrap { max-width: 640px; margin: 0 auto; padding: 16px 16px 120px; font-family: var(--font-body); color: var(--ink); }
+  /* Même conteneur que la fiche du partage : 1200 px, photos à gauche, fiche à droite. */
+  .wrap { max-width: 1200px; width: 100%; box-sizing: border-box; margin: 0 auto; padding: 32px 24px 120px; font-family: var(--font-body); color: var(--ink); }
+  .layout { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 32px; align-items: start; background: var(--white); border: 1px solid var(--border-light); border-radius: var(--radius); padding: 24px; }
+  .layout .gallery { position: sticky; top: 24px; margin-bottom: 0; }
+  .info { min-width: 0; }
+  .info > .block:last-child { border-bottom: none; }
+  @media (max-width: 800px) {
+    .wrap { padding: 16px 16px 120px; }
+    .layout { grid-template-columns: 1fr; gap: 20px; padding: 16px; }
+    .layout .gallery { position: static; }
+  }
   .mode { display: inline-flex; gap: 4px; padding: 4px; margin: 12px 0 14px; border-radius: 999px; background: var(--beige); }
   .mode button { border: none; background: transparent; padding: 6px 14px; border-radius: 999px; font: inherit; font-size: 13px; font-weight: 700; color: var(--muted); cursor: pointer; }
   .mode button.on { background: var(--white); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
@@ -681,7 +698,7 @@ const styles = `
   .dl dt { color: var(--muted); }
   .dl dd { margin: 0; font-weight: 600; text-align: right; }
   .bar { position: fixed; left: 0; right: 0; bottom: 0; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); background: var(--white); border-top: 1px solid var(--border-light); display: flex; justify-content: center; }
-  .bar-btn { max-width: 608px; }
+  .bar-btn { max-width: 480px; }
   .sheet-cancel { display: flex; justify-content: center; width: 100%; margin-top: 8px; }
   .backdrop { position: fixed; inset: 0; z-index: 50; background: color-mix(in srgb, var(--ink) 45%, transparent); display: flex; align-items: flex-end; justify-content: center; }
   .sheet { width: 100%; max-width: 640px; background: var(--white); border-radius: 20px 20px 0 0; padding: 24px 16px calc(16px + env(safe-area-inset-bottom)); font-family: var(--font-body); color: var(--ink); }
@@ -691,8 +708,9 @@ const styles = `
   .area { min-height: 84px; resize: vertical; }
   .sheet-btn { margin-top: 16px; }
   .strong { font-weight: 700; color: var(--orange-700); margin: 8px 0 0; }
-  .owner-bar { flex-direction: column; align-items: center; gap: 4px; text-align: center; }
-  .owner-bar p { margin: 0; max-width: 560px; }
+  /* Le vendeur : ses actions dans la colonne de la fiche, pas dans une barre collée en bas. */
+  .owner-bar { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 16px 0 0; }
+  .owner-bar p { margin: 0; }
   .trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
   .sheet-notice { margin: 12px 0 0; }
   .sheet { max-height: 92vh; overflow-y: auto; }

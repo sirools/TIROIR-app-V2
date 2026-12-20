@@ -59,7 +59,7 @@ export default function SaleEditField({ objectId, field, initial, label, lockedR
         {lockedReason
           ? <p className="locked">🔒 {lockedReason}</p>
           : <button type="button" className="edit" onClick={() => { setValue(initial); setFailure(null); setOpen(true) }} aria-label={`${t.edit} : ${label}`}>✎ {t.edit}</button>}
-        <style jsx>{styles}</style>
+        <style jsx>{`${styles}`}</style>
       </div>
     )
   }
@@ -78,11 +78,14 @@ export default function SaleEditField({ objectId, field, initial, label, lockedR
         <button type="button" className="save" onClick={save} disabled={busy}>{busy ? t.saving : t.save}</button>
         <button type="button" className="cancel" onClick={() => setOpen(false)} disabled={busy}>{t.cancel}</button>
       </div>
-      <style jsx>{styles}</style>
+      <style jsx>{`${styles}`}</style>
     </div>
   )
 }
 
+// Feuille passée en gabarit (`${styles}`) : styled-jsx lui donne sa propre
+// portée. Passée telle quelle ({styles}), elle prenait la portée partagée
+// « jsx-undefined » : deux composants s'écrasaient et la page perdait sa mise en page.
 const styles = `
   .field { position: relative; border: 1px dashed var(--orange); border-radius: 12px; padding: 8px 10px; margin: 0 0 12px; }
   .shown { min-width: 0; }
