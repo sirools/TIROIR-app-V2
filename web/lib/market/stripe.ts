@@ -58,6 +58,33 @@ export async function dashboardLink(stripe: StripeCall, accountId: string): Prom
   return link.url
 }
 
+/**
+ * Le compte bancaire de versement du vendeur, tel que Stripe le garde : la
+ * banque et les 4 derniers chiffres de l'IBAN, jamais l'IBAN entier. Tiroir
+ * ne stocke rien (décision du 20/12/2026) : relu chez Stripe à l'affichage.
+ */
+export type PayoutBank = { bankName: string | null; last4: string; country: string | null; status: 'ok' | 'error' }
+
+export function payoutBankOf(list: Record<string, unknown>): PayoutBank | null {
+  const rows = (Array.isArray(list.data) ? list.data : []).map(obj).filter(r => r.object === 'bank_account' && str(r.last4))
+  const row = rows.find(r => r.default_for_currency === true) ?? rows[0]
+  if (!row) return null
+  const last4 = String(row.last4).replace(/[^0-9A-Za-z]/g, '').slice(-4)
+  if (!last4) return null
+  return {
+    bankName: str(row.bank_name),
+    last4,
+    country: str(row.country),
+    // Stripe marque « errored » un compte sur lequel un versement a échoué.
+    status: row.status === 'errored' || row.status === 'verification_failed' ? 'error' : 'ok',
+  }
+}
+
+export async function payoutBank(stripe: StripeCall, accountId: string): Promise<PayoutBank | null> {
+  const list = await stripe<Record<string, unknown>>('GET', `/v1/accounts/${accountId}/external_accounts`, { object: 'bank_account', limit: 5 })
+  return payoutBankOf(list)
+}
+
 export type SellerState = {
   details_submitted: boolean
   transfers_active: boolean

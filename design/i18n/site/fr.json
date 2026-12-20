@@ -2638,7 +2638,19 @@
         "review": "Stripe vérifie tes informations, en général en quelques minutes. Tes ventes se règlent en main propre en attendant.",
         "active": "Les acheteurs peuvent te payer en ligne."
       },
-      "payTerms": "Conditions des ventes"
+      "payTerms": "Conditions des ventes",
+      "payBank": "Versements sur : {bank} ···· {last4}",
+      "payBankError": "Le dernier versement vers {bank} ···· {last4} a échoué : vérifie ton RIB dans « Mes versements (Stripe) ».",
+      "payBankUnknown": "ta banque",
+      "payBankNone": "Aucun compte bancaire enregistré chez Stripe pour l'instant.",
+      "payBankPrivacy": "Ton RIB est enregistré chez Stripe, jamais chez Tiroir : nous n'en voyons que la banque et les 4 derniers chiffres.",
+      "payStepsTitle": "Relier ton compte Stripe à Tiroir, pas à pas",
+      "payStep1": "Clique sur « Recevoir les paiements en ligne » : tu arrives sur une page sécurisée de Stripe, le service de paiement de Tiroir.",
+      "payStep2": "Crée ton compte Stripe, ou connecte-toi si tu en as déjà un. Si tu vends en tant que pro, utilise l'adresse e-mail de ton entreprise.",
+      "payStep3": "Renseigne ton identité (et ton entreprise si tu es pro), puis ton RIB : celui de ton compte bancaire professionnel si tu es pro.",
+      "payStep4": "Valide : tu reviens sur Tiroir. Dès que Stripe a vérifié tes informations (souvent quelques minutes), tes ventes te sont versées sur ce compte.",
+      "payStepDone": "fait",
+      "payBankEndsWith": "se terminant par {last4}"
     }
   },
   "market": {
