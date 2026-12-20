@@ -11,6 +11,7 @@ import { fill, formatEur, useCopy } from '../locales'
 import { useBillingCopy } from '../locales/billing'
 import { creditsSaleOpen, stripeEnv, type BillingPeriod, type PlanTier } from '../lib/stripeConfig'
 import { offerFromQuery, subscribePath } from '../lib/subscribeFlow'
+import { fetchPlanQuotas, FALLBACK, type PlanQuotas } from '../lib/planQuotas'
 
 // Grille V4 (page Notion « Page Tarifs — textes V4 »). Tous les prix
 // viennent de lib/offers.ts : la page, Torix et les tests lisent la même
@@ -24,7 +25,13 @@ import { offerFromQuery, subscribePath } from '../lib/subscribeFlow'
 // renvoie vers les stores, Business vers une adresse e-mail. Retour d'un
 // paiement abandonné : ?offre=…&periode=…&paiement=annule, message neutre
 // et offre gardée.
-const { free, packs, premium, pro } = OFFERS_V4
+//
+// Quotas : ceux RÉELLEMENT appliqués (app_settings, réglés dans le
+// back-office), relus au plus toutes les heures (lib/planQuotas.ts). Chaque
+// ligne de la page doit correspondre à ce que le code donne : refonte du
+// 20/12/2026 (comparaison Premium / Pro, « Ce que vous achetez avec Pro »,
+// offre Fondateurs).
+const { packs, premium, pro } = OFFERS_V4
 
 const PLAN_CARD: React.CSSProperties = { padding: '28px 24px', display: 'flex', flexDirection: 'column', gap: 18, minWidth: 0 }
 const PLAN_NAME: React.CSSProperties = { fontSize: 13, fontWeight: 700, color: 'var(--muted)', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: 8 }
@@ -34,19 +41,34 @@ const PRICE_SUB: React.CSSProperties = { fontSize: 14, color: 'var(--muted)', ma
 const LIST: React.CSSProperties = { listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: 10 }
 const ITEM: React.CSSProperties = { display: 'flex', alignItems: 'flex-start', gap: 10, fontSize: 15, color: 'var(--ink)', lineHeight: 1.35 }
 
-type Props = { paymentOpen: boolean; creditsOpen: boolean }
+type Props = { paymentOpen: boolean; creditsOpen: boolean; quotas: PlanQuotas }
 
-/** Business : sur devis, pas de paiement en ligne. */
-const BUSINESS_CONTACT = 'mailto:clement.ougier@gmail.com?subject=Tiroir%20Business'
+/** Business et offre Fondateurs : sur facture, pas de paiement en ligne. */
+const BUSINESS_CONTACT = 'mailto:hello@tiroir.app?subject=Tiroir%20Business'
+const FOUNDERS_CONTACT = 'mailto:hello@tiroir.app?subject=Tiroir%20Pro%20%E2%80%94%20offre%20Fondateurs'
 
-export default function Pricing({ paymentOpen, creditsOpen }: Props) {
+export default function Pricing({ paymentOpen, creditsOpen, quotas = FALLBACK }: Props) {
   const { t: { pricing: t }, locale } = useCopy()
   const { t: { subscribe: ts } } = useBillingCopy()
   const eur = (n: number) => formatEur(n, locale)
   // Prix de la grille HT ; affichés TTC (TVA 20 % si assujetti), HT en dessous.
   const vat = displayVatRate()
   const ttc = (ht: number) => withVat(ht, vat)
-  const n = free.aiActionsPerMonth
+  const q = quotas
+  const n = q.freeAnalyses
+  const qt = t.quotas
+  const freeQuotas = [
+    fill(qt.objects, { n: q.freeObjects }), fill(qt.analyses, { n: q.freeAnalyses }),
+    fill(qt.estimates, { n: q.freeEstimates }), fill(qt.photos, { n: q.freePhotosPerObject }),
+  ]
+  const premiumQuotas = [
+    fill(qt.analyses, { n: q.premiumAnalyses }), fill(qt.estimates, { n: q.premiumEstimates }),
+    fill(qt.enhances, { n: q.premiumEnhances }),
+  ]
+  const proQuotas = [
+    fill(qt.analyses, { n: q.proAnalyses }), fill(qt.estimates, { n: q.proEstimates }),
+    fill(qt.enhances, { n: q.proEnhances }),
+  ]
   // Offre gardée au retour de Stripe (paiement abandonné). Lue dans
   // l'adresse du navigateur : la page est statique, router.query peut
   // rester vide.
@@ -70,7 +92,7 @@ export default function Pricing({ paymentOpen, creditsOpen }: Props) {
         <meta
           name="description"
           content={fill(t.meta.description, {
-            free: n, pack: eur(packs[0].priceTtc), premium: eur(ttc(premium.monthlyHt)),
+            premium: eur(ttc(premium.monthlyHt)),
             pro: eur(ttc(pro.monthlyHt)),
           })}
         />
@@ -102,7 +124,7 @@ export default function Pricing({ paymentOpen, creditsOpen }: Props) {
               </p>
             )}
             <PeriodToggle period={period} onChange={setPeriod} labels={{ monthly: ts.monthly, yearly: ts.yearly, save: t.twoMonthsFree }} />
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 240px), 1fr))', gap: 20, maxWidth: 1180, margin: '0 auto', alignItems: 'stretch' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))', gap: 20, maxWidth: 1180, margin: '0 auto', alignItems: 'stretch' }}>
 
               {/* Free */}
               <div className="card" style={PLAN_CARD}>
@@ -112,11 +134,7 @@ export default function Pricing({ paymentOpen, creditsOpen }: Props) {
                   <div style={PRICE_SUB}>{t.free.afterQuota}</div>
                   <div style={PRICE_SUB}>{t.free.tagline}</div>
                 </div>
-                <ul style={LIST}>
-                  {t.free.features.map(f => fill(f, { n })).map(f => (
-                    <li key={f} style={ITEM}><CheckIcon /> {f}</li>
-                  ))}
-                </ul>
+                <FeatureList quotas={freeQuotas} features={t.free.features} />
                 <div style={{ marginTop: 'auto' }}>
                   <div style={{ fontSize: 13, color: 'var(--muted)', marginBottom: 8, textAlign: 'center' }}>{t.free.start}</div>
                   <StoreButtons variant="card" full locale={locale} />
@@ -135,11 +153,7 @@ export default function Pricing({ paymentOpen, creditsOpen }: Props) {
                   <YearlyLine yearly={yearly} yearlyPrice={ttc(premium.yearlyHt)} eur={eur} t={t} />
                   <div style={PRICE_SUB}>{t.premium.tagline}</div>
                 </div>
-                <ul style={LIST}>
-                  {t.premium.features.map(f => (
-                    <li key={f} style={ITEM}><CheckIcon orange /> {f}</li>
-                  ))}
-                </ul>
+                <FeatureList quotas={premiumQuotas} features={t.premium.features} orange />
                 <div style={{ marginTop: 'auto' }}>
                   {paymentOpen
                     ? <BuyLink href={subscribePath('premium', period)} label={t.premium.cta} primary />
@@ -159,11 +173,7 @@ export default function Pricing({ paymentOpen, creditsOpen }: Props) {
                   <YearlyLine yearly={yearly} yearlyPrice={ttc(pro.yearlyHt)} eur={eur} t={t} />
                   <div style={PRICE_SUB}>{t.pro.tagline}</div>
                 </div>
-                <ul style={LIST}>
-                  {t.pro.features.map(f => (
-                    <li key={f} style={ITEM}><CheckIcon /> {f}</li>
-                  ))}
-                </ul>
+                <FeatureList quotas={proQuotas} features={t.pro.features} />
                 <div style={{ marginTop: 'auto' }}>
                   {paymentOpen
                     ? <BuyLink href={subscribePath('pro', period)} label={t.pro.cta} />
@@ -204,6 +214,47 @@ export default function Pricing({ paymentOpen, creditsOpen }: Props) {
             <p style={{ textAlign: 'center', fontSize: 13, color: 'var(--muted)', maxWidth: 640, margin: '24px auto 0' }}>
               {t.note}
             </p>
+          </div>
+        </section>
+
+        {/* ── Premium ou Pro : la différence ── */}
+        <section id="comparer" className="section" style={{ background: 'var(--beige)' }} aria-labelledby="comparer-titre">
+          <div className="container" style={{ maxWidth: 960 }}>
+            <h2 id="comparer-titre" className="h2" style={{ marginBottom: 12 }}>{t.compare.title}</h2>
+            <p className="p" style={{ marginBottom: 28, maxWidth: 720 }}>{t.compare.sub}</p>
+            <CompareTable t={t.compare} quotas={q} />
+          </div>
+        </section>
+
+        {/* ── Ce que vous achetez avec Pro + offre Fondateurs ── */}
+        <section id="pro" className="section" aria-labelledby="pro-titre">
+          <div className="container" style={{ maxWidth: 960 }}>
+            <div className="pricing-pro-grid">
+              <div>
+                <h2 id="pro-titre" className="h2" style={{ marginBottom: 20 }}>{t.proDetail.title}</h2>
+                <ol className="pricing-pro-list">
+                  {t.proDetail.items.map(item => (
+                    <li key={item}>{fill(item, { month: eur(pro.monthlyHt), year: eur(pro.yearlyHt) })}</li>
+                  ))}
+                </ol>
+                <div style={{ maxWidth: 320, marginTop: 24 }}>
+                  {paymentOpen
+                    ? <BuyLink href={subscribePath('pro', period)} label={t.pro.cta} primary />
+                    : <SoonButton label={t.pro.cta} soon={t.soon} primary />}
+                </div>
+              </div>
+              <aside className="card pricing-founders" aria-labelledby="fondateurs-titre">
+                <span className="pricing-founders-badge">{t.founders.badge}</span>
+                <h3 id="fondateurs-titre" className="pricing-founders-title">{t.founders.title}</h3>
+                <ul style={LIST}>
+                  {t.founders.items.map(item => (
+                    <li key={item} style={ITEM}><CheckIcon orange /> {item}</li>
+                  ))}
+                </ul>
+                <p style={{ fontSize: 14, color: 'var(--muted)', margin: 0 }}>{t.founders.note}</p>
+                <a href={FOUNDERS_CONTACT} className="pricing-founders-cta">{t.founders.cta}</a>
+              </aside>
+            </div>
           </div>
         </section>
 
@@ -261,7 +312,7 @@ export default function Pricing({ paymentOpen, creditsOpen }: Props) {
             <div className="cta-final">
               <h3 className="h2" style={{ color: 'white' }}>{t.final.title}</h3>
               <p style={{ opacity: 0.85, marginTop: 8 }}>
-                {fill(t.final.sub, { n })}
+                {fill(t.final.sub, { n, objects: q.freeObjects })}
               </p>
               <div style={{ display: 'flex', justifyContent: 'center', marginTop: 16 }}>
                 <StoreButtons variant="onColor" locale={locale} />
@@ -272,14 +323,96 @@ export default function Pricing({ paymentOpen, creditsOpen }: Props) {
       </main>
 
       <FooterTiroirWeb />
+      <style jsx global>{`
+        .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+        .pricing-compare-wrap { overflow-x: auto; border-radius: var(--radius-lg); background: var(--white); box-shadow: var(--shadow); }
+        .pricing-compare-wrap:focus-visible { outline: 3px solid var(--orange); outline-offset: 3px; }
+        .pricing-compare { width: 100%; min-width: 600px; border-collapse: collapse; font-size: 15px; color: var(--ink); }
+        .pricing-compare th, .pricing-compare td { padding: 14px 16px; text-align: center; border-bottom: 1px solid var(--border-light); vertical-align: middle; }
+        .pricing-compare thead th { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted); }
+        .pricing-compare thead th.is-pro { color: var(--orange-700); }
+        .pricing-compare tbody th { text-align: left; font-weight: 600; }
+        .pricing-compare td.is-pro { background: var(--beige); font-weight: 700; }
+        .pricing-compare td svg { vertical-align: middle; }
+        .pricing-compare tbody tr:last-child th, .pricing-compare tbody tr:last-child td { border-bottom: none; }
+        .pricing-pro-grid { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 40px; align-items: start; }
+        @media (max-width: 860px) { .pricing-pro-grid { grid-template-columns: 1fr; } }
+        .pricing-pro-list { margin: 0; padding: 0; list-style: none; counter-reset: pro; display: flex; flex-direction: column; gap: 14px; font-size: 16px; line-height: 1.5; color: var(--ink); }
+        .pricing-pro-list li { counter-increment: pro; position: relative; padding-left: 36px; }
+        .pricing-pro-list li::before { content: counter(pro); position: absolute; left: 0; top: 1px; width: 24px; height: 24px; border-radius: var(--radius-full); background: var(--orange); color: var(--white); font-size: 13px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+        .pricing-founders { padding: 28px 24px; display: flex; flex-direction: column; gap: 16px; border: 2px solid var(--orange); }
+        .pricing-founders-badge { align-self: flex-start; background: var(--orange); color: var(--white); font-size: 12px; font-weight: 700; padding: 4px 12px; border-radius: var(--radius-full); }
+        .pricing-founders-title { margin: 0; font-size: 22px; font-weight: 800; color: var(--ink); }
+        .pricing-founders-cta { display: flex; align-items: center; justify-content: center; padding: 13px 16px; border-radius: 12px; background: var(--ink); color: var(--white); font-weight: 700; font-size: 15px; text-decoration: none; }
+        .pricing-founders-cta:focus-visible { outline: 3px solid var(--orange); outline-offset: 3px; }
+      `}</style>
     </>
   )
 }
 
 // Lu au build : paiement ouvert si Stripe est configuré sur le serveur.
-export const getStaticProps: GetStaticProps<Props> = async () => ({
-  props: { paymentOpen: stripeEnv() !== null, creditsOpen: creditsSaleOpen() },
-})
+// Quotas relus dans la base au plus toutes les heures.
+export const getStaticProps: GetStaticProps<Props> = async () => {
+  const { quotas } = await fetchPlanQuotas()
+  return {
+    props: { paymentOpen: stripeEnv() !== null, creditsOpen: creditsSaleOpen(), quotas },
+    revalidate: 3600,
+  }
+}
+
+/** Quotas d'abord (en gras), puis ce que la formule ouvre. */
+function FeatureList({ quotas, features, orange }: { quotas: string[]; features: readonly string[]; orange?: boolean }) {
+  return (
+    <ul style={LIST}>
+      {quotas.map(f => (
+        <li key={f} style={{ ...ITEM, fontWeight: 700 }}><CheckIcon orange={orange} /> {f}</li>
+      ))}
+      {features.map(f => (
+        <li key={f} style={ITEM}><CheckIcon orange={orange} /> {f}</li>
+      ))}
+    </ul>
+  )
+}
+
+type CompareCopy = {
+  caption: string; feature: string; yes: string; no: string
+  rows: readonly { label: string; free: string; premium: string; pro: string }[]
+}
+
+/** Tableau Gratuit / Premium / Pro. « yes » et « no » deviennent une icône et un texte lu. */
+function CompareTable({ t, quotas }: { t: CompareCopy; quotas: PlanQuotas }) {
+  const vars = quotas as unknown as Record<string, number>
+  const cell = (v: string) => {
+    if (v === 'yes') return <><CheckIcon orange /><span className="sr-only">{t.yes}</span></>
+    if (v === 'no') return <><span aria-hidden="true" style={{ color: 'var(--muted)' }}>—</span><span className="sr-only">{t.no}</span></>
+    return fill(v, vars)
+  }
+  return (
+    <div className="pricing-compare-wrap" role="region" aria-label={t.caption} tabIndex={0}>
+      <table className="pricing-compare">
+        <caption className="sr-only">{t.caption}</caption>
+        <thead>
+          <tr>
+            <th scope="col">{t.feature}</th>
+            <th scope="col">Free</th>
+            <th scope="col">Premium</th>
+            <th scope="col" className="is-pro">Pro</th>
+          </tr>
+        </thead>
+        <tbody>
+          {t.rows.map(r => (
+            <tr key={r.label}>
+              <th scope="row">{r.label}</th>
+              <td>{cell(r.free)}</td>
+              <td>{cell(r.premium)}</td>
+              <td className="is-pro">{cell(r.pro)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}
 
 /** Sous le prix : l'autre période, ou « deux mois offerts » sur l'annuel. */
 function YearlyLine({ yearly, yearlyPrice, eur, t }: {
