@@ -26,4 +26,4 @@ export const SALES_TERMS = {
 } as const
 
 /** Date de la dernière mise à jour du texte français (AAAA-MM-JJ). */
-export const SALES_TERMS_UPDATED = '2026-12-16'
+export const SALES_TERMS_UPDATED = '2026-12-20'

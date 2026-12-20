@@ -83,7 +83,7 @@ export default function FrBody() {
         <p><strong>Nextdoor.</strong> Le bouton « Partager sur Nextdoor » ouvre le site Nextdoor avec un texte pré-rempli (titre, prix, courte description, lien). TiROiR n'envoie rien à Nextdoor et ne reçoit aucune donnée de votre compte Nextdoor ; nous notons seulement que vous avez ouvert le partage.</p>
       </LegalSection>
 
-      <LegalSection title="10. Messagerie, offres et ventes entre particuliers">
+      <LegalSection title="10. Messagerie, offres et ventes entre membres">
         <p>Quand vous écrivez à un vendeur ou lui faites une offre (fiche de vente, vente aux enchères), l'échange passe par la messagerie privée de TiROiR. Si vous n'avez pas de compte, nous vous demandons un pseudo et une adresse e-mail.</p>
         <ul>
           <li>Votre adresse e-mail n'est <strong>jamais montrée au vendeur</strong>, ni à aucun autre utilisateur : il ne voit que votre pseudo. Elle est chiffrée (AES-256) avant son enregistrement.</li>
@@ -107,6 +107,18 @@ export default function FrBody() {
         </ul>
         <p>Finalités et bases légales : exécuter la vente et le paiement (article 6.1.b du RGPD) ; obligations légales comptables et fiscales (article 6.1.c) ; lutte contre la fraude (intérêt légitime, article 6.1.f).</p>
         <p>Conservation : les commandes et factures, 10 ans (obligation comptable) ; les données DAC7, 10 ans après l'année déclarée (article L102 AG du livre des procédures fiscales) ; l'adresse de livraison, 90 jours après la fin de la vente.</p>
+      </LegalSection>
+
+      <LegalSection title="10 ter. Ventes entre professionnels">
+        <p>Un vendeur qui remplit sa fiche de facturation vend en professionnel, sur facture (voir les <a href="/conditions-ventes">conditions des ventes</a>). Seules des entreprises peuvent alors lui faire une offre, enchérir ou payer ; une offre sans compte n&apos;est pas possible.</p>
+        <ul>
+        <li><strong>Fiche de facturation du vendeur</strong> : raison sociale, adresse, pays, SIRET, numéro de TVA s&apos;il y en a un, régime de TVA et préfixe des factures.</li>
+        <li><strong>Fiche entreprise de l&apos;acheteur</strong> : raison sociale, pays, SIRET ou numéro d&apos;immatriculation, numéro de TVA s&apos;il y en a un. Nous vérifions le format des numéros, nous ne consultons aucun registre.</li>
+        <li>Ces informations figurent sur les factures et avoirs : celles du vendeur sont vues par l&apos;acheteur, celles de l&apos;acheteur par le vendeur, pour les ventes conclues entre eux seulement.</li>
+        <li><strong>Compte bancaire de versement</strong> : il reste chez Stripe. Pour l&apos;afficher au vendeur dans « Mes ventes », nous relisons chez Stripe le nom de la banque et les 4 derniers chiffres de l&apos;IBAN, sans les enregistrer.</li>
+        </ul>
+        <p>Finalités et bases légales : réserver les ventes professionnelles aux entreprises et établir les factures (exécution du service, article 6.1.b du RGPD ; obligations comptables et fiscales, article 6.1.c).</p>
+        <p>Conservation : les fiches, tant que le compte existe (vous pouvez les modifier à tout moment, et elles sont effacées avec le compte) ; les factures et avoirs qui les reprennent, 10 ans (obligation comptable).</p>
       </LegalSection>
 
       <LegalSection title="11. Mineurs">

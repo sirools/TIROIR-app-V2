@@ -83,7 +83,7 @@ export default function EnBody() {
         <p><strong>Nextdoor.</strong> The “Share on Nextdoor” button opens the Nextdoor website with pre-filled text (title, price, short description, link). TiROiR sends nothing to Nextdoor and receives no data from your Nextdoor account; we only record that you opened the share.</p>
       </LegalSection>
 
-      <LegalSection title="10. Messages, offers and sales between individuals">
+      <LegalSection title="10. Messages, offers and sales between members">
         <p>When you write to a seller or make them an offer (sale page, auction), the exchange goes through TiROiR's private messaging. If you don't have an account, we ask for a username and an email address.</p>
         <ul>
           <li>Your email address is <strong>never shown to the seller</strong>, nor to any other user: they only see your username. It is encrypted (AES-256) before being stored.</li>
@@ -107,6 +107,18 @@ export default function EnBody() {
         </ul>
         <p>Purposes and legal bases: carrying out the sale and the payment (Article 6(1)(b) GDPR); legal accounting and tax obligations (Article 6(1)(c)); fraud prevention (legitimate interest, Article 6(1)(f)).</p>
         <p>Retention: orders and invoices, 10 years (accounting obligation); DAC7 data, 10 years after the year reported (article L102 AG of the French livre des procédures fiscales); the delivery address, 90 days after the sale ends.</p>
+      </LegalSection>
+
+      <LegalSection title="10b. Sales between businesses">
+        <p>A seller who fills in their billing details sells as a business, with invoices (see the <a href="/conditions-ventes">sale terms</a>). Only businesses can then make them an offer, bid or pay; an offer without an account is not possible.</p>
+        <ul>
+        <li><strong>Seller&apos;s billing details</strong>: legal name, address, country, SIRET, VAT number if any, VAT scheme and invoice prefix.</li>
+        <li><strong>Buyer&apos;s company details</strong>: legal name, country, SIRET or registration number, VAT number if any. We check the format of the numbers; we do not consult any register.</li>
+        <li>These details appear on invoices and credit notes: the seller&apos;s are seen by the buyer, the buyer&apos;s by the seller, only for sales concluded between them.</li>
+        <li><strong>Payout bank account</strong>: it stays with Stripe. To show it to the seller in “My sales”, we read the bank name and the last 4 digits of the IBAN from Stripe, without storing them.</li>
+        </ul>
+        <p>Purposes and legal bases: reserving business sales to companies and issuing invoices (performance of the service, Article 6(1)(b) GDPR; accounting and tax obligations, Article 6(1)(c)).</p>
+        <p>Retention: the details, as long as the account exists (you can change them at any time, and they are deleted with the account); the invoices and credit notes that contain them, 10 years (accounting obligation).</p>
       </LegalSection>
 
       <LegalSection title="11. Minors">
