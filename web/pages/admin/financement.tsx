@@ -19,6 +19,7 @@ import { adminSupabase } from '../../lib/supabase'
 import { adminNavFor, type AdminNav } from '../../lib/adminNav'
 import { loadRevenueReport } from '../../lib/revenueLoad'
 import { monthlyHtCents } from '../../lib/subscriptionRevenue'
+import CoffreDocuments from '../../components/admin/CoffreDocuments'
 import { computeFinancement, computeValorisation, DEFAULT_FINANCEMENT, DEFAULT_VALORISATION, type FinancementInputs, type ValorisationInputs } from '../../lib/financement'
 
 type Props = {
@@ -251,6 +252,8 @@ export default function Financement({ generatedAt, tiroir }: Props) {
           <p className="big">{eur(v.bas)} – {eur(v.haut)}</p>
           <p className="meta">valeur indicative, milieu de fourchette : {eur(v.milieu)}</p>
         </section>
+
+        <CoffreDocuments />
       </div>
 
       {/* Synthèse imprimée (PDF) */}
