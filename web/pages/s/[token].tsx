@@ -10,6 +10,7 @@ import BulkAuctionModal from '../../components/share/BulkAuctionModal'
 import ShareOut from '../../components/share/ShareOut'
 import LikeButton from '../../components/share/LikeButton'
 import { likeable, type LikeState } from '../../lib/likes'
+import { onVinted } from '../../lib/vinted'
 import { anonIdOf, likesOn } from '../../lib/likesServer'
 import Link from 'next/link'
 import { useRouter } from 'next/router'
@@ -42,6 +43,8 @@ interface SharedObject {
   title: string
   description: string | null
   status: string | null
+  /** 'vinted' : en vente sur Vinted, « En vente ailleurs » (lib/vinted.ts). */
+  listing_platform?: string | null
   location_note: string | null
   cover_url: string | null
   attributes: Record<string, string | number | boolean | null> | null
@@ -214,7 +217,7 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
    * La colonne n'est donc même pas demandée à la base.
    */
   const columns = [
-    'id', 'title', 'status', 'quantity', 'created_at',
+    'id', 'title', 'status', 'quantity', 'created_at', 'listing_platform',
     ...(fields.description ? ['description'] : []),
     ...(fields.location ? ['location_note'] : []),
     ...(fields.attributes ? ['attributes'] : []),
@@ -835,6 +838,7 @@ export default function ShareV2Page({ token, title, objects, allowDownload, fiel
                             </span>
                           </div>
                         )}
+                        {onVinted(obj) && <p className="elsewhere">{tl.elsewhere}</p>}
                         {fields.location && obj.location_note && (
                           <p className="location">📍 {obj.location_note}</p>
                         )}
@@ -1295,6 +1299,7 @@ export default function ShareV2Page({ token, title, objects, allowDownload, fiel
         }
         .card-cover { aspect-ratio: 1; overflow: hidden; background: var(--border-light); position: relative; }
         .like-slot { position: absolute; left: 8px; bottom: 8px; }
+        .elsewhere { margin: 4px 0 0; font-size: 13px; font-weight: 600; color: var(--muted); }
         .likes-note { margin: 0 0 12px; font-size: 13px; color: var(--muted); }
         .qty-badge {
           position: absolute; top: 8px; right: 8px;

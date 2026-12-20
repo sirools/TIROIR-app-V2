@@ -105,7 +105,8 @@
       "ctaSub": "TiROiR — snap it, catalogue it, find it.",
       "makeOffer": "Make an offer",
       "saleCtaTitle": "See something you like?",
-      "saleCtaSub": "Click “Make an offer”: your offer goes privately to the seller, nobody else sees it. The seller decides and replies in Tiroir."
+      "saleCtaSub": "Click “Make an offer”: your offer goes privately to the seller, nobody else sees it. The seller decides and replies in Tiroir.",
+      "elsewhere": "For sale elsewhere"
     },
     "object": {
       "notFound": "Item not found",
@@ -409,7 +410,7 @@
       "confirm": "Start {n} auctions, one per item? The items will be marked “for sale”.",
       "doneOne": "{n} auction started.",
       "doneOther": "{n} auctions started.",
-      "skipped": "{n} item(s) left out: sold, already in an auction or without a sale price.",
+      "skipped": "{n} item(s) left out: sold, already at auction, for sale elsewhere or without a sale price.",
       "failed": "{n} auction(s) couldn't be created. Try again in a moment.",
       "see": "See the share",
       "errorEnd": "Pick an end between one hour and 30 days from now.",
@@ -1574,6 +1575,32 @@
         "by": "by {names}",
         "others": "and {n} without an account",
         "allGuests": "without an account"
+      },
+      "vinted": {
+        "title": "Vinted: relist without selling twice",
+        "intro": "While a piece is at auction or awarded, Vinted stays locked. Once it ends, unsold pieces are ready: Tiroir prepares the listing, you paste it on Vinted. A piece for sale on Vinted no longer takes bids or offers here.",
+        "inAuction": "At auction until {date}: Vinted locked",
+        "awarded": "Awarded: to hand over to the winner, Vinted locked",
+        "ready": "Unsold: ready for Vinted",
+        "listed": "For sale on Vinted",
+        "listedPrice": "For sale on Vinted at {price}",
+        "prepare": "Prepare the Vinted listing",
+        "close": "Close",
+        "priceLabel": "Fixed price on Vinted (€)",
+        "priceLine": "Price: {price}",
+        "textLabel": "Listing text, to paste into Vinted",
+        "copy": "Copy the text",
+        "copied": "Text copied",
+        "openVinted": "Open Vinted",
+        "photosHint": "Add the photos in Vinted from your phone.",
+        "markListed": "It's live on Vinted",
+        "markSold": "Sold on Vinted",
+        "soldPrice": "Sale price (€)",
+        "confirmSold": "Confirm the sale",
+        "withdraw": "Remove from Vinted",
+        "invalidPrice": "Enter a price between €1 and €100,000.",
+        "notAllowed": "Not possible for this piece right now: it may be at auction. Reload the page.",
+        "error": "That didn't work. Try again in a moment."
       }
     },
     "persona": {

@@ -11,6 +11,7 @@
 // le prix de vente (en dessous, l'objet n'est pas vendu). Un objet sans prix
 // de vente prend le prix de départ commun s'il est donné, sinon il est laissé
 // de côté. Jamais un objet vendu, donné, perdu, ni déjà dans une vente ouverte.
+import { onVinted } from './vinted'
 import { CUSTOM_END_MAX_MS, CUSTOM_END_MIN_MS, DURATIONS, TITLE_MAX, parseAmount } from './auction'
 
 export type BulkAuctionInput = {
@@ -55,6 +56,8 @@ export type AuctionableObject = {
   quantity: number | null
   sale_price: number | null
   sale_price_lot: number | null
+  /** 'vinted' : en vente sur Vinted, laissé de côté (lib/vinted.ts). */
+  listing_platform?: string | null
 }
 
 export type PlannedAuction = { id: string; title: string; startPrice: number; reservePrice: number | null }
@@ -73,7 +76,7 @@ export function planShareAuctions(
   const create: PlannedAuction[] = []
   const skipped: { id: string; reason: SkipReason }[] = []
   for (const o of objects) {
-    if (['sold', 'given', 'lost'].includes(o.status ?? '')) { skipped.push({ id: o.id, reason: 'unavailable' }); continue }
+    if (['sold', 'given', 'lost'].includes(o.status ?? '') || onVinted(o)) { skipped.push({ id: o.id, reason: 'unavailable' }); continue }
     if (running.has(o.id)) { skipped.push({ id: o.id, reason: 'running' }); continue }
     const price = wholePrice(o)
     let startPrice: number

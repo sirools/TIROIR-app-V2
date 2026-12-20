@@ -12,6 +12,7 @@ import { outcome, minNextBid, type AuctionRow, type AuctionState, type BidRow, t
 import { loadAuthors } from './shareSuggestions'
 import { planShareAuctions, type AuctionableObject, type BulkAuctionInput, type ShareAuctionBadge, type SkipReason } from './shareAuctions'
 import { ebayClient } from './channels/config'
+import { onVinted } from './vinted'
 import { withdrawAfterStatus } from './channels/server'
 
 export type AuctionRecord = AuctionRow & {
@@ -170,9 +171,11 @@ export async function createAuction(
   /** Empreinte déjà calculée (celle du partage d'où vient la vente) : prime sur input.password. */
   opts: { passwordHash?: string | null } = {},
 ): Promise<{ ok: true; token: string } | { ok: false; error: CreateError }> {
-  const { data: rows } = await admin.from('objects').select('id, status, value_currency').in('id', input.ids).eq('user_id', userId)
+  const { data: rows } = await admin.from('objects').select('id, status, value_currency, listing_platform').in('id', input.ids).eq('user_id', userId)
   if (!rows || rows.length !== input.ids.length) return { ok: false, error: 'NOT_OWNED' }
   if (rows.some(o => ['sold', 'given', 'lost'].includes(o.status ?? ''))) return { ok: false, error: 'NOT_AVAILABLE' }
+  // En vente sur Vinted : pas d'enchère en même temps (lib/vinted.ts).
+  if (rows.some(o => onVinted(o))) return { ok: false, error: 'NOT_AVAILABLE' }
 
   // Un objet ne se vend pas dans deux ventes ouvertes à la fois.
   const { data: running } = await admin.from('auctions').select('id')
@@ -353,7 +356,7 @@ export async function createShareAuctions(
   const ids = Array.isArray(link.object_ids) ? link.object_ids : []
   if (!ids.length) return { ok: false, error: 'EMPTY' }
   const { data: objects } = await admin.from('objects')
-    .select('id, title, status, quantity, sale_price, sale_price_lot').in('id', ids).eq('user_id', userId)
+    .select('id, title, status, quantity, sale_price, sale_price_lot, listing_platform').in('id', ids).eq('user_id', userId)
   const running = new Set((await openAuctionsOn(admin, userId, ids)).flatMap(a => a.object_ids))
   const plan = planShareAuctions((objects ?? []) as AuctionableObject[], running, input)
   const passwordHash = shareHash(link)

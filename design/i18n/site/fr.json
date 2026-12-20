@@ -108,7 +108,8 @@
       "ctaSub": "TiROiR — photographie, catalogue, retrouve.",
       "makeOffer": "Faire une offre",
       "saleCtaTitle": "Une pièce te plaît ?",
-      "saleCtaSub": "Clique sur « Faire une offre » : ton offre part en privé au vendeur, personne d'autre ne la voit. Le vendeur choisit et te répond dans Tiroir."
+      "saleCtaSub": "Clique sur « Faire une offre » : ton offre part en privé au vendeur, personne d'autre ne la voit. Le vendeur choisit et te répond dans Tiroir.",
+      "elsewhere": "En vente ailleurs"
     },
     "object": {
       "notFound": "Objet introuvable",
@@ -418,7 +419,7 @@
       "confirm": "Lancer {n} enchères, une par objet ? Les objets passent « en vente ».",
       "doneOne": "{n} enchère lancée.",
       "doneOther": "{n} enchères lancées.",
-      "skipped": "{n} objet(s) laissé(s) de côté : vendu, déjà aux enchères ou sans prix de vente.",
+      "skipped": "{n} objet(s) laissé(s) de côté : vendu, déjà aux enchères, en vente ailleurs ou sans prix de vente.",
       "failed": "{n} enchère(s) n'ont pas pu être créées. Réessaie dans un instant.",
       "see": "Voir le partage",
       "errorEnd": "Choisis une fin entre dans une heure et dans 30 jours.",
@@ -1728,6 +1729,32 @@
         "by": "par {names}",
         "others": "et {n} sans compte",
         "allGuests": "sans compte"
+      },
+      "vinted": {
+        "title": "Vinted : remettre en vente sans double vente",
+        "intro": "Tant qu'une pièce est aux enchères ou adjugée, Vinted reste bloqué. À la fin, les invendues sont prêtes : Tiroir prépare l'annonce, tu la colles sur Vinted. Une pièce en vente sur Vinted n'accepte plus d'enchère ni d'offre ici.",
+        "inAuction": "Aux enchères jusqu'au {date} : Vinted bloqué",
+        "awarded": "Adjugée : à remettre au gagnant, Vinted bloqué",
+        "ready": "Invendue : prête pour Vinted",
+        "listed": "En vente sur Vinted",
+        "listedPrice": "En vente sur Vinted à {price}",
+        "prepare": "Préparer l'annonce Vinted",
+        "close": "Fermer",
+        "priceLabel": "Prix fixe sur Vinted (€)",
+        "priceLine": "Prix : {price}",
+        "textLabel": "Texte de l'annonce, à coller dans Vinted",
+        "copy": "Copier le texte",
+        "copied": "Texte copié",
+        "openVinted": "Ouvrir Vinted",
+        "photosHint": "Ajoute les photos dans Vinted depuis ton téléphone.",
+        "markListed": "C'est en ligne sur Vinted",
+        "markSold": "Vendue sur Vinted",
+        "soldPrice": "Prix de vente (€)",
+        "confirmSold": "Confirmer la vente",
+        "withdraw": "Retirer de Vinted",
+        "invalidPrice": "Indique un prix entre 1 € et 100 000 €.",
+        "notAllowed": "Impossible pour cette pièce maintenant : elle est peut-être aux enchères. Recharge la page.",
+        "error": "Ça n'a pas marché. Réessaie dans un instant."
       }
     },
     "persona": {
