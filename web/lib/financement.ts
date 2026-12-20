@@ -31,6 +31,8 @@ export type FinancementInputs = {
   salCo: number
   autres: number
   creditsEnCours: number
+  /** Loyer mensuel d'un véhicule électrique en leasing (LOA/LLD) : la banque le compte comme une charge. */
+  leasing: number
   // Crédit et bien
   prix: number; notaire: number; taux: number; duree: number; assur: number; effort: number
   // Apport
@@ -44,7 +46,7 @@ export const DEFAULT_FINANCEMENT: FinancementInputs = {
   volMkt: 0, comMkt: 5, stripe: 3, iaPrem: 0.5, iaPro: 1.3,
   nEnt: 0, pEnt: 200, nApp: 10, pApp: 10,
   fixes: 100, charges: 35, poids: 1,
-  salBrut: 0, tauxNet: 0.77, salCo: 0, autres: 0, creditsEnCours: 0,
+  salBrut: 0, tauxNet: 0.77, salCo: 0, autres: 0, creditsEnCours: 0, leasing: 0,
   prix: 300000, notaire: 7.5, taux: 3.6, duree: 25, assur: 0.3, effort: 35,
   apportBiens: 0, epargne: 0, epMois: 0, horizon: 36, perco: 0, percoOk: false,
 }
@@ -96,7 +98,8 @@ export function computeFinancement(i: FinancementInputs): FinancementResult {
 
   const salNet = (i.salBrut * i.tauxNet) / 12
   const revenusRetenus = netEntreprise * i.poids + salNet + i.salCo + i.autres
-  const mensualiteMax = Math.max(0, (revenusRetenus * i.effort) / 100 - i.creditsEnCours)
+  const charges = i.creditsEnCours + i.leasing
+  const mensualiteMax = Math.max(0, (revenusRetenus * i.effort) / 100 - charges)
 
   const parEuro = mensualiteParEuro(i.taux, i.duree, i.assur)
   const capacite = mensualiteMax / parEuro
@@ -110,8 +113,8 @@ export function computeFinancement(i: FinancementInputs): FinancementResult {
   const emprunt = Math.max(0, cout - apport)
 
   const mensualiteProjet = emprunt * parEuro
-  const tauxEffort = revenusRetenus > 0 ? ((mensualiteProjet + i.creditsEnCours) / revenusRetenus) * 100 : 0
-  const revenuNecessaire = (mensualiteProjet + i.creditsEnCours) / (i.effort / 100)
+  const tauxEffort = revenusRetenus > 0 ? ((mensualiteProjet + charges) / revenusRetenus) * 100 : 0
+  const revenuNecessaire = (mensualiteProjet + charges) / (i.effort / 100)
   const revenuManquant = Math.max(0, revenuNecessaire - revenusRetenus)
 
   const netParPro = (i.pPro * (1 - stripe) - i.iaPro) * resteApresCharges

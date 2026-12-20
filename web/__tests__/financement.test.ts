@@ -32,6 +32,13 @@ describe('simulateur de financement', () => {
     expect(a.mensualiteMax - b.mensualiteMax).toBeCloseTo(300, 6)
   })
 
+  test('le leasing d’un véhicule compte comme une charge', () => {
+    const a = computeFinancement({ ...base, salBrut: 70000 })
+    const b = computeFinancement({ ...base, salBrut: 70000, leasing: 350 })
+    expect(a.mensualiteMax - b.mensualiteMax).toBeCloseTo(350, 6)
+    expect(b.capacite).toBeLessThan(a.capacite)
+  })
+
   test('verdict : revenus suffisants mais apport léger', () => {
     const r = computeFinancement({ ...base, salBrut: 70000, salCo: 1500, apportBiens: 10000 })
     expect(r.verdict).toBe('apport')

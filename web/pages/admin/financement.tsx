@@ -19,6 +19,7 @@ import { adminSupabase } from '../../lib/supabase'
 import { adminNavFor, type AdminNav } from '../../lib/adminNav'
 import { loadRevenueReport } from '../../lib/revenueLoad'
 import { monthlyHtCents } from '../../lib/subscriptionRevenue'
+import CoffreDocuments from '../../components/admin/CoffreDocuments'
 import { computeFinancement, computeValorisation, DEFAULT_FINANCEMENT, DEFAULT_VALORISATION, type FinancementInputs, type ValorisationInputs } from '../../lib/financement'
 
 type Props = {
@@ -88,6 +89,7 @@ const BLOCKS: { title: string; hint: string; fields: Field[] }[] = [
     { k: 'salBrut', label: 'Salaire brut annuel (CDI)', unit: '€/an', step: 1000 }, { k: 'tauxNet', label: 'Taux brut → net', step: 0.01 },
     { k: 'salCo', label: 'Revenus nets du co-emprunteur', unit: '€/mois' }, { k: 'autres', label: 'Autres revenus réguliers', unit: '€/mois' },
     { k: 'creditsEnCours', label: 'Crédits en cours', unit: '€/mois' },
+    { k: 'leasing', label: 'Leasing véhicule électrique', unit: '€/mois' },
   ] },
   { title: 'Crédit et bien', hint: 'Règles HCSF : 35 % d’endettement assurance comprise, 25 ans au plus.', fields: [
     { k: 'prix', label: 'Prix du bien', unit: '€', step: 5000 }, { k: 'notaire', label: 'Frais de notaire', unit: '%', step: 0.5 },
@@ -251,6 +253,8 @@ export default function Financement({ generatedAt, tiroir }: Props) {
           <p className="big">{eur(v.bas)} – {eur(v.haut)}</p>
           <p className="meta">valeur indicative, milieu de fourchette : {eur(v.milieu)}</p>
         </section>
+
+        <CoffreDocuments />
       </div>
 
       {/* Synthèse imprimée (PDF) */}
@@ -277,6 +281,7 @@ export default function Financement({ generatedAt, tiroir }: Props) {
           {inp.poids > 0 && r.netEntreprise > 0 && <tr><td>Revenus d’entreprise retenus</td><td>{eurM(r.netEntreprise * inp.poids)}</td></tr>}
           <tr><td>Revenus retenus du foyer</td><td>{eurM(r.revenusRetenus)}</td></tr>
           <tr><td>Crédits en cours</td><td>{inp.creditsEnCours > 0 ? eurM(inp.creditsEnCours) : 'aucun'}</td></tr>
+          {inp.leasing > 0 && <tr><td>Leasing véhicule électrique</td><td>{eurM(inp.leasing)}</td></tr>}
           <tr><td>Taux d’endettement du projet</td><td>{r.tauxEffort.toFixed(1)} % (plafond {inp.effort} %)</td></tr>
           <tr><td>Capacité d’emprunt</td><td>{eur(r.capacite)}</td></tr>
         </tbody></table>
