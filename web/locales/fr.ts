@@ -620,7 +620,7 @@ const fr = {
         intro: 'Tant qu\'une pièce est aux enchères ou adjugée, les autres plateformes restent bloquées. À la fin, les invendues sont prêtes : Tiroir prépare l\'annonce, tu la colles sur Vinted ou sur Vestiaire Collective. Une pièce en vente ailleurs n\'accepte plus d\'enchère ni d\'offre ici.',
         inAuction: 'Aux enchères jusqu\'au {date} : autres plateformes bloquées',
         awarded: 'Adjugée : à remettre au gagnant, autres plateformes bloquées',
-        ready: 'Invendue : prête pour Vinted ou Vestiaire Collective',
+        ready: 'Prête pour Vinted ou Vestiaire Collective',
         listed: 'En vente sur {platform}',
         listedPrice: 'En vente sur {platform} à {price}',
         prepare: 'Préparer l\'annonce',

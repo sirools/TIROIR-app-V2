@@ -13,7 +13,8 @@ import {
 } from '../../lib/bridges'
 import type { BridgeRow } from '../../lib/bridgesServer'
 
-export default function BridgeBoard({ rows }: { rows: BridgeRow[] }) {
+/** `piece` : une seule pièce, sur sa fiche (vue du vendeur), sans le titre ni l'introduction de Mes ventes. */
+export default function BridgeBoard({ rows, variant = 'board' }: { rows: BridgeRow[]; variant?: 'board' | 'piece' }) {
   const router = useRouter()
   const { t: { inventory: { sales: { bridges: t } }, share: ts }, locale } = useCopy()
   const [open, setOpen] = useState<string | null>(null)
@@ -86,18 +87,25 @@ export default function BridgeBoard({ rows }: { rows: BridgeRow[] }) {
   }
 
   return (
-    <div className="group" id="ponts">
-      <h2>{t.title} <span>{rows.length}</span></h2>
-      <p className="section-intro">{t.intro}</p>
+    <div className={`group group-${variant}`} id="ponts">
+      {variant === 'board' && (
+        <>
+          <h2>{t.title} <span>{rows.length}</span></h2>
+          <p className="section-intro">{t.intro}</p>
+        </>
+      )}
       <ul className="list">
         {rows.map(r => (
           <li key={r.id} className={r.state === 'auction' || r.state === 'awarded' ? 'locked' : ''}>
             <div className="row">
-              <span className="thumb">
-                {r.thumb ? <img src={r.thumb} alt="" loading="lazy" /> : <span aria-hidden="true">📦</span>}
-              </span>
+              {/* Sur la fiche, la pièce est déjà au-dessus : seulement son état. */}
+              {variant === 'board' && (
+                <span className="thumb">
+                  {r.thumb ? <img src={r.thumb} alt="" loading="lazy" /> : <span aria-hidden="true">📦</span>}
+                </span>
+              )}
               <span className="text">
-                <span className="title">{r.title}</span>
+                {variant === 'board' && <span className="title">{r.title}</span>}
                 <span className="facts">{stateLine(r)}</span>
               </span>
               <span className="actions">
@@ -165,6 +173,10 @@ export default function BridgeBoard({ rows }: { rows: BridgeRow[] }) {
       </ul>
       <style jsx>{`
         .group { margin-bottom: 28px; }
+        .group-piece { margin-bottom: 0; }
+        .group-piece .list { border-radius: 12px; }
+        .group-piece .facts { font-size: 14px; color: var(--ink); }
+        .group-piece .panel, .group-piece .err { padding-left: 14px; }
         h2 { font-size: var(--text-md); font-weight: 700; margin: 0 0 12px; display: flex; align-items: baseline; gap: 8px; }
         h2 span { font-size: 13px; font-weight: 400; color: var(--muted); }
         .section-intro { margin: -6px 0 14px; font-size: 14px; line-height: 1.5; color: var(--muted); max-width: 70ch; }

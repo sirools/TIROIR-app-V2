@@ -113,7 +113,6 @@
     },
     "object": {
       "notFound": "Objet introuvable",
-      "salePreview": "Voir en vente (prototype) →",
       "salePrice": "Prix de vente",
       "yourEstimate": "Ton estimation",
       "estimatedMarketValue": "Valeur marchande estimée",
@@ -168,7 +167,27 @@
         "loupe": "Loupe",
         "loupeHandle": "Loupe, à déplacer avec la souris, le doigt ou les flèches"
       },
-      "makeOffer": "Faire une offre →"
+      "makeOffer": "Faire une offre →",
+      "seller": {
+        "badge": "Mode vendeur",
+        "intro": "C'est ta pièce : ce bloc n'est visible que par toi. Les acheteurs voient la fiche sans lui.",
+        "stateAuction": "Aux enchères jusqu'au {date} · {price} · {bids}",
+        "stateAwarded": "Adjugée à {price} : à remettre au gagnant",
+        "stateElsewhere": "En vente sur {platform}",
+        "stateForSale": "En vente",
+        "stateSold": "Vendue",
+        "stateIdle": "Pas en vente",
+        "bidsOne": "{n} enchère",
+        "bidsOther": "{n} enchères",
+        "noBid": "aucune enchère",
+        "likesOne": "{n} j'aime",
+        "likesOther": "{n} j'aime",
+        "viewSale": "Voir la fiche de vente",
+        "manageAuction": "Gérer l'enchère",
+        "edit": "Modifier la fiche",
+        "allSales": "Toutes mes ventes →",
+        "platformsTitle": "Autres plateformes"
+      }
     },
     "sale": {
       "errorGated": "Ce partage est protégé : ouvre-le d’abord et saisis son mot de passe.",
@@ -1735,7 +1754,7 @@
         "intro": "Tant qu'une pièce est aux enchères ou adjugée, les autres plateformes restent bloquées. À la fin, les invendues sont prêtes : Tiroir prépare l'annonce, tu la colles sur Vinted ou sur Vestiaire Collective. Une pièce en vente ailleurs n'accepte plus d'enchère ni d'offre ici.",
         "inAuction": "Aux enchères jusqu'au {date} : autres plateformes bloquées",
         "awarded": "Adjugée : à remettre au gagnant, autres plateformes bloquées",
-        "ready": "Invendue : prête pour Vinted ou Vestiaire Collective",
+        "ready": "Prête pour Vinted ou Vestiaire Collective",
         "listed": "En vente sur {platform}",
         "listedPrice": "En vente sur {platform} à {price}",
         "prepare": "Préparer l'annonce",
