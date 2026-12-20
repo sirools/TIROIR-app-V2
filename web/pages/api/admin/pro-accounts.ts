@@ -6,6 +6,7 @@
 //
 // La vérification is_admin porte sur la session de l'appelant ; les requêtes
 // elles-mêmes passent par le service role (l'e-mail vit dans auth.users).
+import { hasSecondFactor, MFA_REQUIRED } from '../../../lib/adminMfa'
 import type { NextApiRequest, NextApiResponse } from 'next'
 import { createServerSupabaseClient } from '@supabase/auth-helpers-nextjs'
 import { adminSupabase } from '../../../lib/supabase'
@@ -30,6 +31,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     .single()
 
   if (!me?.is_admin) return res.status(403).json({ error: 'Accès refusé' })
+  if (!(await hasSecondFactor(supabase, session.user.id))) return res.status(401).json({ error: MFA_REQUIRED })
 
   if (req.method === 'GET') {
     const q = typeof req.query.q === 'string' ? req.query.q.trim() : ''

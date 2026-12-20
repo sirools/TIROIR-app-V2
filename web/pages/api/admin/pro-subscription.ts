@@ -6,6 +6,7 @@
 // Réservé aux admins (is_admin relu avec la clé service). Le compte reste
 // Pro : l'abonnement est appliqué aussitôt (apply_stripe_subscription), le
 // webhook confirme ensuite. Logique : lib/stripe/proInvoice.ts.
+import { hasSecondFactor, MFA_REQUIRED } from '../../../lib/adminMfa'
 import type { NextApiRequest, NextApiResponse } from 'next'
 import { createServerSupabaseClient } from '@supabase/auth-helpers-nextjs'
 import { adminSupabase } from '../../../lib/supabase'
@@ -19,11 +20,13 @@ const LIVE = ['active', 'trialing', 'past_due']
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   res.setHeader('Cache-Control', 'private, no-store')
   if (req.method !== 'POST') return res.status(405).end()
-  const { data: { user } } = await createServerSupabaseClient({ req, res }).auth.getUser()
+  const supabase = createServerSupabaseClient({ req, res })
+  const { data: { user } } = await supabase.auth.getUser()
   if (!user) return res.status(401).json({ error: 'Non authentifié' })
   const db = adminSupabase()
   const { data: me } = await db.from('profiles').select('is_admin').eq('id', user.id).single()
   if (!me?.is_admin) return res.status(403).json({ error: 'Accès refusé' })
+  if (!(await hasSecondFactor(supabase, user.id))) return res.status(401).json({ error: MFA_REQUIRED })
 
   const input = parseProInvoiceInput(req.body)
   if (typeof input === 'string') return res.status(400).json({ error: input })
