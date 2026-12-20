@@ -6,9 +6,12 @@ Pages Router, déployé sur Vercel ; le back-office a son propre domaine,
 Functions), `v4/` (prochaine version, qui porte aussi ce qui devait être
 la V5), `agents/`.
 
-**Ce dépôt est public.** La stratégie (ancien dossier `strategie/`), le
-savoir de Clément (`savoir.md`) et la page Financement vivent dans le dépôt
-privé `sirools/torix-ai`, sous `prive/tiroir/`, depuis le 20/12/2026. Ce
+**Ce dépôt est public.** La stratégie (ancien dossier `strategie/`) et le
+savoir de Clément (`savoir.md`) vivent dans le dépôt privé
+`sirools/torix-ai`, sous `prive/tiroir/`, depuis le 20/12/2026. La page
+Financement du back-office (`/admin/financement`) est ici, mais seulement sa
+mécanique de calcul : aucun chiffre personnel dans le code, les saisies
+restent dans le navigateur du fondateur (localStorage), jamais en base. Ce
 dépôt n'en dépend pas : n'y remettre aucun de ces fichiers, ni aucune donnée
 financière ou personnelle. Le savoir arrive en production par la variable
 serveur `TORIX_SAVOIR`. Les mentions `strategie/…` ci-dessous et dans les
