@@ -349,6 +349,10 @@ export default function SalePage({
   const price = sheet.askingPrice
   const te = ts.edit
   const sellerView = viewer === 'owner' && !!seller && mode === 'seller'
+  // Les outils du vendeur (photos, partage, « Où sont tes acheteurs ? », messages, port)
+  // n'apparaissent qu'en vue vendeur : la vue acheteur montre la fiche comme un acheteur.
+  const ownerTools = viewer === 'owner' && mode === 'seller'
+  const asBuyer = viewer !== 'owner' || mode === 'buyer'
   const lockText = seller?.lock === 'auction' ? te.lockedAuction : seller?.lock === 'reserved' ? te.lockedReserved : null
   /** En vue vendeur, un champ devient modifiable sur place ; sinon, il s'affiche tel quel. */
   const editable = (field: EditField, label: string, node: ReactNode, multiline = false) => {
@@ -438,7 +442,7 @@ export default function SalePage({
           ) : (
             <div className="no-img">{ts.noPhoto}</div>
           )}
-          {viewer === 'owner' && <div className="photo-tools"><PhotoEditor objectId={objectId} /></div>}
+          {ownerTools && <div className="photo-tools"><PhotoEditor objectId={objectId} /></div>}
         </section>
 
         <div className="info">
@@ -509,19 +513,19 @@ export default function SalePage({
           </section>
         )}
 
-        {!sheet.sold && viewer === 'owner' && (
+        {!sheet.sold && ownerTools && (
           <section className="block">
             <ShareOut url={preview?.url ?? `/s/${token}/${objectId}/vente`} title={title ?? owner} />
           </section>
         )}
-        {!sheet.sold && (viewer === 'owner' || advice) && (
+        {!sheet.sold && (ownerTools || (viewer !== 'owner' && advice)) && (
           <TorixAdvice
             objectId={objectId} role={viewer === 'owner' ? 'seller' : 'buyer'} initial={advice}
             title={title ?? ''} price={listingPrice} url={preview?.url ?? `/s/${token}/${objectId}/vente`}
           />
         )}
 
-        {viewer !== 'owner' && <section className="block">
+        {asBuyer && <section className="block">
           <h2>{ts.howTitle}</h2>
           <div className="steps">
             <p><span className="n">1</span>{fill(ts.step1, { owner })}</p>
@@ -530,7 +534,7 @@ export default function SalePage({
           </div>
           <p className="muted small">{ts.handInPerson}</p>
         </section>}
-          {!sheet.sold && viewer === 'owner' && offersLive && (
+          {!sheet.sold && ownerTools && offersLive && (
             <div className="owner-bar">
               <p className="muted small">{ts.ownObject}</p>
               <Link href="/messages" legacyBehavior passHref><a className="link strong">{ts.openMessages}</a></Link>

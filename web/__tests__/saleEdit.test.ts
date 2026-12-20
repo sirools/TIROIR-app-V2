@@ -40,3 +40,13 @@ describe('Fiche de vente modifiable en direct (lib/saleEdit)', () => {
     expect(api).toContain("res.status(409).json({ error: 'LOCKED' })")
   })
 })
+
+describe('Vue acheteur du vendeur : aucun outil de vendeur', () => {
+  const page = readFileSync(join(__dirname, '../pages/s/[token]/[objectId]/vente.tsx'), 'utf8')
+  it('photos, partage, « Où sont tes acheteurs ? » et actions seulement en vue vendeur', () => {
+    expect(page).toContain("const ownerTools = viewer === 'owner' && mode === 'seller'")
+    expect(page).toContain('{ownerTools && <div className="photo-tools">')
+    expect(page).toContain('(ownerTools || (viewer !== \'owner\' && advice))')
+    expect(page).toContain('{!sheet.sold && ownerTools && offersLive && (')
+  })
+})
