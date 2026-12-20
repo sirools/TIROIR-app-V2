@@ -80,3 +80,12 @@ describe('Circuit du don, en réserve', () => {
     expect(sql).toContain('market_orders_donation_coherent')
   })
 })
+
+describe('association en exemple selon la langue (/marketplace)', () => {
+  it('une association du pays pour chaque langue du site, en https', async () => {
+    const { CHARITY_EXAMPLE_URLS, charityExampleUrl, CHARITY: C } = await import('../lib/charity')
+    for (const l of ['fr', 'en', 'es', 'de']) expect(CHARITY_EXAMPLE_URLS[l]).toMatch(/^https:\/\//)
+    expect(charityExampleUrl('fr')).toBe(C.url)
+    expect(charityExampleUrl('xx')).toBe(C.url)
+  })
+})

@@ -1952,34 +1952,40 @@ const en: Copy = {
       example: {
         badge: 'Example',
         target: 'Stylists and fashion',
-        name: 'La Cravate Solidaire',
-        text: 'Collects professional clothing and helps people who need it back into work.',
-        status: 'Partnership proposed, awaiting reply',
+        name: 'Smart Works',
+        text: 'A UK charity that gives women free interview clothing and one-to-one coaching to get back into work.',
+        status: 'Charity we have in mind, not yet contacted',
         link: 'Discover the charity',
       },
       causesTitle: 'For the other trades, we are looking for:',
       causes: [
         {
+          icon: 'tree',
           target: 'Nurseries, farmers, gardeners',
           cause: 'a charity that protects trees',
         },
         {
+          icon: 'recycle',
           target: 'Second-hand dealers, antique dealers, decorators',
           cause: 'a reuse charity',
         },
         {
+          icon: 'wrench',
           target: 'Craftspeople, repairers, mechanics',
           cause: 'a charity that repairs rather than throws away',
         },
         {
+          icon: 'laptop',
           target: 'Videographers and photographers',
           cause: 'a charity that brings digital equipment to people in need',
         },
         {
+          icon: 'music',
           target: 'Musicians',
           cause: 'a charity that puts music in children’s hands',
         },
         {
+          icon: 'food',
           target: 'Cooks',
           cause: 'a charity against food waste and hunger',
         },

@@ -1,11 +1,11 @@
 import Head from 'next/head'
 import Link from 'next/link'
-import { Camera, HeartHandshake, Laptop, Music, Recycle, ShieldCheck, Tag, TreePine, UtensilsCrossed, Wrench } from 'lucide-react'
+import { Camera, HeartHandshake, Laptop, Music, Recycle, Shirt, ShieldCheck, Tag, TreePine, UtensilsCrossed, Wrench } from 'lucide-react'
 import HeaderTiroirWeb from '../components/layout/HeaderTiroirWeb'
 import FooterTiroirWeb from '../components/layout/FooterTiroirWeb'
 import { localeLinks } from '../components/layout/LocaleLinks'
 import { CircularEconomy } from '../components/home/Market'
-import { CHARITY } from '../lib/charity'
+import { charityExampleUrl } from '../lib/charity'
 import { useCopy } from '../locales'
 import s from '../components/marketplace/marketplace.module.css'
 
@@ -17,15 +17,21 @@ import s from '../components/marketplace/marketplace.module.css'
 // l'accord de l'association n'est pas signé ; la page le dit (« partenariat
 // proposé », « ouvert dès l'accord signé ») et ne présente personne comme
 // partenaire. Pas de logo d'association sans son autorisation : nom et lien.
-// Une seule association nommée, en exemple ; pour les autres métiers, la
-// cause cherchée (pistes : strategie/associations-par-persona.md, local).
+// Une seule association nommée, en exemple, et celle du pays de la langue
+// (charityExampleUrl) : La Cravate Solidaire en français (contactée),
+// Smart Works en anglais, Moda re- en espagnol, Schutzgemeinschaft
+// Deutscher Wald en allemand (pas encore contactées, et la page le dit).
+// Pour les autres métiers, la cause cherchée (pistes :
+// strategie/associations-par-persona.md, local).
 // Textes : design/i18n/site/<langue>.json, section « marketplacePage ».
 
 const CONTACT = 'mailto:hello@tiroir.app?subject=Tiroir%20Marketplace'
 const CHARITY_CONTACT = 'mailto:hello@tiroir.app?subject=Tiroir%20Marketplace%20%E2%80%94%20une%20association'
 const STEP_ICONS = [Camera, Tag, ShieldCheck]
-/** Dans l'ordre des causes (design/i18n, marketplacePage.charities.causes). */
-const CAUSE_ICONS = [TreePine, Recycle, Wrench, Laptop, Music, UtensilsCrossed]
+/** Icône d'une cause (champ « icon » de marketplacePage.charities.causes). */
+const CAUSE_ICONS: Record<string, typeof TreePine> = {
+  tree: TreePine, recycle: Recycle, wrench: Wrench, laptop: Laptop, music: Music, food: UtensilsCrossed, shirt: Shirt,
+}
 
 export default function Marketplace() {
   const { t: { marketplacePage: t, home: { market } }, locale } = useCopy()
@@ -96,7 +102,7 @@ export default function Marketplace() {
                 <h4 id="mp-exemple" className={s.cardTitle}>{ex.name}</h4>
                 <p className={s.cardText}>{ex.text}</p>
                 <p className={s.status}>{ex.status}</p>
-                <a href={CHARITY.url} className={s.cardLink} target="_blank" rel="noopener noreferrer">{ex.link} ›</a>
+                <a href={charityExampleUrl(locale)} className={s.cardLink} target="_blank" rel="noopener noreferrer">{ex.link} ›</a>
               </article>
               <article className={s.card} aria-labelledby="mp-proposer">
                 <span className={s.icon}><HeartHandshake size={22} aria-hidden="true" /></span>
@@ -109,8 +115,8 @@ export default function Marketplace() {
             {/* Les autres métiers : la cause cherchée, sans nom tant que rien n'est convenu. */}
             <h4 className={s.causesTitle}>{t.charities.causesTitle}</h4>
             <ul className={s.causes}>
-              {t.charities.causes.map((c, i) => {
-                const Icon = CAUSE_ICONS[i] ?? HeartHandshake
+              {t.charities.causes.map(c => {
+                const Icon = CAUSE_ICONS[c.icon] ?? HeartHandshake
                 return (
                   <li key={c.target} className={s.cause}>
                     <span className={s.icon}><Icon size={20} aria-hidden="true" /></span>
