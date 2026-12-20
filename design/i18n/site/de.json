@@ -3144,35 +3144,41 @@
       "sub": "Tiroir ist für jede Branche gemacht, der Marketplace auch: zu jeder Branche ein passender Verein. Die Spende ist freiwillig, nie Pflicht: 2, 5 oder 10 % des Preises, nach Wahl des Käufers. Sie steht in einer eigenen Zeile, und Tiroir nimmt keine Provision darauf. Sie wird freigeschaltet, sobald die Vereinbarung mit dem jeweiligen Verein unterzeichnet ist.",
       "example": {
         "badge": "Beispiel",
-        "target": "Stylisten und Mode",
-        "name": "La Cravate Solidaire",
-        "text": "Sammelt Berufskleidung und begleitet Menschen, die es brauchen, zurück in Arbeit.",
-        "status": "Partnerschaft vorgeschlagen, Antwort ausstehend",
+        "target": "Baumschulen, Landwirte, Gärtner",
+        "name": "Schutzgemeinschaft Deutscher Wald",
+        "text": "Bundesweiter Verein für den Schutz des Waldes: Baumpflanzungen, Waldpädagogik und nachhaltige Nutzung.",
+        "status": "Vorgesehener Verein, noch nicht kontaktiert",
         "link": "Den Verein entdecken"
       },
       "causesTitle": "Für die anderen Branchen suchen wir:",
       "causes": [
         {
-          "target": "Baumschulen, Landwirte, Gärtner",
-          "cause": "einen Verein, der Bäume schützt"
+          "icon": "shirt",
+          "target": "Stylisten und Mode",
+          "cause": "einen Verein, der Menschen mit Kleidung zurück in Arbeit hilft"
         },
         {
+          "icon": "recycle",
           "target": "Trödler, Antiquitätenhändler, Dekorateurinnen",
           "cause": "einen Verein für Wiederverwendung"
         },
         {
+          "icon": "wrench",
           "target": "Handwerker, Reparateure, Mechaniker",
           "cause": "einen Verein, der repariert statt wegwirft"
         },
         {
+          "icon": "laptop",
           "target": "Videografen und Fotografen",
           "cause": "einen Verein, der Bedürftige mit digitaler Ausstattung versorgt"
         },
         {
+          "icon": "music",
           "target": "Musiker",
           "cause": "einen Verein, der Kindern Musik in die Hände gibt"
         },
         {
+          "icon": "food",
           "target": "Köche",
           "cause": "einen Verein gegen Verschwendung und Hunger"
         }

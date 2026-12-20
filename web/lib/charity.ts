@@ -25,6 +25,21 @@ export const CHARITY = {
   liveForBuyers: false as boolean,
 } as const
 
+/**
+ * Association citée en exemple sur la page /marketplace, selon la langue :
+ * une association du pays (décision du 20/12/2026). Seule La Cravate
+ * Solidaire a été contactée ; les autres sont des pistes, et la page le
+ * dit. Le don, lui, ne vise que CHARITY tant qu'il n'est pas ouvert ailleurs.
+ */
+export const CHARITY_EXAMPLE_URLS: Record<string, string> = {
+  fr: CHARITY.url,
+  en: 'https://smartworks.org.uk',
+  es: 'https://www.modare.org',
+  de: 'https://www.sdw.de',
+}
+
+export const charityExampleUrl = (locale: string): string => CHARITY_EXAMPLE_URLS[locale] ?? CHARITY.url
+
 /** Montant du don pour un palier, arrondi au centime (en euros). */
 export function donationFor(price: number, percent: number): number {
   if (!(price > 0) || !(percent > 0)) return 0

@@ -1975,26 +1975,32 @@ const fr = {
       causesTitle: 'Et pour les autres métiers, nous cherchons :',
       causes: [
         {
+          icon: 'tree',
           target: 'Pépiniéristes, agriculteurs, jardiniers',
           cause: 'une association qui protège les arbres',
         },
         {
+          icon: 'recycle',
           target: 'Brocanteurs, antiquaires, décoratrices',
           cause: 'une association du réemploi',
         },
         {
+          icon: 'wrench',
           target: 'Artisans, réparateurs, mécanos',
           cause: 'une association qui répare plutôt que jeter',
         },
         {
+          icon: 'laptop',
           target: 'Vidéastes et photographes',
           cause: 'une association qui équipe en numérique les plus fragiles',
         },
         {
+          icon: 'music',
           target: 'Musiciens',
           cause: 'une association qui met la musique entre les mains des enfants',
         },
         {
+          icon: 'food',
           target: 'Cuisiniers',
           cause: 'une association contre le gaspillage et la faim',
         },

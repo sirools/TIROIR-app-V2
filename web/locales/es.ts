@@ -1953,34 +1953,40 @@ const es: Copy = {
       example: {
         badge: 'Ejemplo',
         target: 'Estilistas y moda',
-        name: 'La Cravate Solidaire',
-        text: 'Recoge ropa profesional y acompaña hacia el empleo a quienes lo necesitan.',
-        status: 'Colaboración propuesta, a la espera de respuesta',
-        link: 'Descubrir la asociación',
+        name: 'Moda re-',
+        text: 'Cooperativa sin ánimo de lucro impulsada por Cáritas: recoge y da una segunda vida a la ropa usada, y crea empleo para personas en situación de vulnerabilidad.',
+        status: 'Entidad prevista, aún no contactada',
+        link: 'Descubrir la entidad',
       },
       causesTitle: 'Para los demás oficios, buscamos:',
       causes: [
         {
+          icon: 'tree',
           target: 'Viveristas, agricultores, jardineros',
           cause: 'una asociación que proteja los árboles',
         },
         {
+          icon: 'recycle',
           target: 'Chamarileros, anticuarios, decoradoras',
           cause: 'una asociación de reutilización',
         },
         {
+          icon: 'wrench',
           target: 'Artesanos, reparadores, mecánicos',
           cause: 'una asociación que repare en lugar de tirar',
         },
         {
+          icon: 'laptop',
           target: 'Videógrafos y fotógrafos',
           cause: 'una asociación que equipe en digital a los más frágiles',
         },
         {
+          icon: 'music',
           target: 'Músicos',
           cause: 'una asociación que ponga la música en manos de los niños',
         },
         {
+          icon: 'food',
           target: 'Cocineros',
           cause: 'una asociación contra el desperdicio y el hambre',
         },
