@@ -1228,7 +1228,8 @@
           "rate": "Several messages were just sent from this connection. Please try again in an hour.",
           "send": "The message wasn’t sent. Please try again shortly, or write to hello@tiroir.app."
         }
-      }
+      },
+      "more": "Discover Tiroir Marketplace"
     }
   },
   "pricing": {
@@ -3256,5 +3257,100 @@
     "stepTips": "Advice",
     "close": "Close",
     "done": "Done"
+  },
+  "marketplacePage": {
+    "meta": {
+      "title": "Tiroir Marketplace — second-hand that supports charities",
+      "description": "Sell and buy second-hand with Tiroir Marketplace: fair price, sale page, protected payment. And with every purchase, an optional donation to a charity for each trade."
+    },
+    "eyebrow": "Tiroir Marketplace",
+    "beta": "beta",
+    "title": "Things change hands. They don’t end up in the bin.",
+    "sub": "You sort your things in Tiroir, Tiroir helps you price them, and you sell them nearby or online. Every sale keeps an object in circulation, and can support a charity.",
+    "cta": "Request an invitation",
+    "ctaSecondary": "See pricing",
+    "how": {
+      "title": "How it works",
+      "steps": [
+        {
+          "title": "One photo, a fair price",
+          "text": "Tiroir recognises the item and looks for comparable listings to place its price."
+        },
+        {
+          "title": "A sale page",
+          "text": "Offers, auctions, reservations: share a link, in your neighbourhood or on your networks."
+        },
+        {
+          "title": "Protected payment",
+          "text": "The money is held until the buyer has the item in hand. Tiroir takes 5% of the sale, nothing more."
+        }
+      ]
+    },
+    "circular": {
+      "title": "The circular economy, for real",
+      "text": "An item resold is an item that isn’t made a second time. Tiroir Marketplace goes further: with every purchase, the buyer will be able to add a donation to a charity that keeps second-hand alive in its trade."
+    },
+    "charities": {
+      "title": "One charity per trade",
+      "sub": "Tiroir is built for every trade, and so is the marketplace: each trade gets a charity that fits it. The donation is optional, never imposed: 2, 5 or 10% of the price, as the buyer chooses. It appears on a separate line, and Tiroir takes no commission on it. It will open as soon as the agreement with each charity is signed.",
+      "example": {
+        "badge": "Example",
+        "target": "Stylists and fashion",
+        "name": "La Cravate Solidaire",
+        "text": "Collects professional clothing and helps people who need it back into work.",
+        "status": "Partnership proposed, awaiting reply",
+        "link": "Discover the charity"
+      },
+      "causesTitle": "For the other trades, we are looking for:",
+      "causes": [
+        {
+          "target": "Nurseries, farmers, gardeners",
+          "cause": "a charity that protects trees"
+        },
+        {
+          "target": "Second-hand dealers, antique dealers, decorators",
+          "cause": "a reuse charity"
+        },
+        {
+          "target": "Craftspeople, repairers, mechanics",
+          "cause": "a charity that repairs rather than throws away"
+        },
+        {
+          "target": "Videographers and photographers",
+          "cause": "a charity that brings digital equipment to people in need"
+        },
+        {
+          "target": "Musicians",
+          "cause": "a charity that puts music in children’s hands"
+        },
+        {
+          "target": "Cooks",
+          "cause": "a charity against food waste and hunger"
+        }
+      ],
+      "suggest": {
+        "title": "What about your trade?",
+        "text": "Know the charity that should be here? Suggest it to us.",
+        "link": "Suggest a charity"
+      }
+    },
+    "paths": {
+      "title": "Between individuals, between professionals",
+      "items": [
+        {
+          "title": "Between individuals",
+          "text": "Sell freely: protected payment, hand-over in person or shipping."
+        },
+        {
+          "title": "Between professionals",
+          "text": "Sale on invoice, with your bank details shown to the buyer. The Pro account adds ready-to-post listings and invoices in your company’s name."
+        }
+      ],
+      "proLink": "See the Pro plan"
+    },
+    "final": {
+      "title": "Tiroir Marketplace is in beta, by invitation.",
+      "sub": "Write to us: we’ll open your access and help you list your first items."
+    }
   }
 }

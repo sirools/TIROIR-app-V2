@@ -347,6 +347,7 @@ const es: Copy = {
           send: 'El mensaje no se ha enviado. Vuelva a intentarlo en un momento o escriba a hello@tiroir.app.',
         },
       },
+      more: 'Descubre Tiroir Marketplace',
     },
   },
   pricing: {
@@ -1913,6 +1914,101 @@ const es: Copy = {
     stepTips: 'Consejos',
     close: 'Cerrar',
     done: 'Listo',
+  },
+  marketplacePage: {
+    meta: {
+      title: 'Tiroir Marketplace — la segunda mano, al servicio de las asociaciones',
+      description: 'Vende y compra de segunda mano con Tiroir Marketplace: precio justo, página de venta, pago protegido. Y con cada compra, una donación opcional a una asociación por oficio.',
+    },
+    eyebrow: 'Tiroir Marketplace',
+    beta: 'beta',
+    title: 'Los objetos cambian de manos. No acaban en la basura.',
+    sub: 'Ordenas tus objetos en Tiroir, Tiroir te ayuda a valorarlos, y los vendes cerca de casa o en línea. Cada venta mantiene un objeto en circulación, y puede apoyar a una asociación.',
+    cta: 'Pedir una invitación',
+    ctaSecondary: 'Ver los precios',
+    how: {
+      title: 'Cómo funciona',
+      steps: [
+        {
+          title: 'Una foto, un precio justo',
+          text: 'Tiroir reconoce el objeto y busca anuncios comparables para situar su precio.',
+        },
+        {
+          title: 'Una página de venta',
+          text: 'Ofertas, subastas, reservas: compartes un enlace, en tu barrio o en tus redes.',
+        },
+        {
+          title: 'Un pago protegido',
+          text: 'El dinero se guarda hasta que el comprador tiene el objeto en la mano. Tiroir cobra el 5 % de la venta, nada más.',
+        },
+      ],
+    },
+    circular: {
+      title: 'La economía circular, de verdad',
+      text: 'Un objeto revendido es un objeto que no se fabrica por segunda vez. Tiroir Marketplace va más allá: con cada compra, el comprador podrá añadir una donación a una asociación que da vida a la segunda mano en su oficio.',
+    },
+    charities: {
+      title: 'Una asociación por oficio',
+      sub: 'Tiroir está pensado para cada oficio, y la marketplace también: a cada oficio, una asociación que se le parezca. La donación es opcional, nunca impuesta: 2, 5 o 10 % del precio, a elección del comprador. Figura en una línea aparte y Tiroir no cobra ninguna comisión sobre ella. Se abrirá en cuanto se firme el acuerdo con cada asociación.',
+      example: {
+        badge: 'Ejemplo',
+        target: 'Estilistas y moda',
+        name: 'La Cravate Solidaire',
+        text: 'Recoge ropa profesional y acompaña hacia el empleo a quienes lo necesitan.',
+        status: 'Colaboración propuesta, a la espera de respuesta',
+        link: 'Descubrir la asociación',
+      },
+      causesTitle: 'Para los demás oficios, buscamos:',
+      causes: [
+        {
+          target: 'Viveristas, agricultores, jardineros',
+          cause: 'una asociación que proteja los árboles',
+        },
+        {
+          target: 'Chamarileros, anticuarios, decoradoras',
+          cause: 'una asociación de reutilización',
+        },
+        {
+          target: 'Artesanos, reparadores, mecánicos',
+          cause: 'una asociación que repare en lugar de tirar',
+        },
+        {
+          target: 'Videógrafos y fotógrafos',
+          cause: 'una asociación que equipe en digital a los más frágiles',
+        },
+        {
+          target: 'Músicos',
+          cause: 'una asociación que ponga la música en manos de los niños',
+        },
+        {
+          target: 'Cocineros',
+          cause: 'una asociación contra el desperdicio y el hambre',
+        },
+      ],
+      suggest: {
+        title: '¿Y tu oficio?',
+        text: '¿Conoces la asociación que debería estar aquí? Propónnosla.',
+        link: 'Proponer una asociación',
+      },
+    },
+    paths: {
+      title: 'Entre particulares, entre profesionales',
+      items: [
+        {
+          title: 'Entre particulares',
+          text: 'Vendes libremente: pago protegido, entrega en mano o envío.',
+        },
+        {
+          title: 'Entre profesionales',
+          text: 'Venta con factura, con sus datos bancarios visibles para el comprador. La cuenta Pro añade anuncios listos para publicar y factura a nombre de su empresa.',
+        },
+      ],
+      proLink: 'Ver el plan Pro',
+    },
+    final: {
+      title: 'Tiroir Marketplace está en beta, por invitación.',
+      sub: 'Escríbenos: te abrimos el acceso y te ayudamos a poner a la venta tus primeros objetos.',
+    },
   },
 }
 

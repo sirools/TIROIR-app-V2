@@ -352,6 +352,7 @@ const fr = {
           send: 'Le message n\'est pas parti. Réessayez dans un instant, ou écrivez à hello@tiroir.app.',
         },
       },
+      more: 'Découvrir Tiroir Marketplace',
     },
   },
   pricing: {
@@ -1927,6 +1928,101 @@ const fr = {
     stepTips: 'Conseils',
     close: 'Fermer',
     done: 'Terminé',
+  },
+  marketplacePage: {
+    meta: {
+      title: 'Tiroir Marketplace — la seconde main, au service des associations',
+      description: 'Vends et achète de seconde main avec Tiroir Marketplace : prix juste, page de vente, paiement protégé. Et à chaque achat, un don possible à une association par métier.',
+    },
+    eyebrow: 'Tiroir Marketplace',
+    beta: 'bêta',
+    title: 'Les objets changent de main. Ils ne finissent pas à la benne.',
+    sub: 'Tu ranges tes objets dans Tiroir, Tiroir t’aide à les estimer, et tu les vends à côté de chez toi ou en ligne. Chaque vente garde un objet en circulation, et peut soutenir une association.',
+    cta: 'Demander une invitation',
+    ctaSecondary: 'Voir les tarifs',
+    how: {
+      title: 'Comment ça marche',
+      steps: [
+        {
+          title: 'Une photo, un prix juste',
+          text: 'Tiroir reconnaît l’objet et cherche des annonces comparables pour situer son prix.',
+        },
+        {
+          title: 'Une page de vente',
+          text: 'Offres, enchères, réservation : tu partages un lien, dans ton quartier ou sur tes réseaux.',
+        },
+        {
+          title: 'Un paiement protégé',
+          text: 'L’argent est gardé jusqu’à ce que l’acheteur ait l’objet en main. Tiroir prend 5 % sur la vente, rien de plus.',
+        },
+      ],
+    },
+    circular: {
+      title: 'L’économie circulaire, pour de vrai',
+      text: 'Un objet revendu, c’est un objet qu’on ne fabrique pas une deuxième fois. Tiroir Marketplace va plus loin : à chaque achat, l’acheteur pourra ajouter un don à une association qui fait vivre la seconde main dans son métier.',
+    },
+    charities: {
+      title: 'Une association par métier',
+      sub: 'Tiroir est pensé pour chaque métier : la marketplace aussi. À chaque métier, une association qui lui ressemble. Le don est facultatif, jamais imposé : 2, 5 ou 10 % du prix, au choix de l’acheteur. Il figure sur une ligne à part, et Tiroir ne prend aucune commission dessus. Il sera ouvert dès l’accord signé avec chaque association.',
+      example: {
+        badge: 'Exemple',
+        target: 'Stylistes et mode',
+        name: 'La Cravate Solidaire',
+        text: 'Collecte des vêtements professionnels et accompagne vers l’emploi celles et ceux qui en ont besoin.',
+        status: 'Partenariat proposé, en attente de réponse',
+        link: 'Découvrir l’association',
+      },
+      causesTitle: 'Et pour les autres métiers, nous cherchons :',
+      causes: [
+        {
+          target: 'Pépiniéristes, agriculteurs, jardiniers',
+          cause: 'une association qui protège les arbres',
+        },
+        {
+          target: 'Brocanteurs, antiquaires, décoratrices',
+          cause: 'une association du réemploi',
+        },
+        {
+          target: 'Artisans, réparateurs, mécanos',
+          cause: 'une association qui répare plutôt que jeter',
+        },
+        {
+          target: 'Vidéastes et photographes',
+          cause: 'une association qui équipe en numérique les plus fragiles',
+        },
+        {
+          target: 'Musiciens',
+          cause: 'une association qui met la musique entre les mains des enfants',
+        },
+        {
+          target: 'Cuisiniers',
+          cause: 'une association contre le gaspillage et la faim',
+        },
+      ],
+      suggest: {
+        title: 'Et ton métier ?',
+        text: 'Tu connais l’association qui devrait être là ? Propose-la-nous.',
+        link: 'Proposer une association',
+      },
+    },
+    paths: {
+      title: 'Entre particuliers, entre professionnels',
+      items: [
+        {
+          title: 'Entre particuliers',
+          text: 'Tu vends librement : paiement protégé, remise en main propre ou envoi.',
+        },
+        {
+          title: 'Entre professionnels',
+          text: 'Vente sur facture, avec vos coordonnées bancaires affichées à l’acheteur. Le compte Pro ajoute des annonces prêtes à publier et une facture au nom de votre société.',
+        },
+      ],
+      proLink: 'Voir l’offre Pro',
+    },
+    final: {
+      title: 'Tiroir Marketplace est en bêta, sur invitation.',
+      sub: 'Écris-nous : on t’ouvre l’accès et on t’aide à mettre en vente tes premiers objets.',
+    },
   },
 }
 

@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { HandCoins, Leaf, ShieldCheck } from 'lucide-react'
 import { useCopy } from '../../locales'
 import FounderContact from './FounderContact'
@@ -35,6 +36,7 @@ export default function Market() {
                 )
               })}
             </ul>
+            <Link href="/marketplace" className={s.more}>{t.more} ›</Link>
           </div>
           <CircularEconomy label={t.animLabel} />
         </div>
@@ -52,7 +54,7 @@ export default function Market() {
 }
 
 /** L'animation : une boucle d'objets entre quatre maisons, le tiroir au centre. */
-function CircularEconomy({ label }: { label: string }) {
+export function CircularEconomy({ label }: { label: string }) {
   // Objets (24 × 24, centrés sur 0) : lampe, chaise, livre, vélo.
   const objects = [
     <g key="lampe"><path d="M-6 -2 L-3 -10 H3 L6 -2 Z" /><rect x="-1" y="-2" width="2" height="9" /><rect x="-5" y="7" width="10" height="2" rx="1" /></g>,
