@@ -13,7 +13,8 @@
 // grille (lib/stripeConfig.ts) ; paiement fermé tant que STRIPE_MODE et la
 // clé ne sont pas posés.
 export const OFFERS_V4 = {
-  free: { aiActionsPerMonth: 20 },
+  // Gratuit : 10 analyses IA par mois, valeur appliquée en prod (app_settings.free_ai_quota_monthly, 20/12/2026).
+  free: { aiActionsPerMonth: 10 },
   packs: [
     { id: 'tiroir_credits_50', credits: 50, priceTtc: 2.99, popular: false },
     { id: 'tiroir_credits_150', credits: 150, priceTtc: 6.99, popular: true },
