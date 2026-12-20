@@ -611,7 +611,7 @@ const de: Copy = {
         intro: 'Solange ein Teil versteigert wird oder zugeschlagen ist, bleiben die anderen Plattformen gesperrt. Danach sind die unverkauften Teile bereit: Tiroir bereitet die Anzeige vor, du fügst sie bei Vinted oder Vestiaire Collective ein. Ein Teil, das woanders im Verkauf ist, nimmt hier keine Gebote und Angebote mehr an.',
         inAuction: 'In der Auktion bis {date}: andere Plattformen gesperrt',
         awarded: 'Zugeschlagen: an den Gewinner zu übergeben, andere Plattformen gesperrt',
-        ready: 'Unverkauft: bereit für Vinted oder Vestiaire Collective',
+        ready: 'Bereit für Vinted oder Vestiaire Collective',
         listed: 'Auf {platform} im Verkauf',
         listedPrice: 'Auf {platform} im Verkauf für {price}',
         prepare: 'Anzeige vorbereiten',

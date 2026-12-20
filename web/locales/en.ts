@@ -610,7 +610,7 @@ const en: Copy = {
         intro: 'While a piece is at auction or awarded, the other platforms stay locked. Once it ends, unsold pieces are ready: Tiroir prepares the listing, you paste it on Vinted or Vestiaire Collective. A piece for sale elsewhere no longer takes bids or offers here.',
         inAuction: 'At auction until {date}: other platforms locked',
         awarded: 'Awarded: to hand over to the winner, other platforms locked',
-        ready: 'Unsold: ready for Vinted or Vestiaire Collective',
+        ready: 'Ready for Vinted or Vestiaire Collective',
         listed: 'For sale on {platform}',
         listedPrice: 'For sale on {platform} at {price}',
         prepare: 'Prepare the listing',

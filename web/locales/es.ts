@@ -611,7 +611,7 @@ const es: Copy = {
         intro: 'Mientras una pieza está en subasta o adjudicada, las demás plataformas quedan bloqueadas. Al terminar, las piezas no vendidas están listas: Tiroir prepara el anuncio y tú lo pegas en Vinted o en Vestiaire Collective. Una pieza en venta en otro sitio ya no acepta pujas ni ofertas aquí.',
         inAuction: 'En subasta hasta el {date}: otras plataformas bloqueadas',
         awarded: 'Adjudicada: por entregar al ganador, otras plataformas bloqueadas',
-        ready: 'No vendida: lista para Vinted o Vestiaire Collective',
+        ready: 'Lista para Vinted o Vestiaire Collective',
         listed: 'En venta en {platform}',
         listedPrice: 'En venta en {platform} por {price}',
         prepare: 'Preparar el anuncio',

@@ -4,6 +4,9 @@ import Head from 'next/head'
 import Link from 'next/link'
 import { canOffer, isSaleShare, saleHref } from '../../../lib/shareSale'
 import LikeButton from '../../../components/share/LikeButton'
+import SellerPanel, { type SellerPanelData } from '../../../components/share/SellerPanel'
+import { bridgeRowFor } from '../../../lib/bridgesServer'
+import type { ShareAuctionBadge } from '../../../lib/shareAuctions'
 import { likeable, type LikeState } from '../../../lib/likes'
 import { onOtherPlatform } from '../../../lib/bridges'
 import { anonIdOf, likesOn } from '../../../lib/likesServer'
@@ -125,6 +128,8 @@ interface Props {
   like?: LikeState | null
   /** Le visiteur est connecté : son « j'aime » porte son nom. */
   loggedIn?: boolean
+  /** Le vendeur regarde sa propre pièce : le bloc « mode vendeur » (components/share/SellerPanel). */
+  seller?: SellerPanelData | null
 }
 
 // Libellés (statuts, types de document, confiance, périodicité) :
@@ -318,21 +323,36 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
   // Visiteurs : « Faire une offre » si le partage est une vente ou l'objet en vente (lib/shareSale).
   const offerOpen = !isOwner && canOffer(object, isSaleShare(link.options))
 
+  const badge: ShareAuctionBadge | undefined = auctionsEnabled()
+    ? (await shareAuctionBadges(supabase, link.user_id, [object.id]).catch(() => ({})) as Record<string, ShareAuctionBadge>)[object.id]
+    : undefined
+
   // Le cœur : objet à vendre (ou aux enchères, pas encore adjugé), pour un visiteur.
   let like: LikeState | null = null
-  if (!isOwner) {
-    const badge = auctionsEnabled()
-      ? (await shareAuctionBadges(supabase, link.user_id, [object.id]).catch(() => ({})) as Record<string, { sold?: boolean }>)[object.id]
-      : undefined
-    if (!badge?.sold && likeable(object, isSaleShare(link.options), Boolean(badge))) {
-      like = (await likesOn(supabase, [object.id], { userId: viewerId, anonId: anonIdOf(ctx.req) }).catch(() => ({})) as Record<string, LikeState>)[object.id] ?? null
+  if (!isOwner && !badge?.sold && likeable(object, isSaleShare(link.options), Boolean(badge))) {
+    like = (await likesOn(supabase, [object.id], { userId: viewerId, anonId: anonIdOf(ctx.req) }).catch(() => ({})) as Record<string, LikeState>)[object.id] ?? null
+  }
+
+  // Le vendeur : état de vente, enchère, « j'aime » reçus et ponts vers les autres plateformes.
+  let seller: SellerPanelData | null = null
+  if (isOwner) {
+    const [likes, bridge] = await Promise.all([
+      likesOn(supabase, [object.id], { userId: null, anonId: null }).catch(() => ({} as Record<string, LikeState>)),
+      bridgeRowFor(supabase, link.user_id, object.id).catch(() => null),
+    ])
+    seller = {
+      status: object.status,
+      listingPlatform: object.listing_platform ?? null,
+      auction: badge ? { token: badge.token, price: badge.price, currency: badge.currency, bids: badge.bids, endsAt: badge.endsAt, ...(badge.sold ? { sold: true } : {}) } : null,
+      likes: likes[object.id]?.count ?? 0,
+      bridge,
     }
   }
 
-  return { props: { token, object, images, zoomImages, documents, insurances, fields, isOwner, canList, offerOpen, like, loggedIn: viewerId !== null } }
+  return { props: { token, object, images, zoomImages, documents, insurances, fields, isOwner, canList, offerOpen, like, loggedIn: viewerId !== null, seller } }
 }
 
-export default function SharedObjectDetailPage({ token, object, images, zoomImages, documents, insurances, fields = ALL_FIELDS, error, gated, isOwner = false, canList = false, offerOpen = false, like = null, loggedIn = false }: Props) {
+export default function SharedObjectDetailPage({ token, object, images, zoomImages, documents, insurances, fields = ALL_FIELDS, error, gated, isOwner = false, canList = false, offerOpen = false, like = null, loggedIn = false, seller = null }: Props) {
   const { t: { share: t }, locale } = useCopy()
   const to = t.object
   const money = (amount: number, rawCurrency: string | null | undefined) => formatMoney(locale, amount, rawCurrency)
@@ -484,22 +504,19 @@ export default function SharedObjectDetailPage({ token, object, images, zoomImag
             <a className="back-link">← {t.common.backToShare}</a>
           </Link>
 
-          {isOwner && (
-            <Link href={`/s/${token}/${object.id}/vente`} legacyBehavior passHref>
-              <a className="sale-preview">{to.salePreview}</a>
-            </Link>
-          )}
-
           {offerOpen && (
             <Link href={saleHref(token, object.id)} legacyBehavior passHref>
               <a className="offer-cta">{to.makeOffer}</a>
             </Link>
           )}
 
-          {canList && (
-            <Link href={`/s/${token}/annonces?ids=${encodeURIComponent(object.id)}`} legacyBehavior passHref>
-              <a className="sale-preview">{t.listing.entryOne}</a>
-            </Link>
+          {isOwner && seller && (
+            <SellerPanel
+              token={token}
+              objectId={object.id}
+              data={seller}
+              listingHref={canList ? `/s/${token}/annonces?ids=${encodeURIComponent(object.id)}` : null}
+            />
           )}
 
           {/* Partager cette fiche : sur téléphone, la feuille de partage (SMS, AirDrop…) ; ailleurs, le panneau. */}
@@ -811,7 +828,6 @@ const styles = `
   .value-toggle-chevron { color: var(--muted); }
   .value-detail { display: flex; flex-direction: column; gap: 12px; padding-top: 8px; }
 
-  .sale-preview { display: inline-block; margin: 0 0 16px 12px; padding: 6px 12px; border-radius: 999px; background: var(--orange); color: var(--white); font-size: 13px; font-weight: 700; text-decoration: none; }
 
   * { box-sizing: border-box; margin: 0; padding: 0; }
   .root {

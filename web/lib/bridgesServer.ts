@@ -31,10 +31,27 @@ const ORDER: Record<BridgeRow['state'], number> = { ready: 0, listed: 1, auction
  */
 export async function bridgeBoard(admin: SupabaseClient, userId: string): Promise<BridgeRow[]> {
   const { data, error } = await admin.from('objects')
-    .select('id, title, description, attributes, status, listing_platform, sale_price, sale_price_lot, quantity, value_currency')
+    .select(ROW_COLUMNS)
     .eq('user_id', userId).eq('status', 'for_sale').in('listing_platform', ['tiroir_encheres', ...BRIDGES])
     .order('title').limit(500)
   if (error || !data?.length) return []
+  return toRows(admin, userId, data)
+}
+
+/**
+ * La ligne d'une seule pièce, pour sa fiche (vue du vendeur) : quel que soit
+ * son statut, sauf vendue, donnée ou perdue (null). Une pièce simplement
+ * possédée est « prête » : elle peut partir directement sur une plateforme.
+ */
+export async function bridgeRowFor(admin: SupabaseClient, userId: string, objectId: string): Promise<BridgeRow | null> {
+  const { data } = await admin.from('objects').select(ROW_COLUMNS).eq('id', objectId).eq('user_id', userId).limit(1)
+  if (!data?.length) return null
+  return (await toRows(admin, userId, data))[0] ?? null
+}
+
+const ROW_COLUMNS = 'id, title, description, attributes, status, listing_platform, sale_price, sale_price_lot, quantity, value_currency'
+
+async function toRows(admin: SupabaseClient, userId: string, data: unknown[]): Promise<BridgeRow[]> {
   const rows = data as {
     id: string; title: string | null; description: string | null; attributes: BridgeRow['attributes']; status: string | null
     listing_platform: string | null; sale_price: number | null; sale_price_lot: number | null; quantity: number | null; value_currency: string | null

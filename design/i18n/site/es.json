@@ -110,7 +110,6 @@
     },
     "object": {
       "notFound": "Objeto no encontrado",
-      "salePreview": "Ver como anuncio de venta (prototipo) →",
       "salePrice": "Precio de venta",
       "yourEstimate": "Tu estimación",
       "estimatedMarketValue": "Valor de mercado estimado",
@@ -165,7 +164,27 @@
         "loupe": "Lupa",
         "loupeHandle": "Lupa, muévela con el ratón, el dedo o las flechas"
       },
-      "makeOffer": "Hacer una oferta →"
+      "makeOffer": "Hacer una oferta →",
+      "seller": {
+        "badge": "Modo vendedor",
+        "intro": "Es tu pieza: solo tú ves este bloque. Los compradores ven la ficha sin él.",
+        "stateAuction": "En subasta hasta el {date} · {price} · {bids}",
+        "stateAwarded": "Adjudicada por {price}: por entregar al ganador",
+        "stateElsewhere": "En venta en {platform}",
+        "stateForSale": "En venta",
+        "stateSold": "Vendida",
+        "stateIdle": "No está en venta",
+        "bidsOne": "{n} puja",
+        "bidsOther": "{n} pujas",
+        "noBid": "ninguna puja",
+        "likesOne": "{n} me gusta",
+        "likesOther": "{n} me gusta",
+        "viewSale": "Ver la ficha de venta",
+        "manageAuction": "Gestionar la subasta",
+        "edit": "Editar la ficha",
+        "allSales": "Todas mis ventas →",
+        "platformsTitle": "Otras plataformas"
+      }
     },
     "sale": {
       "errorGated": "Este enlace está protegido: ábrelo primero e introduce su contraseña.",
@@ -1430,7 +1449,7 @@
         "intro": "Mientras una pieza está en subasta o adjudicada, las demás plataformas quedan bloqueadas. Al terminar, las piezas no vendidas están listas: Tiroir prepara el anuncio y tú lo pegas en Vinted o en Vestiaire Collective. Una pieza en venta en otro sitio ya no acepta pujas ni ofertas aquí.",
         "inAuction": "En subasta hasta el {date}: otras plataformas bloqueadas",
         "awarded": "Adjudicada: por entregar al ganador, otras plataformas bloqueadas",
-        "ready": "No vendida: lista para Vinted o Vestiaire Collective",
+        "ready": "Lista para Vinted o Vestiaire Collective",
         "listed": "En venta en {platform}",
         "listedPrice": "En venta en {platform} por {price}",
         "prepare": "Preparar el anuncio",
