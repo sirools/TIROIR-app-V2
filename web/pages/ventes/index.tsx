@@ -49,8 +49,10 @@ async function loadTax(admin: Parameters<typeof marketAllowed>[0], userId: strin
 }
 
 /** Facturation (vendeur professionnel) : pour un vendeur qui a accès aux paiements en ligne. */
-async function loadBilling(admin: Parameters<typeof marketAllowed>[0], userId: string, payments: Payments | null): Promise<Props['billing']> {
-  if (!payments) return null
+// La fiche de facturation s'affiche même avant l'ouverture du paiement en
+// ligne : le vendeur pro la remplit à l'avance, et la première vente payée
+// produit sa facture sans attendre.
+async function loadBilling(admin: Parameters<typeof marketAllowed>[0], userId: string): Promise<Props['billing']> {
   const [profile, invoices] = await Promise.all([billingOf(admin, userId), invoicesOfSeller(admin, userId)])
   return { profile, invoices }
 }
@@ -92,7 +94,7 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
   ])
   const [tax, billing] = await Promise.all([
     loadTax(gate.owner.admin, gate.owner.userId, payments).catch(e => { console.error('[ventes] DAC7', (e as Error).message); return null }),
-    loadBilling(gate.owner.admin, gate.owner.userId, payments).catch(e => { console.error('[ventes] facturation', (e as Error).message); return null }),
+    loadBilling(gate.owner.admin, gate.owner.userId).catch(e => { console.error('[ventes] facturation', (e as Error).message); return null }),
   ])
   // Sans les tables d'enchères en base, l'onglet garde ses annonces et ne montre pas la salle des ventes.
   return { props: { sales, auctions: listed.auctions, auctionsOn: on && listed.ready, offers, payments, orders, tax, billing } }
