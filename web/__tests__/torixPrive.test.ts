@@ -18,7 +18,8 @@ function clientImports(src: string): string[] {
 describe('Torix reste privé', () => {
   test('le savoir de Clément n’est pas dans les fichiers publics', () => {
     const { existsSync } = require('node:fs') as typeof import('node:fs')
-    expect(existsSync(path.resolve(__dirname, '..', 'components/torix/savoir.md'))).toBe(true)
+    // Dépôt public : savoir.md vit dans le dépôt privé torix-ai, jamais ici.
+    expect(existsSync(path.resolve(__dirname, '..', 'components/torix/savoir.md'))).toBe(false)
     expect(existsSync(path.resolve(__dirname, '..', 'public/savoir.md'))).toBe(false)
   })
 

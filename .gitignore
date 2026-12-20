@@ -42,3 +42,7 @@ npm-debug.log*
 v4/e2e/suggestions/shots/
 v4/e2e/suggestions/.pgrst.*
 v4/e2e/suggestions/.*.log
+
+# Privé : vit dans le dépôt torix-ai, jamais ici
+web/components/torix/savoir.md
+/strategie/
