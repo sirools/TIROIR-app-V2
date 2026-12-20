@@ -596,6 +596,15 @@ const en: Copy = {
       soldFor: 'Price obtained: {price}',
       onPlatform: 'on {platform}',
       leboncoin: 'Leboncoin',
+      likes: {
+        title: 'Liked pieces',
+        intro: 'How many likes each piece has. You see the names of people who were signed in; the others are counted without a name.',
+        countOne: '1 like',
+        countOther: '{n} likes',
+        by: 'by {names}',
+        others: 'and {n} without an account',
+        allGuests: 'without an account',
+      },
     },
     persona: {
       label: 'Your profile',

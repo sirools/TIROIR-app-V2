@@ -3,6 +3,11 @@ import type { GetServerSidePropsContext } from 'next'
 import Head from 'next/head'
 import Link from 'next/link'
 import { canOffer, isSaleShare, saleHref } from '../../../lib/shareSale'
+import LikeButton from '../../../components/share/LikeButton'
+import { likeable, type LikeState } from '../../../lib/likes'
+import { anonIdOf, likesOn } from '../../../lib/likesServer'
+import { auctionsEnabled } from '../../../lib/auction'
+import { shareAuctionBadges } from '../../../lib/auctionServer'
 import { useState } from 'react'
 import { ZoomIn } from 'lucide-react'
 import { createClient } from '@supabase/supabase-js'
@@ -113,6 +118,10 @@ interface Props {
   offerOpen?: boolean
   /** Propriétaire au palier Pro ou Business : « Préparer une annonce ». */
   canList?: boolean
+  /** Le cœur, sur un objet à vendre, pour un visiteur (lib/likes). */
+  like?: LikeState | null
+  /** Le visiteur est connecté : son « j'aime » porte son nom. */
+  loggedIn?: boolean
 }
 
 // Libellés (statuts, types de document, confiance, périodicité) :
@@ -293,8 +302,10 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
 
   // Prototype de vente (v4/docs/vente.md) : proposé à son seul propriétaire.
   let isOwner = false
+  let viewerId: string | null = null
   try {
     const { data } = await serverSupabase(ctx).auth.getUser()
+    viewerId = data.user?.id ?? null
     isOwner = !!data.user && data.user.id === link.user_id
   } catch {
     isOwner = false
@@ -304,10 +315,21 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
   // Visiteurs : « Faire une offre » si le partage est une vente ou l'objet en vente (lib/shareSale).
   const offerOpen = !isOwner && canOffer(object, isSaleShare(link.options))
 
-  return { props: { token, object, images, zoomImages, documents, insurances, fields, isOwner, canList, offerOpen } }
+  // Le cœur : objet à vendre (ou aux enchères, pas encore adjugé), pour un visiteur.
+  let like: LikeState | null = null
+  if (!isOwner) {
+    const badge = auctionsEnabled()
+      ? (await shareAuctionBadges(supabase, link.user_id, [object.id]).catch(() => ({})) as Record<string, { sold?: boolean }>)[object.id]
+      : undefined
+    if (!badge?.sold && likeable(object, isSaleShare(link.options), Boolean(badge))) {
+      like = (await likesOn(supabase, [object.id], { userId: viewerId, anonId: anonIdOf(ctx.req) }).catch(() => ({})) as Record<string, LikeState>)[object.id] ?? null
+    }
+  }
+
+  return { props: { token, object, images, zoomImages, documents, insurances, fields, isOwner, canList, offerOpen, like, loggedIn: viewerId !== null } }
 }
 
-export default function SharedObjectDetailPage({ token, object, images, zoomImages, documents, insurances, fields = ALL_FIELDS, error, gated, isOwner = false, canList = false, offerOpen = false }: Props) {
+export default function SharedObjectDetailPage({ token, object, images, zoomImages, documents, insurances, fields = ALL_FIELDS, error, gated, isOwner = false, canList = false, offerOpen = false, like = null, loggedIn = false }: Props) {
   const { t: { share: t }, locale } = useCopy()
   const to = t.object
   const money = (amount: number, rawCurrency: string | null | undefined) => formatMoney(locale, amount, rawCurrency)
@@ -537,6 +559,13 @@ export default function SharedObjectDetailPage({ token, object, images, zoomImag
                   </div>
                 )}
               </div>
+
+              {like && (
+                <div className="like-row">
+                  <LikeButton token={token} objectId={object.id} initial={like} size="detail" />
+                  <p className="like-note">{loggedIn ? t.likes.memberNote : t.likes.guestNote}</p>
+                </div>
+              )}
 
               {fields.location && object.location_note && <p className="location">📍 {object.location_note}</p>}
               {fields.description && object.description && <p className="description">{object.description}</p>}
@@ -834,6 +863,8 @@ const styles = `
   .status-row { display: flex; align-items: center; gap: 6px; flex-shrink: 0; padding-top: 6px; }
   .offer-cta { display: inline-flex; align-items: center; margin: 0 0 16px 12px; padding: 10px 18px; border-radius: 12px; background: var(--orange); color: var(--white); font-weight: 700; font-size: 14px; text-decoration: none; }
   .offer-cta:hover { filter: brightness(0.95); }
+  .like-row { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin: 0 0 14px; }
+  .like-note { margin: 0; font-size: 13px; color: var(--muted); }
   .share-piece { display: inline-flex; align-items: center; margin: 0 0 16px 12px; padding: 10px 18px; border-radius: 12px; border: 1.5px solid var(--border); background: var(--white); color: var(--ink); font: inherit; font-weight: 700; font-size: 14px; cursor: pointer; }
   .share-piece:hover { border-color: var(--ink); }
   .share-piece:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }

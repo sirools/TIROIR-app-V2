@@ -606,6 +606,15 @@ const fr = {
       soldFor: 'Prix obtenu : {price}',
       onPlatform: 'sur {platform}',
       leboncoin: 'Leboncoin',
+      likes: {
+        title: 'Pièces aimées',
+        intro: 'Le nombre de « j\'aime » de chaque pièce. Tu vois le nom des personnes connectées ; les autres sont comptées sans nom.',
+        countOne: '1 j\'aime',
+        countOther: '{n} j\'aime',
+        by: 'par {names}',
+        others: 'et {n} sans compte',
+        allGuests: 'sans compte',
+      },
     },
     persona: {
       // Profil choisi à l'inscription (web/lib/personas.ts) : offre gratuite comprise — tutoiement.
