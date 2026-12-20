@@ -8,13 +8,18 @@ import path from 'node:path'
 import { answerQuestion, UNKNOWN } from '../../../components/torix/knowledge'
 import { answerFromSavoir, parseSavoir, STRONG_MATCH, type SavoirEntry } from '../../../lib/torixSavoir'
 
-// savoir.md, le savoir de Clément : lu une fois par instance du serveur
-// (inclus au déploiement par next.config.js, outputFileTracingIncludes).
+// savoir.md, le savoir de Clément : lu une fois par instance du serveur.
+// Il n'est plus dans ce dépôt public (dépôt privé torix-ai,
+// prive/tiroir/savoir.md) : en production, son contenu est dans la variable
+// serveur TORIX_SAVOIR (Vercel). Un fichier local components/torix/savoir.md,
+// non versionné, sert en développement. Sans l'un ni l'autre, Torix répond
+// avec ses seules fiches.
 let savoir: SavoirEntry[] | null = null
 function loadSavoir(): SavoirEntry[] {
   if (savoir) return savoir
   try {
-    savoir = parseSavoir(readFileSync(path.join(process.cwd(), 'components/torix/savoir.md'), 'utf8'))
+    const fromEnv = process.env.TORIX_SAVOIR
+    savoir = parseSavoir(fromEnv?.trim() ? fromEnv : readFileSync(path.join(process.cwd(), 'components/torix/savoir.md'), 'utf8'))
   } catch {
     savoir = []
   }

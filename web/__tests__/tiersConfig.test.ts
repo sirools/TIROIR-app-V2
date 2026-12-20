@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import { describe, expect, test } from 'vitest'
 import { OFFERS_V4 } from '../lib/offers'
@@ -25,7 +25,8 @@ describe('config/tiers.json', () => {
     expect(packs).toEqual(OFFERS_V4.packs)
   })
 
-  test('chaque produit des stores est dans la checklist strategie/packs-stores.md', () => {
+  // La checklist vit dans le dépôt privé torix-ai (prive/tiroir/strategie/).
+  test.skipIf(!existsSync(path.join(root, 'strategie/packs-stores.md')))('chaque produit des stores est dans la checklist strategie/packs-stores.md', () => {
     const checklist = readFileSync(path.join(root, 'strategie/packs-stores.md'), 'utf8')
     const ids = [
       ...tiers.tiers.premium.store.products,

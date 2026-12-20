@@ -1,12 +1,15 @@
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import { describe, expect, test } from 'vitest'
 import { answerFromSavoir, parseSavoir } from '../lib/torixSavoir'
 
-const md = readFileSync(path.resolve(__dirname, '../components/torix/savoir.md'), 'utf8')
+// savoir.md n'est plus dans ce dépôt public (dépôt privé torix-ai) : ces
+// tests ne tournent que là où une copie locale non versionnée existe.
+const file = path.resolve(__dirname, '../components/torix/savoir.md')
+const md = existsSync(file) ? readFileSync(file, 'utf8') : ''
 const entries = parseSavoir(md)
 
-describe('Torix puise dans savoir.md', () => {
+describe.skipIf(!md)('Torix puise dans savoir.md', () => {
   test('chaque puce devient une entrée avec son registre', () => {
     expect(entries.length).toBeGreaterThan(10)
     expect(new Set(entries.map(e => e.register))).toEqual(new Set(['fait', 'principe', 'decision']))

@@ -4,7 +4,15 @@ Monorepo : `mobile/` (app Expo, voir `mobile/CLAUDE.md`), `web/` (Next.js,
 Pages Router, déployé sur Vercel ; le back-office a son propre domaine,
 `backoffice.tiroir.app`, voir `web/BACKOFFICE.md`), `supabase/` (migrations et Edge
 Functions), `v4/` (prochaine version, qui porte aussi ce qui devait être
-la V5), `agents/`, `strategie/`.
+la V5), `agents/`.
+
+**Ce dépôt est public.** La stratégie (ancien dossier `strategie/`), le
+savoir de Clément (`savoir.md`) et la page Financement vivent dans le dépôt
+privé `sirools/torix-ai`, sous `prive/tiroir/`, depuis le 20/12/2026. Ce
+dépôt n'en dépend pas : n'y remettre aucun de ces fichiers, ni aucune donnée
+financière ou personnelle. Le savoir arrive en production par la variable
+serveur `TORIX_SAVOIR`. Les mentions `strategie/…` ci-dessous et dans les
+autres documents renvoient à ce dépôt privé.
 
 ## Adresses à donner au fondateur
 
