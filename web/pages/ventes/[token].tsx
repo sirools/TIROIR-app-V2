@@ -11,6 +11,7 @@
 // Sans paiement : à la fin, Tiroir affiche le meilleur enchérisseur,
 // vendeur et acheteur s'arrangent. Ce que voit un invité est composé par
 // lib/auctionServer.ts : ni emplacement, ni notes, ni prix de réserve.
+import { sellerIsPro } from '../../lib/proSalesServer'
 import ProSaleNotice from '../../components/sales/ProSaleNotice'
 import type { GetServerSidePropsContext } from 'next'
 import Head from 'next/head'
@@ -50,6 +51,8 @@ type Props = {
   needsPseudo: boolean
   /** Balises d'aperçu (Facebook, messageries). */
   preview?: LinkPreview
+  /** Vendeur professionnel : vente sur facture, entre professionnels (lib/proSales.ts). */
+  proSale?: boolean
 }
 
 export async function getServerSideProps(ctx: GetServerSidePropsContext) {
@@ -100,13 +103,14 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
   const money = (n: number) => n.toLocaleString(intlLocale(locale), { style: 'currency', currency: view.currency, maximumFractionDigits: n % 1 ? 2 : 0 })
   const top = view.bids.reduce((m, b) => Math.max(m, b.amount), 0)
   const end = new Date(view.endsAt).toLocaleString(intlLocale(locale), { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris' })
+  const proSale = await sellerIsPro(admin, auction.user_id)
   const description = view.state === 'open'
     ? fill(ta.ogOpen, {
       price: money(top || view.startPrice),
       bids: view.bids.length ? fill(view.bids.length === 1 ? ta.bidsOne : ta.bidsOther, { n: view.bids.length }) : ta.noBid,
       end, min: money(view.nextBid),
     })
-    : ta.ogClosed
+    : proSale ? ta.ogClosedPro : ta.ogClosed
   const preview: LinkPreview = {
     url,
     image: auction.password_hash ? null : `${origin}${auctionImagePath(token)}`,
@@ -116,7 +120,7 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
   // Conseils de Torix : sur le premier lot (une vente d'un seul objet, le plus souvent).
   const firstLot = auction.object_ids[0]
   const advice = firstLot ? await loadAdvice(admin, firstLot, viewerId === auction.user_id).catch(() => null) : null
-  return { props: { token, view, gated: false, loggedIn: viewerId !== null, canContact, sellerPseudo, needsPseudo, preview, payBox, advice } }
+  return { props: { token, view, gated: false, loggedIn: viewerId !== null, canContact, sellerPseudo, needsPseudo, preview, payBox, advice, proSale } }
 }
 
 function Avatar({ who }: { who: Person }) {
@@ -129,7 +133,7 @@ function Avatar({ who }: { who: Person }) {
     )
 }
 
-export default function AuctionPage({ token, view, gated, loggedIn, canContact, sellerPseudo, needsPseudo, preview, payBox, advice = null }: Props) {
+export default function AuctionPage({ token, view, gated, loggedIn, canContact, sellerPseudo, needsPseudo, preview, payBox, advice = null, proSale = false }: Props) {
   const router = useRouter()
   const { t: { inventory: { auction: t }, auctions: ta, share, layout, messages: { contact: tm }, photos: tp }, locale } = useCopy()
   const [password, setPassword] = useState('')
@@ -283,7 +287,7 @@ export default function AuctionPage({ token, view, gated, loggedIn, canContact, 
         <main className="main">
           {isSeller && <Link href="/ventes" legacyBehavior passHref><a className="back-link">{t.back}</a></Link>}
           <p className="kicker">{t.privateSale} · {fill(t.soldBy, { name: view.seller.firstName })}</p>
-          <ProSaleNotice />
+          {proSale && <ProSaleNotice />}
           <h1 className="page-title">{view.title}</h1>
 
           <div className="layout">

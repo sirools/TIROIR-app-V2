@@ -9,9 +9,11 @@
       "protected": "Protected share — TiROiR",
       "sale": "Sale listing — Tiroir",
       "saleItem": "{title} — for sale on Tiroir",
-      "ogSale": "{price} · {condition}. Make {owner} an offer on Tiroir: an invoiced sale, between businesses.",
-      "ogSaleNoCondition": "{price}. Make {owner} an offer on Tiroir: an invoiced sale, between businesses.",
-      "ogImageAlt": "Photo of “{title}”"
+      "ogSale": "{price} · {condition}. Make {owner} an offer on Tiroir: a sale between individuals, payment and hand-over in person.",
+      "ogSaleNoCondition": "{price}. Make {owner} an offer on Tiroir: a sale between individuals, payment and hand-over in person.",
+      "ogImageAlt": "Photo of “{title}”",
+      "ogSalePro": "{price} · {condition}. Make {owner} an offer on Tiroir: an invoiced sale, between businesses.",
+      "ogSaleNoConditionPro": "{price}. Make {owner} an offer on Tiroir: an invoiced sale, between businesses."
     },
     "common": {
       "backToShare": "Back to the share",
@@ -204,7 +206,7 @@
       "originNone": "{owner} hasn’t set a price yet. Suggest your own.",
       "range": "Estimated at between {min} and {max} on the market.",
       "offeredBy": "Offered by {owner}",
-      "member": "Tiroir member · sale between businesses",
+      "member": "Tiroir member · private sale",
       "storyTitle": "Its story",
       "storySince": "In {owner}’s Tiroir since {date}.",
       "storyBought": "Bought in {date}.",
@@ -253,7 +255,7 @@
         "PSEUDO_TAKEN": "This username is taken. Pick another one.",
         "generic": "The offer wasn’t sent. Try again.",
         "RESERVED": "This item has just been reserved.",
-        "PRO_REQUIRED": "Businesses only: log in and enter your company details to buy."
+        "PRO_REQUIRED": "This seller sells with invoices, between businesses: log in and enter your company details to buy."
       },
       "reserved": "Reserved",
       "reservedText": "{owner} accepted an offer: the item is reserved.",
@@ -282,7 +284,8 @@
           "AUTH_REQUIRED": "Log in again to edit your page.",
           "generic": "Saving didn't work. Try again."
         }
-      }
+      },
+      "memberPro": "Tiroir member · invoiced sale between businesses"
     },
     "listing": {
       "metaTitle": "Prepare a listing — Tiroir",
@@ -470,8 +473,7 @@
       "bidsOne": "{n} bid",
       "bidsOther": "{n} bids",
       "endsOn": "ends {date}",
-      "sold": "🔨 Sold · {amount}",
-      "errorBilling": "A Tiroir sale is between businesses: fill in your billing details first."
+      "sold": "🔨 Sold · {amount}"
     },
     "likes": {
       "like": "Like",
@@ -755,8 +757,7 @@
       "saleOn": "Yes, this share is a sale",
       "saleOffHint": "“Make an offer” only shows on items marked “for sale”.",
       "saleOnHint": "Every item in the share shows “Make an offer” to visitors of the link. Offers land in your Sales tab.",
-      "saleBadge": "Sale",
-      "billingRequired": "A Tiroir sale is between businesses: fill in your billing details first."
+      "saleBadge": "Sale"
     },
     "errors": {
       "invalidCredentials": "Incorrect email or password. No Tiroir account yet? It takes a minute to create one.",
@@ -1749,8 +1750,7 @@
         "NOT_AVAILABLE": "One of these items is already sold, given away or lost.",
         "ALREADY_IN_AUCTION": "One of these items is already in an ongoing sale.",
         "generic": "The sale could not be opened. Try again.",
-        "endsAt": "Pick an end date between one hour and 30 days from now.",
-        "BILLING_REQUIRED": "A Tiroir sale is between businesses: fill in your billing details first."
+        "endsAt": "Pick an end date between one hour and 30 days from now."
       },
       "metaTitle": "{title} — Tiroir private sale",
       "privateSale": "Private sale",
@@ -1771,7 +1771,7 @@
         "PASSWORD_REQUIRED": "Enter the link password first.",
         "generic": "The bid did not go through. Try again.",
         "RATE_LIMITED": "Too many bids in a short time. Try again in an hour.",
-        "PRO_REQUIRED": "Businesses only: log in and enter your company details to buy."
+        "PRO_REQUIRED": "This seller sells with invoices, between businesses: log in and enter your company details to buy."
       },
       "signInToBid": "Sign in to bid",
       "signInHint": "You need a Tiroir account to bid. It is free.",
@@ -1806,12 +1806,13 @@
       "notFoundTitle": "Sale not found",
       "notFoundText": "This link does not exist, or no longer does.",
       "ogOpen": "Auction under way: {price} · {bids} · ends {end}. Minimum offer: {min}. Payment and hand-over in person.",
-      "ogClosed": "Private auction on Tiroir, between businesses.",
+      "ogClosed": "Private auction on Tiroir, between individuals.",
       "ogProtected": "Private sale protected by a password.",
       "hammer": "🔨 Sell to {name} for {amount}",
       "hammerConfirm": "Sell now to {name} for {amount}? The auction stops right away: no one else can bid, {name} is notified and you arrange the handover together.",
       "hammerHint": "You don’t have to wait for the end: if the price suits you, sell to the highest bidder.",
-      "hammerChanged": "A new bid just came in: check the new amount before selling."
+      "hammerChanged": "A new bid just came in: check the new amount before selling.",
+      "ogClosedPro": "Private auction on Tiroir, between businesses."
     },
     "channels": {
       "title": "Sell elsewhere",
@@ -2819,7 +2820,7 @@
       "REASON": "Choose the problem.",
       "BODY": "Tell us what happened.",
       "BAD_STATUS": "This step is no longer possible for this order.",
-      "PRO_REQUIRED": "Businesses only: log in and enter your company details to buy."
+      "PRO_REQUIRED": "This seller sells with invoices, between businesses: log in and enter your company details to buy."
     },
     "order": {
       "metaTitle": "Order · Tiroir",
@@ -2948,9 +2949,9 @@
     },
     "billing": {
       "title": "Invoicing (businesses)",
-      "intro": "A Tiroir sale is invoiced, between businesses. Fill in your details to sell: every sale paid online then produces an invoice in your name, sent to the buyer and to you, numbered without gaps. A refund produces a credit note.",
-      "statusOn": "Invoices are on for your sales paid online.",
-      "statusOff": "No details yet: you can't sell yet (invoiced sale, between businesses).",
+      "intro": "Selling as a business? Fill in your details: your sales become invoiced sales between businesses. Only companies (with their company details) can then make an offer, bid or pay. Every sale paid online produces an invoice in your name, sent to the buyer and to you, numbered without gaps. A refund produces a credit note. Without details, you sell as a private person, to anyone.",
+      "statusOn": "Invoices on: your sales are invoiced, between businesses.",
+      "statusOff": "No details: your sales stay private sales, without invoices, open to everyone.",
       "open": "Fill in invoicing details",
       "update": "Edit details",
       "save": "Save",
@@ -2991,7 +2992,7 @@
     "proBuyer": {
       "metaTitle": "Company details — Tiroir",
       "title": "Your company details",
-      "intro": "A Tiroir sale is invoiced, between businesses. To make an offer, bid or pay, enter the company that is buying: it will appear on your invoices.",
+      "intro": "This seller sells with invoices, between businesses. To make an offer, bid or pay, enter the company that is buying: it will appear on your invoices.",
       "viaBilling": "Your seller billing details already let you buy. Fill this in only if you buy on behalf of another company.",
       "legalName": "Company name",
       "country": "Country (two-letter code)",

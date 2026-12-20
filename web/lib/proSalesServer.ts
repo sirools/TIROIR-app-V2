@@ -39,7 +39,17 @@ export async function canBuyPro(admin: SupabaseClient, userId: string | null | u
   return Boolean(await buyerCompanyOf(admin, userId).catch(() => null))
 }
 
-/** Peut vendre dans une vente Tiroir (partage en vente, enchères) : fiche de facturation remplie. */
-export async function canSellPro(admin: SupabaseClient, userId: string): Promise<boolean> {
-  return Boolean(await billingOf(admin, userId).catch(() => null))
+/**
+ * Deux voies (décision du 20/12/2026) : un particulier (un salarié, par
+ * exemple) vend librement, sans facture, à qui il veut ; un vendeur qui a
+ * sa fiche de facturation vend sur facture, entre professionnels.
+ */
+export async function sellerIsPro(admin: SupabaseClient, sellerId: string): Promise<boolean> {
+  return Boolean(await billingOf(admin, sellerId).catch(() => null))
+}
+
+/** Peut acheter à ce vendeur : libre chez un particulier, une entreprise chez un vendeur pro. */
+export async function buyerAllowed(admin: SupabaseClient, sellerId: string, buyerId: string | null | undefined): Promise<boolean> {
+  if (!(await sellerIsPro(admin, sellerId))) return true
+  return canBuyPro(admin, buyerId)
 }

@@ -273,7 +273,6 @@ const accountEs: AccountCopy = {
     saleOffHint: '«Hacer una oferta» solo aparece en los objetos con el estado «en venta».',
     saleOnHint: 'Cada objeto del enlace muestra «Hacer una oferta» a quienes lo visitan. Las ofertas llegan a tu pestaña Ventas.',
     saleBadge: 'Venta',
-    billingRequired: 'Una venta Tiroir es entre profesionales: rellene primero su ficha de facturación.',
   },
   errors: {
     invalidCredentials: 'Correo o contraseña incorrectos. ¿Aún no tienes cuenta de Tiroir? Se crea en un minuto.',

@@ -1,5 +1,6 @@
 import type { GetServerSideProps } from 'next'
 import ProSaleNotice from '../components/sales/ProSaleNotice'
+import { sellerIsPro } from '../lib/proSalesServer'
 import Head from 'next/head'
 import { useState } from 'react'
 import { serverSupabase, adminSupabase } from '../lib/supabase'
@@ -33,16 +34,20 @@ interface ShareLinkCard {
 
 interface Props {
   shares: ShareLinkCard[]
+  /** Fiche de facturation remplie : ses ventes se font sur facture, entre professionnels (lib/proSales.ts). */
+  sellerPro?: boolean
 }
 
 // ── Modale de paramètres ────────────────────────────────────────────────────────
 
 function ShareSettingsModal({
   share,
+  sellerPro,
   onClose,
   onSaved,
 }: {
   share: ShareLinkCard
+  sellerPro: boolean
   onClose: () => void
   onSaved: (updated: { isArchived: boolean; options: ShareOptions }) => void
 }) {
@@ -53,7 +58,7 @@ function ShareSettingsModal({
   const [welcome, setWelcome] = useState(share.options.welcome_message ?? '')
   const [saleMode, setSaleMode] = useState(!!share.options.sale_mode)
   const [saving, setSaving] = useState(false)
-  const [error, setError] = useState<'passwordRequired' | 'saveError' | 'billingRequired' | null>(null)
+  const [error, setError] = useState<'passwordRequired' | 'saveError' | null>(null)
 
   async function handleSave() {
     setError(null)
@@ -78,7 +83,7 @@ function ShareSettingsModal({
       const data = res ? await res.json().catch(() => null) : null
 
       if (!res?.ok || !data?.options) {
-        setError(data?.error === 'PASSWORD_REQUIRED' ? 'passwordRequired' : data?.error === 'BILLING_REQUIRED' ? 'billingRequired' : 'saveError')
+        setError(data?.error === 'PASSWORD_REQUIRED' ? 'passwordRequired' : 'saveError')
         return
       }
 
@@ -148,7 +153,7 @@ function ShareSettingsModal({
             </button>
           </div>
           <p className="welcome-hint">{saleMode ? t.saleOnHint : t.saleOffHint}</p>
-          {saleMode && <ProSaleNotice />}
+          {saleMode && sellerPro && <ProSaleNotice />}
         </div>
 
         <div className="field">
@@ -175,7 +180,6 @@ function ShareSettingsModal({
         </div>
 
         {error && <p className="modal-error">{t[error]}</p>}
-        {error === 'billingRequired' && <ProSaleNotice kind="seller" />}
 
         <div className="modal-actions">
           <button type="button" className="btn-ghost" onClick={onClose} disabled={saving}>{t.cancel}</button>
@@ -238,7 +242,7 @@ function ShareSettingsModal({
 
 // ── Page ──────────────────────────────────────────────────────────────────────
 
-export default function MesPartages({ shares: initialShares }: Props) {
+export default function MesPartages({ shares: initialShares, sellerPro = false }: Props) {
   const { t: { account: { myShares: t } }, locale } = useCopy()
   const now = Date.now()
   const [sortAsc, setSortAsc] = useState(false)
@@ -376,6 +380,7 @@ export default function MesPartages({ shares: initialShares }: Props) {
       {editingShare && (
         <ShareSettingsModal
           share={editingShare}
+          sellerPro={sellerPro}
           onClose={() => setEditingToken(null)}
           onSaved={({ isArchived, options }) => {
             setShares(prev => prev.map(s => s.token === editingShare.token ? { ...s, isArchived, options } : s))
@@ -513,5 +518,5 @@ export const getServerSideProps: GetServerSideProps = async (ctx) => {
     photos: mosaics[l.id] ?? [],
   }))
 
-  return { props: { shares } }
+  return { props: { shares, sellerPro: await sellerIsPro(admin, session.user.id) } }
 }

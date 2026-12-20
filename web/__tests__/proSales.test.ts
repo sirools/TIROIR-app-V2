@@ -30,23 +30,25 @@ describe('Vente entre professionnels : fiche acheteur (lib/proSales)', () => {
   })
 })
 
-describe('Vente entre professionnels : gardes des API', () => {
-  it('offre, enchère et paiement exigent une entreprise', () => {
-    expect(read('pages/api/offers/index.ts')).toContain('if (!user || !(await canBuyPro(admin, user.id)))')
-    expect(read('pages/api/auctions/[token].ts')).toContain('if (!(await canBuyPro(admin, user.id))) return res.status(403).json({ error: PRO_REQUIRED })')
-    expect(read('pages/api/sales/pay.ts')).toContain('if (!(await canBuyPro(adminSupabase(), user.id))) return res.status(403).json({ error: PRO_REQUIRED })')
+describe('Deux voies : particuliers libres, professionnels entre eux', () => {
+  it('l’acheteur n’est contrôlé que chez un vendeur professionnel', () => {
+    expect(read('pages/api/offers/index.ts')).toContain('if (!(await buyerAllowed(admin, target.sellerId, user?.id)))')
+    expect(read('pages/api/auctions/[token].ts')).toContain('if (!(await buyerAllowed(admin, auction.user_id, user.id))) return res.status(403).json({ error: PRO_REQUIRED })')
+    expect(read('pages/api/sales/pay.ts')).toContain('buyerAllowed(adminSupabase(), sale.sellerId, user.id)')
+    expect(read('lib/proSalesServer.ts')).toContain('if (!(await sellerIsPro(admin, sellerId))) return true')
   })
 
-  it('mettre en vente exige la fiche de facturation du vendeur', () => {
-    expect(read('pages/api/auctions/index.ts')).toContain('canSellPro(adminSupabase(), user.id)')
-    expect(read('pages/api/shares/[token]/encheres.ts')).toContain('canSellPro(adminSupabase(), user.id)')
-    expect(read('pages/api/shares/settings.ts')).toContain("body.saleMode === true && link.options?.sale_mode !== true && !(await canSellPro(admin, user.id))")
-  })
-
-  it('plus de « entre particuliers » dans les textes du site', () => {
-    for (const l of ['fr', 'en', 'es', 'de']) {
-      const s = read(`../design/i18n/site/${l}.json`)
-      expect(s).not.toMatch(/entre particuliers|between individuals|entre particulares|unter Privatleuten|von privat an privat/)
+  it('un particulier peut toujours mettre en vente : aucune garde côté vendeur', () => {
+    for (const f of ['pages/api/auctions/index.ts', 'pages/api/shares/[token]/encheres.ts', 'pages/api/shares/settings.ts']) {
+      expect(read(f)).not.toMatch(/proSales/)
     }
+  })
+
+  it('deux jeux de textes : particulier et professionnel', () => {
+    const fr = JSON.parse(read('../design/i18n/site/fr.json'))
+    expect(fr.share.sale.member).toMatch(/entre particuliers/)
+    expect(fr.share.sale.memberPro).toMatch(/entre professionnels/)
+    expect(fr.share.meta.ogSalePro).toMatch(/sur facture, entre professionnels/)
+    expect(read('pages/s/[token]/[objectId]/vente.tsx')).toContain('{proSale && <ProSaleNotice />}')
   })
 })

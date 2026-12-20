@@ -14,8 +14,6 @@ export type ProBuyerField = 'legalName' | 'country' | 'companyId' | 'vatNumber'
 
 /** Code d'erreur des API quand l'acheteur n'a pas de fiche professionnelle. */
 export const PRO_REQUIRED = 'PRO_REQUIRED'
-/** Code d'erreur quand le vendeur n'a pas de fiche de facturation. */
-export const BILLING_REQUIRED = 'BILLING_REQUIRED'
 /** Où l'acheteur remplit sa fiche. */
 export const PRO_BUYER_PATH = '/achats/professionnel'
 

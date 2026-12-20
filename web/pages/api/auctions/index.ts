@@ -2,8 +2,6 @@
 // ouvre une vente privée sur un ou plusieurs de ses objets. Session
 // vérifiée ; les objets doivent être au compte, pas déjà vendus ni dans
 // une autre vente ouverte (lib/auctionServer.ts).
-import { canSellPro } from '../../../lib/proSalesServer'
-import { BILLING_REQUIRED } from '../../../lib/proSales'
 import type { NextApiRequest, NextApiResponse } from 'next'
 import { createPagesServerClient } from '@supabase/auth-helpers-nextjs'
 import { adminSupabase } from '../../../lib/supabase'
@@ -25,8 +23,6 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   // getUser() et non getSession() : le jeton est vérifié auprès de Supabase.
   const { data: { user } } = await createPagesServerClient({ req, res }).auth.getUser()
   if (!user) return res.status(401).json({ error: 'AUTH_REQUIRED' })
-  // Vente entre professionnels (lib/proSales.ts) : le vendeur a sa fiche de facturation.
-  if (!(await canSellPro(adminSupabase(), user.id))) return res.status(409).json({ error: BILLING_REQUIRED })
 
   const result = await createAuction(adminSupabase(), user.id, parsed.value)
   if (!result.ok) return res.status(STATUS[result.error] ?? 500).json({ error: result.error })

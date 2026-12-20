@@ -9,6 +9,7 @@
 // Mêmes règles que la fiche du partage : lien valide, mot de passe si le
 // partage en a un, objet inclus dans le partage, et ce que le partage masque
 // n'est pas chargé. Jamais le prix d'achat (lib/saleSheet.ts).
+import { sellerIsPro } from '../../../../lib/proSalesServer'
 import ProSaleNotice from '../../../../components/sales/ProSaleNotice'
 import PayBox from '../../../../components/sales/PayBox'
 import ShippingSetting from '../../../../components/sales/ShippingSetting'
@@ -82,6 +83,8 @@ type Props = {
   listingPrice?: string | null
   /** Le vendeur sur sa propre pièce : bloc « mode vendeur » et champs modifiables en direct. */
   seller?: SellerView | null
+  /** Vendeur professionnel : vente sur facture, entre professionnels (lib/proSales.ts). */
+  proSale?: boolean
 }
 
 type SellerView = {
@@ -184,11 +187,13 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
   const tm = COPIES[locale].share.meta
   const price = sheet.askingPrice ? formatMoney(locale, sheet.askingPrice, sheet.currency) : COPIES[locale].share.sale.priceToDiscuss
   const condition = sheet.condition[0]?.value
+  // Vendeur professionnel (fiche de facturation) : vente sur facture, entre professionnels (lib/proSales.ts).
+  const proSale = await sellerIsPro(admin, link.user_id)
   const preview: Props['preview'] = {
     url: pageUrl,
     // Partage protégé : pas de photo (déjà écarté plus haut). Sans photo : l'image neutre de la route.
     image: `${origin}${saleImagePath(token, objectId)}`,
-    description: oneLineDescription(fill(condition ? tm.ogSale : tm.ogSaleNoCondition, { price, condition: condition ?? '', owner })),
+    description: oneLineDescription(fill(proSale ? (condition ? tm.ogSalePro : tm.ogSaleNoConditionPro) : (condition ? tm.ogSale : tm.ogSaleNoCondition), { price, condition: condition ?? '', owner })),
   }
   let userId: string | null = null
   try {
@@ -240,7 +245,7 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
 
   return {
     props: {
-      seller,
+      seller, proSale,
       token, objectId, images, zoomImages, owner, offersLive, viewer, reserved, buyBox, ownerShipping, advice, listingPrice: price,
       canAuction: viewer === 'owner' && auctionsEnabled(),
       needsPseudo: viewer === 'member' && !pseudo,
@@ -258,7 +263,7 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
 
 export default function SalePage({
   token, objectId, title, description, images, zoomImages, owner, sheet, facts, error, preview, offersLive = false, viewer = 'guest', needsPseudo = false,
-  reserved = false, canAuction = false, buyBox = null, ownerShipping = null, advice = null, listingPrice = null, seller = null,
+  reserved = false, canAuction = false, buyBox = null, ownerShipping = null, advice = null, listingPrice = null, seller = null, proSale = false,
 }: Props) {
   const { t: { share: t, inventory: { auction: { action: tAuction } } }, locale } = useCopy()
   const ts = t.sale
@@ -476,13 +481,13 @@ export default function SalePage({
           )}
         </section>
 
-        <ProSaleNotice />
+        {proSale && <ProSaleNotice />}
 
         <section className="owner">
           <span className="avatar" aria-hidden>{owner.charAt(0).toUpperCase()}</span>
           <div>
             <p className="owner-name">{fill(ts.offeredBy, { owner })}</p>
-            <p className="muted small">{ts.member}</p>
+            <p className="muted small">{proSale ? ts.memberPro : ts.member}</p>
           </div>
         </section>
 

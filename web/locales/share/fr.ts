@@ -18,9 +18,11 @@ const shareFr = {
     protected: 'Partage protégé — TiROiR',
     sale: 'Fiche de vente — Tiroir',
     saleItem: '{title} — à vendre sur Tiroir',
-    ogSale: '{price} · {condition}. Faites une offre à {owner} sur Tiroir : vente sur facture, entre professionnels.',
-    ogSaleNoCondition: '{price}. Faites une offre à {owner} sur Tiroir : vente sur facture, entre professionnels.',
+    ogSale: '{price} · {condition}. Fais une offre à {owner} sur Tiroir : vente entre particuliers, paiement et remise en main propre.',
+    ogSaleNoCondition: '{price}. Fais une offre à {owner} sur Tiroir : vente entre particuliers, paiement et remise en main propre.',
     ogImageAlt: 'Photo de « {title} »',
+    ogSalePro: '{price} · {condition}. Faites une offre à {owner} sur Tiroir : vente sur facture, entre professionnels.',
+    ogSaleNoConditionPro: '{price}. Faites une offre à {owner} sur Tiroir : vente sur facture, entre professionnels.',
   },
   common: {
     backToShare: 'Retour au partage',
@@ -215,7 +217,7 @@ const shareFr = {
     originNone: '{owner} n’a pas encore fixé de prix. Propose le tien.',
     range: 'Estimé entre {min} et {max} sur le marché.',
     offeredBy: 'Proposé par {owner}',
-    member: 'Membre de Tiroir · vente entre professionnels',
+    member: 'Membre de Tiroir · vente entre particuliers',
     storyTitle: 'Son histoire',
     storySince: 'Dans le Tiroir de {owner} depuis {date}.',
     storyBought: 'Acheté en {date}.',
@@ -264,7 +266,7 @@ const shareFr = {
       PSEUDO_TAKEN: 'Ce pseudo est déjà pris. Choisis-en un autre.',
       generic: 'L’offre n’est pas partie. Réessaie.',
       RESERVED: 'Cet objet vient d’être réservé.',
-      PRO_REQUIRED: 'Réservé aux professionnels : connectez-vous et renseignez votre fiche entreprise pour acheter.',
+      PRO_REQUIRED: 'Ce vendeur vend sur facture, entre professionnels : connectez-vous et renseignez votre fiche entreprise pour acheter.',
     },
     reserved: 'Réservé',
     reservedText: '{owner} a accepté une offre : l’objet est réservé.',
@@ -294,6 +296,7 @@ const shareFr = {
         generic: 'L\'enregistrement n\'a pas marché. Réessaie.',
       },
     },
+    memberPro: 'Membre de Tiroir · vente entre professionnels, sur facture',
   },
   // « Préparer une annonce » (web/pages/s/[token]/annonces.tsx) : réservé au propriétaire, paliers Pro et Business — vouvoiement.
   listing: {
@@ -487,7 +490,6 @@ const shareFr = {
     bidsOther: '{n} enchères',
     endsOn: 'fin le {date}',
     sold: '🔨 Adjugée · {amount}',
-    errorBilling: 'Une vente Tiroir se fait entre professionnels : remplissez d\'abord votre fiche de facturation.',
   },
   likes: {
     like: 'J\'aime',

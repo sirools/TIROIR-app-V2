@@ -9,9 +9,11 @@
       "protected": "Enlace protegido — TiROiR",
       "sale": "Ficha de venta — Tiroir",
       "saleItem": "{title} — a la venta en Tiroir",
-      "ogSale": "{price} · {condition}. Haga una oferta a {owner} en Tiroir: venta con factura, entre profesionales.",
-      "ogSaleNoCondition": "{price}. Haga una oferta a {owner} en Tiroir: venta con factura, entre profesionales.",
-      "ogImageAlt": "Foto de «{title}»"
+      "ogSale": "{price} · {condition}. Hazle una oferta a {owner} en Tiroir: venta entre particulares, pago y entrega en mano.",
+      "ogSaleNoCondition": "{price}. Hazle una oferta a {owner} en Tiroir: venta entre particulares, pago y entrega en mano.",
+      "ogImageAlt": "Foto de «{title}»",
+      "ogSalePro": "{price} · {condition}. Haga una oferta a {owner} en Tiroir: venta con factura, entre profesionales.",
+      "ogSaleNoConditionPro": "{price}. Haga una oferta a {owner} en Tiroir: venta con factura, entre profesionales."
     },
     "common": {
       "backToShare": "Volver al enlace compartido",
@@ -204,7 +206,7 @@
       "originNone": "{owner} todavía no ha fijado un precio. Propón el tuyo.",
       "range": "Estimado entre {min} y {max} en el mercado.",
       "offeredBy": "Lo vende {owner}",
-      "member": "Miembro de Tiroir · venta entre profesionales",
+      "member": "Miembro de Tiroir · venta entre particulares",
       "storyTitle": "Su historia",
       "storySince": "En el Tiroir de {owner} desde {date}.",
       "storyBought": "Comprado en {date}.",
@@ -253,7 +255,7 @@
         "PSEUDO_TAKEN": "Ese seudónimo ya está cogido. Elige otro.",
         "generic": "La oferta no se ha enviado. Inténtalo de nuevo.",
         "RESERVED": "Este objeto acaba de ser reservado.",
-        "PRO_REQUIRED": "Solo para profesionales: inicie sesión e indique su ficha de empresa para comprar."
+        "PRO_REQUIRED": "Este vendedor vende con factura, entre profesionales: inicie sesión e indique su ficha de empresa para comprar."
       },
       "reserved": "Reservado",
       "reservedText": "{owner} ha aceptado una oferta: el objeto está reservado.",
@@ -282,7 +284,8 @@
           "AUTH_REQUIRED": "Vuelve a iniciar sesión para editar tu ficha.",
           "generic": "No se ha podido guardar. Inténtalo de nuevo."
         }
-      }
+      },
+      "memberPro": "Miembro de Tiroir · venta con factura, entre profesionales"
     },
     "listing": {
       "metaTitle": "Preparar un anuncio — Tiroir",
@@ -470,8 +473,7 @@
       "bidsOne": "{n} puja",
       "bidsOther": "{n} pujas",
       "endsOn": "termina el {date}",
-      "sold": "🔨 Adjudicada · {amount}",
-      "errorBilling": "Una venta Tiroir es entre profesionales: rellene primero su ficha de facturación."
+      "sold": "🔨 Adjudicada · {amount}"
     },
     "likes": {
       "like": "Me gusta",
@@ -755,8 +757,7 @@
       "saleOn": "Sí, este enlace es una venta",
       "saleOffHint": "«Hacer una oferta» solo aparece en los objetos con el estado «en venta».",
       "saleOnHint": "Cada objeto del enlace muestra «Hacer una oferta» a quienes lo visitan. Las ofertas llegan a tu pestaña Ventas.",
-      "saleBadge": "Venta",
-      "billingRequired": "Una venta Tiroir es entre profesionales: rellene primero su ficha de facturación."
+      "saleBadge": "Venta"
     },
     "errors": {
       "invalidCredentials": "Correo o contraseña incorrectos. ¿Aún no tienes cuenta de Tiroir? Se crea en un minuto.",
@@ -1598,8 +1599,7 @@
         "NOT_AVAILABLE": "Uno de estos objetos ya está vendido, regalado o perdido.",
         "ALREADY_IN_AUCTION": "Uno de estos objetos ya está en una venta en curso.",
         "generic": "No se ha podido abrir la venta. Inténtalo de nuevo.",
-        "endsAt": "Elige una fecha de fin entre una hora y 30 días a partir de ahora.",
-        "BILLING_REQUIRED": "Una venta Tiroir es entre profesionales: rellene primero su ficha de facturación."
+        "endsAt": "Elige una fecha de fin entre una hora y 30 días a partir de ahora."
       },
       "metaTitle": "{title} — Venta privada Tiroir",
       "privateSale": "Venta privada",
@@ -1620,7 +1620,7 @@
         "PASSWORD_REQUIRED": "Introduce primero la contraseña del enlace.",
         "generic": "La puja no se ha enviado. Inténtalo de nuevo.",
         "RATE_LIMITED": "Demasiadas pujas en poco tiempo. Vuelve a intentarlo dentro de una hora.",
-        "PRO_REQUIRED": "Solo para profesionales: inicie sesión e indique su ficha de empresa para comprar."
+        "PRO_REQUIRED": "Este vendedor vende con factura, entre profesionales: inicie sesión e indique su ficha de empresa para comprar."
       },
       "signInToBid": "Inicia sesión para pujar",
       "signInHint": "Hace falta una cuenta de Tiroir para pujar. Es gratis.",
@@ -1655,12 +1655,13 @@
       "notFoundTitle": "Venta no encontrada",
       "notFoundText": "Este enlace no existe o ya no existe.",
       "ogOpen": "Subasta en curso: {price} · {bids} · termina el {end}. Oferta mínima: {min}. Pago y entrega en mano.",
-      "ogClosed": "Subasta privada en Tiroir, entre profesionales.",
+      "ogClosed": "Subasta privada en Tiroir, entre particulares.",
       "ogProtected": "Venta privada protegida con contraseña.",
       "hammer": "🔨 Adjudicar a {name} por {amount}",
       "hammerConfirm": "¿Adjudicar ahora a {name} por {amount}? La subasta se detiene enseguida: nadie más puede pujar, {name} recibe un aviso y acordáis la entrega.",
       "hammerHint": "No tienes que esperar al final: si el precio te conviene, adjudica al mejor postor.",
-      "hammerChanged": "Acaba de llegar una nueva puja: mira el nuevo importe antes de adjudicar."
+      "hammerChanged": "Acaba de llegar una nueva puja: mira el nuevo importe antes de adjudicar.",
+      "ogClosedPro": "Subasta privada en Tiroir, entre profesionales."
     },
     "channels": {
       "title": "Vender en otros sitios",
@@ -2668,7 +2669,7 @@
       "REASON": "Elige el problema.",
       "BODY": "Cuéntanos qué ha pasado.",
       "BAD_STATUS": "Este paso ya no es posible para este pedido.",
-      "PRO_REQUIRED": "Solo para profesionales: inicie sesión e indique su ficha de empresa para comprar."
+      "PRO_REQUIRED": "Este vendedor vende con factura, entre profesionales: inicie sesión e indique su ficha de empresa para comprar."
     },
     "order": {
       "metaTitle": "Pedido · Tiroir",
@@ -2797,9 +2798,9 @@
     },
     "billing": {
       "title": "Facturación (profesionales)",
-      "intro": "Una venta Tiroir se hace con factura, entre profesionales. Rellene su ficha para vender: cada venta pagada en línea genera entonces una factura a su nombre, enviada al comprador y a usted, con numeración continua. Un reembolso genera una factura rectificativa.",
-      "statusOn": "Facturas activadas para sus ventas pagadas en línea.",
-      "statusOff": "Sin ficha: todavía no puede vender (venta con factura, entre profesionales).",
+      "intro": "¿Vende como profesional? Rellene su ficha: sus ventas pasan a ser ventas con factura, entre profesionales. Solo empresas (con su ficha de empresa) pueden entonces hacer una oferta, pujar o pagar. Cada venta pagada en línea genera una factura a su nombre, enviada al comprador y a usted, con numeración continua. Un reembolso genera una factura rectificativa. Sin ficha, vende como particular, a quien quiera.",
+      "statusOn": "Facturas activadas: sus ventas son con factura, entre profesionales.",
+      "statusOff": "Sin ficha: sus ventas siguen siendo entre particulares, sin factura, abiertas a todos.",
       "open": "Rellenar la ficha de facturación",
       "update": "Modificar la ficha",
       "save": "Guardar",
@@ -2840,7 +2841,7 @@
     "proBuyer": {
       "metaTitle": "Ficha de empresa — Tiroir",
       "title": "Su ficha de empresa",
-      "intro": "Una venta Tiroir se hace con factura, entre profesionales. Para hacer una oferta, pujar o pagar, indique la empresa que compra: figurará en sus facturas.",
+      "intro": "Este vendedor vende con factura, entre profesionales. Para hacer una oferta, pujar o pagar, indique la empresa que compra: figurará en sus facturas.",
       "viaBilling": "Su ficha de facturación de vendedor ya le permite comprar. Rellene esta solo si compra en nombre de otra empresa.",
       "legalName": "Razón social",
       "country": "País (código de dos letras)",

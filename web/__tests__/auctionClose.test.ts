@@ -25,8 +25,7 @@ let user: { id: string } | null
 let rpc: (name: string, args: Record<string, unknown>) => Promise<{ data?: unknown; error: { message: string } | null }>
 
 vi.mock('../lib/supabase', () => ({ adminSupabase: () => db.admin }))
-// Vente entre professionnels (lib/proSales.ts) : les enchérisseurs de ces tests sont des entreprises.
-vi.mock('../lib/proSalesServer', () => ({ canBuyPro: async () => true, canSellPro: async () => true }))
+vi.mock('../lib/proSalesServer', () => ({ buyerAllowed: async () => true }))
 vi.mock('@supabase/auth-helpers-nextjs', () => ({
   createPagesServerClient: () => ({ auth: { getUser: async () => ({ data: { user } }) } }),
 }))

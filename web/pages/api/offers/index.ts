@@ -14,7 +14,7 @@
 // (champ caché `website`), débit par IP et par adresse (RATE_LIMITED),
 // vendeur exclu de son propre objet. L'adresse saisie n'est jamais
 // renvoyée ni montrée au vendeur.
-import { canBuyPro } from '../../../lib/proSalesServer'
+import { buyerAllowed } from '../../../lib/proSalesServer'
 import { PRO_REQUIRED } from '../../../lib/proSales'
 import type { NextApiRequest, NextApiResponse } from 'next'
 import { createPagesServerClient } from '@supabase/auth-helpers-nextjs'
@@ -54,9 +54,9 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     return res.status(403).json({ error: 'PASSWORD_REQUIRED' })
   }
 
-  // Vente entre professionnels (lib/proSales.ts) : un compte, et une entreprise
-  // (fiche acheteur ou fiche de facturation). Plus d'offre sans compte.
-  if (!user || !(await canBuyPro(admin, user.id))) {
+  // Vendeur professionnel (fiche de facturation) : vente entre professionnels
+  // (lib/proSales.ts), un compte et une entreprise. Chez un particulier, rien ne change.
+  if (!(await buyerAllowed(admin, target.sellerId, user?.id))) {
     return res.status(user ? 403 : 401).json({ error: PRO_REQUIRED, ...(target.auctionToken ? { auction: target.auctionToken } : {}) })
   }
 

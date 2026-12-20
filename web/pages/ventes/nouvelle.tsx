@@ -5,7 +5,6 @@
 // Depuis la fiche d'un objet seul, le prix de départ est prérempli (le prix
 // conseillé par Tiroir, à défaut le prix affiché), et la fin peut être une
 // date précise (« le 21/12 à 20 h ») plutôt qu'une durée.
-import ProSaleNotice from '../../components/sales/ProSaleNotice'
 import type { GetServerSidePropsContext } from 'next'
 import Head from 'next/head'
 import Link from 'next/link'
@@ -141,7 +140,6 @@ export default function NewAuctionPage({ lots, back, prices }: Props) {
           <Link href={back} legacyBehavior passHref><a className="back-link">{t.back}</a></Link>
           <h1 className="page-title">{t.newTitle}</h1>
           <p className="intro">{t.newIntro}</p>
-          <ProSaleNotice />
 
           <form className="card" onSubmit={submit} noValidate>
             <div className="field">
@@ -212,7 +210,6 @@ export default function NewAuctionPage({ lots, back, prices }: Props) {
             </div>
 
             <div role="alert">{error && <p className="notice notice-error">{error}</p>}</div>
-            {error === t.errors.BILLING_REQUIRED && <ProSaleNotice kind="seller" />}
             <button type="submit" className="primary-btn create-btn" disabled={busy || lots.length === 0} aria-busy={busy}>{busy ? t.creating : t.create}</button>
           </form>
         </main>
