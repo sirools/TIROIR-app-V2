@@ -2330,7 +2330,19 @@
         "review": "Stripe está verificando tus datos, normalmente en unos minutos. Mientras tanto, tus ventas se pagan en mano.",
         "active": "Los compradores pueden pagarte en línea."
       },
-      "payTerms": "Condiciones de venta"
+      "payTerms": "Condiciones de venta",
+      "payBank": "Pagos a: {bank} ···· {last4}",
+      "payBankError": "El último pago a {bank} ···· {last4} ha fallado: revisa tus datos bancarios en «Mis pagos (Stripe)».",
+      "payBankUnknown": "tu banco",
+      "payBankNone": "Todavía no hay ninguna cuenta bancaria registrada en Stripe.",
+      "payBankPrivacy": "Tus datos bancarios los guarda Stripe, nunca Tiroir: solo vemos el banco y los 4 últimos dígitos.",
+      "payStepsTitle": "Vincula tu cuenta de Stripe a Tiroir, paso a paso",
+      "payStep1": "Haz clic en «Recibir pagos en línea»: llegarás a una página segura de Stripe, el proveedor de pagos de Tiroir.",
+      "payStep2": "Crea tu cuenta de Stripe, o inicia sesión si ya tienes una. Si vendes como profesional, usa el correo de tu empresa.",
+      "payStep3": "Indica tu identidad (y tu empresa si eres profesional), y después tus datos bancarios: los de tu cuenta profesional si eres profesional.",
+      "payStep4": "Confirma: vuelves a Tiroir. En cuanto Stripe haya comprobado tus datos (a menudo unos minutos), tus ventas se abonarán en esa cuenta.",
+      "payStepDone": "hecho",
+      "payBankEndsWith": "terminada en {last4}"
     }
   },
   "market": {

@@ -2481,7 +2481,19 @@
         "review": "Stripe is checking your information, usually within minutes. Meanwhile, your sales are settled in person.",
         "active": "Buyers can pay you online."
       },
-      "payTerms": "Sale terms"
+      "payTerms": "Sale terms",
+      "payBank": "Payouts to: {bank} ···· {last4}",
+      "payBankError": "The last payout to {bank} ···· {last4} failed: check your bank details in “My payouts (Stripe)”.",
+      "payBankUnknown": "your bank",
+      "payBankNone": "No bank account saved with Stripe yet.",
+      "payBankPrivacy": "Your bank details are kept by Stripe, never by Tiroir: we only see the bank and the last 4 digits.",
+      "payStepsTitle": "Link your Stripe account to Tiroir, step by step",
+      "payStep1": "Click “Get paid online”: you land on a secure Stripe page, Tiroir's payment provider.",
+      "payStep2": "Create your Stripe account, or log in if you already have one. If you sell as a business, use your business e-mail address.",
+      "payStep3": "Enter your identity (and your company if you're a business), then your bank details: those of your business account if you're a business.",
+      "payStep4": "Confirm: you come back to Tiroir. Once Stripe has checked your details (often a few minutes), your sales are paid out to this account.",
+      "payStepDone": "done",
+      "payBankEndsWith": "ending in {last4}"
     }
   },
   "market": {

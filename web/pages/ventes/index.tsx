@@ -22,7 +22,7 @@ import { fill, intlLocale, useCopy } from '../../locales'
 import { marketAllowed } from '../../lib/market/access'
 import { marketConfig, marketStripeEnv } from '../../lib/market/config'
 import { loadSeller, syncSeller } from '../../lib/market/server'
-import { sellerStatus, type SellerStatus } from '../../lib/market/stripe'
+import { payoutBank, sellerStatus, type PayoutBank, type SellerStatus } from '../../lib/market/stripe'
 import { ordersOf } from '../../lib/market/sales'
 import { stripeClient } from '../../lib/stripe/api'
 import { MARKETPLACE_FEE_RATE, MARKETPLACE_MAX_EUR, MARKETPLACE_MIN_EUR } from '../../lib/offers'
@@ -38,7 +38,7 @@ import { bridgeBoard, type BridgeRow } from '../../lib/bridgesServer'
 import BridgeBoard from '../../components/sales/BridgeBoard'
 
 /** Bloc « paiement en ligne » : null si le compte n'a pas accès au Market. */
-type Payments = { status: SellerStatus; testMode: boolean; example: { price: number; fee: number; net: number } }
+type Payments = { status: SellerStatus; testMode: boolean; example: { price: number; fee: number; net: number }; bank: PayoutBank | null }
 type OrderLine = { id: string; title: string; role: 'buyer' | 'seller'; status: string; totalCents: number }
 type Props = { sales: SaleRow[]; auctions: AuctionSummary[]; auctionsOn: boolean; offers: PendingOffer[]; payments: Payments | null; orders: OrderLine[]; tax: TaxSummary | null; billing: { profile: Billing | null; invoices: InvoiceSummary[] } | null; likes: SellerLikes[]; bridges: BridgeRow[] }
 
@@ -78,7 +78,13 @@ async function loadPayments(admin: Parameters<typeof marketAllowed>[0], userId: 
     try { seller = await syncSeller(admin, stripeClient(env), seller.stripe_account_id) } catch (e) { console.error('[ventes] stripe', (e as Error).message) }
   }
   const a = orderAmounts(300_000, 0, snapshotOf(marketConfig()))
+  // Le RIB reste chez Stripe : on n'en relit que la banque et les 4 derniers chiffres.
+  let bank: PayoutBank | null = null
+  if (seller && sellerStatus(seller) !== 'none') {
+    try { bank = await payoutBank(stripeClient(env), seller.stripe_account_id) } catch (e) { console.error('[ventes] rib', (e as Error).message) }
+  }
   return {
+    bank,
     status: sellerStatus(seller), testMode: env.mode === 'test',
     example: { price: a.priceCents / 100, fee: (a.sellerFeeHtCents + a.sellerFeeVatCents) / 100, net: a.sellerNetCents / 100 },
   }
@@ -191,6 +197,38 @@ export default function SalesPage({ sales, auctions, auctionsOn, offers, payment
               <p className="pay-note">{tb.payExampleNote}</p>
               <p className="pay-note"><Link href="/conditions-ventes" legacyBehavior passHref><a>{tb.payTerms}</a></Link></p>
               {payments.testMode && <p className="pay-note">{tb.payTest}</p>}
+              {payments.status !== 'active' && (
+                <div className="pay-steps">
+                  <p className="pay-steps-title">{tb.payStepsTitle}</p>
+                  <ol>
+                    {[tb.payStep1, tb.payStep2, tb.payStep3, tb.payStep4].map((step, i) => (
+                      <li key={i} className={payments.status !== 'none' && i === 0 ? 'done' : undefined}>
+                        {step}
+                        {payments.status !== 'none' && i === 0 && <span className="done-mark"> — {tb.payStepDone}</span>}
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+              )}
+              {payments.status !== 'none' && (
+                <p
+                  className={`pay-bank${payments.bank?.status === 'error' ? ' pay-bank-error' : ''}`}
+                  role={payments.bank?.status === 'error' ? 'alert' : undefined}
+                >
+                  {payments.bank
+                    ? (() => {
+                      const vars = { bank: payments.bank.bankName ?? tb.payBankUnknown, last4: payments.bank.last4 }
+                      const tpl = payments.bank.status === 'error' ? tb.payBankError : tb.payBank
+                      // Lecteurs d'écran : « se terminant par 1234 », pas « point point point point 1234 ».
+                      return <>
+                        <span aria-hidden="true">{fill(tpl, vars)}</span>
+                        <span className="sr-only">{fill(tpl.replace('···· {last4}', tb.payBankEndsWith), vars)}</span>
+                      </>
+                    })()
+                    : tb.payBankNone}
+                  {' '}<span className="pay-note">{tb.payBankPrivacy}</span>
+                </p>
+              )}
               {payError && <p className="notice notice-error" role="alert">{tb.payError}</p>}
               <div className="pay-actions">
                 {payments.status !== 'active' && payments.status !== 'review' && (
@@ -369,6 +407,16 @@ export default function SalesPage({ sales, auctions, auctionsOn, offers, payment
         .pay-hint { font-weight: 600; }
         .pay-text, .pay-note { color: var(--muted); }
         .pay-note { font-size: 13px !important; }
+        .pay-bank { margin: 12px 0 0; font-weight: 600; }
+        .pay-bank-error { color: var(--error); }
+        .pay-bank .pay-note { font-weight: 400; display: block; margin-top: 2px; }
+        .pay-steps { margin: 14px 0 0; padding: 14px 16px; border: 1px solid var(--border-light); border-radius: var(--radius); }
+        .pay-steps-title { margin: 0 0 8px; font-weight: 600; font-size: 14px; }
+        .pay-steps ol { margin: 0; padding-left: 22px; color: var(--muted); font-size: 14px; }
+        .pay-steps li { display: list-item; list-style: decimal outside; margin: 0 0 6px; }
+        .pay-steps li.done { color: var(--ink); }
+        .done-mark { font-weight: 600; }
+        .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
         .pay-example { font-weight: 700; font-variant-numeric: tabular-nums; }
         .pay-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
         h2 { font-size: var(--text-md); font-weight: 700; margin: 0 0 12px; display: flex; align-items: baseline; gap: 8px; }
