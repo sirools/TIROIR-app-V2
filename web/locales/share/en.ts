@@ -287,6 +287,18 @@ const shareEn: ShareCopy = {
       },
     },
     memberPro: 'Tiroir member · invoiced sale between businesses',
+    charity: {
+      preview: 'Preview — only you can see this',
+      title: 'Add a donation to {name}',
+      lead: 'A donation as a percentage of the price, given to {name}, which dresses job seekers for their interviews for free.',
+      learnMore: 'Learn more',
+      newTab: 'new tab',
+      legend: 'Donation amount',
+      none: 'No donation',
+      total: 'Donation: {gift} · total paid: {total}',
+      noGift: 'No donation added.',
+      previewNote: 'Prototype: no donation is collected and buyers don\'t see this block yet. It will be shown to them after an agreement with {name}.',
+    },
   },
   listing: {
     metaTitle: 'Prepare a listing — Tiroir',

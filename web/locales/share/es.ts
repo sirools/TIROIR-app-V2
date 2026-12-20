@@ -287,6 +287,18 @@ const shareEs: ShareCopy = {
       },
     },
     memberPro: 'Miembro de Tiroir · venta con factura, entre profesionales',
+    charity: {
+      preview: 'Vista previa — solo tú la ves',
+      title: 'Añadir un donativo para {name}',
+      lead: 'Un donativo en porcentaje del precio, para {name}, que viste gratis a personas en busca de empleo para sus entrevistas.',
+      learnMore: 'Más información',
+      newTab: 'nueva pestaña',
+      legend: 'Importe del donativo',
+      none: 'Sin donativo',
+      total: 'Donativo: {gift} · total pagado: {total}',
+      noGift: 'Ningún donativo añadido.',
+      previewNote: 'Prototipo: no se cobra ningún donativo y los compradores aún no ven este bloque. Se les mostrará tras un acuerdo con {name}.',
+    },
   },
   listing: {
     metaTitle: 'Preparar un anuncio — Tiroir',

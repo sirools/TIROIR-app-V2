@@ -287,6 +287,18 @@ const shareDe: ShareCopy = {
       },
     },
     memberPro: 'Mitglied bei Tiroir · Verkauf auf Rechnung, zwischen Unternehmen',
+    charity: {
+      preview: 'Vorschau — nur für dich sichtbar',
+      title: 'Spende für {name} hinzufügen',
+      lead: 'Eine Spende als Prozentsatz des Preises an {name}, die Arbeitsuchende kostenlos für ihre Vorstellungsgespräche einkleidet.',
+      learnMore: 'Mehr erfahren',
+      newTab: 'neuer Tab',
+      legend: 'Spendenbetrag',
+      none: 'Keine Spende',
+      total: 'Spende: {gift} · Gesamtbetrag: {total}',
+      noGift: 'Keine Spende hinzugefügt.',
+      previewNote: 'Prototyp: Es wird keine Spende eingezogen, und Käufer sehen diesen Block noch nicht. Er wird ihnen nach einer Vereinbarung mit {name} angezeigt.',
+    },
   },
   listing: {
     metaTitle: 'Anzeige vorbereiten — Tiroir',

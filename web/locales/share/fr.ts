@@ -297,6 +297,18 @@ const shareFr = {
       },
     },
     memberPro: 'Membre de Tiroir · vente entre professionnels, sur facture',
+    charity: {
+      preview: 'Aperçu — visible par toi seul',
+      title: 'Ajouter un don pour {name}',
+      lead: 'Un don en pourcentage du prix, versé à {name}, qui habille gratuitement des personnes en recherche d\'emploi pour leurs entretiens.',
+      learnMore: 'En savoir plus',
+      newTab: 'nouvel onglet',
+      legend: 'Montant du don',
+      none: 'Pas de don',
+      total: 'Don : {gift} · total payé : {total}',
+      noGift: 'Aucun don ajouté.',
+      previewNote: 'Prototype : aucun don n\'est encaissé et les acheteurs ne voient pas encore ce bloc. Il leur sera montré après un accord avec {name}.',
+    },
   },
   // « Préparer une annonce » (web/pages/s/[token]/annonces.tsx) : réservé au propriétaire, paliers Pro et Business — vouvoiement.
   listing: {
