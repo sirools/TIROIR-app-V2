@@ -1963,30 +1963,47 @@ const fr = {
     },
     charities: {
       title: 'Une association par métier',
-      sub: 'Le don est facultatif, jamais imposé : 2, 5 ou 10 % du prix, au choix de l’acheteur. Il figure sur une ligne à part, et Tiroir ne prend aucune commission dessus. Il sera ouvert dès l’accord signé avec chaque association.',
-      cards: [
+      sub: 'Tiroir est pensé pour chaque métier : la marketplace aussi. À chaque métier, une association qui lui ressemble. Le don est facultatif, jamais imposé : 2, 5 ou 10 % du prix, au choix de l’acheteur. Il figure sur une ligne à part, et Tiroir ne prend aucune commission dessus. Il sera ouvert dès l’accord signé avec chaque association.',
+      example: {
+        badge: 'Exemple',
+        target: 'Stylistes et mode',
+        name: 'La Cravate Solidaire',
+        text: 'Collecte des vêtements professionnels et accompagne vers l’emploi celles et ceux qui en ont besoin.',
+        status: 'Partenariat proposé, en attente de réponse',
+        link: 'Découvrir l’association',
+      },
+      causesTitle: 'Et pour les autres métiers, nous cherchons :',
+      causes: [
         {
-          target: 'Stylistes et mode',
-          name: 'La Cravate Solidaire',
-          text: 'Collecte des vêtements professionnels et accompagne vers l’emploi celles et ceux qui en ont besoin.',
-          status: 'Partenariat proposé, en attente de réponse',
-          link: 'Découvrir l’association',
+          target: 'Pépiniéristes, agriculteurs, jardiniers',
+          cause: 'une association qui protège les arbres',
         },
         {
-          target: 'Brocante, antiquités, réparation',
-          name: 'Association à venir',
-          text: 'Une association du réemploi, choisie avec les professionnels du secteur.',
-          status: 'À venir',
-          link: '',
+          target: 'Brocanteurs, antiquaires, décoratrices',
+          cause: 'une association du réemploi',
         },
         {
-          target: 'Et ton métier ?',
-          name: 'Ton association',
-          text: 'Tu fais vivre la seconde main dans ton métier ? Propose-nous l’association que tu voudrais soutenir.',
-          status: '',
-          link: 'Proposer une association',
+          target: 'Artisans, réparateurs, mécanos',
+          cause: 'une association qui répare plutôt que jeter',
+        },
+        {
+          target: 'Vidéastes et photographes',
+          cause: 'une association qui équipe en numérique les plus fragiles',
+        },
+        {
+          target: 'Musiciens',
+          cause: 'une association qui met la musique entre les mains des enfants',
+        },
+        {
+          target: 'Cuisiniers',
+          cause: 'une association contre le gaspillage et la faim',
         },
       ],
+      suggest: {
+        title: 'Et ton métier ?',
+        text: 'Tu connais l’association qui devrait être là ? Propose-la-nous.',
+        link: 'Proposer une association',
+      },
     },
     paths: {
       title: 'Entre particuliers, entre professionnels',

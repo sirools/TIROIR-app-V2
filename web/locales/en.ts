@@ -1948,30 +1948,47 @@ const en: Copy = {
     },
     charities: {
       title: 'One charity per trade',
-      sub: 'The donation is optional, never imposed: 2, 5 or 10% of the price, as the buyer chooses. It appears on a separate line, and Tiroir takes no commission on it. It will open as soon as the agreement with each charity is signed.',
-      cards: [
+      sub: 'Tiroir is built for every trade, and so is the marketplace: each trade gets a charity that fits it. The donation is optional, never imposed: 2, 5 or 10% of the price, as the buyer chooses. It appears on a separate line, and Tiroir takes no commission on it. It will open as soon as the agreement with each charity is signed.',
+      example: {
+        badge: 'Example',
+        target: 'Stylists and fashion',
+        name: 'La Cravate Solidaire',
+        text: 'Collects professional clothing and helps people who need it back into work.',
+        status: 'Partnership proposed, awaiting reply',
+        link: 'Discover the charity',
+      },
+      causesTitle: 'For the other trades, we are looking for:',
+      causes: [
         {
-          target: 'Stylists and fashion',
-          name: 'La Cravate Solidaire',
-          text: 'Collects professional clothing and helps people who need it back into work.',
-          status: 'Partnership proposed, awaiting reply',
-          link: 'Discover the charity',
+          target: 'Nurseries, farmers, gardeners',
+          cause: 'a charity that protects trees',
         },
         {
-          target: 'Antiques, flea markets, repair',
-          name: 'Charity to come',
-          text: 'A reuse charity, chosen with professionals from the trade.',
-          status: 'Coming soon',
-          link: '',
+          target: 'Second-hand dealers, antique dealers, decorators',
+          cause: 'a reuse charity',
         },
         {
-          target: 'What about your trade?',
-          name: 'Your charity',
-          text: 'Do you keep second-hand alive in your trade? Suggest the charity you’d like to support.',
-          status: '',
-          link: 'Suggest a charity',
+          target: 'Craftspeople, repairers, mechanics',
+          cause: 'a charity that repairs rather than throws away',
+        },
+        {
+          target: 'Videographers and photographers',
+          cause: 'a charity that brings digital equipment to people in need',
+        },
+        {
+          target: 'Musicians',
+          cause: 'a charity that puts music in children’s hands',
+        },
+        {
+          target: 'Cooks',
+          cause: 'a charity against food waste and hunger',
         },
       ],
+      suggest: {
+        title: 'What about your trade?',
+        text: 'Know the charity that should be here? Suggest it to us.',
+        link: 'Suggest a charity',
+      },
     },
     paths: {
       title: 'Between individuals, between professionals',

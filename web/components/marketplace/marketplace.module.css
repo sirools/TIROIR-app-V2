@@ -92,3 +92,26 @@
   .heroGrid { grid-template-columns: 1.1fr 0.9fr; gap: 56px; }
   .section { padding: 80px 0; }
 }
+
+/* ── Une association par métier ── */
+.charityTop { display: grid; gap: 16px; margin-top: 24px; }
+.example { border: 2px solid var(--orange); }
+.badge {
+  align-self: flex-start; padding: 4px 12px; border-radius: var(--radius-full);
+  background: var(--orange); color: var(--white); font-size: 12px; font-weight: 700;
+}
+.causesTitle { margin: 32px 0 14px; font-size: 18px; font-weight: 800; }
+.causes { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.cause {
+  display: grid; grid-template-columns: 44px 1fr; gap: 12px; align-items: center;
+  padding: 14px 16px; border-radius: 14px; background: var(--white); border: 1px solid var(--border-light);
+}
+.cause .icon { margin: 0; }
+.causeText { margin: 2px 0 0; font-size: 15px; line-height: 1.45; color: var(--ink); font-weight: 600; }
+@media (min-width: 700px) {
+  .charityTop { grid-template-columns: 2fr 1fr; }
+  .causes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1000px) {
+  .causes { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}

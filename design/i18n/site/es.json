@@ -3141,30 +3141,47 @@
     },
     "charities": {
       "title": "Una asociación por oficio",
-      "sub": "La donación es opcional, nunca impuesta: 2, 5 o 10 % del precio, a elección del comprador. Figura en una línea aparte y Tiroir no cobra ninguna comisión sobre ella. Se abrirá en cuanto se firme el acuerdo con cada asociación.",
-      "cards": [
+      "sub": "Tiroir está pensado para cada oficio, y la marketplace también: a cada oficio, una asociación que se le parezca. La donación es opcional, nunca impuesta: 2, 5 o 10 % del precio, a elección del comprador. Figura en una línea aparte y Tiroir no cobra ninguna comisión sobre ella. Se abrirá en cuanto se firme el acuerdo con cada asociación.",
+      "example": {
+        "badge": "Ejemplo",
+        "target": "Estilistas y moda",
+        "name": "La Cravate Solidaire",
+        "text": "Recoge ropa profesional y acompaña hacia el empleo a quienes lo necesitan.",
+        "status": "Colaboración propuesta, a la espera de respuesta",
+        "link": "Descubrir la asociación"
+      },
+      "causesTitle": "Para los demás oficios, buscamos:",
+      "causes": [
         {
-          "target": "Estilistas y moda",
-          "name": "La Cravate Solidaire",
-          "text": "Recoge ropa profesional y acompaña hacia el empleo a quienes lo necesitan.",
-          "status": "Colaboración propuesta, a la espera de respuesta",
-          "link": "Descubrir la asociación"
+          "target": "Viveristas, agricultores, jardineros",
+          "cause": "una asociación que proteja los árboles"
         },
         {
-          "target": "Antigüedades, rastro, reparación",
-          "name": "Asociación por llegar",
-          "text": "Una asociación de reutilización, elegida con los profesionales del sector.",
-          "status": "Próximamente",
-          "link": ""
+          "target": "Chamarileros, anticuarios, decoradoras",
+          "cause": "una asociación de reutilización"
         },
         {
-          "target": "¿Y tu oficio?",
-          "name": "Tu asociación",
-          "text": "¿Das vida a la segunda mano en tu oficio? Propónnos la asociación que te gustaría apoyar.",
-          "status": "",
-          "link": "Proponer una asociación"
+          "target": "Artesanos, reparadores, mecánicos",
+          "cause": "una asociación que repare en lugar de tirar"
+        },
+        {
+          "target": "Videógrafos y fotógrafos",
+          "cause": "una asociación que equipe en digital a los más frágiles"
+        },
+        {
+          "target": "Músicos",
+          "cause": "una asociación que ponga la música en manos de los niños"
+        },
+        {
+          "target": "Cocineros",
+          "cause": "una asociación contra el desperdicio y el hambre"
         }
-      ]
+      ],
+      "suggest": {
+        "title": "¿Y tu oficio?",
+        "text": "¿Conoces la asociación que debería estar aquí? Propónnosla.",
+        "link": "Proponer una asociación"
+      }
     },
     "paths": {
       "title": "Entre particulares, entre profesionales",

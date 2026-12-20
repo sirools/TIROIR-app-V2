@@ -3141,30 +3141,47 @@
     },
     "charities": {
       "title": "Ein Verein je Branche",
-      "sub": "Die Spende ist freiwillig, nie Pflicht: 2, 5 oder 10 % des Preises, nach Wahl des Käufers. Sie steht in einer eigenen Zeile, und Tiroir nimmt keine Provision darauf. Sie wird freigeschaltet, sobald die Vereinbarung mit dem jeweiligen Verein unterzeichnet ist.",
-      "cards": [
+      "sub": "Tiroir ist für jede Branche gemacht, der Marketplace auch: zu jeder Branche ein passender Verein. Die Spende ist freiwillig, nie Pflicht: 2, 5 oder 10 % des Preises, nach Wahl des Käufers. Sie steht in einer eigenen Zeile, und Tiroir nimmt keine Provision darauf. Sie wird freigeschaltet, sobald die Vereinbarung mit dem jeweiligen Verein unterzeichnet ist.",
+      "example": {
+        "badge": "Beispiel",
+        "target": "Stylisten und Mode",
+        "name": "La Cravate Solidaire",
+        "text": "Sammelt Berufskleidung und begleitet Menschen, die es brauchen, zurück in Arbeit.",
+        "status": "Partnerschaft vorgeschlagen, Antwort ausstehend",
+        "link": "Den Verein entdecken"
+      },
+      "causesTitle": "Für die anderen Branchen suchen wir:",
+      "causes": [
         {
-          "target": "Stylisten und Mode",
-          "name": "La Cravate Solidaire",
-          "text": "Sammelt Berufskleidung und begleitet Menschen, die es brauchen, zurück in Arbeit.",
-          "status": "Partnerschaft vorgeschlagen, Antwort ausstehend",
-          "link": "Den Verein entdecken"
+          "target": "Baumschulen, Landwirte, Gärtner",
+          "cause": "einen Verein, der Bäume schützt"
         },
         {
-          "target": "Antiquitäten, Trödel, Reparatur",
-          "name": "Verein folgt",
-          "text": "Ein Verein für Wiederverwendung, gemeinsam mit Profis der Branche ausgewählt.",
-          "status": "Demnächst",
-          "link": ""
+          "target": "Trödler, Antiquitätenhändler, Dekorateurinnen",
+          "cause": "einen Verein für Wiederverwendung"
         },
         {
-          "target": "Und deine Branche?",
-          "name": "Dein Verein",
-          "text": "Hältst du Secondhand in deiner Branche lebendig? Schlag uns den Verein vor, den du unterstützen möchtest.",
-          "status": "",
-          "link": "Verein vorschlagen"
+          "target": "Handwerker, Reparateure, Mechaniker",
+          "cause": "einen Verein, der repariert statt wegwirft"
+        },
+        {
+          "target": "Videografen und Fotografen",
+          "cause": "einen Verein, der Bedürftige mit digitaler Ausstattung versorgt"
+        },
+        {
+          "target": "Musiker",
+          "cause": "einen Verein, der Kindern Musik in die Hände gibt"
+        },
+        {
+          "target": "Köche",
+          "cause": "einen Verein gegen Verschwendung und Hunger"
         }
-      ]
+      ],
+      "suggest": {
+        "title": "Und deine Branche?",
+        "text": "Du kennst den Verein, der hierher gehört? Schlag ihn uns vor.",
+        "link": "Verein vorschlagen"
+      }
     },
     "paths": {
       "title": "Unter Privatleuten, unter Profis",

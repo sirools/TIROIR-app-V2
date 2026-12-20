@@ -1,6 +1,6 @@
 import Head from 'next/head'
 import Link from 'next/link'
-import { HandCoins, Leaf, ShieldCheck, Camera, Tag, HeartHandshake } from 'lucide-react'
+import { Camera, HeartHandshake, Laptop, Music, Recycle, ShieldCheck, Tag, TreePine, UtensilsCrossed, Wrench } from 'lucide-react'
 import HeaderTiroirWeb from '../components/layout/HeaderTiroirWeb'
 import FooterTiroirWeb from '../components/layout/FooterTiroirWeb'
 import { localeLinks } from '../components/layout/LocaleLinks'
@@ -17,15 +17,19 @@ import s from '../components/marketplace/marketplace.module.css'
 // l'accord de l'association n'est pas signé ; la page le dit (« partenariat
 // proposé », « ouvert dès l'accord signé ») et ne présente personne comme
 // partenaire. Pas de logo d'association sans son autorisation : nom et lien.
+// Une seule association nommée, en exemple ; pour les autres métiers, la
+// cause cherchée (pistes : strategie/associations-par-persona.md, local).
 // Textes : design/i18n/site/<langue>.json, section « marketplacePage ».
 
 const CONTACT = 'mailto:hello@tiroir.app?subject=Tiroir%20Marketplace'
 const CHARITY_CONTACT = 'mailto:hello@tiroir.app?subject=Tiroir%20Marketplace%20%E2%80%94%20une%20association'
 const STEP_ICONS = [Camera, Tag, ShieldCheck]
-const CARD_ICONS = [HeartHandshake, Leaf, HandCoins]
+/** Dans l'ordre des causes (design/i18n, marketplacePage.charities.causes). */
+const CAUSE_ICONS = [TreePine, Recycle, Wrench, Laptop, Music, UtensilsCrossed]
 
 export default function Marketplace() {
   const { t: { marketplacePage: t, home: { market } }, locale } = useCopy()
+  const ex = t.charities.example
   return (
     <>
       <Head>
@@ -84,26 +88,36 @@ export default function Marketplace() {
 
             <h3 className={s.h3}>{t.charities.title}</h3>
             <p className={`${s.lead} ${s.narrow}`}>{t.charities.sub}</p>
-            <ul className={s.charities}>
-              {t.charities.cards.map((c, i) => {
-                const Icon = CARD_ICONS[i] ?? HeartHandshake
-                const href = i === 0 ? CHARITY.url : i === t.charities.cards.length - 1 ? CHARITY_CONTACT : null
+            <div className={s.charityTop}>
+              {/* L'exemple : la seule association nommée (contactée le 20/12/2026). */}
+              <article className={`${s.card} ${s.example}`} aria-labelledby="mp-exemple">
+                <span className={s.badge}>{ex.badge}</span>
+                <p className={s.target}>{ex.target}</p>
+                <h4 id="mp-exemple" className={s.cardTitle}>{ex.name}</h4>
+                <p className={s.cardText}>{ex.text}</p>
+                <p className={s.status}>{ex.status}</p>
+                <a href={CHARITY.url} className={s.cardLink} target="_blank" rel="noopener noreferrer">{ex.link} ›</a>
+              </article>
+              <article className={s.card} aria-labelledby="mp-proposer">
+                <span className={s.icon}><HeartHandshake size={22} aria-hidden="true" /></span>
+                <h4 id="mp-proposer" className={s.cardTitle}>{t.charities.suggest.title}</h4>
+                <p className={s.cardText}>{t.charities.suggest.text}</p>
+                <a href={CHARITY_CONTACT} className={s.cardLink}>{t.charities.suggest.link} ›</a>
+              </article>
+            </div>
+
+            {/* Les autres métiers : la cause cherchée, sans nom tant que rien n'est convenu. */}
+            <h4 className={s.causesTitle}>{t.charities.causesTitle}</h4>
+            <ul className={s.causes}>
+              {t.charities.causes.map((c, i) => {
+                const Icon = CAUSE_ICONS[i] ?? HeartHandshake
                 return (
-                  <li key={c.target} className={s.card}>
-                    <span className={s.icon}><Icon size={22} aria-hidden="true" /></span>
-                    <p className={s.target}>{c.target}</p>
-                    <h4 className={s.cardTitle}>{c.name}</h4>
-                    <p className={s.cardText}>{c.text}</p>
-                    {c.status && <p className={s.status}>{c.status}</p>}
-                    {href && c.link && (
-                      <a
-                        href={href}
-                        className={s.cardLink}
-                        {...(href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-                      >
-                        {c.link} ›
-                      </a>
-                    )}
+                  <li key={c.target} className={s.cause}>
+                    <span className={s.icon}><Icon size={20} aria-hidden="true" /></span>
+                    <div>
+                      <p className={s.target}>{c.target}</p>
+                      <p className={s.causeText}>{c.cause}</p>
+                    </div>
                   </li>
                 )
               })}
