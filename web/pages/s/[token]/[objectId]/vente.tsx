@@ -16,7 +16,7 @@ import { payBoxData, salesPayments, sellerPayable, shippingOf, type PayBoxData }
 import type { GetServerSidePropsContext } from 'next'
 import Head from 'next/head'
 import Link from 'next/link'
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { createClient } from '@supabase/supabase-js'
 import { serverSupabase } from '../../../../lib/supabase'
 import { PSEUDO_MAX } from '../../../../lib/messaging'
@@ -38,6 +38,13 @@ import PhotoEditor from '../../../../components/photos/PhotoEditor'
 import TorixAdvice from '../../../../components/sales/TorixAdvice'
 import { loadAdvice, type AdviceView } from '../../../../lib/saleAdviceServer'
 import { hasPhotoZoom, zoomPaths, zoomUrls } from '../../../../lib/photoZoom'
+import SellerPanel, { type SellerPanelData } from '../../../../components/share/SellerPanel'
+import SaleEditField from '../../../../components/sales/SaleEditField'
+import { sellerPanelFor } from '../../../../lib/sellerPanelServer'
+import { shareAuctionBadges } from '../../../../lib/auctionServer'
+import { canPrepareListing } from '../../../../lib/listing'
+import { CONDITION_KEY, editableFields, type SaleEditField as EditField } from '../../../../lib/saleEdit'
+import type { ShareAuctionBadge } from '../../../../lib/shareAuctions'
 
 type Props = {
   token: string
@@ -72,6 +79,19 @@ type Props = {
   ownerShipping?: ShippingRates | null
   advice?: AdviceView | null
   listingPrice?: string | null
+  /** Le vendeur sur sa propre pièce : bloc « mode vendeur » et champs modifiables en direct. */
+  seller?: SellerView | null
+}
+
+type SellerView = {
+  panel: SellerPanelData
+  listingHref: string | null
+  /** Champs modifiables maintenant (lib/saleEdit.ts), parmi ceux que le partage montre. */
+  editable: EditField[]
+  /** Raison du verrou sur le prix et l'état, s'il y en a un. */
+  lock: 'auction' | 'reserved' | null
+  /** Valeurs brutes de départ des saisies (le prix du vendeur, pas l'estimation). */
+  raw: { title: string; description: string; price: string; condition: string }
 }
 
 type Sent =
@@ -127,7 +147,7 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
 
   const fields: Fields = { values: true, attributes: true, description: true, ...(link.options?.fields ?? {}) }
   const columns = [
-    'id', 'title', 'status', 'quantity', 'created_at', 'purchase_date',
+    'id', 'title', 'status', 'quantity', 'created_at', 'purchase_date', 'listing_platform',
     ...(fields.description ? ['description'] : []),
     ...(fields.attributes ? ['attributes'] : []),
     ...(fields.values ? ['sale_price', 'sale_price_lot', 'user_value', 'market_value', 'value_currency', 'value_sources'] : []),
@@ -191,8 +211,35 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
       ? shippingOf(admin, objectId) : Promise.resolve(null),
     loadAdvice(admin, objectId, viewer === 'owner').catch(() => null),
   ])
+  // Le vendeur : son bloc et ce qu'il peut modifier sur place, sans brouillon (lib/saleEdit.ts).
+  let seller: SellerView | null = null
+  if (viewer === 'owner') {
+    const badge: ShareAuctionBadge | undefined = auctionsEnabled()
+      ? (await shareAuctionBadges(admin, link.user_id, [objectId]).catch(() => ({})) as Record<string, ShareAuctionBadge>)[objectId]
+      : undefined
+    const status = (o.status ?? null) as string | null
+    const shown: EditField[] = ['title', ...(fields.description ? ['description' as const] : []), ...(fields.values ? ['price' as const] : []), ...(fields.attributes ? ['condition' as const] : [])]
+    const allowed = editableFields({ status, inAuction: Boolean(badge), reserved })
+    const qty = o.quantity && o.quantity > 1 ? o.quantity : 1
+    const own = o.sale_price_lot ?? (o.sale_price ? o.sale_price * qty : null)
+    const conditionKey = Object.keys(o.attributes ?? {}).find(k => CONDITION_KEY.test(k))
+    seller = {
+      panel: await sellerPanelFor(admin, link.user_id, { id: objectId, status, listing_platform: (row as { listing_platform?: string | null }).listing_platform ?? null }, badge),
+      listingHref: canPrepareListing(profile?.plan, profile?.pro_expires_at) ? `/s/${token}/annonces?ids=${encodeURIComponent(objectId)}` : null,
+      editable: shown.filter(f => allowed.includes(f)),
+      lock: badge ? 'auction' : reserved ? 'reserved' : null,
+      raw: {
+        title: o.title ?? '',
+        description: o.description ?? '',
+        price: own ? String(own) : '',
+        condition: conditionKey ? String((o.attributes ?? {})[conditionKey] ?? '') : '',
+      },
+    }
+  }
+
   return {
     props: {
+      seller,
       token, objectId, images, zoomImages, owner, offersLive, viewer, reserved, buyBox, ownerShipping, advice, listingPrice: price,
       canAuction: viewer === 'owner' && auctionsEnabled(),
       needsPseudo: viewer === 'member' && !pseudo,
@@ -210,7 +257,7 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
 
 export default function SalePage({
   token, objectId, title, description, images, zoomImages, owner, sheet, facts, error, preview, offersLive = false, viewer = 'guest', needsPseudo = false,
-  reserved = false, canAuction = false, buyBox = null, ownerShipping = null, advice = null, listingPrice = null,
+  reserved = false, canAuction = false, buyBox = null, ownerShipping = null, advice = null, listingPrice = null, seller = null,
 }: Props) {
   const { t: { share: t, inventory: { auction: { action: tAuction } } }, locale } = useCopy()
   const ts = t.sale
@@ -242,6 +289,8 @@ export default function SalePage({
   const isGuest = viewer === 'guest'
   const askPseudo = isGuest || needsPseudo
   const tc = useCopy().t.messages.contact
+  // Le vendeur voit sa fiche modifiable ; « Vue acheteur » la montre comme un acheteur.
+  const [mode, setMode] = useState<'seller' | 'buyer'>('seller')
 
   if (error || !sheet || !title) {
     const text = error === 'gated'
@@ -298,6 +347,21 @@ export default function SalePage({
   const canSubmit = !!offer && !busy && (!askPseudo || !!name.trim()) && (!isGuest || !!email.trim())
 
   const price = sheet.askingPrice
+  const te = ts.edit
+  const sellerView = viewer === 'owner' && !!seller && mode === 'seller'
+  const lockText = seller?.lock === 'auction' ? te.lockedAuction : seller?.lock === 'reserved' ? te.lockedReserved : null
+  /** En vue vendeur, un champ devient modifiable sur place ; sinon, il s'affiche tel quel. */
+  const editable = (field: EditField, label: string, node: ReactNode, multiline = false) => {
+    if (!sellerView || !seller) return node
+    const canEdit = seller.editable.includes(field)
+    const locked = !canEdit && (field === 'price' || field === 'condition') ? lockText : null
+    if (!canEdit && !locked) return node
+    return (
+      <SaleEditField objectId={objectId} field={field} label={label} initial={seller.raw[field]} lockedReason={locked} multiline={multiline}>
+        {node}
+      </SaleEditField>
+    )
+  }
   // Son histoire : mêmes faits que sheet.story, rédigés dans la langue du site.
   const since = monthYear(locale, facts?.since)
   const bought = monthYear(locale, facts?.bought)
@@ -327,6 +391,17 @@ export default function SalePage({
         <Link href={`/s/${token}/${objectId}`} legacyBehavior passHref>
           <a className="link">{ts.backToSheet}</a>
         </Link>
+
+        {viewer === 'owner' && seller && (
+          <div className="mode" role="group" aria-label={te.modeLabel}>
+            <button type="button" aria-pressed={mode === 'seller'} className={mode === 'seller' ? 'on' : ''} onClick={() => setMode('seller')}>{te.sellerView}</button>
+            <button type="button" aria-pressed={mode === 'buyer'} className={mode === 'buyer' ? 'on' : ''} onClick={() => setMode('buyer')}>{te.buyerView}</button>
+          </div>
+        )}
+        {sellerView && seller && (
+          <SellerPanel token={token} objectId={objectId} data={seller.panel} listingHref={seller.listingHref} context="sale" />
+        )}
+        {viewer === 'owner' && seller && mode === 'buyer' && <p className="buyer-note">{te.buyerNote}</p>}
 
         <section className="gallery">
           {images.length ? (
@@ -365,17 +440,19 @@ export default function SalePage({
           {viewer === 'owner' && <div className="photo-tools"><PhotoEditor objectId={objectId} /></div>}
         </section>
 
-        <h1 className="title">{title}</h1>
+        {editable('title', te.titleLabel, <h1 className="title">{title}</h1>)}
 
         <section className="price-card">
           {sheet.sold ? (
             <p className="sold">{ts.sold}</p>
           ) : (
             <>
-              <div className="price-row">
-                <span className="price">{price ? money(price, sheet.currency) : ts.priceToDiscuss}</span>
-                <span className="chip">{reserved ? ts.reserved : ts.negotiable}</span>
-              </div>
+              {editable('price', te.priceLabel, (
+                <div className="price-row">
+                  <span className="price">{price ? money(price, sheet.currency) : ts.priceToDiscuss}</span>
+                  <span className="chip">{reserved ? ts.reserved : ts.negotiable}</span>
+                </div>
+              ))}
               {reserved && <p className="small reserved">{fill(ts.reservedText, { owner })}</p>}
               <p className="muted small">
                 {sheet.priceOrigin === 'vendeur' && fill(ts.originSeller, { owner })}
@@ -400,10 +477,10 @@ export default function SalePage({
           </div>
         </section>
 
-        {(description || story.length > 0) && (
+        {(description || story.length > 0 || (sellerView && seller?.editable.includes('description'))) && (
           <section className="block">
             <h2>{ts.storyTitle}</h2>
-            {description && <p className="text">{description}</p>}
+            {editable('description', te.descriptionLabel, description ? <p className="text">{description}</p> : <p className="muted small">{te.descriptionEmpty}</p>, true)}
             {story.length > 0 && (
               <div className="facts">{story.map(s => <p key={s}>{s}</p>)}</div>
             )}
@@ -412,13 +489,13 @@ export default function SalePage({
 
         <section className="block">
           <h2>{ts.conditionTitle}</h2>
-          {sheet.condition.length ? (
+          {editable('condition', te.conditionLabel, sheet.condition.length ? (
             <dl className="dl">
               {sheet.condition.map(c => (<div key={c.label}><dt>{c.label}</dt><dd>{c.value}</dd></div>))}
             </dl>
           ) : (
             <p className="muted small">{fill(ts.conditionEmpty, { owner })}</p>
-          )}
+          ))}
         </section>
 
         {sheet.details.length > 0 && (
@@ -565,6 +642,11 @@ export default function SalePage({
 
 const styles = `
   .wrap { max-width: 640px; margin: 0 auto; padding: 16px 16px 120px; font-family: var(--font-body); color: var(--ink); }
+  .mode { display: inline-flex; gap: 4px; padding: 4px; margin: 12px 0 14px; border-radius: 999px; background: var(--beige); }
+  .mode button { border: none; background: transparent; padding: 6px 14px; border-radius: 999px; font: inherit; font-size: 13px; font-weight: 700; color: var(--muted); cursor: pointer; }
+  .mode button.on { background: var(--white); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+  .mode button:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
+  .buyer-note { margin: 0 0 14px; font-size: 13px; color: var(--muted); }
   .proto { background: var(--beige); color: var(--orange-700); font-size: 13px; font-weight: 600; padding: 8px 12px; border-radius: 10px; margin: 0 0 12px; }
   .link { display: inline-block; color: var(--muted); font-size: 14px; text-decoration: none; margin-bottom: 12px; }
   .muted { color: var(--muted); }

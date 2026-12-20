@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { canOffer, isSaleShare, saleHref } from '../../../lib/shareSale'
 import LikeButton from '../../../components/share/LikeButton'
 import SellerPanel, { type SellerPanelData } from '../../../components/share/SellerPanel'
-import { bridgeRowFor } from '../../../lib/bridgesServer'
+import { sellerPanelFor } from '../../../lib/sellerPanelServer'
 import type { ShareAuctionBadge } from '../../../lib/shareAuctions'
 import { likeable, type LikeState } from '../../../lib/likes'
 import { onOtherPlatform } from '../../../lib/bridges'
@@ -336,17 +336,7 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
   // Le vendeur : état de vente, enchère, « j'aime » reçus et ponts vers les autres plateformes.
   let seller: SellerPanelData | null = null
   if (isOwner) {
-    const [likes, bridge] = await Promise.all([
-      likesOn(supabase, [object.id], { userId: null, anonId: null }).catch(() => ({} as Record<string, LikeState>)),
-      bridgeRowFor(supabase, link.user_id, object.id).catch(() => null),
-    ])
-    seller = {
-      status: object.status,
-      listingPlatform: object.listing_platform ?? null,
-      auction: badge ? { token: badge.token, price: badge.price, currency: badge.currency, bids: badge.bids, endsAt: badge.endsAt, ...(badge.sold ? { sold: true } : {}) } : null,
-      likes: likes[object.id]?.count ?? 0,
-      bridge,
-    }
+    seller = await sellerPanelFor(supabase, link.user_id, object, badge)
   }
 
   return { props: { token, object, images, zoomImages, documents, insurances, fields, isOwner, canList, offerOpen, like, loggedIn: viewerId !== null, seller } }
