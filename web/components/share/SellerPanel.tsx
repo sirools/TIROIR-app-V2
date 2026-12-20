@@ -26,9 +26,11 @@ type Props = {
   data: SellerPanelData
   /** Lien « Préparer une annonce » (Leboncoin), paliers Pro et Business. */
   listingHref: string | null
+  /** Où est posé le bloc : la fiche du partage, ou la fiche de vente (modifiable). */
+  context?: 'sheet' | 'sale'
 }
 
-export default function SellerPanel({ token, objectId, data, listingHref }: Props) {
+export default function SellerPanel({ token, objectId, data, listingHref, context = 'sheet' }: Props) {
   const { t: { share: { object: { seller: t }, listing: tl } }, locale } = useCopy()
   const money = (n: number, currency: string) =>
     n.toLocaleString(intlLocale(locale), { style: 'currency', currency, maximumFractionDigits: n % 1 ? 2 : 0 })
@@ -60,14 +62,20 @@ export default function SellerPanel({ token, objectId, data, listingHref }: Prop
         <span className={`state state-${tone}`}>{state}</span>
       </div>
       <p className="intro">
-        {t.intro}
+        {context === 'sale' ? t.introSale : t.intro}
         {data.likes > 0 && <> · <strong>{fill(data.likes === 1 ? t.likesOne : t.likesOther, { n: data.likes })}</strong></>}
       </p>
 
       <div className="actions">
-        <Link href={`/s/${token}/${objectId}/vente`} legacyBehavior passHref>
-          <a className="btn btn-primary">{t.viewSale}</a>
-        </Link>
+        {context === 'sheet' ? (
+          <Link href={`/s/${token}/${objectId}/vente`} legacyBehavior passHref>
+            <a className="btn btn-primary">{t.viewSale}</a>
+          </Link>
+        ) : (
+          <Link href={`/s/${token}/${objectId}`} legacyBehavior passHref>
+            <a className="btn">{t.viewSheet}</a>
+          </Link>
+        )}
         {a && (
           <Link href={`/ventes/${a.token}`} legacyBehavior passHref>
             <a className="btn">{t.manageAuction}</a>

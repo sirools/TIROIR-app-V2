@@ -179,11 +179,13 @@
         "noBid": "ninguna puja",
         "likesOne": "{n} me gusta",
         "likesOther": "{n} me gusta",
-        "viewSale": "Ver la ficha de venta",
+        "viewSale": "Editar la ficha de venta",
         "manageAuction": "Gestionar la subasta",
-        "edit": "Editar la ficha",
+        "edit": "Ver en mi inventario",
         "allSales": "Todas mis ventas →",
-        "platformsTitle": "Otras plataformas"
+        "platformsTitle": "Otras plataformas",
+        "viewSheet": "← Ficha compartida",
+        "introSale": "Es tu pieza: la editas aquí, en directo. Sin borrador, es la misma ficha que en la app."
       }
     },
     "sale": {
@@ -253,7 +255,33 @@
         "RESERVED": "Este objeto acaba de ser reservado."
       },
       "reserved": "Reservado",
-      "reservedText": "{owner} ha aceptado una oferta: el objeto está reservado."
+      "reservedText": "{owner} ha aceptado una oferta: el objeto está reservado.",
+      "edit": {
+        "modeLabel": "Vista de la ficha",
+        "sellerView": "Vista vendedor",
+        "buyerView": "Vista comprador",
+        "buyerNote": "Así ve tu ficha un comprador. Vuelve a la vista vendedor para editarla.",
+        "edit": "Editar",
+        "save": "Guardar",
+        "saving": "Guardando…",
+        "cancel": "Cancelar",
+        "titleLabel": "Título",
+        "priceLabel": "Precio de venta (€)",
+        "priceHint": "El precio de toda la pieza (del lote entero si hay varias). Déjalo vacío para «precio a negociar».",
+        "descriptionLabel": "Descripción",
+        "descriptionEmpty": "Todavía no hay descripción.",
+        "conditionLabel": "Estado",
+        "lockedAuction": "Bloqueado durante la subasta: las reglas no cambian a mitad de camino.",
+        "lockedReserved": "Bloqueado: se ha aceptado una oferta.",
+        "errors": {
+          "INVALID_PRICE": "Este precio no es válido.",
+          "TOO_LONG": "Es demasiado largo.",
+          "EMPTY_TITLE": "El título no puede estar vacío.",
+          "LOCKED": "Este campo está bloqueado por ahora (subasta u oferta aceptada).",
+          "AUTH_REQUIRED": "Vuelve a iniciar sesión para editar tu ficha.",
+          "generic": "No se ha podido guardar. Inténtalo de nuevo."
+        }
+      }
     },
     "listing": {
       "metaTitle": "Preparar un anuncio — Tiroir",
