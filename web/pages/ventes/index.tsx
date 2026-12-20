@@ -34,13 +34,13 @@ import { billingOf, invoicesOfSeller, type InvoiceSummary } from '../../lib/mark
 import type { SellerBilling as Billing } from '../../lib/market/saleInvoice'
 import { pillClass } from '../../components/sales/statusPill'
 import { likesForSeller, type SellerLikes } from '../../lib/likesServer'
-import { vintedBoard, type VintedRow } from '../../lib/vintedServer'
-import VintedBoard from '../../components/sales/VintedBoard'
+import { bridgeBoard, type BridgeRow } from '../../lib/bridgesServer'
+import BridgeBoard from '../../components/sales/BridgeBoard'
 
 /** Bloc « paiement en ligne » : null si le compte n'a pas accès au Market. */
 type Payments = { status: SellerStatus; testMode: boolean; example: { price: number; fee: number; net: number } }
 type OrderLine = { id: string; title: string; role: 'buyer' | 'seller'; status: string; totalCents: number }
-type Props = { sales: SaleRow[]; auctions: AuctionSummary[]; auctionsOn: boolean; offers: PendingOffer[]; payments: Payments | null; orders: OrderLine[]; tax: TaxSummary | null; billing: { profile: Billing | null; invoices: InvoiceSummary[] } | null; likes: SellerLikes[]; vinted: VintedRow[] }
+type Props = { sales: SaleRow[]; auctions: AuctionSummary[]; auctionsOn: boolean; offers: PendingOffer[]; payments: Payments | null; orders: OrderLine[]; tax: TaxSummary | null; billing: { profile: Billing | null; invoices: InvoiceSummary[] } | null; likes: SellerLikes[]; bridges: BridgeRow[] }
 
 /** Informations fiscales (DAC7) : pour un vendeur qui a ouvert les paiements en ligne. */
 async function loadTax(admin: Parameters<typeof marketAllowed>[0], userId: string, payments: Payments | null): Promise<TaxSummary | null> {
@@ -88,24 +88,24 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
   const gate = await requireOwner(ctx)
   if ('redirect' in gate) return gate
   const on = auctionsEnabled()
-  const [sales, listed, offers, payments, orders, likes, vinted] = await Promise.all([
+  const [sales, listed, offers, payments, orders, likes, bridges] = await Promise.all([
     loadSales(gate.owner),
     on ? listAuctions(gate.owner.admin, gate.owner.userId) : Promise.resolve({ auctions: [], ready: false }),
     listPendingOffers(gate.owner.admin, gate.owner.userId).catch(() => []),
     loadPayments(gate.owner.admin, gate.owner.userId).catch(e => { console.error('[ventes] paiements', (e as Error).message); return null }),
     loadOrders(gate.owner.admin, gate.owner.userId).catch(() => []),
     likesForSeller(gate.owner.admin, gate.owner.userId).catch(e => { console.error('[ventes] j’aime', (e as Error).message); return [] }),
-    vintedBoard(gate.owner.admin, gate.owner.userId).catch(e => { console.error('[ventes] vinted', (e as Error).message); return [] }),
+    bridgeBoard(gate.owner.admin, gate.owner.userId).catch(e => { console.error('[ventes] ponts', (e as Error).message); return [] }),
   ])
   const [tax, billing] = await Promise.all([
     loadTax(gate.owner.admin, gate.owner.userId, payments).catch(e => { console.error('[ventes] DAC7', (e as Error).message); return null }),
     loadBilling(gate.owner.admin, gate.owner.userId).catch(e => { console.error('[ventes] facturation', (e as Error).message); return null }),
   ])
   // Sans les tables d'enchères en base, l'onglet garde ses annonces et ne montre pas la salle des ventes.
-  return { props: { sales, auctions: listed.auctions, auctionsOn: on && listed.ready, offers, payments, orders, tax, billing, likes, vinted } }
+  return { props: { sales, auctions: listed.auctions, auctionsOn: on && listed.ready, offers, payments, orders, tax, billing, likes, bridges } }
 }
 
-export default function SalesPage({ sales, auctions, auctionsOn, offers, payments, orders, tax, billing, likes = [], vinted = [] }: Props) {
+export default function SalesPage({ sales, auctions, auctionsOn, offers, payments, orders, tax, billing, likes = [], bridges = [] }: Props) {
   const { t: { inventory: { sales: t, auction: ta }, auctions: { board: tb }, sales: tp }, locale } = useCopy()
   const amountOf = (n: number, currency: string) =>
     n.toLocaleString(intlLocale(locale), { style: 'currency', currency, maximumFractionDigits: n % 1 ? 2 : 0 })
@@ -251,7 +251,7 @@ export default function SalesPage({ sales, auctions, auctionsOn, offers, payment
             </div>
           )}
 
-          {vinted.length > 0 && <VintedBoard rows={vinted} />}
+          {bridges.length > 0 && <BridgeBoard rows={bridges} />}
 
           {likes.length > 0 && (
             <div className="group" id="jaime">

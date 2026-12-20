@@ -10,7 +10,7 @@ import BulkAuctionModal from '../../components/share/BulkAuctionModal'
 import ShareOut from '../../components/share/ShareOut'
 import LikeButton from '../../components/share/LikeButton'
 import { likeable, type LikeState } from '../../lib/likes'
-import { onVinted } from '../../lib/vinted'
+import { onOtherPlatform } from '../../lib/bridges'
 import { anonIdOf, likesOn } from '../../lib/likesServer'
 import Link from 'next/link'
 import { useRouter } from 'next/router'
@@ -43,7 +43,7 @@ interface SharedObject {
   title: string
   description: string | null
   status: string | null
-  /** 'vinted' : en vente sur Vinted, « En vente ailleurs » (lib/vinted.ts). */
+  /** 'vinted' ou 'vestiaire_collective' : « En vente ailleurs » (lib/bridges.ts). */
   listing_platform?: string | null
   location_note: string | null
   cover_url: string | null
@@ -838,7 +838,7 @@ export default function ShareV2Page({ token, title, objects, allowDownload, fiel
                             </span>
                           </div>
                         )}
-                        {onVinted(obj) && <p className="elsewhere">{tl.elsewhere}</p>}
+                        {onOtherPlatform(obj) && <p className="elsewhere">{tl.elsewhere}</p>}
                         {fields.location && obj.location_note && (
                           <p className="location">📍 {obj.location_note}</p>
                         )}

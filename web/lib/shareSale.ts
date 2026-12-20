@@ -10,14 +10,16 @@
 // partagés pour une assurance ou une succession, pas pour être vendus.
 // Sans dépendance serveur : lu par les pages et par le navigateur.
 
+import { onOtherPlatform } from './bridges'
+
 export function isSaleShare(options: Record<string, unknown> | null | undefined): boolean {
   return options?.sale_mode === true
 }
 
 export function canOffer(obj: { status: string | null; listing_platform?: string | null }, saleShare: boolean): boolean {
   if (obj.status === 'sold' || obj.status === 'given' || obj.status === 'lost') return false
-  // En vente sur Vinted (lib/vinted.ts) : pas d'offre dans Tiroir en même temps.
-  if (obj.status === 'for_sale' && obj.listing_platform === 'vinted') return false
+  // En vente sur Vinted ou Vestiaire Collective (lib/bridges.ts) : pas d'offre dans Tiroir en même temps.
+  if (onOtherPlatform(obj)) return false
   return saleShare || obj.status === 'for_sale'
 }
 

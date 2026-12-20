@@ -9,6 +9,8 @@
 // Sans dépendance serveur : lu par les pages, le navigateur et les tests.
 // L'écriture et la lecture en base sont dans lib/likesServer.ts.
 
+import { onOtherPlatform } from './bridges'
+
 export const LIKE_COOKIE = 'tiroir_visiteur'
 /** Un an : un visiteur garde ses « j'aime » d'une visite à l'autre. */
 export const LIKE_COOKIE_MAX_AGE_SEC = 365 * 24 * 3600
@@ -61,7 +63,7 @@ export function summarize(
  */
 export function likeable(obj: { status: string | null; listing_platform?: string | null }, saleShare: boolean, inAuction: boolean): boolean {
   if (obj.status === 'sold' || obj.status === 'given' || obj.status === 'lost') return false
-  // En vente sur Vinted : la pièce n'est plus vendue ici (lib/vinted.ts).
-  if (obj.status === 'for_sale' && obj.listing_platform === 'vinted') return false
+  // En vente ailleurs (Vinted, Vestiaire Collective) : la pièce n'est plus vendue ici (lib/bridges.ts).
+  if (onOtherPlatform(obj)) return false
   return saleShare || inAuction || obj.status === 'for_sale'
 }

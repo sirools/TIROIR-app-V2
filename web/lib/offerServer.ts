@@ -9,7 +9,7 @@
 //
 // Mêmes règles d'accès que la page : lien valide, mot de passe si le
 // partage en a un (vérifié par la route), objet inclus dans le partage.
-import { onVinted } from './vinted'
+import { onOtherPlatform } from './bridges'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { BODY_MAX } from './messaging'
 import { currencyOf } from './saleSheet'
@@ -70,8 +70,8 @@ export async function loadOfferTarget(
       title: (o.title as string | null) ?? 'Tiroir',
       currency: currencyOf(o.value_currency as string | null),
       passwordHash: (link.options?.password_protected ? link.options?.password_hash : null) ?? null,
-      // En vente sur Vinted : plus d'offre ici, pour ne pas vendre deux fois (lib/vinted.ts).
-      closed: GONE.includes(String(o.status ?? '')) || onVinted(o as { status: string | null; listing_platform: string | null }),
+      // En vente ailleurs (Vinted, Vestiaire Collective) : plus d'offre ici, pour ne pas vendre deux fois (lib/bridges.ts).
+      closed: GONE.includes(String(o.status ?? '')) || onOtherPlatform(o as { status: string | null; listing_platform: string | null }),
       auctionToken: (running?.[0]?.token as string | undefined) ?? null,
       reserved: !!accepted?.length || wonAtAuction,
     },
