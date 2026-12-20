@@ -35,6 +35,38 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.tiroir.app/"/>
   </url>
   <url>
+    <loc>https://www.tiroir.app/marketplace</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.tiroir.app/marketplace"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.tiroir.app/en/marketplace"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.tiroir.app/de/marketplace"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.tiroir.app/es/marketplace"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.tiroir.app/marketplace"/>
+  </url>
+  <url>
+    <loc>https://www.tiroir.app/en/marketplace</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.tiroir.app/marketplace"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.tiroir.app/en/marketplace"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.tiroir.app/de/marketplace"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.tiroir.app/es/marketplace"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.tiroir.app/marketplace"/>
+  </url>
+  <url>
+    <loc>https://www.tiroir.app/de/marketplace</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.tiroir.app/marketplace"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.tiroir.app/en/marketplace"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.tiroir.app/de/marketplace"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.tiroir.app/es/marketplace"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.tiroir.app/marketplace"/>
+  </url>
+  <url>
+    <loc>https://www.tiroir.app/es/marketplace</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.tiroir.app/marketplace"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.tiroir.app/en/marketplace"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.tiroir.app/de/marketplace"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.tiroir.app/es/marketplace"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.tiroir.app/marketplace"/>
+  </url>
+  <url>
     <loc>https://www.tiroir.app/pricing</loc>
     <xhtml:link rel="alternate" hreflang="fr" href="https://www.tiroir.app/pricing"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.tiroir.app/en/pricing"/>

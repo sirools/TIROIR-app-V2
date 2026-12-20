@@ -1,0 +1,94 @@
+/*
+ * Page Tiroir Marketplace (pages/marketplace.tsx). Mobile d'abord, puis
+ * 700 et 1000 px. Couleurs : uniquement les jetons (design/tokens.json).
+ * L'animation de l'économie circulaire vient de l'accueil
+ * (components/home/Market.tsx) et lit --ease, posé ici.
+ */
+.page {
+  --gutter: 20px;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --orange-soft: color-mix(in srgb, var(--orange) 12%, var(--white));
+  color: var(--ink);
+  background: var(--white);
+  overflow-x: clip;
+}
+.wrap { max-width: 1180px; margin: 0 auto; padding: 0 var(--gutter); }
+.section { padding: 56px 0; }
+.tinted { background: var(--beige); }
+.narrow { max-width: 720px; }
+
+.hero { padding: 48px 0 56px; background: var(--beige); }
+.heroGrid { display: grid; gap: 32px; align-items: center; }
+.eyebrow {
+  margin: 0 0 10px; font-size: 13px; font-weight: 700; letter-spacing: 0.06em;
+  text-transform: uppercase; color: var(--ink);
+}
+.eyebrow::before {
+  content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 8px;
+  border-radius: 50%; background: var(--orange); vertical-align: 1px;
+}
+.beta {
+  display: inline-block; margin-left: 6px; padding: 2px 8px; border-radius: var(--radius-full);
+  background: var(--white); border: 1px solid var(--border-light);
+  font-size: 11px; letter-spacing: 0.04em; text-transform: none; font-weight: 700;
+}
+.h1 {
+  margin: 0 0 16px; font-size: clamp(32px, 8vw, 54px); line-height: 1.08; font-weight: 800;
+  letter-spacing: -0.025em; overflow-wrap: break-word; hyphens: auto;
+}
+.h2 {
+  margin: 0 0 12px; font-size: clamp(26px, 7vw, 40px); line-height: 1.12; font-weight: 800;
+  letter-spacing: -0.02em; overflow-wrap: break-word; hyphens: auto;
+}
+.h3 { margin: 40px 0 10px; font-size: clamp(22px, 5vw, 28px); line-height: 1.2; font-weight: 800; }
+.lead { margin: 0; font-size: 17px; line-height: 1.6; color: var(--muted); }
+
+.ctas { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+.ctaPrimary, .ctaSecondary, .ctaOnDark {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 48px;
+  padding: 0 22px; border-radius: 12px; font-weight: 700; font-size: 15px; text-decoration: none;
+}
+.ctaPrimary { background: var(--ink); color: var(--white); }
+.ctaSecondary { background: var(--white); color: var(--ink); border: 1px solid var(--border); }
+.ctaOnDark { margin-top: 20px; background: var(--white); color: var(--ink); }
+.ctaPrimary:focus-visible, .ctaSecondary:focus-visible, .ctaOnDark:focus-visible, .cardLink:focus-visible {
+  outline: 3px solid var(--orange); outline-offset: 3px;
+}
+
+.steps, .charities { list-style: none; margin: 24px 0 0; padding: 0; display: grid; gap: 16px; }
+.paths { display: grid; gap: 16px; margin: 24px 0 16px; }
+.card {
+  display: flex; flex-direction: column; gap: 8px; padding: 22px; border-radius: 16px;
+  background: var(--white); border: 1px solid var(--border-light);
+}
+.icon {
+  display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px;
+  background: var(--orange-soft); color: var(--orange-700); margin-bottom: 4px;
+}
+.cardTitle { margin: 0; font-size: 19px; font-weight: 800; line-height: 1.25; }
+.cardText { margin: 0; font-size: 15px; line-height: 1.55; color: var(--muted); }
+.target { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); }
+.status {
+  align-self: flex-start; margin: 4px 0 0; padding: 4px 10px; border-radius: var(--radius-full);
+  background: var(--beige-2); color: var(--ink); font-size: 13px; font-weight: 600;
+}
+.cardLink {
+  align-self: flex-start; margin-top: auto; padding: 8px 0; color: var(--ink); font-weight: 700;
+  text-decoration: underline; text-decoration-color: var(--orange); text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+.final { padding: 40px 28px; border-radius: 24px; background: var(--ink); color: var(--white); text-align: center; }
+.finalTitle { margin: 0 0 8px; font-size: clamp(24px, 6vw, 34px); font-weight: 800; line-height: 1.15; }
+.finalText { margin: 0 auto; max-width: 560px; font-size: 16px; line-height: 1.55; opacity: 0.9; }
+
+@media (min-width: 700px) {
+  .page { --gutter: 32px; }
+  .steps, .charities { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .paths { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1000px) {
+  .hero { padding: 72px 0 80px; }
+  .heroGrid { grid-template-columns: 1.1fr 0.9fr; gap: 56px; }
+  .section { padding: 80px 0; }
+}

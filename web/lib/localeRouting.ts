@@ -17,7 +17,7 @@ export const PARTIAL_LOCALES: readonly Locale[] = ['de', 'es']
 
 /** Pages traduites dans toutes les langues (textes dans web/locales). */
 export const TRANSLATED_PATHS: readonly string[] = [
-  '/', '/pricing',
+  '/', '/pricing', '/marketplace',
   // Compte (web/locales/account)
   '/login', '/inscription', '/mot-de-passe-oublie', '/nouveau-mot-de-passe',
   '/email-confirme', '/bienvenue', '/merci', '/desinscription',
