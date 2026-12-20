@@ -1710,6 +1710,7 @@ const fr = {
         generic: 'L\'enregistrement n\'a pas marché. Réessayez.',
       },
     },
+    checkoutDonation: 'Don à {name}',
   },
   shareOut: {
     title: 'Fais voir ton annonce',

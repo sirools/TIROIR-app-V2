@@ -3201,7 +3201,8 @@
         "vatNumber": "Ce numéro de TVA n'a pas le bon format (ex. FR12345678901).",
         "generic": "L'enregistrement n'a pas marché. Réessayez."
       }
-    }
+    },
+    "checkoutDonation": "Don à {name}"
   },
   "shareOut": {
     "title": "Fais voir ton annonce",

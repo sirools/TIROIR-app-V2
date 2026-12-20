@@ -1696,6 +1696,7 @@ const es: Copy = {
         generic: 'No se ha podido guardar. Inténtelo de nuevo.',
       },
     },
+    checkoutDonation: 'Donativo a {name}',
   },
   shareOut: {
     title: 'Haz ver tu anuncio',

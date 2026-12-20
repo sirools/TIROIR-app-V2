@@ -9,7 +9,7 @@ import { creditSaleInvoice } from './saleInvoiceServer'
 
 const isSale = (o: OrderRecord) => !!o.source && o.source !== 'market'
 
-export const ORDER_COLUMNS = 'id, source, object_id, sale_offer_id, auction_id, title, listing_id, buyer_id, seller_id, stripe_mode, rank, status, hand_delivery, fee_snapshot, price_cents, shipping_cents, buyer_total_cents, seller_net_cents, payment_intent_id, charge_id, transfer_id, refund_id, card_dispute_id, pay_by, paid_at, ship_by, shipped_at, release_at, released_at'
+export const ORDER_COLUMNS = 'id, source, object_id, sale_offer_id, auction_id, title, listing_id, buyer_id, seller_id, stripe_mode, rank, status, hand_delivery, fee_snapshot, price_cents, shipping_cents, buyer_total_cents, seller_net_cents, payment_intent_id, charge_id, transfer_id, refund_id, card_dispute_id, pay_by, paid_at, ship_by, shipped_at, release_at, released_at, donation_cents'
 
 const fail = (what: string, error: { message: string } | null) => {
   if (error) throw new Error(`${what} : ${error.message}`)

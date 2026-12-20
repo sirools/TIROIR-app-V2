@@ -2887,7 +2887,8 @@
         "vatNumber": "Diese USt-IdNr. hat das falsche Format (z. B. DE123456789).",
         "generic": "Speichern hat nicht geklappt. Bitte versuchen Sie es erneut."
       }
-    }
+    },
+    "checkoutDonation": "Spende an {name}"
   },
   "shareOut": {
     "title": "Zeig deine Anzeige",

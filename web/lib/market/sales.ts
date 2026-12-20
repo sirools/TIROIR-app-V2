@@ -11,6 +11,7 @@
 // Tant que le vendeur n'a pas activé « Recevoir les paiements en ligne »
 // (compte Stripe actif, et compte ouvert au Market), rien ne change : la
 // vente se règle en main propre. Règles pures : saleRules.ts.
+import { CHARITY, donationColumns, donationPercentOf } from '../charity'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { StripeCall } from '../stripe/api'
 import { stripeClient } from '../stripe/api'
@@ -18,7 +19,7 @@ import { outcome, type BidRow } from '../auction'
 import { loadAuctionByToken, type AuctionRecord } from '../auctionServer'
 import { loadOfferTarget } from '../offerServer'
 import { formatAmount, openPurchaseThread, openWinnerThread } from '../messagingServer'
-import { COPIES } from '../../locales'
+import { COPIES, fill } from '../../locales'
 import { localePrefix, type Locale } from '../localeRouting'
 import { marketAllowed } from './access'
 import { marketConfig, marketStripeEnv, type MarketConfig, type MarketStripeEnv } from './config'
@@ -33,7 +34,7 @@ import { sellerInvoices } from './saleInvoiceServer'
 import { NO_SHIPPING, ZONE_COUNTRIES, type ShippingRates, type ShipZone } from './shippingZones'
 
 export const LIVE = ['en_attente_paiement', 'paye', 'expedie', 'recu', 'litige'] as const
-const SALE_ORDER_COLUMNS = 'id, source, object_id, sale_offer_id, auction_id, title, listing_id, buyer_id, seller_id, stripe_mode, rank, status, hand_delivery, shipping_zone, fee_snapshot, price_cents, shipping_cents, buyer_total_cents, seller_net_cents, payment_intent_id, charge_id, transfer_id, refund_id, card_dispute_id, pay_by, paid_at, ship_by, shipped_at, release_at, released_at, checkout_session_id, checkout_url, checkout_expires_at, created_at'
+const SALE_ORDER_COLUMNS = 'id, source, object_id, sale_offer_id, auction_id, title, listing_id, buyer_id, seller_id, stripe_mode, rank, status, hand_delivery, shipping_zone, fee_snapshot, price_cents, shipping_cents, buyer_total_cents, seller_net_cents, payment_intent_id, charge_id, transfer_id, refund_id, card_dispute_id, pay_by, paid_at, ship_by, shipped_at, release_at, released_at, checkout_session_id, checkout_url, checkout_expires_at, created_at, donation_cents'
 
 export type SaleOrder = OrderRecord & {
   source: SaleSource | 'market'
@@ -344,12 +345,15 @@ export async function createSaleCheckout(stripe: StripeCall, p: {
   order: SaleOrder; amountsTotal: number; labels: CheckoutLabels; locale: Locale; successUrl: string; cancelUrl: string; expiresAt: number; email: string | null
   /** Le vendeur facture (fiche de facturation) : adresse de facturation et n° de TVA demandés. */
   invoicing?: boolean
+  /** Don de l'acheteur à une association (lib/charity.ts) : une ligne à part. */
+  donation?: { cents: number; label: string } | null
 }): Promise<{ id: string; url: string }> {
   const { order } = p
   const meta = { kind: 'market_order', order_id: order.id }
   const line = (name: string, cents: number) => ({ price_data: { currency: 'eur', unit_amount: cents, product_data: { name } }, quantity: 1 })
   const lines = [line(order.title ?? 'Tiroir', order.price_cents)]
   if (order.shipping_cents > 0) lines.push(line(p.labels.shipping, order.shipping_cents))
+  if (p.donation && p.donation.cents > 0) lines.push(line(p.donation.label, p.donation.cents))
   return stripe<{ id: string; url: string }>('POST', '/v1/checkout/sessions', {
     mode: 'payment',
     // « Managed Payments » est activé par défaut sur le compte Stripe : il refuse
@@ -382,6 +386,8 @@ export type PayError = SaleError | PayBlock | 'OFF' | 'DB' | 'NO_SHIPPING' | 'DE
  */
 export async function startSalePayment(admin: SupabaseClient, input: {
   ref: SaleRef; buyerId: string; buyerEmail: string | null; delivery: unknown; locale: Locale; origin: string; now?: number
+  /** Palier de don choisi par l'acheteur (lib/charity.ts) ; ramené à 0 tant que le don n'est pas ouvert. */
+  donationPercent?: unknown
 }): Promise<{ ok: true; url: string; orderId: string } | { ok: false; error: PayError }> {
   const now = input.now ?? Date.now()
   const pay = salesPayments()
@@ -403,8 +409,10 @@ export async function startSalePayment(admin: SupabaseClient, input: {
   if (order.checkout_session_id) {
     await stripe('POST', `/v1/checkout/sessions/${order.checkout_session_id}/expire`).catch(() => null)
   }
+  // Don : écrit seulement quand il est ouvert (sinon les colonnes, peut-être absentes, ne sont pas touchées).
+  const donation = CHARITY.liveForBuyers ? donationColumns(order.price_cents, donationPercentOf(input.donationPercent)) : null
   const { data: changed, error } = await admin.from('market_orders')
-    .update({ hand_delivery: delivery.handDelivery, shipping_cents: delivery.shippingCents, shipping_zone: delivery.zone, last_actor: 'buyer' })
+    .update({ hand_delivery: delivery.handDelivery, shipping_cents: delivery.shippingCents, shipping_zone: delivery.zone, last_actor: 'buyer', ...(donation ?? {}) })
     .eq('id', order.id).eq('status', 'en_attente_paiement').select(SALE_ORDER_COLUMNS)
   if (error || !changed?.length) return { ok: false, error: error ? 'DB' : 'PAID' }
   order = changed[0] as SaleOrder
@@ -413,8 +421,9 @@ export async function startSalePayment(admin: SupabaseClient, input: {
   const page = `${input.origin}${localePrefix(input.locale)}/achats/${order.id}`
   try {
     const session = await createSaleCheckout(stripe, {
-      order, amountsTotal: amountsOf(order).buyerTotalCents, locale: input.locale, email: input.buyerEmail,
+      order, amountsTotal: amountsOf(order).buyerTotalCents + (order.donation_cents ?? 0), locale: input.locale, email: input.buyerEmail,
       invoicing: await sellerInvoices(admin, sale.sellerId),
+      donation: order.donation_cents ? { cents: order.donation_cents, label: fill(t.checkoutDonation, { name: CHARITY.name }) } : null,
       labels: { shipping: t.checkoutShipping, description: `Tiroir — ${order.title ?? ''}`.slice(0, 200) },
       successUrl: `${page}?paye=1`, cancelUrl: page, expiresAt: checkoutExpiry(Date.parse(order.pay_by), now),
     })

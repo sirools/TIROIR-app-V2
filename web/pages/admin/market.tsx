@@ -5,6 +5,7 @@
 //
 // En haut : ce qui demande une décision (litiges, contestations bancaires,
 // fonds retenus depuis longtemps, factures en erreur).
+import { CHARITY, DONATION_DUE_STATUSES, donationLedger } from '../../lib/charity'
 import { useState } from 'react'
 import type { GetServerSideProps } from 'next'
 import Head from 'next/head'
@@ -26,6 +27,9 @@ type Props = {
   listings: ListingRow[]
   orders: AdminOrderRow[]
   dac7: { year: number; declaredAt: string | null; rows: Dac7AdminRow[] }[]
+  /** Dons des acheteurs à reverser aux associations (lib/charity.ts), par mois. */
+  donations: ReturnType<typeof donationLedger>
+  donationsLive: boolean
 }
 
 export const getServerSideProps: GetServerSideProps<Props> = async (ctx) => {
@@ -35,19 +39,26 @@ export const getServerSideProps: GetServerSideProps<Props> = async (ctx) => {
   const cfg = marketConfig()
   const env = marketStripeEnv()
   const year = new Date().getUTCFullYear()
-  const [{ listings, orders }, { count }, dac7] = await Promise.all([
+  const [{ listings, orders }, { count }, dac7, donations] = await Promise.all([
     loadAdminMarket(db, cfg),
     db.from('market_access').select('user_id', { count: 'exact', head: true }),
     env
       ? Promise.all([year - 1, year].filter(y => y >= 2026).map(async y => ({ year: y, ...(await dac7Year(db, env.mode, y)) })))
           .catch(e => { console.error('[admin/market] DAC7', (e as Error).message); return [] })
       : Promise.resolve([]),
+    // Dons à reverser : payés et pas rendus (un remboursement intégral rend aussi le don).
+    env
+      ? Promise.resolve(db.from('market_orders').select('donation_cents, donation_charity, status, paid_at')
+          .eq('stripe_mode', env.mode).gt('donation_cents', 0).in('status', [...DONATION_DUE_STATUSES]).limit(5000))
+          .then(({ data, error }) => { if (error) throw error; return donationLedger(data ?? []) })
+          .catch(e => { console.error('[admin/market] dons', (e as Error).message); return [] })
+      : Promise.resolve([]),
   ])
   return {
     props: {
       adminNav: adminNavFor(guard.user, guard.isAdmin),
       switchOn: marketSwitchOn(), stripeMode: env?.mode ?? null, holdAlertDays: cfg.holdAlertDays,
-      members: count ?? 0, listings, orders, dac7,
+      members: count ?? 0, listings, orders, dac7, donations, donationsLive: CHARITY.liveForBuyers,
     },
   }
 }
@@ -150,7 +161,7 @@ function Dac7Year({ y, onDone }: { y: Props['dac7'][number]; onDone: (msg: strin
   )
 }
 
-export default function AdminMarketPage({ switchOn, stripeMode, holdAlertDays, members, listings, orders, dac7 }: Props) {
+export default function AdminMarketPage({ switchOn, stripeMode, holdAlertDays, members, listings, orders, dac7, donations, donationsLive }: Props) {
   const router = useRouter()
   const [message, setMessage] = useState<string | null>(null)
   const urgent = orders.filter(o => o.dispute || o.cardDispute || o.holdAlert || o.invoiceError)
@@ -193,6 +204,23 @@ export default function AdminMarketPage({ switchOn, stripeMode, holdAlertDays, m
         Les récapitulatifs partent seuls aux vendeurs à partir du 2 janvier.
       </p>
       {dac7.length === 0 ? <p className="meta">Market non configuré.</p> : dac7.map(y => <Dac7Year key={y.year} y={y} onDone={done} />)}
+
+      <h2 id="dons">Dons à reverser</h2>
+      <p className="meta">
+        {donationsLive
+          ? <>Dons ajoutés par les acheteurs, payés et non remboursés. Ils restent sur le solde Stripe de Tiroir (le vendeur ne reçoit que sa part) : à reverser à l&apos;association, avec ce relevé.</>
+          : <>Fermé : les acheteurs ne voient pas encore les paliers de don, et aucun don n&apos;est encaissé (lib/charity.ts, en attente de l&apos;accord de {CHARITY.name}).</>}
+      </p>
+      {donations.length > 0 && (
+        <table>
+          <thead><tr><th>Mois</th><th>Association</th><th>Dons</th><th>Montant</th></tr></thead>
+          <tbody>
+            {donations.map(d => (
+              <tr key={`${d.charity}-${d.month}`}><td>{d.month}</td><td>{d.charity === CHARITY.id ? CHARITY.name : d.charity}</td><td>{d.count}</td><td>{eur(d.cents)}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      )}
 
       <style jsx>{`
         .btn { display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border-radius: 8px; border: 1.5px solid var(--border); background: var(--white); color: inherit; font-weight: 700; text-decoration: none; }
