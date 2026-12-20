@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { canOffer, isSaleShare, saleHref } from '../../../lib/shareSale'
 import LikeButton from '../../../components/share/LikeButton'
 import { likeable, type LikeState } from '../../../lib/likes'
-import { onVinted } from '../../../lib/vinted'
+import { onOtherPlatform } from '../../../lib/bridges'
 import { anonIdOf, likesOn } from '../../../lib/likesServer'
 import { auctionsEnabled } from '../../../lib/auction'
 import { shareAuctionBadges } from '../../../lib/auctionServer'
@@ -45,7 +45,7 @@ interface ObjectDetail {
   title: string
   description: string | null
   status: string | null
-  /** 'vinted' : en vente sur Vinted (lib/vinted.ts). */
+  /** 'vinted' ou 'vestiaire_collective' : en vente ailleurs (lib/bridges.ts). */
   listing_platform?: string | null
   location_note: string | null
   attributes: Record<string, string> | null
@@ -563,7 +563,7 @@ export default function SharedObjectDetailPage({ token, object, images, zoomImag
                 )}
               </div>
 
-              {onVinted(object) && <p className="elsewhere">{t.list.elsewhere}</p>}
+              {onOtherPlatform(object) && <p className="elsewhere">{t.list.elsewhere}</p>}
               {like && (
                 <div className="like-row">
                   <LikeButton token={token} objectId={object.id} initial={like} size="detail" />

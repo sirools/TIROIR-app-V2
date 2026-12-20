@@ -12,7 +12,7 @@ import { outcome, minNextBid, type AuctionRow, type AuctionState, type BidRow, t
 import { loadAuthors } from './shareSuggestions'
 import { planShareAuctions, type AuctionableObject, type BulkAuctionInput, type ShareAuctionBadge, type SkipReason } from './shareAuctions'
 import { ebayClient } from './channels/config'
-import { onVinted } from './vinted'
+import { onOtherPlatform } from './bridges'
 import { withdrawAfterStatus } from './channels/server'
 
 export type AuctionRecord = AuctionRow & {
@@ -174,8 +174,8 @@ export async function createAuction(
   const { data: rows } = await admin.from('objects').select('id, status, value_currency, listing_platform').in('id', input.ids).eq('user_id', userId)
   if (!rows || rows.length !== input.ids.length) return { ok: false, error: 'NOT_OWNED' }
   if (rows.some(o => ['sold', 'given', 'lost'].includes(o.status ?? ''))) return { ok: false, error: 'NOT_AVAILABLE' }
-  // En vente sur Vinted : pas d'enchère en même temps (lib/vinted.ts).
-  if (rows.some(o => onVinted(o))) return { ok: false, error: 'NOT_AVAILABLE' }
+  // En vente sur Vinted ou Vestiaire Collective : pas d'enchère en même temps (lib/bridges.ts).
+  if (rows.some(o => onOtherPlatform(o))) return { ok: false, error: 'NOT_AVAILABLE' }
 
   // Un objet ne se vend pas dans deux ventes ouvertes à la fois.
   const { data: running } = await admin.from('auctions').select('id')

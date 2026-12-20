@@ -1,21 +1,25 @@
-// components/sales/VintedBoard.tsx — Mes ventes › Vinted : les pièces
-// passées par les enchères, et celles en vente sur Vinted. Tiroir bloque
-// Vinted tant qu'une pièce est aux enchères ou adjugée, prépare l'annonce
-// des invendues, et passe la pièce en vendue partout quand elle part sur
-// Vinted. Règles : lib/vinted.ts ; serveur : pages/api/sales/vinted.ts.
+// components/sales/BridgeBoard.tsx — Mes ventes › ponts vers Vinted et
+// Vestiaire Collective : les pièces passées par les enchères, et celles en
+// vente ailleurs. Tiroir bloque les ponts tant qu'une pièce est aux enchères
+// ou adjugée, prépare l'annonce des invendues, et passe la pièce en vendue
+// partout quand elle part ailleurs. Règles : lib/bridges.ts ; serveur :
+// pages/api/sales/bridge.ts.
 import { useState } from 'react'
 import { useRouter } from 'next/router'
 import { fill, intlLocale, useCopy } from '../../locales'
 import { canonicalAttributeKey } from '../../lib/listing'
-import { VINTED_ATTRS, VINTED_NEW_ITEM_URL, parseVintedPrice, vintedText, type VintedAction } from '../../lib/vinted'
-import type { VintedRow } from '../../lib/vintedServer'
+import {
+  BRIDGES, BRIDGE_ATTRS, BRIDGE_NAMES, BRIDGE_URLS, listingText, parseBridgePrice, type Bridge, type BridgeAction,
+} from '../../lib/bridges'
+import type { BridgeRow } from '../../lib/bridgesServer'
 
-export default function VintedBoard({ rows }: { rows: VintedRow[] }) {
+export default function BridgeBoard({ rows }: { rows: BridgeRow[] }) {
   const router = useRouter()
-  const { t: { inventory: { sales: { vinted: t } }, share: ts }, locale } = useCopy()
+  const { t: { inventory: { sales: { bridges: t } }, share: ts }, locale } = useCopy()
   const [open, setOpen] = useState<string | null>(null)
   const [selling, setSelling] = useState<string | null>(null)
   const [prices, setPrices] = useState<Record<string, string>>({})
+  const [targets, setTargets] = useState<Record<string, Bridge>>({})
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<{ id: string; text: string } | null>(null)
   const [copied, setCopied] = useState<string | null>(null)
@@ -23,36 +27,37 @@ export default function VintedBoard({ rows }: { rows: VintedRow[] }) {
   const money = (n: number, currency: string) =>
     n.toLocaleString(intlLocale(locale), { style: 'currency', currency, maximumFractionDigits: n % 1 ? 2 : 0 })
   const day = (iso: string) => new Date(iso).toLocaleDateString(intlLocale(locale), { day: 'numeric', month: 'long' })
-  const priceOf = (r: VintedRow) => prices[r.id] ?? (r.price !== null ? String(r.price) : '')
+  const priceOf = (r: BridgeRow) => prices[r.id] ?? (r.price !== null ? String(r.price) : '')
+  const targetOf = (r: BridgeRow): Bridge => targets[r.id] ?? 'vinted'
+  const named = (template: string, b: Bridge) => fill(template, { platform: BRIDGE_NAMES[b] })
 
-  function textOf(r: VintedRow): string {
-    const attrs = r.attributes ?? {}
+  function textOf(r: BridgeRow): string {
     const found = new Map<string, string>()
-    for (const [k, v] of Object.entries(attrs)) {
+    for (const [k, v] of Object.entries(r.attributes ?? {})) {
       const key = canonicalAttributeKey(k)
       if (key && v !== null && v !== '' && typeof v !== 'boolean' && !found.has(key)) found.set(key, String(v))
     }
     const labels = ts.attrs as Record<string, string>
-    const price = parseVintedPrice(priceOf(r))
-    return vintedText({
+    const price = parseBridgePrice(priceOf(r))
+    return listingText({
       title: r.title,
       description: r.description,
-      details: VINTED_ATTRS.filter(k => found.has(k)).map(k => `${labels[k] ?? k}${locale === 'fr' ? ' : ' : ': '}${found.get(k)}`),
+      details: BRIDGE_ATTRS.filter(k => found.has(k)).map(k => `${labels[k] ?? k}${locale === 'fr' ? ' : ' : ': '}${found.get(k)}`),
       priceLine: price !== null ? fill(t.priceLine, { price: money(price, r.currency) }) : null,
     })
   }
 
-  async function act(r: VintedRow, action: VintedAction) {
+  async function act(r: BridgeRow, action: BridgeAction) {
     const raw = priceOf(r)
-    const price = raw.trim() ? parseVintedPrice(raw) : null
+    const price = raw.trim() ? parseBridgePrice(raw) : null
     if ((action === 'list' && price === null) || (raw.trim() && price === null)) {
       setError({ id: r.id, text: t.invalidPrice }); return
     }
     setBusy(true); setError(null)
     try {
-      const res = await fetch('/api/sales/vinted', {
+      const res = await fetch('/api/sales/bridge', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ objectId: r.id, action, price }),
+        body: JSON.stringify({ objectId: r.id, action, price, platform: action === 'list' ? targetOf(r) : undefined }),
       })
       if (res.ok) {
         setOpen(null); setSelling(null)
@@ -67,19 +72,21 @@ export default function VintedBoard({ rows }: { rows: VintedRow[] }) {
     setBusy(false)
   }
 
-  async function copy(r: VintedRow) {
+  async function copy(r: BridgeRow) {
     try { await navigator.clipboard.writeText(textOf(r)); setCopied(r.id) } catch { setCopied(null) }
   }
 
-  function stateLine(r: VintedRow): string {
+  function stateLine(r: BridgeRow): string {
     if (r.state === 'auction') return fill(t.inAuction, { date: r.endsAt ? day(r.endsAt) : '…' })
     if (r.state === 'awarded') return t.awarded
-    if (r.state === 'listed') return r.price !== null ? fill(t.listedPrice, { price: money(r.price, r.currency) }) : t.listed
+    if (r.state === 'listed' && r.platform) {
+      return r.price !== null ? fill(t.listedPrice, { platform: BRIDGE_NAMES[r.platform], price: money(r.price, r.currency) }) : named(t.listed, r.platform)
+    }
     return t.ready
   }
 
   return (
-    <div className="group" id="vinted">
+    <div className="group" id="ponts">
       <h2>{t.title} <span>{rows.length}</span></h2>
       <p className="section-intro">{t.intro}</p>
       <ul className="list">
@@ -102,10 +109,10 @@ export default function VintedBoard({ rows }: { rows: VintedRow[] }) {
                 {(r.state === 'auction' || r.state === 'awarded') && (
                   <button type="button" className="ghost-btn" disabled>{t.prepare}</button>
                 )}
-                {r.state === 'listed' && selling !== r.id && (
+                {r.state === 'listed' && r.platform && selling !== r.id && (
                   <>
-                    <button type="button" className="primary-btn" disabled={busy} onClick={() => setSelling(r.id)}>{t.markSold}</button>
-                    <button type="button" className="ghost-btn" disabled={busy} onClick={() => act(r, 'withdraw')}>{t.withdraw}</button>
+                    <button type="button" className="primary-btn" disabled={busy} onClick={() => setSelling(r.id)}>{named(t.markSold, r.platform)}</button>
+                    <button type="button" className="ghost-btn" disabled={busy} onClick={() => act(r, 'withdraw')}>{named(t.withdraw, r.platform)}</button>
                   </>
                 )}
               </span>
@@ -113,19 +120,28 @@ export default function VintedBoard({ rows }: { rows: VintedRow[] }) {
 
             {r.state === 'ready' && open === r.id && (
               <div className="panel">
+                <fieldset className="field platforms">
+                  <legend>{t.platformLabel}</legend>
+                  {BRIDGES.map(b => (
+                    <label key={b} className={`choice${targetOf(r) === b ? ' on' : ''}`}>
+                      <input type="radio" name={`platform-${r.id}`} checked={targetOf(r) === b} onChange={() => setTargets({ ...targets, [r.id]: b })} />
+                      {BRIDGE_NAMES[b]}
+                    </label>
+                  ))}
+                </fieldset>
                 <label className="field">
                   <span>{t.priceLabel}</span>
                   <input inputMode="decimal" value={priceOf(r)} onChange={e => setPrices({ ...prices, [r.id]: e.target.value })} />
                 </label>
                 <label className="field">
-                  <span>{t.textLabel}</span>
+                  <span>{named(t.textLabel, targetOf(r))}</span>
                   <textarea readOnly rows={11} value={textOf(r)} />
                 </label>
-                <p className="hint">{t.photosHint}</p>
+                <p className="hint">{t.photosHint}{targetOf(r) === 'vestiaire_collective' ? ` ${t.vestiaireHint}` : ''}</p>
                 <div className="buttons">
                   <button type="button" className="ghost-btn" onClick={() => copy(r)}>{copied === r.id ? t.copied : t.copy}</button>
-                  <a className="ghost-btn" href={VINTED_NEW_ITEM_URL} target="_blank" rel="noopener noreferrer">{t.openVinted}</a>
-                  <button type="button" className="primary-btn" disabled={busy} onClick={() => act(r, 'list')}>{t.markListed}</button>
+                  <a className="ghost-btn" href={BRIDGE_URLS[targetOf(r)]} target="_blank" rel="noopener noreferrer">{named(t.open, targetOf(r))}</a>
+                  <button type="button" className="primary-btn" disabled={busy} onClick={() => act(r, 'list')}>{named(t.markListed, targetOf(r))}</button>
                 </div>
               </div>
             )}
@@ -167,7 +183,12 @@ export default function VintedBoard({ rows }: { rows: VintedRow[] }) {
         .field input { max-width: 160px; }
         .field input, .field textarea { font: inherit; font-weight: 400; font-size: 14px; padding: 8px 10px; border: 1px solid var(--border-light); border-radius: 10px; background: var(--white); color: var(--ink); }
         .field textarea { resize: vertical; white-space: pre-wrap; }
-        .hint { margin: 0; font-size: 13px; color: var(--muted); }
+        .platforms { border: 0; margin: 0; padding: 0; flex-direction: row; flex-wrap: wrap; gap: 8px; }
+        .platforms legend { padding: 0; margin-bottom: 6px; width: 100%; }
+        .choice { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border: 1px solid var(--border-light); border-radius: 999px; font-weight: 600; cursor: pointer; }
+        .choice.on { border-color: var(--orange); color: var(--orange); }
+        .choice input { margin: 0; accent-color: var(--orange); }
+        .hint { margin: 0; font-size: 13px; line-height: 1.45; color: var(--muted); }
         .buttons { display: flex; gap: 8px; flex-wrap: wrap; }
         .err { margin: 0; padding: 0 14px 12px 84px; font-size: 13px; color: var(--error); }
         @media (max-width: 560px) { .panel, .err { padding-left: 14px; } }
