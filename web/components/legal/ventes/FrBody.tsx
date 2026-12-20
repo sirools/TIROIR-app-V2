@@ -5,7 +5,8 @@ import { SALES_TERMS } from './terms'
 
 // Conditions des ventes entre membres (place de marché) — texte français,
 // version qui fait foi. Chiffres tirés de ./terms (le code les applique).
-// Tutoiement : ventes entre particuliers, offre gratuite (CLAUDE.md).
+// Tutoiement : texte commun aux particuliers (offre gratuite) ; les passages
+// propres aux vendeurs professionnels gardent la même voix pour rester lisibles d'un bloc.
 const T = SALES_TERMS
 
 export default function FrBody() {
@@ -30,19 +31,11 @@ export default function FrBody() {
         </p>
       </LegalSection>
 
-      <LegalSection title="2. Ventes entre particuliers">
-        <p>
-          Les paiements en ligne sont réservés aux ventes <strong>entre particuliers</strong>, d&apos;objets
-          personnels. Un professionnel (commerçant, artisan, revendeur habituel) ne peut pas les utiliser
-          pour son activité.
-        </p>
-        <p>
-          Conséquence importante pour l&apos;acheteur : entre particuliers, les règles protectrices du
-          droit de la consommation ne s&apos;appliquent pas. En particulier, il n&apos;y a <strong>pas de
-          droit de rétractation de 14 jours</strong> ni de garantie légale de conformité. Le Code civil
-          s&apos;applique : le vendeur doit remettre l&apos;objet décrit et répond des vices cachés. Tiroir
-          ajoute sa propre protection : le paiement reste bloqué jusqu&apos;à la réception (section 6).
-        </p>
+      <LegalSection title="2. Deux sortes de ventes">
+        <p>Sur Tiroir, une vente est soit <strong>entre particuliers</strong>, soit <strong>entre professionnels</strong>. C&apos;est le vendeur qui la détermine : un vendeur qui a rempli sa fiche de facturation (« Mes ventes ») vend en professionnel ; sans fiche, il vend en particulier. La fiche de vente, la page d&apos;enchère et l&apos;aperçu du lien l&apos;indiquent.</p>
+        <p><strong>Entre particuliers.</strong> Un particulier vend ses objets personnels, sans facture, à tout membre. Un professionnel (commerçant, artisan, revendeur habituel) ne peut pas vendre en particulier pour son activité. Conséquence importante pour l&apos;acheteur : entre particuliers, les règles protectrices du droit de la consommation ne s&apos;appliquent pas. En particulier, il n&apos;y a <strong>pas de droit de rétractation de 14 jours</strong> ni de garantie légale de conformité. Le Code civil s&apos;applique : le vendeur doit remettre l&apos;objet décrit et répond des vices cachés.</p>
+        <p><strong>Entre professionnels, sur facture.</strong> Le vendeur agit pour son entreprise, et seules des entreprises peuvent lui faire une offre, enchérir ou payer : l&apos;acheteur déclare l&apos;entreprise pour laquelle il achète (raison sociale, pays, SIRET ou numéro d&apos;immatriculation, TVA s&apos;il y en a une) dans sa fiche entreprise, ou utilise sa propre fiche de facturation. Chaque vente payée en ligne donne lieu à une facture au nom du vendeur, adressée à l&apos;entreprise qui achète, et un remboursement à un avoir. Entre professionnels, le droit de la consommation ne s&apos;applique pas non plus : pas de droit de rétractation ; le Code civil et le Code de commerce s&apos;appliquent, dont la garantie des vices cachés.</p>
+        <p>Dans les deux cas, Tiroir ajoute sa propre protection : le paiement reste bloqué jusqu&apos;à la réception (section 6).</p>
       </LegalSection>
 
       <LegalSection title="3. Qui peut vendre et acheter">
@@ -51,13 +44,14 @@ export default function FrBody() {
           des paiements, le vendeur ouvre un compte de paiement auprès de <strong>Stripe</strong>, depuis
           « Mes ventes » : Stripe vérifie son identité et ses coordonnées bancaires, selon ses propres
           conditions (accord de compte connecté Stripe). Tiroir n&apos;a jamais accès aux numéros de carte ni
-          à l&apos;IBAN.
+          à l&apos;IBAN complet : « Mes ventes » n&apos;en affiche que la banque et les 4 derniers chiffres, relus chez Stripe.
         </p>
         <p>
           « Payer » n&apos;apparaît que si le compte Stripe du vendeur est actif, pour une vente en euros
           entre {T.minEuros} € et {T.maxEuros.toLocaleString('fr-FR')} €. En dehors de ces cas, la vente se règle en
           main propre, directement entre membres, sans intervention de Tiroir.
         </p>
+        <p>Dans une vente entre professionnels, l&apos;acheteur doit en plus avoir rempli sa fiche entreprise (ou sa fiche de facturation). Tiroir vérifie le format des numéros, pas l&apos;existence de l&apos;entreprise : en remplissant sa fiche, le membre déclare agir pour cette entreprise et répond de l&apos;exactitude de ces informations.</p>
       </LegalSection>
 
       <LegalSection title="4. Prix, port et commission">
@@ -211,6 +205,7 @@ export default function FrBody() {
           chaque vendeur concerné, avant le 31 janvier, un récapitulatif de ses ventes et commissions de
           l&apos;année écoulée, qui est aussi transmis à l&apos;administration.
         </p>
+        <p><strong>Vendeur professionnel.</strong> Ses ventes relèvent de son activité et se déclarent avec elle. En remplissant sa fiche de facturation, il donne mandat à Tiroir d&apos;émettre en son nom et pour son compte les factures et avoirs de ses ventes payées en ligne, avec une numérotation continue ; il reste responsable de leur contenu, du régime de TVA qu&apos;il a choisi (franchise, TVA, régime de la marge) et du paiement de la TVA éventuelle.</p>
       </LegalSection>
 
       <LegalSection title="11. Données personnelles">
@@ -240,6 +235,7 @@ export default function FrBody() {
           recourir gratuitement à un médiateur de la consommation
           {MEDIATOR ? <> : {MEDIATOR.name}, <a href={MEDIATOR.url} target="_blank" rel="noopener noreferrer">{MEDIATOR.url.replace(/^https?:\/\//, '')}</a>.</> : '.'}
         </p>
+        <p>La médiation de la consommation est réservée aux consommateurs : elle ne s&apos;applique pas aux ventes entre professionnels, pour lesquelles un différend se règle à l&apos;amiable avec Tiroir, puis devant les tribunaux compétents.</p>
       </LegalSection>
 
       <LegalSection title="14. Modifications et droit applicable">

@@ -30,19 +30,11 @@ export default function DeBody() {
         </p>
       </LegalSection>
 
-      <LegalSection title="2. Verkäufe unter Privatpersonen">
-        <p>
-          Online-Zahlungen sind Verkäufen <strong>unter Privatpersonen</strong> von persönlichen
-          Gegenständen vorbehalten. Gewerbliche Anbieter (Händler, Handwerker, regelmäßige Wiederverkäufer)
-          dürfen sie nicht für ihre Tätigkeit nutzen.
-        </p>
-        <p>
-          Wichtige Folge für den Käufer: Unter Privatpersonen gelten die Schutzvorschriften des
-          Verbraucherrechts nicht. Insbesondere gibt es <strong>kein 14-tägiges Widerrufsrecht</strong> und
-          keine gesetzliche Gewährleistung für Vertragsmäßigkeit. Es gilt das Zivilrecht: Der Verkäufer muss
-          den beschriebenen Gegenstand übergeben und haftet für verborgene Mängel. Tiroir fügt einen eigenen
-          Schutz hinzu: Die Zahlung bleibt bis zum Erhalt gesperrt (Abschnitt 6).
-        </p>
+      <LegalSection title="2. Zwei Arten von Verkäufen">
+        <p>Auf Tiroir ist ein Verkauf entweder ein Verkauf <strong>unter Privatpersonen</strong> oder ein Verkauf <strong>zwischen Unternehmen</strong>. Das bestimmt der Verkäufer: Wer seine Rechnungsangaben („Meine Verkäufe“) ausgefüllt hat, verkauft gewerblich; ohne Angaben verkauft er privat. Die Verkaufsseite, die Auktionsseite und die Linkvorschau zeigen es an.</p>
+        <p><strong>Unter Privatpersonen.</strong> Eine Privatperson verkauft ihre persönlichen Gegenstände ohne Rechnung an jedes Mitglied. Ein Gewerbetreibender (Händler, Handwerker, gewerbsmäßiger Wiederverkäufer) darf für seine Tätigkeit nicht privat verkaufen. Wichtig für den Käufer: Unter Privatpersonen gelten die Schutzvorschriften des Verbraucherrechts nicht. Insbesondere gibt es <strong>kein 14-tägiges Widerrufsrecht</strong> und keine gesetzliche Konformitätsgarantie. Es gilt das französische Zivilgesetzbuch: Der Verkäufer muss den beschriebenen Gegenstand übergeben und haftet für versteckte Mängel.</p>
+        <p><strong>Zwischen Unternehmen, auf Rechnung.</strong> Der Verkäufer handelt für sein Unternehmen, und nur Unternehmen können ihm ein Angebot machen, bieten oder bezahlen: Der Käufer gibt in seinen Unternehmensangaben das Unternehmen an, für das er kauft (Firmenname, Land, SIRET oder Registernummer, USt-IdNr. falls vorhanden), oder nutzt seine eigenen Rechnungsangaben. Jeder online bezahlte Verkauf erzeugt eine Rechnung im Namen des Verkäufers an das kaufende Unternehmen, eine Erstattung eine Gutschrift. Auch zwischen Unternehmen gilt kein Verbraucherrecht: kein Widerrufsrecht; es gelten das französische Zivil- und Handelsgesetzbuch, einschließlich der Haftung für versteckte Mängel.</p>
+        <p>In beiden Fällen bietet Tiroir einen eigenen Schutz: Die Zahlung bleibt bis zum Erhalt gesperrt (Abschnitt 6).</p>
       </LegalSection>
 
       <LegalSection title="3. Wer verkaufen und kaufen kann">
@@ -51,13 +43,14 @@ export default function DeBody() {
           volljährig sein. Um Zahlungen zu erhalten, eröffnet der Verkäufer über „Meine Verkäufe“ ein
           Zahlungskonto bei <strong>Stripe</strong>: Stripe prüft seine Identität und seine Bankverbindung
           nach eigenen Bedingungen (Stripe Connected Account Agreement). Tiroir hat niemals Zugriff auf
-          Kartennummern oder die IBAN.
+          Kartennummern oder die vollständige IBAN: „Meine Verkäufe“ zeigt nur die Bank und die letzten 4 Ziffern, von Stripe gelesen.
         </p>
         <p>
           „Bezahlen“ erscheint nur, wenn das Stripe-Konto des Verkäufers aktiv ist, bei einem Verkauf in Euro
           zwischen {T.minEuros} € und {T.maxEuros.toLocaleString('de-DE')} €. In allen anderen Fällen wird der
           Verkauf persönlich, direkt zwischen den Mitgliedern und ohne Beteiligung von Tiroir abgewickelt.
         </p>
+        <p>Bei einem Verkauf zwischen Unternehmen muss der Käufer zusätzlich seine Unternehmensangaben (oder Rechnungsangaben) ausgefüllt haben. Tiroir prüft das Format der Nummern, nicht, ob das Unternehmen existiert: Mit dem Ausfüllen erklärt das Mitglied, für dieses Unternehmen zu handeln, und haftet für die Richtigkeit der Angaben.</p>
       </LegalSection>
 
       <LegalSection title="4. Preis, Versand und Provision">
@@ -216,6 +209,7 @@ export default function DeBody() {
           betroffenen Verkäufer vor dem 31. Januar eine Übersicht seiner Verkäufe und Provisionen des
           Vorjahres, die auch an die Verwaltung übermittelt wird.
         </p>
+        <p><strong>Gewerblicher Verkäufer.</strong> Seine Verkäufe gehören zu seiner Tätigkeit und werden mit ihr erklärt. Mit dem Ausfüllen seiner Rechnungsangaben beauftragt er Tiroir, in seinem Namen und für seine Rechnung die Rechnungen und Gutschriften seiner online bezahlten Verkäufe lückenlos nummeriert auszustellen; er bleibt verantwortlich für ihren Inhalt, für die gewählte Umsatzsteuerregelung (Kleinunternehmer, Umsatzsteuer, Differenzbesteuerung) und für die Zahlung etwaiger Umsatzsteuer.</p>
       </LegalSection>
 
       <LegalSection title="11. Personenbezogene Daten">
@@ -244,6 +238,7 @@ export default function DeBody() {
           kannst du kostenlos eine Verbraucherschlichtungsstelle anrufen
           {MEDIATOR ? <>: {MEDIATOR.name}, <a href={MEDIATOR.url} target="_blank" rel="noopener noreferrer">{MEDIATOR.url.replace(/^https?:\/\//, '')}</a>.</> : '.'}
         </p>
+        <p>Die Verbraucherschlichtung ist Verbrauchern vorbehalten: Sie gilt nicht für Verkäufe zwischen Unternehmen, bei denen ein Streit gütlich mit Tiroir und danach vor den zuständigen Gerichten beigelegt wird.</p>
       </LegalSection>
 
       <LegalSection title="14. Änderungen und anwendbares Recht">

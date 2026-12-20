@@ -28,18 +28,11 @@ export default function EnBody() {
         </p>
       </LegalSection>
 
-      <LegalSection title="2. Sales between individuals">
-        <p>
-          Online payments are only for sales <strong>between private individuals</strong>, of personal
-          items. A professional (trader, craftsperson, regular reseller) may not use them for their business.
-        </p>
-        <p>
-          An important consequence for the buyer: between private individuals, consumer protection rules
-          do not apply. In particular, there is <strong>no 14-day right of withdrawal</strong> and no legal
-          guarantee of conformity. The French Civil Code applies: the seller must hand over the item as
-          described and is liable for hidden defects. Tiroir adds its own protection: the payment stays
-          blocked until the item is received (section 6).
-        </p>
+      <LegalSection title="2. Two kinds of sales">
+        <p>On Tiroir, a sale is either <strong>between individuals</strong> or <strong>between businesses</strong>. The seller decides: a seller who has filled in their billing details (“My sales”) sells as a business; without them, they sell as an individual. The sale page, the auction page and the link preview say which.</p>
+        <p><strong>Between individuals.</strong> An individual sells their personal items, without an invoice, to any member. A business (shopkeeper, craftsperson, regular reseller) may not sell as an individual for its trade. Important for the buyer: between individuals, consumer protection rules do not apply. In particular, there is <strong>no 14-day right of withdrawal</strong> and no legal guarantee of conformity. The French Civil Code applies: the seller must hand over the item as described and is liable for hidden defects.</p>
+        <p><strong>Between businesses, with an invoice.</strong> The seller acts for their business, and only businesses can make them an offer, bid or pay: the buyer declares the company they are buying for (legal name, country, SIRET or registration number, VAT number if any) in their company details, or uses their own billing details. Every sale paid online produces an invoice in the seller&apos;s name, addressed to the buying company, and a refund produces a credit note. Between businesses, consumer law does not apply either: no right of withdrawal; the French Civil and Commercial Codes apply, including the guarantee against hidden defects.</p>
+        <p>In both cases, Tiroir adds its own protection: the payment stays blocked until the item is received (section 6).</p>
       </LegalSection>
 
       <LegalSection title="3. Who can sell and buy">
@@ -47,13 +40,14 @@ export default function EnBody() {
           To pay or receive a payment online, you need a Tiroir account and must be an adult. To receive
           payments, the seller opens a payment account with <strong>Stripe</strong>, from &quot;My sales&quot;:
           Stripe checks their identity and bank details, under its own terms (Stripe Connected Account
-          Agreement). Tiroir never has access to card numbers or the IBAN.
+          Agreement). Tiroir never has access to card numbers or the full IBAN: “My sales” only shows the bank and the last 4 digits, read from Stripe.
         </p>
         <p>
           &quot;Pay&quot; only appears if the seller&apos;s Stripe account is active, for a sale in euros
           between €{T.minEuros} and €{T.maxEuros.toLocaleString('en-GB')}. Otherwise, the sale is settled in
           person, directly between members, without Tiroir being involved.
         </p>
+        <p>In a sale between businesses, the buyer must also have filled in their company details (or billing details). Tiroir checks the format of the numbers, not that the company exists: by filling in these details, the member declares they act for that company and is responsible for their accuracy.</p>
       </LegalSection>
 
       <LegalSection title="4. Price, postage and commission">
@@ -205,6 +199,7 @@ export default function EnBody() {
           Tiroir sends each seller concerned a summary of their sales and commissions for the previous
           year, which is also sent to the tax authorities.
         </p>
+        <p><strong>Business seller.</strong> Their sales are part of their business and are declared with it. By filling in their billing details, they authorise Tiroir to issue, in their name and on their behalf, the invoices and credit notes for their sales paid online, numbered without gaps; they remain responsible for their content, for the VAT scheme they chose (exemption, VAT, margin scheme) and for paying any VAT due.</p>
       </LegalSection>
 
       <LegalSection title="11. Personal data">
@@ -233,6 +228,7 @@ export default function EnBody() {
           answer, you can use a consumer mediator free of charge
           {MEDIATOR ? <>: {MEDIATOR.name}, <a href={MEDIATOR.url} target="_blank" rel="noopener noreferrer">{MEDIATOR.url.replace(/^https?:\/\//, '')}</a>.</> : '.'}
         </p>
+        <p>Consumer mediation is for consumers only: it does not apply to sales between businesses, where a dispute is settled amicably with Tiroir, then before the competent courts.</p>
       </LegalSection>
 
       <LegalSection title="14. Changes and governing law">

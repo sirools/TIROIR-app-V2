@@ -28,19 +28,11 @@ export default function EsBody() {
         </p>
       </LegalSection>
 
-      <LegalSection title="2. Ventas entre particulares">
-        <p>
-          Los pagos en línea están reservados a las ventas <strong>entre particulares</strong> de objetos
-          personales. Un profesional (comerciante, artesano, revendedor habitual) no puede utilizarlos
-          para su actividad.
-        </p>
-        <p>
-          Consecuencia importante para el comprador: entre particulares no se aplican las normas de
-          protección del derecho de consumo. En particular, <strong>no hay derecho de desistimiento de
-          14 días</strong> ni garantía legal de conformidad. Se aplica el Código Civil: el vendedor debe
-          entregar el objeto descrito y responde de los vicios ocultos. Tiroir añade su propia
-          protección: el pago queda bloqueado hasta la recepción (sección 6).
-        </p>
+      <LegalSection title="2. Dos tipos de ventas">
+        <p>En Tiroir, una venta es <strong>entre particulares</strong> o <strong>entre profesionales</strong>. Lo decide el vendedor: un vendedor que ha rellenado su ficha de facturación («Mis ventas») vende como profesional; sin ficha, vende como particular. La ficha de venta, la página de subasta y la vista previa del enlace lo indican.</p>
+        <p><strong>Entre particulares.</strong> Un particular vende sus objetos personales, sin factura, a cualquier miembro. Un profesional (comerciante, artesano, revendedor habitual) no puede vender como particular para su actividad. Consecuencia importante para el comprador: entre particulares no se aplican las normas protectoras del derecho del consumo. En particular, <strong>no hay derecho de desistimiento de 14 días</strong> ni garantía legal de conformidad. Se aplica el Código Civil francés: el vendedor debe entregar el objeto descrito y responde de los vicios ocultos.</p>
+        <p><strong>Entre profesionales, con factura.</strong> El vendedor actúa para su empresa, y solo empresas pueden hacerle una oferta, pujar o pagar: el comprador declara la empresa para la que compra (razón social, país, SIRET o número de registro, NIF-IVA si lo tiene) en su ficha de empresa, o usa su propia ficha de facturación. Cada venta pagada en línea genera una factura a nombre del vendedor, dirigida a la empresa compradora, y un reembolso, una factura rectificativa. Entre profesionales tampoco se aplica el derecho del consumo: no hay derecho de desistimiento; se aplican el Código Civil y el Código de Comercio franceses, incluida la garantía por vicios ocultos.</p>
+        <p>En ambos casos, Tiroir añade su propia protección: el pago queda bloqueado hasta la recepción (sección 6).</p>
       </LegalSection>
 
       <LegalSection title="3. Quién puede vender y comprar">
@@ -49,13 +41,14 @@ export default function EsBody() {
           recibir pagos, el vendedor abre una cuenta de pago en <strong>Stripe</strong>, desde
           «Mis ventas»: Stripe verifica su identidad y sus datos bancarios, según sus propias
           condiciones (acuerdo de cuenta conectada de Stripe). Tiroir nunca tiene acceso a los números de
-          tarjeta ni al IBAN.
+          tarjeta ni al IBAN completo: «Mis ventas» solo muestra el banco y los 4 últimos dígitos, leídos en Stripe.
         </p>
         <p>
           «Pagar» solo aparece si la cuenta de Stripe del vendedor está activa, para una venta en euros
           de entre {T.minEuros} € y {T.maxEuros.toLocaleString('es-ES')} €. Fuera de estos casos, la venta se
           paga en mano, directamente entre miembros, sin intervención de Tiroir.
         </p>
+        <p>En una venta entre profesionales, el comprador debe además haber rellenado su ficha de empresa (o su ficha de facturación). Tiroir comprueba el formato de los números, no la existencia de la empresa: al rellenar su ficha, el miembro declara actuar por cuenta de esa empresa y responde de la exactitud de esos datos.</p>
       </LegalSection>
 
       <LegalSection title="4. Precio, envío y comisión">
@@ -209,6 +202,7 @@ export default function EsBody() {
           Tiroir envía a cada vendedor afectado, antes del 31 de enero, un resumen de sus ventas y
           comisiones del año anterior, que también se transmite a la administración.
         </p>
+        <p><strong>Vendedor profesional.</strong> Sus ventas forman parte de su actividad y se declaran con ella. Al rellenar su ficha de facturación, otorga mandato a Tiroir para emitir en su nombre y por su cuenta las facturas y facturas rectificativas de sus ventas pagadas en línea, con numeración continua; sigue siendo responsable de su contenido, del régimen de IVA elegido (franquicia, IVA, régimen del margen) y del pago del IVA que corresponda.</p>
       </LegalSection>
 
       <LegalSection title="11. Datos personales">
@@ -238,6 +232,7 @@ export default function EsBody() {
           recurrir gratuitamente a un mediador de consumo
           {MEDIATOR ? <>: {MEDIATOR.name}, <a href={MEDIATOR.url} target="_blank" rel="noopener noreferrer">{MEDIATOR.url.replace(/^https?:\/\//, '')}</a>.</> : '.'}
         </p>
+        <p>La mediación de consumo está reservada a los consumidores: no se aplica a las ventas entre profesionales, en las que un desacuerdo se resuelve de forma amistosa con Tiroir y, después, ante los tribunales competentes.</p>
       </LegalSection>
 
       <LegalSection title="14. Modificaciones y derecho aplicable">

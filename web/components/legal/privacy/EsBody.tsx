@@ -82,7 +82,7 @@ export default function EsBody() {
         <p><strong>Nextdoor.</strong> El botón «Compartir en Nextdoor» abre el sitio de Nextdoor con un texto ya rellenado (título, precio, breve descripción, enlace). TiROiR no envía nada a Nextdoor ni recibe ningún dato de su cuenta de Nextdoor; solo anotamos que ha abierto el uso compartido.</p>
       </LegalSection>
 
-      <LegalSection title="10. Mensajería, ofertas y ventas entre particulares">
+      <LegalSection title="10. Mensajería, ofertas y ventas entre miembros">
         <p>Cuando escribe a un vendedor o le hace una oferta (ficha de venta, subasta), el intercambio pasa por la mensajería privada de TiROiR. Si no tiene cuenta, le pedimos un seudónimo y una dirección de correo electrónico.</p>
         <ul>
           <li>Su dirección de correo <strong>nunca se muestra al vendedor</strong> ni a ningún otro usuario: solo ve su seudónimo. Se cifra (AES-256) antes de guardarse.</li>
@@ -106,6 +106,18 @@ export default function EsBody() {
         </ul>
         <p>Finalidades y bases jurídicas: ejecutar la venta y el pago (artículo 6.1.b del RGPD); obligaciones legales contables y fiscales (artículo 6.1.c); lucha contra el fraude (interés legítimo, artículo 6.1.f).</p>
         <p>Conservación: los pedidos y las facturas, 10 años (obligación contable); los datos DAC7, 10 años después del año declarado (artículo L102 AG del livre des procédures fiscales); la dirección de entrega, 90 días después del final de la venta.</p>
+      </LegalSection>
+
+      <LegalSection title="10 ter. Ventas entre profesionales">
+        <p>Un vendedor que rellena su ficha de facturación vende como profesional, con factura (consulte las <a href="/conditions-ventes">condiciones de las ventas</a>). Solo empresas pueden entonces hacerle una oferta, pujar o pagar; no es posible una oferta sin cuenta.</p>
+        <ul>
+        <li><strong>Ficha de facturación del vendedor</strong>: razón social, dirección, país, SIRET, NIF-IVA si lo tiene, régimen de IVA y prefijo de las facturas.</li>
+        <li><strong>Ficha de empresa del comprador</strong>: razón social, país, SIRET o número de registro, NIF-IVA si lo tiene. Comprobamos el formato de los números; no consultamos ningún registro.</li>
+        <li>Estos datos figuran en las facturas y facturas rectificativas: los del vendedor los ve el comprador, y los del comprador, el vendedor, solo para las ventas cerradas entre ellos.</li>
+        <li><strong>Cuenta bancaria de cobro</strong>: permanece en Stripe. Para mostrársela al vendedor en «Mis ventas», leemos en Stripe el nombre del banco y los 4 últimos dígitos del IBAN, sin guardarlos.</li>
+        </ul>
+        <p>Finalidades y bases jurídicas: reservar las ventas profesionales a empresas y emitir las facturas (ejecución del servicio, artículo 6.1.b del RGPD; obligaciones contables y fiscales, artículo 6.1.c).</p>
+        <p>Conservación: las fichas, mientras exista la cuenta (puede modificarlas en cualquier momento y se borran con la cuenta); las facturas y facturas rectificativas que las recogen, 10 años (obligación contable).</p>
       </LegalSection>
 
       <LegalSection title="11. Menores">

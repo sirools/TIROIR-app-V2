@@ -45,3 +45,27 @@ describe('conditions des ventes', () => {
     for (const l of LOCALES) expect(isTranslated(l, '/conditions-ventes')).toBe(true)
   })
 })
+
+describe('Deux sortes de ventes (décision du 20/12/2026)', () => {
+  const langs = ['Fr', 'En', 'Es', 'De'] as const
+  const read = (p: string) => readFileSync(join(__dirname, '..', p), 'utf8')
+
+  test('les conditions des ventes décrivent les ventes entre professionnels, dans chaque langue', () => {
+    const words = { Fr: 'entre professionnels', En: 'between businesses', Es: 'entre profesionales', De: 'zwischen Unternehmen' }
+    for (const l of langs) {
+      const src = read(`components/legal/ventes/${l}Body.tsx`)
+      expect(src, l).toContain(words[l])
+      // Plus de phrase qui réserve les paiements aux particuliers.
+      expect(src, l).not.toMatch(/réservés aux ventes|reserved for sales between|reservados a las ventas|vorbehalten.*Privatpersonen/)
+    }
+  })
+
+  test('la politique de confidentialité décrit les fiches entreprise et le RIB relu chez Stripe', () => {
+    for (const l of langs) {
+      const src = read(`components/legal/privacy/${l}Body.tsx`)
+      expect(src, l).toMatch(/10 ter\.|10b\./)
+      expect(src, l).toContain('SIRET')
+      expect(src, l).toContain('IBAN')
+    }
+  })
+})
