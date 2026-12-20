@@ -2,6 +2,7 @@
 // prix affiché) : choix de la remise (main propre, ou envoi dans une zone —
 // France, Europe, monde — au port fixé par le vendeur), total sans frais cachés, puis Stripe Checkout. Données :
 // payBoxData (lib/market/sales.ts), calculées côté serveur.
+import ProSaleNotice from './ProSaleNotice'
 import Link from 'next/link'
 import { useState } from 'react'
 import { fill, intlLocale, useCopy } from '../../locales'
@@ -56,6 +57,7 @@ export default function PayBox({ data, loginHref, buyNow }: { data: PayBoxData; 
       <p className="paybox-total">{fill(t.total, { amount: eur(total) })}</p>
       {data.payBy && <p className="paybox-note">{fill(t.payBefore, { date: new Date(data.payBy).toLocaleString(intlLocale(locale), { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) })}</p>}
       {error && <p className="notice notice-error" role="alert">{error}</p>}
+      {error === t.errors.PRO_REQUIRED && <ProSaleNotice kind="buyer" />}
       {loginHref === null ? (
         <button type="button" className="primary-btn" disabled={busy} aria-busy={busy} onClick={pay}>{fill(buyNow ? t.buyNow : t.pay, { amount: eur(total) })}</button>
       ) : (

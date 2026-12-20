@@ -13,6 +13,8 @@ const shareEn: ShareCopy = {
     ogSale: '{price} · {condition}. Make {owner} an offer on Tiroir: a sale between individuals, payment and hand-over in person.',
     ogSaleNoCondition: '{price}. Make {owner} an offer on Tiroir: a sale between individuals, payment and hand-over in person.',
     ogImageAlt: 'Photo of “{title}”',
+    ogSalePro: '{price} · {condition}. Make {owner} an offer on Tiroir: an invoiced sale, between businesses.',
+    ogSaleNoConditionPro: '{price}. Make {owner} an offer on Tiroir: an invoiced sale, between businesses.',
   },
   common: {
     backToShare: 'Back to the share',
@@ -200,7 +202,7 @@ const shareEn: ShareCopy = {
     sold: 'Already sold',
     priceToDiscuss: 'Price to be discussed',
     negotiable: 'Negotiable',
-    originSeller: 'Asking price set by {owner}. Make an offer: this is a private sale.',
+    originSeller: 'Asking price set by {owner}. Make an offer: the price is open to discussion.',
     originEstimate: 'No price set yet: this guide comes from Tiroir’s estimate. Suggest your own.',
     originNone: '{owner} hasn’t set a price yet. Suggest your own.',
     range: 'Estimated at between {min} and {max} on the market.',
@@ -254,6 +256,7 @@ const shareEn: ShareCopy = {
       PSEUDO_TAKEN: 'This username is taken. Pick another one.',
       generic: 'The offer wasn’t sent. Try again.',
       RESERVED: 'This item has just been reserved.',
+      PRO_REQUIRED: 'This seller sells with invoices, between businesses: log in and enter your company details to buy.',
     },
     reserved: 'Reserved',
     reservedText: '{owner} accepted an offer: the item is reserved.',
@@ -283,6 +286,7 @@ const shareEn: ShareCopy = {
         generic: 'Saving didn\'t work. Try again.',
       },
     },
+    memberPro: 'Tiroir member · invoiced sale between businesses',
   },
   listing: {
     metaTitle: 'Prepare a listing — Tiroir',

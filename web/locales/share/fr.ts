@@ -21,6 +21,8 @@ const shareFr = {
     ogSale: '{price} · {condition}. Fais une offre à {owner} sur Tiroir : vente entre particuliers, paiement et remise en main propre.',
     ogSaleNoCondition: '{price}. Fais une offre à {owner} sur Tiroir : vente entre particuliers, paiement et remise en main propre.',
     ogImageAlt: 'Photo de « {title} »',
+    ogSalePro: '{price} · {condition}. Faites une offre à {owner} sur Tiroir : vente sur facture, entre professionnels.',
+    ogSaleNoConditionPro: '{price}. Faites une offre à {owner} sur Tiroir : vente sur facture, entre professionnels.',
   },
   common: {
     backToShare: 'Retour au partage',
@@ -264,6 +266,7 @@ const shareFr = {
       PSEUDO_TAKEN: 'Ce pseudo est déjà pris. Choisis-en un autre.',
       generic: 'L’offre n’est pas partie. Réessaie.',
       RESERVED: 'Cet objet vient d’être réservé.',
+      PRO_REQUIRED: 'Ce vendeur vend sur facture, entre professionnels : connectez-vous et renseignez votre fiche entreprise pour acheter.',
     },
     reserved: 'Réservé',
     reservedText: '{owner} a accepté une offre : l’objet est réservé.',
@@ -293,6 +296,7 @@ const shareFr = {
         generic: 'L\'enregistrement n\'a pas marché. Réessaie.',
       },
     },
+    memberPro: 'Membre de Tiroir · vente entre professionnels, sur facture',
   },
   // « Préparer une annonce » (web/pages/s/[token]/annonces.tsx) : réservé au propriétaire, paliers Pro et Business — vouvoiement.
   listing: {

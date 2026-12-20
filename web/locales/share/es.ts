@@ -13,6 +13,8 @@ const shareEs: ShareCopy = {
     ogSale: '{price} · {condition}. Hazle una oferta a {owner} en Tiroir: venta entre particulares, pago y entrega en mano.',
     ogSaleNoCondition: '{price}. Hazle una oferta a {owner} en Tiroir: venta entre particulares, pago y entrega en mano.',
     ogImageAlt: 'Foto de «{title}»',
+    ogSalePro: '{price} · {condition}. Haga una oferta a {owner} en Tiroir: venta con factura, entre profesionales.',
+    ogSaleNoConditionPro: '{price}. Haga una oferta a {owner} en Tiroir: venta con factura, entre profesionales.',
   },
   common: {
     backToShare: 'Volver al enlace compartido',
@@ -200,7 +202,7 @@ const shareEs: ShareCopy = {
     sold: 'Ya vendido',
     priceToDiscuss: 'Precio a convenir',
     negotiable: 'Negociable',
-    originSeller: 'Precio orientativo fijado por {owner}. Haz una oferta: es una venta entre particulares.',
+    originSeller: 'Precio orientativo fijado por {owner}. Haz una oferta: el precio se puede negociar.',
     originEstimate: 'Todavía no hay precio fijado: la referencia sale de la estimación de Tiroir. Propón el tuyo.',
     originNone: '{owner} todavía no ha fijado un precio. Propón el tuyo.',
     range: 'Estimado entre {min} y {max} en el mercado.',
@@ -254,6 +256,7 @@ const shareEs: ShareCopy = {
       PSEUDO_TAKEN: 'Ese seudónimo ya está cogido. Elige otro.',
       generic: 'La oferta no se ha enviado. Inténtalo de nuevo.',
       RESERVED: 'Este objeto acaba de ser reservado.',
+      PRO_REQUIRED: 'Este vendedor vende con factura, entre profesionales: inicie sesión e indique su ficha de empresa para comprar.',
     },
     reserved: 'Reservado',
     reservedText: '{owner} ha aceptado una oferta: el objeto está reservado.',
@@ -283,6 +286,7 @@ const shareEs: ShareCopy = {
         generic: 'No se ha podido guardar. Inténtalo de nuevo.',
       },
     },
+    memberPro: 'Miembro de Tiroir · venta con factura, entre profesionales',
   },
   listing: {
     metaTitle: 'Preparar un anuncio — Tiroir',

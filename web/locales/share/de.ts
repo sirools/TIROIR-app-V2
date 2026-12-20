@@ -13,6 +13,8 @@ const shareDe: ShareCopy = {
     ogSale: '{price} · {condition}. Mach {owner} auf Tiroir ein Angebot: Verkauf unter Privatleuten, Bezahlung und Übergabe persönlich.',
     ogSaleNoCondition: '{price}. Mach {owner} auf Tiroir ein Angebot: Verkauf unter Privatleuten, Bezahlung und Übergabe persönlich.',
     ogImageAlt: 'Foto von „{title}“',
+    ogSalePro: '{price} · {condition}. Machen Sie {owner} auf Tiroir ein Angebot: Verkauf auf Rechnung, zwischen Unternehmen.',
+    ogSaleNoConditionPro: '{price}. Machen Sie {owner} auf Tiroir ein Angebot: Verkauf auf Rechnung, zwischen Unternehmen.',
   },
   common: {
     backToShare: 'Zurück zur Freigabe',
@@ -254,6 +256,7 @@ const shareDe: ShareCopy = {
       PSEUDO_TAKEN: 'Dieser Nutzername ist schon vergeben. Wähle einen anderen.',
       generic: 'Das Angebot wurde nicht verschickt. Versuch es noch einmal.',
       RESERVED: 'Dieser Gegenstand wurde gerade reserviert.',
+      PRO_REQUIRED: 'Dieser Verkäufer verkauft auf Rechnung, zwischen Unternehmen: Melden Sie sich an und geben Sie Ihre Unternehmensangaben an, um zu kaufen.',
     },
     reserved: 'Reserviert',
     reservedText: '{owner} hat ein Angebot angenommen: Der Gegenstand ist reserviert.',
@@ -283,6 +286,7 @@ const shareDe: ShareCopy = {
         generic: 'Speichern hat nicht geklappt. Versuch es noch einmal.',
       },
     },
+    memberPro: 'Mitglied bei Tiroir · Verkauf auf Rechnung, zwischen Unternehmen',
   },
   listing: {
     metaTitle: 'Anzeige vorbereiten — Tiroir',

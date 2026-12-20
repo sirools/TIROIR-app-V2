@@ -11,7 +11,9 @@
       "saleItem": "{title} — zu verkaufen auf Tiroir",
       "ogSale": "{price} · {condition}. Mach {owner} auf Tiroir ein Angebot: Verkauf unter Privatleuten, Bezahlung und Übergabe persönlich.",
       "ogSaleNoCondition": "{price}. Mach {owner} auf Tiroir ein Angebot: Verkauf unter Privatleuten, Bezahlung und Übergabe persönlich.",
-      "ogImageAlt": "Foto von „{title}“"
+      "ogImageAlt": "Foto von „{title}“",
+      "ogSalePro": "{price} · {condition}. Machen Sie {owner} auf Tiroir ein Angebot: Verkauf auf Rechnung, zwischen Unternehmen.",
+      "ogSaleNoConditionPro": "{price}. Machen Sie {owner} auf Tiroir ein Angebot: Verkauf auf Rechnung, zwischen Unternehmen."
     },
     "common": {
       "backToShare": "Zurück zur Freigabe",
@@ -252,7 +254,8 @@
         "PSEUDO_REQUIRED": "Wähle einen Nutzernamen mit 3 bis 24 Zeichen: Buchstaben, Ziffern, Punkt, Bindestrich oder Unterstrich.",
         "PSEUDO_TAKEN": "Dieser Nutzername ist schon vergeben. Wähle einen anderen.",
         "generic": "Das Angebot wurde nicht verschickt. Versuch es noch einmal.",
-        "RESERVED": "Dieser Gegenstand wurde gerade reserviert."
+        "RESERVED": "Dieser Gegenstand wurde gerade reserviert.",
+        "PRO_REQUIRED": "Dieser Verkäufer verkauft auf Rechnung, zwischen Unternehmen: Melden Sie sich an und geben Sie Ihre Unternehmensangaben an, um zu kaufen."
       },
       "reserved": "Reserviert",
       "reservedText": "{owner} hat ein Angebot angenommen: Der Gegenstand ist reserviert.",
@@ -281,7 +284,8 @@
           "AUTH_REQUIRED": "Melde dich erneut an, um deine Seite zu bearbeiten.",
           "generic": "Speichern hat nicht geklappt. Versuch es noch einmal."
         }
-      }
+      },
+      "memberPro": "Mitglied bei Tiroir · Verkauf auf Rechnung, zwischen Unternehmen"
     },
     "listing": {
       "metaTitle": "Anzeige vorbereiten — Tiroir",
@@ -1615,7 +1619,8 @@
         "OWN_AUCTION": "Du kannst nicht auf deinen eigenen Verkauf bieten.",
         "PASSWORD_REQUIRED": "Gib zuerst das Passwort des Links ein.",
         "generic": "Das Gebot wurde nicht gesendet. Versuch es erneut.",
-        "RATE_LIMITED": "Zu viele Gebote in kurzer Zeit. Versuch es in einer Stunde erneut."
+        "RATE_LIMITED": "Zu viele Gebote in kurzer Zeit. Versuch es in einer Stunde erneut.",
+        "PRO_REQUIRED": "Dieser Verkäufer verkauft auf Rechnung, zwischen Unternehmen: Melden Sie sich an und geben Sie Ihre Unternehmensangaben an, um zu kaufen."
       },
       "signInToBid": "Melde dich an, um zu bieten",
       "signInHint": "Zum Bieten brauchst du ein Tiroir-Konto. Es ist kostenlos.",
@@ -1655,7 +1660,8 @@
       "hammer": "🔨 Zuschlag an {name} für {amount}",
       "hammerConfirm": "Jetzt {name} für {amount} den Zuschlag geben? Die Auktion endet sofort: Niemand kann mehr bieten, {name} wird benachrichtigt und ihr vereinbart die Übergabe.",
       "hammerHint": "Du musst nicht bis zum Ende warten: Wenn dir der Preis passt, gib dem Höchstbietenden den Zuschlag.",
-      "hammerChanged": "Gerade ist ein neues Gebot eingegangen: Sieh dir den neuen Betrag an, bevor du den Zuschlag gibst."
+      "hammerChanged": "Gerade ist ein neues Gebot eingegangen: Sieh dir den neuen Betrag an, bevor du den Zuschlag gibst.",
+      "ogClosedPro": "Private Auktion auf Tiroir, zwischen Unternehmen."
     },
     "channels": {
       "title": "Woanders verkaufen",
@@ -2662,7 +2668,8 @@
       "generic": "Das hat nicht geklappt. Versuch es gleich noch einmal.",
       "REASON": "Wähl das Problem aus.",
       "BODY": "Erzähl, was passiert ist.",
-      "BAD_STATUS": "Dieser Schritt ist für diese Bestellung nicht mehr möglich."
+      "BAD_STATUS": "Dieser Schritt ist für diese Bestellung nicht mehr möglich.",
+      "PRO_REQUIRED": "Dieser Verkäufer verkauft auf Rechnung, zwischen Unternehmen: Melden Sie sich an und geben Sie Ihre Unternehmensangaben an, um zu kaufen."
     },
     "order": {
       "metaTitle": "Bestellung · Tiroir",
@@ -2791,9 +2798,9 @@
     },
     "billing": {
       "title": "Rechnungsstellung (Gewerbe)",
-      "intro": "Sie verkaufen gewerblich? Füllen Sie Ihre Angaben aus: Jeder online bezahlte Verkauf erzeugt dann eine Rechnung in Ihrem Namen, an den Käufer und an Sie, lückenlos nummeriert. Eine Erstattung erzeugt eine Gutschrift.",
-      "statusOn": "Rechnungen für Ihre online bezahlten Verkäufe sind aktiv.",
-      "statusOff": "Keine Angaben: Es wird keine Rechnung ausgestellt (Privatverkauf).",
+      "intro": "Sie verkaufen gewerblich? Füllen Sie Ihre Angaben aus: Ihre Verkäufe werden Verkäufe auf Rechnung, zwischen Unternehmen. Nur Unternehmen (mit ihren Unternehmensangaben) können dann ein Angebot machen, bieten oder bezahlen. Jeder online bezahlte Verkauf erzeugt eine Rechnung in Ihrem Namen, an den Käufer und an Sie, lückenlos nummeriert. Eine Erstattung erzeugt eine Gutschrift. Ohne Angaben verkaufen Sie privat, an wen Sie wollen.",
+      "statusOn": "Rechnungen aktiviert: Ihre Verkäufe laufen auf Rechnung, zwischen Unternehmen.",
+      "statusOff": "Keine Angaben: Ihre Verkäufe bleiben Privatverkäufe, ohne Rechnung, offen für alle.",
       "open": "Rechnungsangaben ausfüllen",
       "update": "Angaben ändern",
       "save": "Speichern",
@@ -2824,6 +2831,38 @@
       "listTitle": "Ausgestellte Rechnungen",
       "listEmpty": "Noch keine Rechnungen.",
       "credit": "Gutschrift"
+    },
+    "proSale": {
+      "title": "Verkauf auf Rechnung, zwischen Unternehmen.",
+      "text": "Verkäufer und Käufer sind Unternehmen: Jeder online bezahlte Verkauf hat seine Rechnung, auf den Namen des kaufenden Unternehmens.",
+      "buyerLink": "Unternehmensangaben ausfüllen →",
+      "sellerLink": "Rechnungsangaben ausfüllen →"
+    },
+    "proBuyer": {
+      "metaTitle": "Unternehmensangaben — Tiroir",
+      "title": "Ihre Unternehmensangaben",
+      "intro": "Dieser Verkäufer verkauft auf Rechnung, zwischen Unternehmen. Um ein Angebot zu machen, zu bieten oder zu bezahlen, geben Sie das kaufende Unternehmen an: Es steht auf Ihren Rechnungen.",
+      "viaBilling": "Ihre Rechnungsangaben als Verkäufer genügen bereits zum Kaufen. Füllen Sie dies nur aus, wenn Sie für ein anderes Unternehmen kaufen.",
+      "legalName": "Firmenname",
+      "country": "Land (Zwei-Buchstaben-Code)",
+      "countryHint": "DE für Deutschland, AT für Österreich, FR für Frankreich…",
+      "siret": "SIRET (oder SIREN)",
+      "companyId": "Registernummer des Unternehmens",
+      "vatNumber": "USt-IdNr. (optional)",
+      "checkNote": "Tiroir prüft das Format der Nummer, nicht ob das Unternehmen existiert: Sie erklären, für es zu handeln.",
+      "saved": "Angaben gespeichert.",
+      "save": "Speichern",
+      "saving": "Wird gespeichert…",
+      "saveAndBack": "Speichern und zurück zum Verkauf",
+      "back": "Zurück zum Verkauf",
+      "errors": {
+        "legalName": "Geben Sie den Firmennamen an.",
+        "country": "Geben Sie das Land mit zwei Buchstaben an (DE, AT…).",
+        "siret": "Diese SIRET (14 Ziffern) oder SIREN (9 Ziffern) ist ungültig.",
+        "companyId": "Geben Sie die Registernummer an (Buchstaben und Ziffern).",
+        "vatNumber": "Diese USt-IdNr. hat das falsche Format (z. B. DE123456789).",
+        "generic": "Speichern hat nicht geklappt. Bitte versuchen Sie es erneut."
+      }
     }
   },
   "shareOut": {

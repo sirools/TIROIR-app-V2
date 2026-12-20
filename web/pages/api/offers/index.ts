@@ -14,6 +14,8 @@
 // (champ caché `website`), débit par IP et par adresse (RATE_LIMITED),
 // vendeur exclu de son propre objet. L'adresse saisie n'est jamais
 // renvoyée ni montrée au vendeur.
+import { buyerAllowed } from '../../../lib/proSalesServer'
+import { PRO_REQUIRED } from '../../../lib/proSales'
 import type { NextApiRequest, NextApiResponse } from 'next'
 import { createPagesServerClient } from '@supabase/auth-helpers-nextjs'
 import { adminSupabase } from '../../../lib/supabase'
@@ -50,6 +52,12 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   if (user?.id === target.sellerId) return res.status(403).json({ error: 'OWN_LISTING' })
   if (target.passwordHash && !hasSignedCookie(target.shareToken, req, target.passwordHash)) {
     return res.status(403).json({ error: 'PASSWORD_REQUIRED' })
+  }
+
+  // Vendeur professionnel (fiche de facturation) : vente entre professionnels
+  // (lib/proSales.ts), un compte et une entreprise. Chez un particulier, rien ne change.
+  if (!(await buyerAllowed(admin, target.sellerId, user?.id))) {
+    return res.status(user ? 403 : 401).json({ error: PRO_REQUIRED, ...(target.auctionToken ? { auction: target.auctionToken } : {}) })
   }
 
   // Piège à robots : un humain ne voit pas ce champ. Même réponse qu'un envoi réussi.
