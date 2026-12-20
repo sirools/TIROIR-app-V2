@@ -273,6 +273,7 @@ const accountDe: AccountCopy = {
     saleOffHint: '„Angebot machen“ erscheint nur bei Artikeln mit dem Status „zu verkaufen“.',
     saleOnHint: 'Jeder Artikel der Freigabe zeigt Besuchern des Links „Angebot machen“. Angebote landen in deinem Tab Verkäufe.',
     saleBadge: 'Verkauf',
+    billingRequired: 'Ein Verkauf bei Tiroir läuft zwischen Unternehmen: Füllen Sie zuerst Ihre Rechnungsangaben aus.',
   },
   errors: {
     invalidCredentials: 'E-Mail oder Passwort falsch. Noch kein Tiroir-Konto? Es ist in einer Minute erstellt.',

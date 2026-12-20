@@ -9,6 +9,7 @@
 // Mêmes règles que la fiche du partage : lien valide, mot de passe si le
 // partage en a un, objet inclus dans le partage, et ce que le partage masque
 // n'est pas chargé. Jamais le prix d'achat (lib/saleSheet.ts).
+import ProSaleNotice from '../../../../components/sales/ProSaleNotice'
 import PayBox from '../../../../components/sales/PayBox'
 import ShippingSetting from '../../../../components/sales/ShippingSetting'
 import type { ShippingRates } from '../../../../lib/market/shippingZones'
@@ -475,6 +476,8 @@ export default function SalePage({
           )}
         </section>
 
+        <ProSaleNotice />
+
         <section className="owner">
           <span className="avatar" aria-hidden>{owner.charAt(0).toUpperCase()}</span>
           <div>
@@ -635,6 +638,7 @@ export default function SalePage({
                 <textarea id="offer-msg" className="input area" value={message} maxLength={OFFER_NOTE_MAX} onChange={e => setMessage(e.target.value)} placeholder={fill(ts.notePlaceholder, { owner })} />
                 {offersLive && <p className="muted small">{fill(tc.private, { name: owner })}</p>}
                 <div role="alert">{failure && <p className="notice notice-error sheet-notice">{failure}</p>}</div>
+                {failure === ts.errors.PRO_REQUIRED && <ProSaleNotice kind="buyer" />}
                 <button type="submit" className="primary-btn block sheet-btn" disabled={!canSubmit}>{busy ? tc.sending : fill(ts.propose, { amount: offer ? money(offer, sheet.currency) : '' })}</button>
                 <button type="button" className="text-btn sheet-cancel" onClick={() => setOfferOpen(false)}>{t.common.cancel}</button>
               </form>

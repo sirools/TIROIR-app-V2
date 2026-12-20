@@ -41,6 +41,7 @@ export function saleInvoicePdf(c: InvoiceContent): Promise<Buffer> {
     doc.fillColor(ink).font('Helvetica-Bold').fontSize(10.5).text(c.buyer.name, 340, doc.y + 2, { width: 205 })
     doc.font('Helvetica').fontSize(9.5).fillColor(ink)
     for (const l of c.buyer.address) doc.text(l, { width: 205 })
+    if (c.buyer.companyLine) doc.text(c.buyer.companyLine, { width: 205 })
     if (c.buyer.vatNumber) doc.text(`N° TVA : ${c.buyer.vatNumber}`, { width: 205 })
 
     // Tableau des lignes.

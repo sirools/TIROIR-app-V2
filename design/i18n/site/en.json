@@ -9,8 +9,8 @@
       "protected": "Protected share — TiROiR",
       "sale": "Sale listing — Tiroir",
       "saleItem": "{title} — for sale on Tiroir",
-      "ogSale": "{price} · {condition}. Make {owner} an offer on Tiroir: a sale between individuals, payment and hand-over in person.",
-      "ogSaleNoCondition": "{price}. Make {owner} an offer on Tiroir: a sale between individuals, payment and hand-over in person.",
+      "ogSale": "{price} · {condition}. Make {owner} an offer on Tiroir: an invoiced sale, between businesses.",
+      "ogSaleNoCondition": "{price}. Make {owner} an offer on Tiroir: an invoiced sale, between businesses.",
       "ogImageAlt": "Photo of “{title}”"
     },
     "common": {
@@ -199,12 +199,12 @@
       "sold": "Already sold",
       "priceToDiscuss": "Price to be discussed",
       "negotiable": "Negotiable",
-      "originSeller": "Asking price set by {owner}. Make an offer: this is a private sale.",
+      "originSeller": "Asking price set by {owner}. Make an offer: the price is open to discussion.",
       "originEstimate": "No price set yet: this guide comes from Tiroir’s estimate. Suggest your own.",
       "originNone": "{owner} hasn’t set a price yet. Suggest your own.",
       "range": "Estimated at between {min} and {max} on the market.",
       "offeredBy": "Offered by {owner}",
-      "member": "Tiroir member · private sale",
+      "member": "Tiroir member · sale between businesses",
       "storyTitle": "Its story",
       "storySince": "In {owner}’s Tiroir since {date}.",
       "storyBought": "Bought in {date}.",
@@ -252,7 +252,8 @@
         "PSEUDO_REQUIRED": "Pick a username of 3 to 24 characters: letters, digits, dot, hyphen or underscore.",
         "PSEUDO_TAKEN": "This username is taken. Pick another one.",
         "generic": "The offer wasn’t sent. Try again.",
-        "RESERVED": "This item has just been reserved."
+        "RESERVED": "This item has just been reserved.",
+        "PRO_REQUIRED": "Businesses only: log in and enter your company details to buy."
       },
       "reserved": "Reserved",
       "reservedText": "{owner} accepted an offer: the item is reserved.",
@@ -469,7 +470,8 @@
       "bidsOne": "{n} bid",
       "bidsOther": "{n} bids",
       "endsOn": "ends {date}",
-      "sold": "🔨 Sold · {amount}"
+      "sold": "🔨 Sold · {amount}",
+      "errorBilling": "A Tiroir sale is between businesses: fill in your billing details first."
     },
     "likes": {
       "like": "Like",
@@ -753,7 +755,8 @@
       "saleOn": "Yes, this share is a sale",
       "saleOffHint": "“Make an offer” only shows on items marked “for sale”.",
       "saleOnHint": "Every item in the share shows “Make an offer” to visitors of the link. Offers land in your Sales tab.",
-      "saleBadge": "Sale"
+      "saleBadge": "Sale",
+      "billingRequired": "A Tiroir sale is between businesses: fill in your billing details first."
     },
     "errors": {
       "invalidCredentials": "Incorrect email or password. No Tiroir account yet? It takes a minute to create one.",
@@ -1746,7 +1749,8 @@
         "NOT_AVAILABLE": "One of these items is already sold, given away or lost.",
         "ALREADY_IN_AUCTION": "One of these items is already in an ongoing sale.",
         "generic": "The sale could not be opened. Try again.",
-        "endsAt": "Pick an end date between one hour and 30 days from now."
+        "endsAt": "Pick an end date between one hour and 30 days from now.",
+        "BILLING_REQUIRED": "A Tiroir sale is between businesses: fill in your billing details first."
       },
       "metaTitle": "{title} — Tiroir private sale",
       "privateSale": "Private sale",
@@ -1766,7 +1770,8 @@
         "OWN_AUCTION": "You cannot bid on your own sale.",
         "PASSWORD_REQUIRED": "Enter the link password first.",
         "generic": "The bid did not go through. Try again.",
-        "RATE_LIMITED": "Too many bids in a short time. Try again in an hour."
+        "RATE_LIMITED": "Too many bids in a short time. Try again in an hour.",
+        "PRO_REQUIRED": "Businesses only: log in and enter your company details to buy."
       },
       "signInToBid": "Sign in to bid",
       "signInHint": "You need a Tiroir account to bid. It is free.",
@@ -1801,7 +1806,7 @@
       "notFoundTitle": "Sale not found",
       "notFoundText": "This link does not exist, or no longer does.",
       "ogOpen": "Auction under way: {price} · {bids} · ends {end}. Minimum offer: {min}. Payment and hand-over in person.",
-      "ogClosed": "Private auction on Tiroir, between individuals.",
+      "ogClosed": "Private auction on Tiroir, between businesses.",
       "ogProtected": "Private sale protected by a password.",
       "hammer": "🔨 Sell to {name} for {amount}",
       "hammerConfirm": "Sell now to {name} for {amount}? The auction stops right away: no one else can bid, {name} is notified and you arrange the handover together.",
@@ -2813,7 +2818,8 @@
       "generic": "That didn't work. Try again in a moment.",
       "REASON": "Choose the problem.",
       "BODY": "Tell us what happened.",
-      "BAD_STATUS": "This step is no longer possible for this order."
+      "BAD_STATUS": "This step is no longer possible for this order.",
+      "PRO_REQUIRED": "Businesses only: log in and enter your company details to buy."
     },
     "order": {
       "metaTitle": "Order · Tiroir",
@@ -2942,9 +2948,9 @@
     },
     "billing": {
       "title": "Invoicing (businesses)",
-      "intro": "Selling as a business? Fill in your details: every sale paid online then produces an invoice in your name, sent to the buyer and to you, numbered without gaps. A refund produces a credit note.",
+      "intro": "A Tiroir sale is invoiced, between businesses. Fill in your details to sell: every sale paid online then produces an invoice in your name, sent to the buyer and to you, numbered without gaps. A refund produces a credit note.",
       "statusOn": "Invoices are on for your sales paid online.",
-      "statusOff": "No details yet: no invoice is issued (private sale).",
+      "statusOff": "No details yet: you can't sell yet (invoiced sale, between businesses).",
       "open": "Fill in invoicing details",
       "update": "Edit details",
       "save": "Save",
@@ -2975,6 +2981,38 @@
       "listTitle": "Issued invoices",
       "listEmpty": "No invoices yet.",
       "credit": "Credit note"
+    },
+    "proSale": {
+      "title": "Invoiced sale, between businesses.",
+      "text": "The seller and the buyer are businesses: every sale paid online has its invoice, in the buying company's name.",
+      "buyerLink": "Fill in my company details →",
+      "sellerLink": "Fill in my billing details →"
+    },
+    "proBuyer": {
+      "metaTitle": "Company details — Tiroir",
+      "title": "Your company details",
+      "intro": "A Tiroir sale is invoiced, between businesses. To make an offer, bid or pay, enter the company that is buying: it will appear on your invoices.",
+      "viaBilling": "Your seller billing details already let you buy. Fill this in only if you buy on behalf of another company.",
+      "legalName": "Company name",
+      "country": "Country (two-letter code)",
+      "countryHint": "FR for France, BE for Belgium, DE for Germany…",
+      "siret": "SIRET (or SIREN)",
+      "companyId": "Company registration number",
+      "vatNumber": "EU VAT number (optional)",
+      "checkNote": "Tiroir checks the number's format, not that the company exists: you declare you act for it.",
+      "saved": "Details saved.",
+      "save": "Save",
+      "saving": "Saving…",
+      "saveAndBack": "Save and go back to the sale",
+      "back": "Back to the sale",
+      "errors": {
+        "legalName": "Enter the company name.",
+        "country": "Enter the country in two letters (FR, BE…).",
+        "siret": "This SIRET (14 digits) or SIREN (9 digits) isn't valid.",
+        "companyId": "Enter the registration number (letters and digits).",
+        "vatNumber": "This VAT number has the wrong format (e.g. FR12345678901).",
+        "generic": "Saving didn't work. Please try again."
+      }
     }
   },
   "shareOut": {

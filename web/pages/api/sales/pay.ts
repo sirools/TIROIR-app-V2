@@ -10,6 +10,8 @@ import { adminSupabase } from '../../../lib/supabase'
 import { siteUrl } from '../../../lib/stripeConfig'
 import { asLocale } from '../../../lib/localeRouting'
 import { parseSaleRef, startSalePayment } from '../../../lib/market/sales'
+import { canBuyPro } from '../../../lib/proSalesServer'
+import { PRO_REQUIRED } from '../../../lib/proSales'
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   res.setHeader('Cache-Control', 'private, no-store')
@@ -19,6 +21,8 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   if (!ref) return res.status(400).json({ error: 'NOT_FOUND' })
   const { data: { user } } = await createServerSupabaseClient({ req, res }).auth.getUser()
   if (!user) return res.status(401).json({ error: 'LOGIN' })
+  // Vente entre professionnels (lib/proSales.ts) : l'acheteur est une entreprise.
+  if (!(await canBuyPro(adminSupabase(), user.id))) return res.status(403).json({ error: PRO_REQUIRED })
   const r = await startSalePayment(adminSupabase(), {
     ref, buyerId: user.id, buyerEmail: user.email ?? null, delivery: body.delivery,
     locale: asLocale(typeof body.locale === 'string' ? body.locale : undefined), origin: siteUrl(),

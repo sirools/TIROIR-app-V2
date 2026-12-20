@@ -33,6 +33,9 @@ const guest = { name: 'voisin16', email: GUEST_EMAIL }
 const AMOUNT = /2\s?300\s?€/u
 
 vi.mock('../lib/supabase', () => ({ adminSupabase: () => db.admin }))
+// Vente entre professionnels (lib/proSales.ts) : les comptes de ces tests sont des entreprises, sauf NOT_PRO.
+const NOT_PRO = new Set<string>()
+vi.mock('../lib/proSalesServer', () => ({ canBuyPro: async (_a: unknown, id: string | null) => !!id && !NOT_PRO.has(id), canSellPro: async () => true }))
 vi.mock('@supabase/auth-helpers-nextjs', () => ({
   createPagesServerClient: () => ({ auth: { getUser: async () => ({ data: { user } }) } }),
 }))
@@ -249,8 +252,18 @@ describe('la route /api/offers', () => {
       })
     })
 
-    test('un invité est renvoyé vers la vente', async () => {
-      expect(await post({ ...offerBody, name: 'voisin16', email: GUEST_EMAIL })).toEqual({ status: 409, json: { error: 'IN_AUCTION', auction: 'enchere16e' } })
+    test('un invité : réservé aux professionnels, avec le lien de la vente', async () => {
+      expect(await post({ ...offerBody, name: 'voisin16', email: GUEST_EMAIL })).toEqual({ status: 401, json: { error: 'PRO_REQUIRED', auction: 'enchere16e' } })
+    })
+
+    test('un membre qui n’est pas une entreprise ne peut pas enchérir', async () => {
+      user = { id: BUYER }
+      NOT_PRO.add(BUYER)
+      try {
+        expect(await post(offerBody)).toEqual({ status: 403, json: { error: 'PRO_REQUIRED', auction: 'enchere16e' } })
+      } finally {
+        NOT_PRO.delete(BUYER)
+      }
     })
 
     test('un membre enchérit ; trop bas, c’est refusé', async () => {

@@ -1,4 +1,5 @@
 import type { GetServerSideProps } from 'next'
+import ProSaleNotice from '../components/sales/ProSaleNotice'
 import Head from 'next/head'
 import { useState } from 'react'
 import { serverSupabase, adminSupabase } from '../lib/supabase'
@@ -52,7 +53,7 @@ function ShareSettingsModal({
   const [welcome, setWelcome] = useState(share.options.welcome_message ?? '')
   const [saleMode, setSaleMode] = useState(!!share.options.sale_mode)
   const [saving, setSaving] = useState(false)
-  const [error, setError] = useState<'passwordRequired' | 'saveError' | null>(null)
+  const [error, setError] = useState<'passwordRequired' | 'saveError' | 'billingRequired' | null>(null)
 
   async function handleSave() {
     setError(null)
@@ -77,7 +78,7 @@ function ShareSettingsModal({
       const data = res ? await res.json().catch(() => null) : null
 
       if (!res?.ok || !data?.options) {
-        setError(data?.error === 'PASSWORD_REQUIRED' ? 'passwordRequired' : 'saveError')
+        setError(data?.error === 'PASSWORD_REQUIRED' ? 'passwordRequired' : data?.error === 'BILLING_REQUIRED' ? 'billingRequired' : 'saveError')
         return
       }
 
@@ -147,6 +148,7 @@ function ShareSettingsModal({
             </button>
           </div>
           <p className="welcome-hint">{saleMode ? t.saleOnHint : t.saleOffHint}</p>
+          {saleMode && <ProSaleNotice />}
         </div>
 
         <div className="field">
@@ -173,6 +175,7 @@ function ShareSettingsModal({
         </div>
 
         {error && <p className="modal-error">{t[error]}</p>}
+        {error === 'billingRequired' && <ProSaleNotice kind="seller" />}
 
         <div className="modal-actions">
           <button type="button" className="btn-ghost" onClick={onClose} disabled={saving}>{t.cancel}</button>

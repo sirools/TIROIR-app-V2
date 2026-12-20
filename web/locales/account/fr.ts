@@ -281,6 +281,7 @@ const accountFr = {
     saleOffHint: '« Faire une offre » n\'apparaît que sur les objets au statut « en vente ».',
     saleOnHint: 'Chaque objet du partage montre « Faire une offre » aux visiteurs du lien. Les offres arrivent dans ton onglet Ventes.',
     saleBadge: 'Vente',
+    billingRequired: 'Une vente Tiroir se fait entre professionnels : remplissez d\'abord votre fiche de facturation.',
   },
   // Erreurs affichées (Supabase Auth via lib/authErrors.ts, et contrôles du formulaire).
   errors: {

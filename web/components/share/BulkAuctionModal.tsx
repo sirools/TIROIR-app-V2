@@ -2,6 +2,7 @@
 // la page d'un partage (propriétaire seulement) : une vente par objet, même
 // fin, même clé que le partage. Règles : lib/shareAuctions.ts ; route :
 // /api/shares/[token]/encheres.
+import ProSaleNotice from '../sales/ProSaleNotice'
 import { useState } from 'react'
 import { fill, useCopy } from '../../locales'
 import { DURATIONS } from '../../lib/auction'
@@ -39,7 +40,7 @@ export default function BulkAuctionModal({ token, count, onClose, onDone }: {
       })
       const data = await res.json().catch(() => ({})) as Result & { error?: string; field?: string }
       if (res.ok) { setResult(data); return }
-      setError(data.field === 'endsAt' ? t.errorEnd : res.status === 401 ? t.errorLogin : t.errorGeneric)
+      setError(data.error === 'BILLING_REQUIRED' ? t.errorBilling : data.field === 'endsAt' ? t.errorEnd : res.status === 401 ? t.errorLogin : t.errorGeneric)
     } catch {
       setError(t.errorGeneric)
     } finally {
@@ -63,6 +64,7 @@ export default function BulkAuctionModal({ token, count, onClose, onDone }: {
         ) : (
           <>
             <p className="lead">{fill(t.intro, { n: count })}</p>
+            <ProSaleNotice />
 
             <div className="field">
               <span className="label">{fill(t.startLabel, { percent })}</span>

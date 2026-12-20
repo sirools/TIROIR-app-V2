@@ -65,7 +65,7 @@ describe('fiche de vente /s/<jeton>/<objet>/vente', () => {
     const preview = props.preview as { url: string; image: string; description: string }
     expect(preview.url).toBe(`https://tiroir.app/s/partageVision16/${OBJECT}/vente`)
     expect(preview.image).toBe(`https://tiroir.app${saleImagePath('partageVision16', OBJECT)}`)
-    expect(preview.description).toMatch(/^3\s?000\s?€ · Très bon état\. Fais une offre à Clément sur Tiroir/u)
+    expect(preview.description).toMatch(/^3\s?000\s?€ · Très bon état\. Faites une offre à Clément sur Tiroir/u)
     expect(JSON.stringify(props)).not.toContain('3999')
     expect(JSON.stringify(props)).not.toMatch(/3\s?999/u)
   })

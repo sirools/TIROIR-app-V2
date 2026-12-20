@@ -273,6 +273,7 @@ const accountEn: AccountCopy = {
     saleOffHint: '“Make an offer” only shows on items marked “for sale”.',
     saleOnHint: 'Every item in the share shows “Make an offer” to visitors of the link. Offers land in your Sales tab.',
     saleBadge: 'Sale',
+    billingRequired: 'A Tiroir sale is between businesses: fill in your billing details first.',
   },
   errors: {
     invalidCredentials: 'Incorrect email or password. No Tiroir account yet? It takes a minute to create one.',

@@ -6,6 +6,8 @@
 // sont fusionnées côté serveur avec celles en base (lib/shareSettings) :
 // l'empreinte du mot de passe ne passe jamais par le navigateur, et un
 // enregistrement sans nouveau mot de passe garde l'ancien.
+import { canSellPro } from '../../../lib/proSalesServer'
+import { BILLING_REQUIRED } from '../../../lib/proSales'
 import type { NextApiRequest, NextApiResponse } from 'next'
 import { createPagesServerClient } from '@supabase/auth-helpers-nextjs'
 import { adminSupabase } from '../../../lib/supabase'
@@ -42,6 +44,11 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     return res.status(500).json({ error: 'INTERNAL_ERROR' })
   }
   if (!link) return res.status(404).json({ error: 'NOT_FOUND' })
+  // Passer un partage en vente : vente entre professionnels (lib/proSales.ts), le vendeur a
+  // sa fiche de facturation. Un partage déjà en vente se règle sans être bloqué.
+  if (body.saleMode === true && link.options?.sale_mode !== true && !(await canSellPro(admin, user.id))) {
+    return res.status(409).json({ error: BILLING_REQUIRED })
+  }
 
   const merged = mergeShareOptions(link.options, {
     isPrivate: body.isPrivate, password: body.password as string | null,

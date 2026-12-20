@@ -11,6 +11,7 @@
 // Sans paiement : à la fin, Tiroir affiche le meilleur enchérisseur,
 // vendeur et acheteur s'arrangent. Ce que voit un invité est composé par
 // lib/auctionServer.ts : ni emplacement, ni notes, ni prix de réserve.
+import ProSaleNotice from '../../components/sales/ProSaleNotice'
 import type { GetServerSidePropsContext } from 'next'
 import Head from 'next/head'
 import Link from 'next/link'
@@ -282,6 +283,7 @@ export default function AuctionPage({ token, view, gated, loggedIn, canContact, 
         <main className="main">
           {isSeller && <Link href="/ventes" legacyBehavior passHref><a className="back-link">{t.back}</a></Link>}
           <p className="kicker">{t.privateSale} · {fill(t.soldBy, { name: view.seller.firstName })}</p>
+          <ProSaleNotice />
           <h1 className="page-title">{view.title}</h1>
 
           <div className="layout">
@@ -363,6 +365,7 @@ export default function AuctionPage({ token, view, gated, loggedIn, canContact, 
                     </div>
                     <p className="hint" id="auction-bid-min">{fill(t.minimum, { amount: money(view.nextBid) })}</p>
                     <div role="alert">{bidError && <p className="notice notice-error tool-notice">{bidError}</p>}</div>
+                    {bidError === t.bidErrors.PRO_REQUIRED && <ProSaleNotice kind="buyer" />}
                   </form>
                 )}
                 {open && view.viewer === 'anonymous' && (

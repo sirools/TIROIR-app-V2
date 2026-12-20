@@ -10,8 +10,8 @@
       "protected": "Partage protégé — TiROiR",
       "sale": "Fiche de vente — Tiroir",
       "saleItem": "{title} — à vendre sur Tiroir",
-      "ogSale": "{price} · {condition}. Fais une offre à {owner} sur Tiroir : vente entre particuliers, paiement et remise en main propre.",
-      "ogSaleNoCondition": "{price}. Fais une offre à {owner} sur Tiroir : vente entre particuliers, paiement et remise en main propre.",
+      "ogSale": "{price} · {condition}. Faites une offre à {owner} sur Tiroir : vente sur facture, entre professionnels.",
+      "ogSaleNoCondition": "{price}. Faites une offre à {owner} sur Tiroir : vente sur facture, entre professionnels.",
       "ogImageAlt": "Photo de « {title} »"
     },
     "common": {
@@ -207,7 +207,7 @@
       "originNone": "{owner} n’a pas encore fixé de prix. Propose le tien.",
       "range": "Estimé entre {min} et {max} sur le marché.",
       "offeredBy": "Proposé par {owner}",
-      "member": "Membre de Tiroir · vente entre particuliers",
+      "member": "Membre de Tiroir · vente entre professionnels",
       "storyTitle": "Son histoire",
       "storySince": "Dans le Tiroir de {owner} depuis {date}.",
       "storyBought": "Acheté en {date}.",
@@ -255,7 +255,8 @@
         "PSEUDO_REQUIRED": "Choisis un pseudo de 3 à 24 caractères : lettres, chiffres, point, tiret ou tiret bas.",
         "PSEUDO_TAKEN": "Ce pseudo est déjà pris. Choisis-en un autre.",
         "generic": "L’offre n’est pas partie. Réessaie.",
-        "RESERVED": "Cet objet vient d’être réservé."
+        "RESERVED": "Cet objet vient d’être réservé.",
+        "PRO_REQUIRED": "Réservé aux professionnels : connectez-vous et renseignez votre fiche entreprise pour acheter."
       },
       "reserved": "Réservé",
       "reservedText": "{owner} a accepté une offre : l’objet est réservé.",
@@ -478,7 +479,8 @@
       "bidsOne": "{n} enchère",
       "bidsOther": "{n} enchères",
       "endsOn": "fin le {date}",
-      "sold": "🔨 Adjugée · {amount}"
+      "sold": "🔨 Adjugée · {amount}",
+      "errorBilling": "Une vente Tiroir se fait entre professionnels : remplissez d'abord votre fiche de facturation."
     },
     "likes": {
       "like": "J'aime",
@@ -766,7 +768,8 @@
       "saleOn": "Oui, ce partage est une vente",
       "saleOffHint": "« Faire une offre » n'apparaît que sur les objets au statut « en vente ».",
       "saleOnHint": "Chaque objet du partage montre « Faire une offre » aux visiteurs du lien. Les offres arrivent dans ton onglet Ventes.",
-      "saleBadge": "Vente"
+      "saleBadge": "Vente",
+      "billingRequired": "Une vente Tiroir se fait entre professionnels : remplissez d'abord votre fiche de facturation."
     },
     "$errors": "Erreurs affichées (Supabase Auth via lib/authErrors.ts, et contrôles du formulaire).",
     "errors": {
@@ -1902,7 +1905,8 @@
         "NOT_AVAILABLE": "Un de ces objets est déjà vendu, donné ou perdu.",
         "ALREADY_IN_AUCTION": "Un de ces objets est déjà dans une vente en cours.",
         "generic": "La vente n’a pas pu être ouverte. Réessaie.",
-        "endsAt": "Choisis une date de fin entre une heure et 30 jours à partir de maintenant."
+        "endsAt": "Choisis une date de fin entre une heure et 30 jours à partir de maintenant.",
+        "BILLING_REQUIRED": "Une vente Tiroir se fait entre professionnels : remplissez d'abord votre fiche de facturation."
       },
       "metaTitle": "{title} — Vente privée Tiroir",
       "privateSale": "Vente privée",
@@ -1922,7 +1926,8 @@
         "OWN_AUCTION": "Tu ne peux pas enchérir sur ta propre vente.",
         "PASSWORD_REQUIRED": "Saisis d’abord le mot de passe du lien.",
         "generic": "L’offre n’est pas partie. Réessaie.",
-        "RATE_LIMITED": "Trop d’enchères en peu de temps. Réessaie dans une heure."
+        "RATE_LIMITED": "Trop d’enchères en peu de temps. Réessaie dans une heure.",
+        "PRO_REQUIRED": "Réservé aux professionnels : connectez-vous et renseignez votre fiche entreprise pour acheter."
       },
       "signInToBid": "Connecte-toi pour enchérir",
       "signInHint": "Il faut un compte Tiroir pour enchérir. C’est gratuit.",
@@ -1957,7 +1962,7 @@
       "notFoundTitle": "Vente introuvable",
       "notFoundText": "Ce lien n’existe pas ou plus.",
       "ogOpen": "Enchère en cours : {price} · {bids} · fin le {end}. Offre minimale : {min}. Paiement et remise en main propre.",
-      "ogClosed": "Vente aux enchères privée sur Tiroir, entre particuliers.",
+      "ogClosed": "Vente aux enchères privée sur Tiroir, entre professionnels.",
       "ogProtected": "Vente privée protégée par un mot de passe.",
       "hammer": "🔨 Adjuger à {name} pour {amount}",
       "hammerConfirm": "Adjuger maintenant à {name} pour {amount} ? La vente s’arrête tout de suite : plus personne ne peut enchérir, {name} reçoit un message et vous convenez de la remise.",
@@ -2976,7 +2981,8 @@
       "generic": "Ça n'a pas marché. Réessaie dans un instant.",
       "REASON": "Choisis le problème.",
       "BODY": "Explique ce qui s'est passé.",
-      "BAD_STATUS": "Cette étape n'est plus possible pour cette commande."
+      "BAD_STATUS": "Cette étape n'est plus possible pour cette commande.",
+      "PRO_REQUIRED": "Réservé aux professionnels : connectez-vous et renseignez votre fiche entreprise pour acheter."
     },
     "order": {
       "metaTitle": "Commande · Tiroir",
@@ -3105,9 +3111,9 @@
     },
     "billing": {
       "title": "Facturation (professionnels)",
-      "intro": "Vous vendez en tant que professionnel ? Remplissez votre fiche : chaque vente payée en ligne produit alors une facture à votre nom, envoyée à l'acheteur et à vous, numérotée sans trou. Un remboursement produit un avoir.",
+      "intro": "Une vente Tiroir se fait sur facture, entre professionnels. Remplissez votre fiche pour vendre : chaque vente payée en ligne produit alors une facture à votre nom, envoyée à l'acheteur et à vous, numérotée sans trou. Un remboursement produit un avoir.",
       "statusOn": "Factures activées pour vos ventes payées en ligne.",
-      "statusOff": "Pas de fiche : aucune facture n'est émise (vente entre particuliers).",
+      "statusOff": "Pas de fiche : vous ne pouvez pas encore mettre en vente (vente entre professionnels, sur facture).",
       "open": "Remplir la fiche de facturation",
       "update": "Modifier la fiche",
       "save": "Enregistrer",
@@ -3138,6 +3144,38 @@
       "listTitle": "Factures émises",
       "listEmpty": "Aucune facture pour l'instant.",
       "credit": "Avoir"
+    },
+    "proSale": {
+      "title": "Vente sur facture, entre professionnels.",
+      "text": "Le vendeur et l'acheteur sont des entreprises : chaque vente payée en ligne a sa facture, au nom de l'entreprise qui achète.",
+      "buyerLink": "Remplir ma fiche entreprise →",
+      "sellerLink": "Remplir ma fiche de facturation →"
+    },
+    "proBuyer": {
+      "metaTitle": "Fiche entreprise — Tiroir",
+      "title": "Votre fiche entreprise",
+      "intro": "Une vente Tiroir se fait sur facture, entre professionnels. Pour faire une offre, enchérir ou payer, renseignez l'entreprise qui achète : elle figurera sur vos factures.",
+      "viaBilling": "Votre fiche de facturation de vendeur suffit déjà pour acheter. Remplissez celle-ci seulement si vous achetez au nom d'une autre entreprise.",
+      "legalName": "Raison sociale",
+      "country": "Pays (code à deux lettres)",
+      "countryHint": "FR pour la France, BE pour la Belgique, DE pour l'Allemagne…",
+      "siret": "SIRET (ou SIREN)",
+      "companyId": "Numéro d'immatriculation de l'entreprise",
+      "vatNumber": "N° de TVA intracommunautaire (facultatif)",
+      "checkNote": "Tiroir vérifie le format du numéro, pas l'existence de l'entreprise : vous déclarez agir pour elle.",
+      "saved": "Fiche enregistrée.",
+      "save": "Enregistrer",
+      "saving": "Enregistrement…",
+      "saveAndBack": "Enregistrer et revenir à la vente",
+      "back": "Revenir à la vente",
+      "errors": {
+        "legalName": "Indiquez la raison sociale.",
+        "country": "Indiquez le pays en deux lettres (FR, BE…).",
+        "siret": "Ce SIRET (14 chiffres) ou SIREN (9 chiffres) n'est pas valable.",
+        "companyId": "Indiquez le numéro d'immatriculation (lettres et chiffres).",
+        "vatNumber": "Ce numéro de TVA n'a pas le bon format (ex. FR12345678901).",
+        "generic": "L'enregistrement n'a pas marché. Réessayez."
+      }
     }
   },
   "shareOut": {

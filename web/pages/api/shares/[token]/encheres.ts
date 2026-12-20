@@ -8,6 +8,8 @@
 //         vente est posée (cookie signé, comme après son mot de passe) et le
 //         visiteur est envoyé sur /ventes/<vente>. Sinon, simple renvoi vers
 //         la vente, qui demande sa clé.
+import { canSellPro } from '../../../../lib/proSalesServer'
+import { BILLING_REQUIRED } from '../../../../lib/proSales'
 import type { NextApiRequest, NextApiResponse } from 'next'
 import { createPagesServerClient } from '@supabase/auth-helpers-nextjs'
 import { serialize } from 'cookie'
@@ -47,6 +49,8 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   // getUser() et non getSession() : le jeton est vérifié auprès de Supabase.
   const { data: { user } } = await createPagesServerClient({ req, res }).auth.getUser()
   if (!user) return res.status(401).json({ error: 'AUTH_REQUIRED' })
+  // Vente entre professionnels (lib/proSales.ts) : le vendeur a sa fiche de facturation.
+  if (!(await canSellPro(adminSupabase(), user.id))) return res.status(409).json({ error: BILLING_REQUIRED })
 
   const out = await createShareAuctions(adminSupabase(), user.id, token, parsed.value)
   if (!out.ok) return res.status(out.error === 'EMPTY' ? 409 : 404).json({ error: out.error })

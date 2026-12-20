@@ -88,6 +88,8 @@ export type BuyerDetails = {
   businessName: string | null
   address: { line1: string | null; line2: string | null; postalCode: string | null; city: string | null; country: string | null } | null
   vatNumber: string | null
+  /** « SIRET : … » de l'entreprise qui achète (vente entre professionnels, lib/proSales.ts). */
+  companyLine?: string | null
 }
 
 const o = (v: unknown): Record<string, unknown> => (v && typeof v === 'object' ? v as Record<string, unknown> : {})
@@ -124,7 +126,7 @@ export type InvoiceContent = {
   orderRef: string
   regime: VatRegime
   seller: { legalName: string; address: string[]; siret: string; vatNumber: string | null }
-  buyer: { name: string; address: string[]; vatNumber: string | null }
+  buyer: { name: string; address: string[]; vatNumber: string | null; companyLine?: string | null }
   lines: InvoiceLine[]
   totals: { htCents: number; vatCents: number; ttcCents: number }
   mentions: string[]
@@ -181,7 +183,7 @@ export function invoiceContent(order: InvoiceOrder, seller: SellerBilling, buyer
       address: addressLines({ line1: seller.line1, line2: seller.line2, postalCode: seller.postalCode, city: seller.city, country: seller.country }),
       siret: seller.siret, vatNumber: seller.vatNumber,
     },
-    buyer: { name: buyerName, address: addressLines(buyer?.address ?? null), vatNumber: buyer?.vatNumber ?? null },
+    buyer: { name: buyerName, address: addressLines(buyer?.address ?? null), vatNumber: buyer?.vatNumber ?? null, ...(buyer?.companyLine ? { companyLine: buyer.companyLine } : {}) },
     lines, totals, mentions,
   }
 }

@@ -12,6 +12,8 @@
 // Pour enchérir : une session vérifiée, et le mot de passe du
 // lien s'il en a un (le vendeur en est dispensé). La règle de l'offre est
 // appliquée en base, vente verrouillée (place_auction_bid).
+import { canBuyPro } from '../../../lib/proSalesServer'
+import { PRO_REQUIRED } from '../../../lib/proSales'
 import type { NextApiRequest, NextApiResponse } from 'next'
 import { createPagesServerClient } from '@supabase/auth-helpers-nextjs'
 import { serialize } from 'cookie'
@@ -79,6 +81,8 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   }
 
   if (action === 'bid') {
+    // Vente entre professionnels (lib/proSales.ts) : l'enchérisseur est une entreprise.
+    if (!(await canBuyPro(admin, user.id))) return res.status(403).json({ error: PRO_REQUIRED })
     const amount = parseAmount(body.amount)
     if (amount === null) return res.status(400).json({ error: 'INVALID_AMOUNT' })
     if (!(await bidAllowed(admin, user.id))) return res.status(429).json({ error: 'RATE_LIMITED' })

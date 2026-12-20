@@ -7,6 +7,7 @@
 // retentée au prochain passage du webhook (Stripe rejoue l'événement) ou à
 // la demande de l'admin. L'émission est idempotente (une facture et au plus
 // un avoir par commande : market_issue_sale_invoice).
+import { companyLine, fromProRow, type ProBuyer, type ProBuyerRow } from '../proSales'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import {
   billingFromRow, billingToRow, creditContent, invoiceContent, invoiceYear, parseBilling,
@@ -75,6 +76,26 @@ export type IssueResult = 'issued' | 'already' | 'no_profile' | 'not_sale' | 'no
  * Facture de la vente, au paiement. Le vendeur sans fiche de facturation
  * (particulier) n'en émet pas. Jamais d'exception : une erreur est notée.
  */
+/**
+ * Vente entre professionnels (lib/proSales.ts) : l'entreprise qui achète —
+ * sa fiche acheteur, à défaut sa fiche de facturation — prend la place du
+ * nom saisi au paiement, avec son SIRET et sa TVA.
+ */
+async function withBuyerCompany(admin: SupabaseClient, buyerId: string, buyer: BuyerDetails | null): Promise<BuyerDetails | null> {
+  const { data: pro } = await admin.from('market_pro_buyers').select('legal_name, country, company_id, vat_number').eq('user_id', buyerId).maybeSingle()
+  const company: ProBuyer | null = pro
+    ? fromProRow(pro as ProBuyerRow)
+    : await billingOf(admin, buyerId).then(b => (b ? { legalName: b.legalName, country: b.country, companyId: b.siret, vatNumber: b.vatNumber } : null)).catch(() => null)
+  if (!company) return buyer
+  return {
+    name: buyer?.name ?? null,
+    businessName: company.legalName,
+    address: buyer?.address ?? null,
+    vatNumber: company.vatNumber ?? buyer?.vatNumber ?? null,
+    companyLine: companyLine(company),
+  }
+}
+
 export async function issueSaleInvoice(admin: SupabaseClient, orderId: string, buyer: BuyerDetails | null, now: Date = new Date()): Promise<IssueResult> {
   try {
     const order = await orderOf(admin, orderId)
@@ -82,7 +103,7 @@ export async function issueSaleInvoice(admin: SupabaseClient, orderId: string, b
     if (!PAID.includes(order.status)) return 'not_paid'
     const billing = await billingOf(admin, order.seller_id)
     if (!billing) return 'no_profile'
-    const content = invoiceContent(order, billing, buyer, now.toISOString())
+    const content = invoiceContent(order, billing, await withBuyerCompany(admin, order.buyer_id, buyer), now.toISOString())
     const r = await issue(admin, order.id, 'facture', billing.prefix, content, null)
     if (!r.created) return 'already'
     await notify(admin, order.id, 'facture', [order.buyer_id, order.seller_id])
