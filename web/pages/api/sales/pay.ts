@@ -1,6 +1,6 @@
 // POST /api/sales/pay — « Payer » une vente de Tiroir en ligne (Stripe Checkout).
 //   { source: 'offer', offerId } | { source: 'auction', token } | { source: 'fixed', shareToken, objectId },
-//   delivery: 'hand' | 'post', locale
+//   delivery: 'hand' | 'fr' | 'eu' | 'world' ('post' = France), locale
 //   → { url } (page Stripe) ; 401 LOGIN sans compte ; 409 + code sinon.
 // Rien n'est payé ici : le webhook du Market (checkout.session.completed)
 // enregistre le paiement. Voir lib/market/sales.ts.

@@ -2537,7 +2537,12 @@
     "loginToPay": "Zum Bezahlen anmelden",
     "payOnline": "Online bezahlen",
     "deliveryHand": "Persönliche Übergabe",
-    "deliveryPost": "Versand per Post (+ {amount} Porto)",
+    "deliveryZones": {
+      "fr": "Versand nach Frankreich (+ {amount} Porto)",
+      "eu": "Versand innerhalb Europas (+ {amount} Porto)",
+      "world": "Versand außerhalb Europas (+ {amount} Porto)"
+    },
+    "deliveryCustoms": "Außerhalb der Europäischen Union können bei der Zustellung Zollgebühren anfallen.",
     "total": "Gesamt: {amount}",
     "noFees": "Sichere Zahlung über Stripe. Nichts außer Preis und Porto.",
     "payBefore": "Zu bezahlen bis {date}.",
@@ -2629,11 +2634,17 @@
     },
     "shipping": {
       "label": "Versand per Post",
-      "hint": "Porto zahlt der Käufer, zusätzlich zum Preis. Leer lassen für nur persönliche Übergabe.",
+      "hint": "Porto zahlt der Käufer, zusätzlich zum Preis, je nachdem, wo er wohnt. Lass eine Zone leer, wenn du dorthin nicht versendest; alles leer: nur persönliche Übergabe.",
       "save": "Speichern",
       "saved": "Gespeichert",
-      "invalid": "Ungültiges Porto (0 bis 1.000 €).",
-      "offline": "Keine Verbindung: Das Porto ist nicht gespeichert. Versuch es noch einmal."
+      "invalid": "Ungültiges Porto (0 bis 1.000 €, je Zone).",
+      "offline": "Keine Verbindung: Das Porto ist nicht gespeichert. Versuch es noch einmal.",
+      "zones": {
+        "fr": "Frankreich",
+        "eu": "Europa",
+        "world": "Rest der Welt"
+      },
+      "zonesHint": "Europa: die Europäische Union, das Vereinigte Königreich, die Schweiz, Norwegen… Außerhalb der EU brauchst du eine Zollerklärung; Einfuhrabgaben zahlt der Käufer."
     },
     "board": {
       "title": "Bestellungen",

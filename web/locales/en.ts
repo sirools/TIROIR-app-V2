@@ -1418,7 +1418,12 @@ const en: Copy = {
     loginToPay: 'Sign in to pay',
     payOnline: 'Pay online',
     deliveryHand: 'Hand over in person',
-    deliveryPost: 'Send by post (+ {amount} postage)',
+    deliveryZones: {
+      fr: 'Send to France (+ {amount} postage)',
+      eu: 'Send within Europe (+ {amount} postage)',
+      world: 'Send outside Europe (+ {amount} postage)',
+    },
+    deliveryCustoms: 'Outside the European Union, you may be charged customs duties on delivery.',
     total: 'Total: {amount}',
     noFees: 'Secure payment by Stripe. Nothing on top of the price and postage.',
     payBefore: 'Pay by {date}.',
@@ -1510,11 +1515,17 @@ const en: Copy = {
     },
     shipping: {
       label: 'Send by post',
-      hint: 'Postage paid by the buyer, on top of the price. Leave empty for in-person handover only.',
+      hint: 'Postage paid by the buyer, on top of the price, depending on where they live. Leave a zone empty if you don\'t ship there; all empty: in-person handover only.',
       save: 'Save',
       saved: 'Saved',
-      invalid: 'Invalid postage (€0 to €1,000).',
+      invalid: 'Invalid postage (€0 to €1,000, per zone).',
       offline: 'No connection: the postage isn\'t saved. Try again.',
+      zones: {
+        fr: 'France',
+        eu: 'Europe',
+        world: 'Rest of the world',
+      },
+      zonesHint: 'Europe: the European Union, the UK, Switzerland, Norway… Outside the EU, plan a customs declaration; import duties are paid by the buyer.',
     },
     board: {
       title: 'Orders',

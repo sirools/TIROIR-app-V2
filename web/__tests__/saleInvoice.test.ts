@@ -175,6 +175,19 @@ describe('Checkout', () => {
     expect(body.billing_address_collection).toBe('required')
     expect(body.tax_id_collection).toEqual({ enabled: true })
   })
+  test('envoi : l’adresse n’est acceptée que dans les pays de la zone payée', async () => {
+    const call = async (o: Partial<SaleOrder>) => {
+      const stripe = vi.fn(async () => ({ id: 'cs_1', url: 'https://stripe' }))
+      await createSaleCheckout(stripe as never, { ...base, order: { ...saleOrder, hand_delivery: false, shipping_cents: 2500, ...o } as SaleOrder })
+      return (stripe.mock.calls[0] as unknown[])[2] as { shipping_address_collection?: { allowed_countries: string[] } }
+    }
+    const world = await call({ shipping_zone: 'world' })
+    expect(world.shipping_address_collection?.allowed_countries).toContain('IN')
+    expect(world.shipping_address_collection?.allowed_countries).not.toContain('FR')
+    expect((await call({ shipping_zone: 'eu' })).shipping_address_collection?.allowed_countries).toContain('DE')
+    expect((await call({ shipping_zone: null })).shipping_address_collection?.allowed_countries).toEqual(['FR', 'MC'])
+    expect((await call({ hand_delivery: true })).shipping_address_collection).toBeUndefined()
+  })
   test('vendeur particulier : rien de plus demandé', async () => {
     const stripe = vi.fn(async () => ({ id: 'cs_1', url: 'https://stripe' }))
     await createSaleCheckout(stripe as never, base)

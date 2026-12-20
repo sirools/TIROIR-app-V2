@@ -11,6 +11,7 @@
 // n'est pas chargé. Jamais le prix d'achat (lib/saleSheet.ts).
 import PayBox from '../../../../components/sales/PayBox'
 import ShippingSetting from '../../../../components/sales/ShippingSetting'
+import type { ShippingRates } from '../../../../lib/market/shippingZones'
 import { payBoxData, salesPayments, sellerPayable, shippingOf, type PayBoxData } from '../../../../lib/market/sales'
 import type { GetServerSidePropsContext } from 'next'
 import Head from 'next/head'
@@ -67,8 +68,8 @@ type Props = {
   canAuction?: boolean
   /** « Acheter maintenant » au prix affiché, payé en ligne (vendeur au compte Stripe actif). */
   buyBox?: PayBoxData | null
-  /** Propriétaire qui reçoit les paiements en ligne : son port pour l'envoi postal. */
-  ownerShipping?: { cents: number | null } | null
+  /** Propriétaire qui reçoit les paiements en ligne : son port par zone pour l'envoi postal. */
+  ownerShipping?: ShippingRates | null
   advice?: AdviceView | null
   listingPrice?: string | null
 }
@@ -187,7 +188,7 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
   const [buyBox, ownerShipping, advice] = await Promise.all([
     viewer !== 'owner' && !reserved ? payBoxData(admin, { source: 'fixed', shareToken: token, objectId }, userId) : Promise.resolve(null),
     viewer === 'owner' && pay && (await sellerPayable(admin, pay.env, link.user_id))
-      ? shippingOf(admin, objectId).then(cents => ({ cents })) : Promise.resolve(null),
+      ? shippingOf(admin, objectId) : Promise.resolve(null),
     loadAdvice(admin, objectId, viewer === 'owner').catch(() => null),
   ])
   return {
@@ -465,7 +466,7 @@ export default function SalePage({
               <a className="link strong">{tAuction}</a>
             </Link>
           )}
-          {ownerShipping && <ShippingSetting objectId={objectId} cents={ownerShipping.cents} />}
+          {ownerShipping && <ShippingSetting objectId={objectId} rates={ownerShipping} />}
         </div>
       )}
       {!sheet.sold && !reserved && (viewer !== 'owner' || !offersLive) && (
