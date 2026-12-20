@@ -12,6 +12,8 @@
 import { sellerIsPro } from '../../../../lib/proSalesServer'
 import ProSaleNotice from '../../../../components/sales/ProSaleNotice'
 import PayBox from '../../../../components/sales/PayBox'
+import CharityTips from '../../../../components/sales/CharityTips'
+import { CHARITY } from '../../../../lib/charity'
 import ShippingSetting from '../../../../components/sales/ShippingSetting'
 import type { ShippingRates } from '../../../../lib/market/shippingZones'
 import { payBoxData, salesPayments, sellerPayable, shippingOf, type PayBoxData } from '../../../../lib/market/sales'
@@ -476,6 +478,10 @@ export default function SalePage({
               )}
               {buyBox && !reserved && (
                 <PayBox data={buyBox} buyNow loginHref={viewer === 'guest' ? `/login?next=${encodeURIComponent(`/s/${token}/${objectId}/vente`)}` : null} />
+              )}
+              {/* Don à une association : aperçu réservé au vendeur tant que l'accord n'est pas signé (lib/charity.ts). */}
+              {!sheet.sold && price && (viewer === 'owner' || CHARITY.liveForBuyers) && (
+                <CharityTips price={price} currency={sheet.currency} money={money} />
               )}
             </>
           )}
