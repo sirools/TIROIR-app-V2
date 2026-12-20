@@ -92,7 +92,7 @@ async function main() {
 
     const state = await sales.payState(admin, ref, buyer)
     check('acheteur : « Acheter maintenant » proposé, port 6,90 €, vendeur reçoit 2 850 €',
-      state.can && state.shippingCents === 690 && state.sellerNetCents === 285_000, state.can ? { ship: state.shippingCents, net: state.sellerNetCents } : state)
+      state.can && state.shipping.fr === 690 && state.sellerNetCents === 285_000, state.can ? { ship: state.shipping, net: state.sellerNetCents } : state)
     check('le vendeur ne s’achète pas lui-même', !(await sales.payState(admin, ref, seller)).can)
     await admin.from('market_sellers').update({ transfers_active: false }).eq('user_id', seller)
     const off = await sales.payState(admin, ref, buyer)

@@ -1433,7 +1433,12 @@ const fr = {
     loginToPay: 'Se connecter pour payer',
     payOnline: 'Payer en ligne',
     deliveryHand: 'Remise en main propre',
-    deliveryPost: 'Envoi par la poste (+ {amount} de port)',
+    deliveryZones: {
+      fr: 'Envoi en France (+ {amount} de port)',
+      eu: 'Envoi en Europe (+ {amount} de port)',
+      world: 'Envoi hors d\'Europe (+ {amount} de port)',
+    },
+    deliveryCustoms: 'Hors de l\'Union européenne, des droits de douane peuvent t\'être demandés à la réception.',
     total: 'Total : {amount}',
     noFees: 'Paiement sécurisé par Stripe. Rien en plus du prix et du port.',
     payBefore: 'À payer avant le {date}.',
@@ -1525,11 +1530,17 @@ const fr = {
     },
     shipping: {
       label: 'Envoi par la poste',
-      hint: 'Port payé par l\'acheteur, en plus du prix. Laisse vide pour la remise en main propre seulement.',
+      hint: 'Port payé par l\'acheteur, en plus du prix, selon où il habite. Laisse vide une zone où tu n\'envoies pas ; tout vide : remise en main propre seulement.',
       save: 'Enregistrer',
       saved: 'Enregistré',
-      invalid: 'Montant de port invalide (0 à 1 000 €).',
+      invalid: 'Montant de port invalide (0 à 1 000 €, par zone).',
       offline: 'Pas de réseau : le port n\'est pas enregistré. Réessaie.',
+      zones: {
+        fr: 'France',
+        eu: 'Europe',
+        world: 'Reste du monde',
+      },
+      zonesHint: 'Europe : l\'Union européenne, le Royaume-Uni, la Suisse, la Norvège… Hors de l\'Union, prévois une déclaration en douane ; les droits d\'entrée sont à la charge de l\'acheteur.',
     },
     board: {
       title: 'Commandes',

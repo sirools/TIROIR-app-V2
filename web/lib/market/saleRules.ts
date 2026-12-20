@@ -2,6 +2,7 @@
 // achat au prix affiché) — règles pures, sans base ni Stripe, testées dans
 // web/__tests__/salePayment.test.ts. Le côté serveur est lib/market/sales.ts.
 import { MARKETPLACE_MAX_EUR, MARKETPLACE_MIN_EUR } from '../offers'
+import { NO_SHIPPING, SHIP_ZONES, type ShipZone, type ShippingRates } from './shippingZones'
 
 export type SaleSource = 'offer' | 'auction' | 'fixed'
 export const SALE_SOURCES: SaleSource[] = ['offer', 'auction', 'fixed']
@@ -35,17 +36,21 @@ export function payByOf(source: SaleSource, now: number, paymentHours: number): 
   return new Date(now + (source === 'fixed' ? FIXED_PAY_MS : paymentHours * 3600_000)).toISOString()
 }
 
-export type Delivery = 'hand' | 'post'
+export type Delivery = 'hand' | ShipZone
 
 /**
- * Livraison choisie par l'acheteur : main propre (sans port) ou envoi
- * postal au prix fixé par le vendeur (null = le vendeur n'envoie pas).
+ * Livraison choisie par l'acheteur : main propre (sans port) ou envoi postal
+ * dans une zone, au port fixé par le vendeur pour cette zone (null = le
+ * vendeur n'y envoie pas). 'post' (ancien bouton) veut dire la France.
  */
-export function deliveryOf(choice: unknown, sellerShippingCents: number | null): { ok: true; handDelivery: boolean; shippingCents: number } | { ok: false; error: 'NO_SHIPPING' | 'DELIVERY' } {
-  if (choice === 'hand') return { ok: true, handDelivery: true, shippingCents: 0 }
-  if (choice !== 'post') return { ok: false, error: 'DELIVERY' }
-  if (sellerShippingCents === null) return { ok: false, error: 'NO_SHIPPING' }
-  return { ok: true, handDelivery: false, shippingCents: sellerShippingCents }
+export function deliveryOf(choice: unknown, rates: ShippingRates):
+  { ok: true; handDelivery: boolean; shippingCents: number; zone: ShipZone | null } | { ok: false; error: 'NO_SHIPPING' | 'DELIVERY' } {
+  if (choice === 'hand') return { ok: true, handDelivery: true, shippingCents: 0, zone: null }
+  const zone = choice === 'post' ? 'fr' : (SHIP_ZONES as unknown[]).includes(choice) ? choice as ShipZone : null
+  if (!zone) return { ok: false, error: 'DELIVERY' }
+  const cents = rates[zone]
+  if (cents === null) return { ok: false, error: 'NO_SHIPPING' }
+  return { ok: true, handDelivery: false, shippingCents: cents, zone }
 }
 
 /** Port saisi par le vendeur : '' ou null = pas d'envoi ; sinon 0 à 1 000 €. */
@@ -55,6 +60,19 @@ export function parseShipping(raw: unknown): { ok: true; cents: number | null } 
   if (!/^\d+(\.\d{1,2})?$/.test(text)) return { ok: false }
   const cents = toCents(Number(text))
   return cents >= 0 && cents <= 100_000 ? { ok: true, cents } : { ok: false }
+}
+
+/** Port des trois zones saisi par le vendeur ({ fr, eu, world }) ; une seule erreur suffit à tout refuser. */
+export function parseRates(body: Record<string, unknown>): { ok: true; rates: ShippingRates } | { ok: false; fields: ShipZone[] } {
+  // 'shipping' seul (ancien formulaire) : le port pour la France.
+  const raw: Record<ShipZone, unknown> = { fr: body.fr ?? body.shipping, eu: body.eu, world: body.world }
+  const rates = { ...NO_SHIPPING }
+  const bad: ShipZone[] = []
+  for (const z of SHIP_ZONES) {
+    const r = parseShipping(raw[z])
+    if (r.ok) rates[z] = r.cents; else bad.push(z)
+  }
+  return bad.length ? { ok: false, fields: bad } : { ok: true, rates }
 }
 
 export type BidLite = { bidder_id: string; amount: number; created_at: string }

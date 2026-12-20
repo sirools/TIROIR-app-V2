@@ -1,7 +1,8 @@
 import { describe, expect, test, vi } from 'vitest'
 
 vi.mock('../lib/supabase', () => ({ supabase: null, adminSupabase: () => null, serverSupabase: () => null }))
-import { deliveryOf, FIXED_PAY_MS, nextBidder, parseShipping, payBlock, payByOf } from '../lib/market/saleRules'
+import { deliveryOf, FIXED_PAY_MS, nextBidder, parseRates, parseShipping, payBlock, payByOf } from '../lib/market/saleRules'
+import { NO_SHIPPING, SHIP_ZONES, ZONE_COUNTRIES, zoneOfCountry } from '../lib/market/shippingZones'
 import { expireSaleOrder, parseSaleRef, type SaleOrder } from '../lib/market/sales'
 import { marketConfig } from '../lib/market/config'
 import { fakeDb } from './support/fakeDb'
@@ -26,11 +27,35 @@ describe('paiement en ligne : qui peut payer', () => {
 })
 
 describe('livraison', () => {
-  test('main propre sans port ; envoi au port du vendeur ; pas d’envoi si le vendeur n’en propose pas', () => {
-    expect(deliveryOf('hand', 690)).toEqual({ ok: true, handDelivery: true, shippingCents: 0 })
-    expect(deliveryOf('post', 690)).toEqual({ ok: true, handDelivery: false, shippingCents: 690 })
-    expect(deliveryOf('post', null)).toEqual({ ok: false, error: 'NO_SHIPPING' })
-    expect(deliveryOf('drone', 690)).toEqual({ ok: false, error: 'DELIVERY' })
+  const rates = { fr: 690, eu: 1500, world: null }
+  test('main propre sans port ; envoi au port de la zone ; pas d’envoi là où le vendeur n’envoie pas', () => {
+    expect(deliveryOf('hand', rates)).toEqual({ ok: true, handDelivery: true, shippingCents: 0, zone: null })
+    expect(deliveryOf('fr', rates)).toEqual({ ok: true, handDelivery: false, shippingCents: 690, zone: 'fr' })
+    expect(deliveryOf('eu', rates)).toEqual({ ok: true, handDelivery: false, shippingCents: 1500, zone: 'eu' })
+    expect(deliveryOf('world', rates)).toEqual({ ok: false, error: 'NO_SHIPPING' })
+    expect(deliveryOf('drone', rates)).toEqual({ ok: false, error: 'DELIVERY' })
+  })
+  test('« post » (ancien bouton) veut dire la France', () => {
+    expect(deliveryOf('post', rates)).toEqual({ ok: true, handDelivery: false, shippingCents: 690, zone: 'fr' })
+    expect(deliveryOf('post', NO_SHIPPING)).toEqual({ ok: false, error: 'NO_SHIPPING' })
+  })
+  test('port des trois zones : vide = pas d’envoi ; un montant faux refuse tout', () => {
+    expect(parseRates({ fr: '6,90', eu: '15', world: '' })).toEqual({ ok: true, rates: { fr: 690, eu: 1500, world: null } })
+    expect(parseRates({ shipping: '6,90' })).toEqual({ ok: true, rates: { fr: 690, eu: null, world: null } })
+    expect(parseRates({ fr: '6,90', world: 'beaucoup' })).toEqual({ ok: false, fields: ['world'] })
+  })
+  test('zones : chaque pays dans une seule zone, l’Inde dans le reste du monde, pas de pays sous sanctions', () => {
+    const all = SHIP_ZONES.flatMap(z => ZONE_COUNTRIES[z])
+    expect(new Set(all).size).toBe(all.length)
+    expect(all.every(c => /^[A-Z]{2}$/.test(c))).toBe(true)
+    expect(zoneOfCountry('FR')).toBe('fr')
+    expect(zoneOfCountry('de')).toBe('eu')
+    expect(zoneOfCountry('GB')).toBe('eu')
+    expect(zoneOfCountry('CH')).toBe('eu')
+    expect(zoneOfCountry('IN')).toBe('world')
+    expect(zoneOfCountry('US')).toBe('world')
+    expect(zoneOfCountry('RE')).toBe('world')
+    for (const c of ['RU', 'BY', 'IR', 'KP', 'SY', 'CU']) expect(zoneOfCountry(c)).toBeNull()
   })
   test('port saisi par le vendeur', () => {
     expect(parseShipping('6,90')).toEqual({ ok: true, cents: 690 })

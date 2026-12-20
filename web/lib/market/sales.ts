@@ -30,9 +30,10 @@ import { loadSeller } from './server'
 import { sellerStatus, checkoutExpiry } from './stripe'
 import { deliveryOf, nextBidder, payBlock, payByOf, toCents, type PayBlock, type SaleSource } from './saleRules'
 import { sellerInvoices } from './saleInvoiceServer'
+import { NO_SHIPPING, ZONE_COUNTRIES, type ShippingRates, type ShipZone } from './shippingZones'
 
 export const LIVE = ['en_attente_paiement', 'paye', 'expedie', 'recu', 'litige'] as const
-const SALE_ORDER_COLUMNS = 'id, source, object_id, sale_offer_id, auction_id, title, listing_id, buyer_id, seller_id, stripe_mode, rank, status, hand_delivery, fee_snapshot, price_cents, shipping_cents, buyer_total_cents, seller_net_cents, payment_intent_id, charge_id, transfer_id, refund_id, card_dispute_id, pay_by, paid_at, ship_by, shipped_at, release_at, released_at, checkout_session_id, checkout_url, checkout_expires_at, created_at'
+const SALE_ORDER_COLUMNS = 'id, source, object_id, sale_offer_id, auction_id, title, listing_id, buyer_id, seller_id, stripe_mode, rank, status, hand_delivery, shipping_zone, fee_snapshot, price_cents, shipping_cents, buyer_total_cents, seller_net_cents, payment_intent_id, charge_id, transfer_id, refund_id, card_dispute_id, pay_by, paid_at, ship_by, shipped_at, release_at, released_at, checkout_session_id, checkout_url, checkout_expires_at, created_at'
 
 export type SaleOrder = OrderRecord & {
   source: SaleSource | 'market'
@@ -40,6 +41,8 @@ export type SaleOrder = OrderRecord & {
   sale_offer_id: string | null
   auction_id: string | null
   title: string | null
+  /** Zone d'envoi payée ; null : main propre, ou commande d'avant les zones (France). */
+  shipping_zone?: ShipZone | null
   checkout_session_id: string | null
   checkout_url: string | null
   checkout_expires_at: string | null
@@ -77,18 +80,22 @@ export async function sellerPayable(admin: SupabaseClient, env: MarketStripeEnv,
   return sellerStatus(await loadSeller(admin, sellerId, env.mode)) === 'active'
 }
 
-/** Port fixé par le vendeur pour cet objet (null : pas d'envoi). */
-export async function shippingOf(admin: SupabaseClient, objectId: string | null): Promise<number | null> {
-  if (!objectId) return null
-  const { data } = await admin.from('market_sale_settings').select('shipping_cents').eq('object_id', objectId).maybeSingle()
-  return typeof data?.shipping_cents === 'number' ? data.shipping_cents : null
+/** Port fixé par le vendeur pour cet objet, zone par zone (null : pas d'envoi dans la zone). */
+export async function shippingOf(admin: SupabaseClient, objectId: string | null): Promise<ShippingRates> {
+  if (!objectId) return NO_SHIPPING
+  const { data } = await admin.from('market_sale_settings').select('shipping_cents, shipping_eu_cents, shipping_world_cents').eq('object_id', objectId).maybeSingle()
+  const n = (v: unknown) => typeof v === 'number' ? v : null
+  return { fr: n(data?.shipping_cents), eu: n(data?.shipping_eu_cents), world: n(data?.shipping_world_cents) }
 }
 
-export async function saveShipping(admin: SupabaseClient, sellerId: string, objectId: string, cents: number | null): Promise<boolean> {
+export async function saveShipping(admin: SupabaseClient, sellerId: string, objectId: string, rates: ShippingRates): Promise<boolean> {
   const { data: o } = await admin.from('objects').select('user_id').eq('id', objectId).maybeSingle()
   if (!o || o.user_id !== sellerId) return false
   const { error } = await admin.from('market_sale_settings')
-    .upsert({ object_id: objectId, seller_id: sellerId, shipping_cents: cents, updated_at: new Date().toISOString() }, { onConflict: 'object_id' })
+    .upsert({
+      object_id: objectId, seller_id: sellerId, shipping_cents: rates.fr, shipping_eu_cents: rates.eu, shipping_world_cents: rates.world,
+      updated_at: new Date().toISOString(),
+    }, { onConflict: 'object_id' })
   if (error) console.error('[ventes] port', error.message)
   return !error
 }
@@ -208,7 +215,7 @@ export async function loadSale(admin: SupabaseClient, ref: SaleRef, now: number 
 
 export type PayState =
   | { can: false; why: PayBlock | SaleError | 'OFF' }
-  | { can: true; sale: Sale; shippingCents: number | null; sellerNetCents: number }
+  | { can: true; sale: Sale; shipping: ShippingRates; sellerNetCents: number }
 
 /**
  * Ce que voit ce compte : peut-il payer cette vente en ligne, et pourquoi
@@ -225,14 +232,15 @@ export async function payState(admin: SupabaseClient, ref: SaleRef, viewerId: st
   const block = payBlock({ priceCents: sale.priceCents, currency: sale.currency, sellerActive: await sellerPayable(admin, pay.env, sale.sellerId) })
   if (block) return { can: false, why: block }
   const net = orderAmounts(sale.priceCents, 0, snapshotOf(pay.cfg)).sellerNetCents
-  return { can: true, sale, shippingCents: await shippingOf(admin, sale.objectId), sellerNetCents: net }
+  return { can: true, sale, shipping: await shippingOf(admin, sale.objectId), sellerNetCents: net }
 }
 
 /** Ce dont le bouton « Payer » a besoin (page de vente, fil d'une offre, enchère). */
 export type PayBoxData = {
   ref: SaleRef
   priceCents: number
-  shippingCents: number | null
+  /** Port par zone ; tout à null : remise en main propre seulement. */
+  shipping: ShippingRates
   orderId: string | null
   orderStatus: string | null
   payBy: string | null
@@ -247,7 +255,7 @@ export async function payBoxData(admin: SupabaseClient, ref: SaleRef, viewerId: 
     const { sale } = state
     const pay = salesPayments()!
     return {
-      ref, priceCents: sale.priceCents, shippingCents: state.shippingCents,
+      ref, priceCents: sale.priceCents, shipping: state.shipping,
       orderId: sale.order?.id ?? null, orderStatus: sale.order?.status ?? null, payBy: sale.order?.pay_by ?? null,
       testMode: pay.env.mode === 'test',
     }
@@ -352,7 +360,8 @@ export async function createSaleCheckout(stripe: StripeCall, p: {
     line_items: lines,
     customer_email: p.email ?? undefined,
     payment_intent_data: { transfer_group: `market_${order.id}`, metadata: meta, description: p.labels.description },
-    ...(order.hand_delivery ? {} : { shipping_address_collection: { allowed_countries: ['FR'] } }),
+    // L'adresse n'est acceptée que dans les pays de la zone payée (ancienne commande sans zone : la France).
+    ...(order.hand_delivery ? {} : { shipping_address_collection: { allowed_countries: ZONE_COUNTRIES[order.shipping_zone ?? 'fr'] } }),
     // Facture du vendeur : nom et adresse de l'acheteur, et sa raison sociale
     // et son n° de TVA s'il achète pour une entreprise (facultatifs : Apple Pay reste en tête).
     ...(p.invoicing ? { billing_address_collection: 'required', tax_id_collection: { enabled: true } } : {}),
@@ -362,7 +371,7 @@ export async function createSaleCheckout(stripe: StripeCall, p: {
     locale: (['fr', 'en', 'de', 'es'] as string[]).includes(p.locale) ? p.locale : 'fr',
     success_url: p.successUrl,
     cancel_url: p.cancelUrl,
-  }, { idempotencyKey: `sale-checkout-${order.id}-${order.hand_delivery ? 'h' : 'p'}-${order.shipping_cents}-${p.expiresAt}${p.invoicing ? '-f' : ''}` })
+  }, { idempotencyKey: `sale-checkout-${order.id}-${order.hand_delivery ? 'h' : `p${order.shipping_zone ?? 'fr'}`}-${order.shipping_cents}-${p.expiresAt}${p.invoicing ? '-f' : ''}` })
 }
 
 export type PayError = SaleError | PayBlock | 'OFF' | 'DB' | 'NO_SHIPPING' | 'DELIVERY' | 'EXPIRED' | 'PAID' | 'STRIPE'
@@ -395,7 +404,7 @@ export async function startSalePayment(admin: SupabaseClient, input: {
     await stripe('POST', `/v1/checkout/sessions/${order.checkout_session_id}/expire`).catch(() => null)
   }
   const { data: changed, error } = await admin.from('market_orders')
-    .update({ hand_delivery: delivery.handDelivery, shipping_cents: delivery.shippingCents, last_actor: 'buyer' })
+    .update({ hand_delivery: delivery.handDelivery, shipping_cents: delivery.shippingCents, shipping_zone: delivery.zone, last_actor: 'buyer' })
     .eq('id', order.id).eq('status', 'en_attente_paiement').select(SALE_ORDER_COLUMNS)
   if (error || !changed?.length) return { ok: false, error: error ? 'DB' : 'PAID' }
   order = changed[0] as SaleOrder

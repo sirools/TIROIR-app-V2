@@ -1,20 +1,22 @@
 // Le bouton « Payer » d'une vente de Tiroir (offre acceptée, enchère gagnée,
-// prix affiché) : choix de la remise (main propre, ou envoi au port fixé par
-// le vendeur), total sans frais cachés, puis Stripe Checkout. Données :
+// prix affiché) : choix de la remise (main propre, ou envoi dans une zone —
+// France, Europe, monde — au port fixé par le vendeur), total sans frais cachés, puis Stripe Checkout. Données :
 // payBoxData (lib/market/sales.ts), calculées côté serveur.
 import Link from 'next/link'
 import { useState } from 'react'
 import { fill, intlLocale, useCopy } from '../../locales'
 import type { PayBoxData } from '../../lib/market/sales'
+import { SHIP_ZONES, type ShipZone } from '../../lib/market/shippingZones'
 
 export default function PayBox({ data, loginHref, buyNow }: { data: PayBoxData; loginHref: string | null; buyNow?: boolean }) {
   const { t: { sales: t, shareOut: { newWindow } }, locale } = useCopy()
-  const [delivery, setDelivery] = useState<'hand' | 'post'>('hand')
+  const [delivery, setDelivery] = useState<'hand' | ShipZone>('hand')
+  const zones = SHIP_ZONES.filter(z => data.shipping[z] !== null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const eur = (cents: number) => (cents / 100).toLocaleString(intlLocale(locale), { style: 'currency', currency: 'EUR', maximumFractionDigits: cents % 100 ? 2 : 0 })
   const paidAlready = data.orderStatus !== null && data.orderStatus !== 'en_attente_paiement'
-  const total = data.priceCents + (delivery === 'post' && data.shippingCents !== null ? data.shippingCents : 0)
+  const total = data.priceCents + (delivery === 'hand' ? 0 : data.shipping[delivery] ?? 0)
 
   if (paidAlready && data.orderId) {
     return (
@@ -42,12 +44,15 @@ export default function PayBox({ data, loginHref, buyNow }: { data: PayBoxData; 
   return (
     <div className="paybox">
       <p className="paybox-title">{t.payOnline}</p>
-      {data.shippingCents !== null && (
+      {zones.length > 0 && (
         <fieldset>
           <label><input type="radio" name="delivery" checked={delivery === 'hand'} onChange={() => setDelivery('hand')} /> {t.deliveryHand}</label>
-          <label><input type="radio" name="delivery" checked={delivery === 'post'} onChange={() => setDelivery('post')} /> {fill(t.deliveryPost, { amount: eur(data.shippingCents) })}</label>
+          {zones.map(z => (
+            <label key={z}><input type="radio" name="delivery" checked={delivery === z} onChange={() => setDelivery(z)} /> {fill(t.deliveryZones[z], { amount: eur(data.shipping[z] ?? 0) })}</label>
+          ))}
         </fieldset>
       )}
+      {(delivery === 'eu' || delivery === 'world') && <p className="paybox-note">{t.deliveryCustoms}</p>}
       <p className="paybox-total">{fill(t.total, { amount: eur(total) })}</p>
       {data.payBy && <p className="paybox-note">{fill(t.payBefore, { date: new Date(data.payBy).toLocaleString(intlLocale(locale), { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) })}</p>}
       {error && <p className="notice notice-error" role="alert">{error}</p>}

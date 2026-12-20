@@ -1419,7 +1419,12 @@ const es: Copy = {
     loginToPay: 'Inicia sesión para pagar',
     payOnline: 'Pagar en línea',
     deliveryHand: 'Entrega en mano',
-    deliveryPost: 'Envío por correo (+ {amount} de envío)',
+    deliveryZones: {
+      fr: 'Envío a Francia (+ {amount} de envío)',
+      eu: 'Envío a Europa (+ {amount} de envío)',
+      world: 'Envío fuera de Europa (+ {amount} de envío)',
+    },
+    deliveryCustoms: 'Fuera de la Unión Europea, es posible que te cobren aranceles a la entrega.',
     total: 'Total: {amount}',
     noFees: 'Pago seguro con Stripe. Nada más que el precio y el envío.',
     payBefore: 'Paga antes del {date}.',
@@ -1511,11 +1516,17 @@ const es: Copy = {
     },
     shipping: {
       label: 'Envío por correo',
-      hint: 'Gastos de envío a cargo del comprador, además del precio. Déjalo vacío para entrega en mano solamente.',
+      hint: 'Gastos de envío a cargo del comprador, además del precio, según dónde viva. Deja vacía una zona a la que no envíes; todo vacío: solo entrega en mano.',
       save: 'Guardar',
       saved: 'Guardado',
-      invalid: 'Gastos de envío no válidos (0 a 1000 €).',
+      invalid: 'Gastos de envío no válidos (0 a 1000 €, por zona).',
       offline: 'Sin conexión: el envío no se ha guardado. Inténtalo de nuevo.',
+      zones: {
+        fr: 'Francia',
+        eu: 'Europa',
+        world: 'Resto del mundo',
+      },
+      zonesHint: 'Europa: la Unión Europea, el Reino Unido, Suiza, Noruega… Fuera de la UE, prevé una declaración de aduana; los aranceles corren a cargo del comprador.',
     },
     board: {
       title: 'Pedidos',
