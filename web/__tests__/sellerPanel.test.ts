@@ -19,6 +19,6 @@ describe('Fiche d’une pièce : le bloc « mode vendeur »', () => {
   })
 
   it('donne accès aux ponts depuis la fiche, avec la même liste que Mes ventes', () => {
-    expect(readFileSync(join(__dirname, '../lib/sellerPanelServer.ts'), 'utf8')).toContain('bridgeRowFor(admin, userId, object.id)')
+    expect(readFileSync(join(__dirname, '../lib/sellerPanelServer.ts'), 'utf8')).toContain('bridgeRowFor(admin, userId, object.id')
   })
 })

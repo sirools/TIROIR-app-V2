@@ -1,8 +1,8 @@
-// pages/api/sales/bridge.ts — les ponts vers Vinted et Vestiaire
-// Collective, depuis Mes ventes :
+// pages/api/sales/bridge.ts — les ponts vers les autres plateformes
+// (BRIDGES, lib/bridges.ts), depuis Mes ventes et les fiches :
 //   { objectId, action: 'list' | 'sold' | 'withdraw', price?, platform? }.
-//   list      la pièce invendue est en ligne sur `platform` ('vinted' ou
-//             'vestiaire_collective'), à prix fixe : plus d'enchère, d'offre
+//   list      la pièce invendue est en ligne sur `platform` ('vinted',
+//             'selency'…), à prix fixe : plus d'enchère, d'offre
 //             ni de « j'aime » dans Tiroir ;
 //   sold      vendue là-bas : vendue partout ;
 //   withdraw  retirée de la plateforme : redevient « possédée ».

@@ -11,10 +11,12 @@ export async function sellerPanelFor(
   admin: SupabaseClient, userId: string,
   object: { id: string; status: string | null; listing_platform?: string | null },
   badge: ShareAuctionBadge | undefined,
+  /** Le pays de connexion du vendeur, pour la plateforme conseillée (lib/bridgeAdvice.ts). */
+  country: string | null,
 ): Promise<SellerPanelData> {
   const [likes, bridge] = await Promise.all([
     likesOn(admin, [object.id], { userId: null, anonId: null }).catch(() => ({} as Awaited<ReturnType<typeof likesOn>>)),
-    bridgeRowFor(admin, userId, object.id).catch(() => null),
+    bridgeRowFor(admin, userId, object.id, { visitCountry: country }).catch(() => null),
   ])
   return {
     status: object.status,

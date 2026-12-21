@@ -7,7 +7,8 @@
 import type { GetServerSidePropsContext } from 'next'
 import Head from 'next/head'
 import Link from 'next/link'
-import { useState } from 'react'
+import { useRouter } from 'next/router'
+import { useEffect, useState } from 'react'
 import HeaderApp from '../../../components/layout/HeaderApp'
 import FooterTiroirWeb from '../../../components/layout/FooterTiroirWeb'
 import { NO_COLLECTION, normCurrency, STATUSES, STATUS_COLOR, type Status } from '../../../lib/inventory'
@@ -17,6 +18,9 @@ import { channelsEnabledFor, ebayEnv } from '../../../lib/channels/config'
 import { suggestCondition } from '../../../lib/channels/ebayMapping'
 import { canonicalAttributeKey } from '../../../lib/listing'
 import { loadChannels } from '../../../lib/channels/server'
+import { visitCountry } from '../../../lib/bridgeAdvice'
+import { bridgeRowFor, type BridgeRow } from '../../../lib/bridgesServer'
+import BridgeBoard from '../../../components/sales/BridgeBoard'
 import SellElsewhere, { type SellElsewhereProps } from '../../../components/channels/SellElsewhere'
 import PartnerButton from '../../../components/share/PartnerButton'
 import PhotoEditor from '../../../components/photos/PhotoEditor'
@@ -28,6 +32,8 @@ type Props = {
   canAuction: boolean
   /** Bloc « Vendre ailleurs » (MULTI_CHANNEL_SELLING) ; null s'il est fermé à ce compte. */
   channels: Pick<SellElsewhereProps, 'state' | 'condition'> | null
+  /** Les autres plateformes (lib/bridges.ts), avec la plateforme conseillée ; null si la pièce est partie. */
+  bridge: BridgeRow | null
 }
 
 export async function getServerSideProps(ctx: GetServerSidePropsContext) {
@@ -45,16 +51,20 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
       console.error('objets/[id] channels', e instanceof Error ? e.message : 'failed')
     }
   }
-  return { props: { object, canList: owner.canList, canAuction: auctionsEnabled(), channels } }
+  const bridge = await bridgeRowFor(owner.admin, owner.userId, object.id, { signupPersona: owner.signupPersona, visitCountry: visitCountry(ctx.req) }).catch(() => null)
+  return { props: { object, canList: owner.canList, canAuction: auctionsEnabled(), channels, bridge } }
 }
 
 /** Attributs de service (prêt), montrés ailleurs ou pas du tout. */
 const HIDDEN_ATTRS = ['loaned_to', 'loan_return_date']
 
-export default function InventoryObjectPage({ object: o, canList, canAuction, channels }: Props) {
+export default function InventoryObjectPage({ object: o, canList, canAuction, channels, bridge }: Props) {
+  const router = useRouter()
   const { t: { inventory: ti, share }, locale } = useCopy()
   const t = ti.object
   const [status, setStatus] = useState<string | null>(o.status)
+  // Un pont change le statut côté serveur : le sélecteur suit la fiche rechargée.
+  useEffect(() => setStatus(o.status), [o.status])
   const [busy, setBusy] = useState(false)
   const [failed, setFailed] = useState(false)
   const [photo, setPhoto] = useState(0)
@@ -87,6 +97,8 @@ export default function InventoryObjectPage({ object: o, canList, canAuction, ch
         body: JSON.stringify({ ids: [o.id], status: next }),
       })
       if (!res.ok) throw new Error('status')
+      // Les ponts dépendent du statut : on relit la fiche.
+      void router.replace(router.asPath, undefined, { scroll: false })
     } catch {
       setStatus(before)
       setFailed(true)
@@ -202,6 +214,13 @@ export default function InventoryObjectPage({ object: o, canList, canAuction, ch
                   objectId={o.id} title={o.title} description={o.description} photoCount={o.photos.length}
                   suggestedPrice={salePrice ?? o.user_value ?? o.market_value} condition={channels.condition} state={channels.state}
                 />
+              )}
+
+              {bridge && !['sold', 'given', 'lost'].includes(status ?? '') && (
+                <section className="block" aria-labelledby="platforms-title">
+                  <h2 id="platforms-title">{share.object.seller.platformsTitle}</h2>
+                  <BridgeBoard rows={[bridge]} variant="piece" />
+                </section>
               )}
 
               {o.description && (

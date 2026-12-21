@@ -44,6 +44,7 @@ import { loadAdvice, type AdviceView } from '../../../../lib/saleAdviceServer'
 import { hasPhotoZoom, zoomPaths, zoomUrls } from '../../../../lib/photoZoom'
 import SellerPanel, { type SellerPanelData } from '../../../../components/share/SellerPanel'
 import SaleEditField from '../../../../components/sales/SaleEditField'
+import { visitCountry } from '../../../../lib/bridgeAdvice'
 import { sellerPanelFor } from '../../../../lib/sellerPanelServer'
 import { shareAuctionBadges } from '../../../../lib/auctionServer'
 import { canPrepareListing } from '../../../../lib/listing'
@@ -232,7 +233,7 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
     const own = o.sale_price_lot ?? (o.sale_price ? o.sale_price * qty : null)
     const conditionKey = Object.keys(o.attributes ?? {}).find(k => CONDITION_KEY.test(k))
     seller = {
-      panel: await sellerPanelFor(admin, link.user_id, { id: objectId, status, listing_platform: (row as { listing_platform?: string | null }).listing_platform ?? null }, badge),
+      panel: await sellerPanelFor(admin, link.user_id, { id: objectId, status, listing_platform: (row as { listing_platform?: string | null }).listing_platform ?? null }, badge, visitCountry(ctx.req)),
       listingHref: canPrepareListing(profile?.plan, profile?.pro_expires_at) ? `/s/${token}/annonces?ids=${encodeURIComponent(objectId)}` : null,
       editable: shown.filter(f => allowed.includes(f)),
       lock: badge ? 'auction' : reserved ? 'reserved' : null,

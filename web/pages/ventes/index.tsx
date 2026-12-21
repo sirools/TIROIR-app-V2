@@ -34,6 +34,7 @@ import { billingOf, invoicesOfSeller, type InvoiceSummary } from '../../lib/mark
 import type { SellerBilling as Billing } from '../../lib/market/saleInvoice'
 import { pillClass } from '../../components/sales/statusPill'
 import { likesForSeller, type SellerLikes } from '../../lib/likesServer'
+import { visitCountry } from '../../lib/bridgeAdvice'
 import { bridgeBoard, type BridgeRow } from '../../lib/bridgesServer'
 import BridgeBoard from '../../components/sales/BridgeBoard'
 import ShowMore from '../../components/sales/ShowMore'
@@ -103,7 +104,7 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
     loadPayments(gate.owner.admin, gate.owner.userId).catch(e => { console.error('[ventes] paiements', (e as Error).message); return null }),
     loadOrders(gate.owner.admin, gate.owner.userId).catch(() => []),
     likesForSeller(gate.owner.admin, gate.owner.userId).catch(e => { console.error('[ventes] j’aime', (e as Error).message); return [] }),
-    bridgeBoard(gate.owner.admin, gate.owner.userId).catch(e => { console.error('[ventes] ponts', (e as Error).message); return [] }),
+    bridgeBoard(gate.owner.admin, gate.owner.userId, { signupPersona: gate.owner.signupPersona, visitCountry: visitCountry(ctx.req) }).catch(e => { console.error('[ventes] ponts', (e as Error).message); return [] }),
   ])
   const [tax, billing] = await Promise.all([
     loadTax(gate.owner.admin, gate.owner.userId, payments).catch(e => { console.error('[ventes] DAC7', (e as Error).message); return null }),

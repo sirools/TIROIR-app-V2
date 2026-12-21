@@ -1,10 +1,12 @@
-// lib/bridgesServer.ts — les ponts (Vinted, Vestiaire Collective) côté
+// lib/bridgesServer.ts — les ponts (Vinted, Selency, Reverb…) côté
 // serveur : le tableau de Mes ventes, et les changements d'état (mettre en
 // ligne, vendue, retirer). Règles : lib/bridges.ts.
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { shareAuctionBadges } from './auctionServer'
 import { ebayClient } from './channels/config'
 import { withdrawAfterStatus } from './channels/server'
+import { adviseTargets, offeredTargets, sellerCountry, type SaleTarget } from './bridgeAdvice'
+import { canonicalAttributeKey, canPrepareListing } from './listing'
 import { BRIDGES, bridgeAllowed, bridgeOf, bridgeStateOf, type Bridge, type BridgeAction, type BridgeState } from './bridges'
 
 export type BridgeRow = {
@@ -21,7 +23,20 @@ export type BridgeRow = {
   /** Le prix de vente noté sur la fiche (proposé comme prix fixe), ou le prix posé sur la plateforme. */
   price: number | null
   currency: string
+  /** Les plateformes conseillées pour cette pièce, la meilleure d'abord (lib/bridgeAdvice.ts). */
+  advised: SaleTarget[]
+  /** Toutes les plateformes proposées dans le pays du vendeur, les conseillées en tête ; jamais vide. */
+  targets: SaleTarget[]
+  /** L'annonce Leboncoin préparée par Tiroir : Pro et Business. */
+  canPrepareLeboncoin: boolean
 }
+
+/**
+ * Le vendeur, vu de la requête. `signupPersona` : le métier choisi à
+ * l'inscription, s'il n'est pas encore repris sur le compte. `visitCountry` :
+ * le pays de connexion (lib/bridgeAdvice.ts).
+ */
+export type SellerHints = { signupPersona?: string | null; visitCountry?: string | null }
 
 const ORDER: Record<BridgeRow['state'], number> = { ready: 0, listed: 1, auction: 2, awarded: 3 }
 
@@ -29,13 +44,13 @@ const ORDER: Record<BridgeRow['state'], number> = { ready: 0, listed: 1, auction
  * Les pièces que les ponts suivent : celles qui sont passées par les
  * enchères de Tiroir et ne sont pas vendues, et celles en vente ailleurs.
  */
-export async function bridgeBoard(admin: SupabaseClient, userId: string): Promise<BridgeRow[]> {
+export async function bridgeBoard(admin: SupabaseClient, userId: string, hints: SellerHints = {}): Promise<BridgeRow[]> {
   const { data, error } = await admin.from('objects')
     .select(ROW_COLUMNS)
     .eq('user_id', userId).eq('status', 'for_sale').in('listing_platform', ['tiroir_encheres', ...BRIDGES])
     .order('title').limit(500)
   if (error || !data?.length) return []
-  return toRows(admin, userId, data)
+  return toRows(admin, userId, data, hints)
 }
 
 /**
@@ -43,24 +58,36 @@ export async function bridgeBoard(admin: SupabaseClient, userId: string): Promis
  * son statut, sauf vendue, donnée ou perdue (null). Une pièce simplement
  * possédée est « prête » : elle peut partir directement sur une plateforme.
  */
-export async function bridgeRowFor(admin: SupabaseClient, userId: string, objectId: string): Promise<BridgeRow | null> {
+export async function bridgeRowFor(admin: SupabaseClient, userId: string, objectId: string, hints: SellerHints = {}): Promise<BridgeRow | null> {
   const { data } = await admin.from('objects').select(ROW_COLUMNS).eq('id', objectId).eq('user_id', userId).limit(1)
   if (!data?.length) return null
-  return (await toRows(admin, userId, data))[0] ?? null
+  return (await toRows(admin, userId, data, hints))[0] ?? null
 }
 
 const ROW_COLUMNS = 'id, title, description, attributes, status, listing_platform, sale_price, sale_price_lot, quantity, value_currency'
 
-async function toRows(admin: SupabaseClient, userId: string, data: unknown[]): Promise<BridgeRow[]> {
+/** La catégorie notée sur la fiche, quelle que soit la forme de sa clé (« Catégorie », `category`). */
+function categoryOf(attributes: BridgeRow['attributes']): string | null {
+  const found = Object.entries(attributes ?? {}).find(([k, v]) => canonicalAttributeKey(k) === 'category' && typeof v === 'string' && v.trim())
+  return found ? String(found[1]) : null
+}
+
+async function toRows(admin: SupabaseClient, userId: string, data: unknown[], hints: SellerHints): Promise<BridgeRow[]> {
   const rows = data as {
     id: string; title: string | null; description: string | null; attributes: BridgeRow['attributes']; status: string | null
     listing_platform: string | null; sale_price: number | null; sale_price_lot: number | null; quantity: number | null; value_currency: string | null
   }[]
   const ids = rows.map(r => r.id)
-  const [badges, covers] = await Promise.all([
+  const [badges, covers, profile, billing] = await Promise.all([
     shareAuctionBadges(admin, userId, ids).catch(() => ({} as Awaited<ReturnType<typeof shareAuctionBadges>>)),
     admin.from('object_images').select('object_id, storage_path').in('object_id', ids).eq('is_cover', true),
+    admin.from('profiles').select('persona, plan, pro_expires_at').eq('id', userId).maybeSingle(),
+    // Sans fiche de facturation (ou sans la table), le pays de connexion prend le relais.
+    admin.from('market_seller_billing').select('country').eq('user_id', userId).maybeSingle(),
   ])
+  const persona = (profile.data?.persona as string | null | undefined) ?? hints.signupPersona ?? null
+  const country = sellerCountry(billing.data?.country, hints.visitCountry)
+  const canPrepareLeboncoin = canPrepareListing(profile.data?.plan, profile.data?.pro_expires_at)
   const thumbs = new Map<string, string>()
   const paths = (covers.data ?? []) as { object_id: string; storage_path: string }[]
   if (paths.length) {
@@ -72,6 +99,7 @@ async function toRows(admin: SupabaseClient, userId: string, data: unknown[]): P
   }
   const out: BridgeRow[] = []
   for (const r of rows) {
+    const advised = adviseTargets({ category: categoryOf(r.attributes), title: r.title, persona, country })
     const badge = badges[r.id] ?? null
     const state = bridgeStateOf(r, badge)
     if (state === 'gone') continue
@@ -81,6 +109,7 @@ async function toRows(admin: SupabaseClient, userId: string, data: unknown[]): P
       state, platform: state === 'listed' ? bridgeOf(r) : null,
       endsAt: badge && !badge.sold ? badge.endsAt : null, price: whole !== null ? Number(whole) : null,
       currency: r.value_currency === '$' ? 'USD' : r.value_currency === '£' ? 'GBP' : 'EUR',
+      advised, targets: offeredTargets(country, advised), canPrepareLeboncoin,
     })
   }
   return out.sort((a, b) => ORDER[a.state] - ORDER[b.state] || a.title.localeCompare(b.title))
