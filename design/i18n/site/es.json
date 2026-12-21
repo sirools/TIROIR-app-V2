@@ -769,7 +769,8 @@
       "saleOn": "Sí, este enlace es una venta",
       "saleOffHint": "«Hacer una oferta» solo aparece en los objetos con el estado «en venta».",
       "saleOnHint": "Cada objeto del enlace muestra «Hacer una oferta» a quienes lo visitan. Las ofertas llegan a tu pestaña Ventas.",
-      "saleBadge": "Venta"
+      "saleBadge": "Venta",
+      "stats": "Estadísticas"
     },
     "errors": {
       "invalidCredentials": "Correo o contraseña incorrectos. ¿Aún no tienes cuenta de Tiroir? Se crea en un minuto.",
@@ -3206,6 +3207,66 @@
     "final": {
       "title": "Tiroir Marketplace está en beta, por invitación.",
       "sub": "Escríbenos: te abrimos el acceso y te ayudamos a poner a la venta tus primeros objetos."
+    }
+  },
+  "shareStats": {
+    "metaTitle": "Estadísticas — {title} — TiROiR",
+    "back": "Mis enlaces compartidos",
+    "eyebrow": "Estadísticas del enlace",
+    "period": "Del {from} al {to}",
+    "open": "Ver el enlace",
+    "loading": "Calculando las cifras…",
+    "error": "No se pudieron cargar las estadísticas. Vuelve a intentarlo en un momento.",
+    "retry": "Reintentar",
+    "empty": "Aún no hay visitas. Comparte tu enlace para ver llegar las primeras cifras.",
+    "kpi": {
+      "visitors": "Visitantes",
+      "visitorsHint": "navegadores distintos",
+      "views": "Páginas vistas",
+      "viewsHint": "escaparate, fichas y subastas",
+      "likes": "Me gusta",
+      "likesHint": "con o sin cuenta",
+      "bids": "Pujas",
+      "biddersOne": "{n} pujador",
+      "biddersOther": "{n} pujadores"
+    },
+    "daily": {
+      "title": "Visitantes por día",
+      "sub": "Una barra por día, hora de París. Pasa el cursor o toca una barra para ver el detalle.",
+      "tooltip": "{visitors} visitantes · {views} páginas vistas",
+      "table": "Ver las cifras en una tabla",
+      "colDay": "Día",
+      "colVisitors": "Visitantes",
+      "colViews": "Páginas vistas"
+    },
+    "sources": {
+      "title": "De dónde vienen los visitantes",
+      "sub": "El sitio desde el que hicieron clic en tu enlace. «Enlace directo»: un mensaje, un favorito o una dirección escrita.",
+      "direct": "Enlace directo",
+      "visitors": "{n} visitantes · {views} páginas vistas"
+    },
+    "objects": {
+      "title": "Pieza por pieza",
+      "sub": "Las piezas más vistas primero. Una visita cuenta tanto en su ficha como en la sala de su subasta.",
+      "colPiece": "Pieza",
+      "colVisitors": "Visitantes",
+      "colViews": "Vistas",
+      "colLikes": "Me gusta",
+      "colBids": "Pujas",
+      "best": "mejor: {price}",
+      "likedBy": "Le gusta a {names}",
+      "anonymous": "{n} sin cuenta",
+      "none": "—"
+    },
+    "check": {
+      "title": "Comprobar tus cifras",
+      "sub": "Cómo se cuenta cada número, para que puedas contrastarlo.",
+      "exclude": "Excluir mis visitas desde este dispositivo",
+      "views": "Páginas vistas medidas por el sitio: {views}, de ellas {showcase} en el escaparate, {objects} en las fichas y {auctions} en las salas de subasta. Los robots (vistas previas de enlaces, buscadores) no se cuentan.",
+      "counter": "Contador del enlace: {counter} aperturas. Es la cifra que aparece en Mis enlaces: el servidor cuenta cada vez que se muestra el escaparate, incluidos los robots y tus propias visitas. Por eso es más alta que las páginas vistas del escaparate.",
+      "visitors": "Un visitante es un navegador. La misma persona en su móvil y luego en su ordenador cuenta dos veces; en navegación privada, cuenta en cada visita.",
+      "excluded": "Excluidas: {mine} de tus visitas desde este dispositivo, {dev} visitas de prueba.",
+      "likes": "Los «me gusta» sin cuenta se cuentan, sin nombre. Solo se nombran las cuentas conectadas."
     }
   }
 }
