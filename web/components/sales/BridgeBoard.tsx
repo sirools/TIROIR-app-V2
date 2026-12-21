@@ -10,11 +10,13 @@ import { useRouter } from 'next/router'
 import { fill, intlLocale, useCopy } from '../../locales'
 import { canonicalAttributeKey } from '../../lib/listing'
 import { LEBONCOIN_DEPOSIT_URL } from '../../lib/leboncoin'
-import { orderTargets, type SaleTarget } from '../../lib/bridgeAdvice'
+import type { SaleTarget } from '../../lib/bridgeAdvice'
 import {
   BRIDGE_ATTRS, BRIDGE_NAMES, BRIDGE_URLS, listingText, parseBridgePrice, type Bridge, type BridgeAction,
 } from '../../lib/bridges'
 import type { BridgeRow } from '../../lib/bridgesServer'
+import { shortList } from '../../lib/shortList'
+import ShowMore from './ShowMore'
 
 /** `piece` : une seule pièce, sur sa fiche (vue du vendeur), sans le titre ni l'introduction de Mes ventes. */
 export default function BridgeBoard({ rows, variant = 'board' }: { rows: BridgeRow[]; variant?: 'board' | 'piece' }) {
@@ -25,6 +27,7 @@ export default function BridgeBoard({ rows, variant = 'board' }: { rows: BridgeR
   const [selling, setSelling] = useState<string | null>(null)
   const [prices, setPrices] = useState<Record<string, string>>({})
   const [targets, setTargets] = useState<Record<string, SaleTarget>>({})
+  const [all, setAll] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<{ id: string; text: string } | null>(null)
   const [copied, setCopied] = useState<string | null>(null)
@@ -33,7 +36,7 @@ export default function BridgeBoard({ rows, variant = 'board' }: { rows: BridgeR
     n.toLocaleString(intlLocale(locale), { style: 'currency', currency, maximumFractionDigits: n % 1 ? 2 : 0 })
   const day = (iso: string) => new Date(iso).toLocaleDateString(intlLocale(locale), { day: 'numeric', month: 'long' })
   const priceOf = (r: BridgeRow) => prices[r.id] ?? (r.price !== null ? String(r.price) : '')
-  const targetOf = (r: BridgeRow): SaleTarget => targets[r.id] ?? r.advised[0] ?? 'vinted'
+  const targetOf = (r: BridgeRow): SaleTarget => targets[r.id] ?? r.targets[0]
   const nameOf = (b: SaleTarget) => (b === 'leboncoin' ? tsales.leboncoin : BRIDGE_NAMES[b])
   const named = (template: string, b: SaleTarget) => fill(template, { platform: nameOf(b) })
   const listingHref = (r: BridgeRow) =>
@@ -102,11 +105,11 @@ export default function BridgeBoard({ rows, variant = 'board' }: { rows: BridgeR
       {variant === 'board' && (
         <>
           <h2>{t.title} <span>{rows.length}</span></h2>
-          <p className="section-intro">{t.intro}</p>
+          <p className="section-intro">{rows.some(r => r.advised.length > 0) ? t.intro : t.introPlain}</p>
         </>
       )}
       <ul className="list">
-        {rows.map(r => {
+        {shortList(rows, all).map(r => {
           const target = targetOf(r)
           return (
           <li key={r.id} className={r.state === 'auction' || r.state === 'awarded' ? 'locked' : ''}>
@@ -143,7 +146,7 @@ export default function BridgeBoard({ rows, variant = 'board' }: { rows: BridgeR
               <div className="panel">
                 <fieldset className="field platforms">
                   <legend>{t.platformLabel}</legend>
-                  {orderTargets(r.advised).map(b => (
+                  {r.targets.map(b => (
                     <label key={b} className={`choice${target === b ? ' on' : ''}`}>
                       <input type="radio" name={`platform-${r.id}`} checked={target === b} onChange={() => setTargets({ ...targets, [r.id]: b })} />
                       {nameOf(b)}
@@ -203,6 +206,7 @@ export default function BridgeBoard({ rows, variant = 'board' }: { rows: BridgeR
           )
         })}
       </ul>
+      <ShowMore total={rows.length} open={all} onToggle={() => setAll(!all)} section={t.title} />
       <style jsx>{`
         .group { margin-bottom: 28px; }
         .group-piece { margin-bottom: 0; }

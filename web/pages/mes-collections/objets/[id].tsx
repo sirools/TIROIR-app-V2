@@ -18,6 +18,7 @@ import { channelsEnabledFor, ebayEnv } from '../../../lib/channels/config'
 import { suggestCondition } from '../../../lib/channels/ebayMapping'
 import { canonicalAttributeKey } from '../../../lib/listing'
 import { loadChannels } from '../../../lib/channels/server'
+import { visitCountry } from '../../../lib/bridgeAdvice'
 import { bridgeRowFor, type BridgeRow } from '../../../lib/bridgesServer'
 import BridgeBoard from '../../../components/sales/BridgeBoard'
 import SellElsewhere, { type SellElsewhereProps } from '../../../components/channels/SellElsewhere'
@@ -50,7 +51,7 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
       console.error('objets/[id] channels', e instanceof Error ? e.message : 'failed')
     }
   }
-  const bridge = await bridgeRowFor(owner.admin, owner.userId, object.id, owner.signupPersona).catch(() => null)
+  const bridge = await bridgeRowFor(owner.admin, owner.userId, object.id, { signupPersona: owner.signupPersona, visitCountry: visitCountry(ctx.req) }).catch(() => null)
   return { props: { object, canList: owner.canList, canAuction: auctionsEnabled(), channels, bridge } }
 }
 

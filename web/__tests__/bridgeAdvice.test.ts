@@ -1,14 +1,14 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { adviseTargets, objectKind, orderTargets, SALE_TARGETS } from '../lib/bridgeAdvice'
+import { adviseTargets, DEFAULT_TARGETS, objectKind, offeredTargets, RANKINGS, SALE_TARGETS, sellerCountry, visitCountry } from '../lib/bridgeAdvice'
 import { bridgeBoard, bridgeRowFor } from '../lib/bridgesServer'
 import { PERSONAS, needsBusinessContact } from '../lib/personas'
 
-const advise = (title: string | null, persona: string | null = null, category: string | null = null) => adviseTargets({ category, title, persona })
+const advise = (title: string | null, persona: string | null = null, category: string | null = null, country: string | null = 'FR') => adviseTargets({ category, title, persona, country })
 const src = (p: string) => readFileSync(join(__dirname, '..', p), 'utf8')
 
-describe('Plateforme conseillée : l’objet d’abord, le métier ensuite', () => {
+describe('Plateforme conseillée en France : l’objet d’abord, le métier ensuite', () => {
   it('l’objet passe avant le métier', () => {
     for (const persona of [null, ...PERSONAS]) {
       expect(advise('Veste en jean', persona)).toEqual(['vinted', 'vestiaire_collective'])
@@ -56,10 +56,39 @@ describe('Plateforme conseillée : l’objet d’abord, le métier ensuite', () 
 
   it('un conseil n’enlève aucune plateforme, et n’en répète aucune', () => {
     for (const advised of [[], advise('Fauteuil', 'brocanteur'), advise('Guitare')]) {
-      const all = orderTargets(advised)
+      const all = offeredTargets('FR', advised)
       expect(all.slice(0, advised.length)).toEqual(advised)
       expect([...all].sort()).toEqual([...SALE_TARGETS].sort())
     }
+  })
+})
+
+describe('Un classement par pays, la France seule pour l’instant', () => {
+  it('seule la France a un classement', () => expect(Object.keys(RANKINGS)).toEqual(['FR']))
+
+  it('ailleurs ou pays inconnu : aucun conseil, et les deux ponts d’avant', () => {
+    for (const country of ['ES', 'GB', 'DE', 'BE', null]) {
+      for (const title of ['Veste', 'Guitare', 'Fauteuil', 'Lot 12']) {
+        for (const p of [null, 'brocanteur', 'musicien']) expect(advise(title, p, null, country)).toEqual([])
+      }
+      expect(offeredTargets(country, [])).toEqual(['vinted', 'vestiaire_collective'])
+    }
+    expect(DEFAULT_TARGETS[0]).toBe('vinted')
+  })
+
+  it('le pays déclaré passe avant le pays de connexion ; sans les deux, on ne devine pas', () => {
+    expect(sellerCountry('FR', 'ES')).toBe('FR')
+    expect(sellerCountry('ES', 'FR')).toBe('ES')
+    expect(sellerCountry(undefined, 'FR')).toBe('FR')
+    expect(sellerCountry('', 'fr')).toBe('FR')
+    expect(sellerCountry(null, 'RE')).toBe('FR')
+    expect(sellerCountry(null, null)).toBeNull()
+    expect(sellerCountry(null, 'France')).toBeNull()
+  })
+
+  it('lit le pays posé par Vercel, pas la langue', () => {
+    expect(visitCountry({ headers: { 'x-vercel-ip-country': 'DE', 'accept-language': 'fr-FR' } })).toBe('DE')
+    expect(visitCountry({ headers: { 'accept-language': 'fr-FR' } })).toBeNull()
   })
 })
 
@@ -69,26 +98,43 @@ describe('Le conseil arrive jusqu’à la pièce', () => {
     sale_price: 120, sale_price_lot: null, quantity: 1, value_currency: '€',
   }
   /** Base factice : chaque table rend toujours les mêmes lignes. */
-  const db = (profile: Record<string, unknown> | null) => ({
+  const db = (profile: Record<string, unknown> | null, billing: { country: string } | null = null) => ({
     from: (table: string) => {
-      const data = table === 'objects' ? [object] : table === 'profiles' ? profile : []
+      const data = table === 'objects' ? [object] : table === 'profiles' ? profile : table === 'market_seller_billing' ? billing : []
       const q: any = new Proxy({}, { get: (_t, k) => (k === 'then' ? (ok: (v: unknown) => void) => ok({ data, error: null }) : () => q) })
       return q
     },
   }) as never
 
   it('lit le métier et le palier du compte', async () => {
-    const pro = await bridgeRowFor(db({ persona: 'brocanteur', plan: 'pro', pro_expires_at: null }), 'u', 'o1')
+    const pro = await bridgeRowFor(db({ persona: 'brocanteur', plan: 'pro', pro_expires_at: null }), 'u', 'o1', { visitCountry: 'FR' })
     expect(pro?.advised).toEqual(['selency', 'leboncoin'])
     expect(pro?.canPrepareLeboncoin).toBe(true)
-    const free = await bridgeRowFor(db({ persona: 'famille', plan: 'free', pro_expires_at: null }), 'u', 'o1')
+    const free = await bridgeRowFor(db({ persona: 'famille', plan: 'free', pro_expires_at: null }), 'u', 'o1', { visitCountry: 'FR' })
     expect(free?.advised).toEqual(['leboncoin', 'selency'])
     expect(free?.canPrepareLeboncoin).toBe(false)
   })
 
   it('reprend le métier choisi à l’inscription tant que le compte n’en a pas', async () => {
-    const [row] = await bridgeBoard(db({ persona: null, plan: 'free' }), 'u', 'antiquaire')
+    const [row] = await bridgeBoard(db({ persona: null, plan: 'free' }), 'u', { signupPersona: 'antiquaire', visitCountry: 'FR' })
     expect(row.advised[0]).toBe('selency')
+  })
+
+  it('suit le pays du vendeur : facturation d’abord, connexion ensuite', async () => {
+    const profile = { persona: 'brocanteur', plan: 'free' }
+    const abroad = await bridgeRowFor(db(profile, { country: 'FR' }), 'u', 'o1', { visitCountry: 'ES' })
+    expect(abroad?.targets[0]).toBe('selency')
+    for (const visitCountry of ['ES', 'GB', 'DE', null]) {
+      const row = await bridgeRowFor(db(profile), 'u', 'o1', { visitCountry })
+      expect(row?.advised).toEqual([])
+      expect(row?.targets).toEqual(['vinted', 'vestiaire_collective'])
+    }
+  })
+
+  it('chaque page transmet le pays de connexion', () => {
+    for (const p of ['pages/ventes/index.tsx', 'pages/mes-collections/objets/[id].tsx', 'pages/s/[token]/[objectId].tsx', 'pages/s/[token]/[objectId]/vente.tsx']) {
+      expect(src(p), p).toContain('visitCountry(ctx.req)')
+    }
   })
 
   it('s’affiche sur Mes ventes et sur la fiche d’inventaire', () => {

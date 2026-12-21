@@ -720,6 +720,7 @@ const en: Copy = {
       bridges: {
         title: 'Other platforms: relist without selling twice',
         intro: 'While a piece is at auction or awarded, the other platforms stay locked. Once it ends, unsold pieces are ready: Tiroir suggests where to sell them, based on the piece and your trade, and prepares the listing to paste. A piece for sale elsewhere no longer takes bids or offers here.',
+        introPlain: 'While a piece is at auction or awarded, the other platforms stay locked. Once it ends, unsold pieces are ready: Tiroir prepares the listing, you paste it on the platform you choose. A piece for sale elsewhere no longer takes bids or offers here.',
         inAuction: 'At auction until {date}: other platforms locked',
         awarded: 'Awarded: to hand over to the winner, other platforms locked',
         ready: 'Ready for another platform',
@@ -751,6 +752,8 @@ const en: Copy = {
         notAllowed: 'Not possible for this piece right now: it may be at auction. Reload the page.',
         error: 'That didn\'t work. Try again in a moment.',
       },
+      showMore: 'View more ({n})',
+      showLess: 'View less',
     },
     persona: {
       label: 'Your profile',

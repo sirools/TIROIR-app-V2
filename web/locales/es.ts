@@ -721,6 +721,7 @@ const es: Copy = {
       bridges: {
         title: 'Otras plataformas: volver a vender sin vender dos veces',
         intro: 'Mientras una pieza está en subasta o adjudicada, las demás plataformas quedan bloqueadas. Al terminar, las piezas no vendidas están listas: Tiroir te aconseja dónde venderlas, según la pieza y tu oficio, y prepara el anuncio para pegar. Una pieza en venta en otro sitio ya no acepta pujas ni ofertas aquí.',
+        introPlain: 'Mientras una pieza está en subasta o adjudicada, las demás plataformas quedan bloqueadas. Al terminar, las piezas no vendidas están listas: Tiroir prepara el anuncio y tú lo pegas en la plataforma que elijas. Una pieza en venta en otro sitio ya no acepta pujas ni ofertas aquí.',
         inAuction: 'En subasta hasta el {date}: otras plataformas bloqueadas',
         awarded: 'Adjudicada: por entregar al ganador, otras plataformas bloqueadas',
         ready: 'Lista para otra plataforma',
@@ -752,6 +753,8 @@ const es: Copy = {
         notAllowed: 'No es posible para esta pieza ahora: puede que esté en subasta. Recarga la página.',
         error: 'No ha funcionado. Inténtalo de nuevo en un momento.',
       },
+      showMore: 'Ver más ({n})',
+      showLess: 'Ver menos',
     },
     persona: {
       label: 'Tu perfil',

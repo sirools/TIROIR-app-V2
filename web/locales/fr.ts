@@ -730,6 +730,7 @@ const fr = {
       bridges: {
         title: 'Autres plateformes : remettre en vente sans double vente',
         intro: 'Tant qu\'une pièce est aux enchères ou adjugée, les autres plateformes restent bloquées. À la fin, les invendues sont prêtes : Tiroir te conseille où les vendre, selon la pièce et ton métier, et prépare l\'annonce à coller. Une pièce en vente ailleurs n\'accepte plus d\'enchère ni d\'offre ici.',
+        introPlain: 'Tant qu\'une pièce est aux enchères ou adjugée, les autres plateformes restent bloquées. À la fin, les invendues sont prêtes : Tiroir prépare l\'annonce, tu la colles sur la plateforme de ton choix. Une pièce en vente ailleurs n\'accepte plus d\'enchère ni d\'offre ici.',
         inAuction: 'Aux enchères jusqu\'au {date} : autres plateformes bloquées',
         awarded: 'Adjugée : à remettre au gagnant, autres plateformes bloquées',
         ready: 'Prête à partir sur une autre plateforme',
@@ -761,6 +762,8 @@ const fr = {
         notAllowed: 'Impossible pour cette pièce maintenant : elle est peut-être aux enchères. Recharge la page.',
         error: 'Ça n\'a pas marché. Réessaie dans un instant.',
       },
+      showMore: 'Voir plus ({n})',
+      showLess: 'Voir moins',
     },
     persona: {
       // Profil choisi à l'inscription (web/lib/personas.ts) : offre gratuite comprise — tutoiement.

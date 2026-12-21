@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { canOffer, isSaleShare, saleHref } from '../../../lib/shareSale'
 import LikeButton from '../../../components/share/LikeButton'
 import SellerPanel, { type SellerPanelData } from '../../../components/share/SellerPanel'
+import { visitCountry } from '../../../lib/bridgeAdvice'
 import { sellerPanelFor } from '../../../lib/sellerPanelServer'
 import type { ShareAuctionBadge } from '../../../lib/shareAuctions'
 import { likeable, type LikeState } from '../../../lib/likes'
@@ -336,7 +337,7 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
   // Le vendeur : état de vente, enchère, « j'aime » reçus et ponts vers les autres plateformes.
   let seller: SellerPanelData | null = null
   if (isOwner) {
-    seller = await sellerPanelFor(supabase, link.user_id, object, badge)
+    seller = await sellerPanelFor(supabase, link.user_id, object, badge, visitCountry(ctx.req))
   }
 
   return { props: { token, object, images, zoomImages, documents, insurances, fields, isOwner, canList, offerOpen, like, loggedIn: viewerId !== null, seller } }

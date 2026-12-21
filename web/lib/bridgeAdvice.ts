@@ -6,7 +6,12 @@
 // décoration, et sert de repli quand le type n'est pas reconnu. Classement
 // validé par le fondateur le 21/12/2026. Sans modèle d'IA ni requête.
 //
-// Ce n'est qu'un conseil : toutes les plateformes restent proposées.
+// Un classement par pays (RANKINGS). Seule la France est décidée : ailleurs
+// (Espagne, Grande-Bretagne, Allemagne…), aucun conseil et les deux ponts
+// d'avant, Vinted et Vestiaire Collective. Pour ouvrir un pays : une entrée
+// dans RANKINGS, décidée par le fondateur, et ses adresses de dépôt.
+//
+// Ce n'est qu'un conseil : les autres plateformes restent proposées.
 // pap.fr est écarté (immobilier seulement) ; eBay a son propre bloc
 // (lib/channels) et n'est pas encore ouvert à tous.
 import { BRIDGES, type Bridge } from './bridges'
@@ -51,39 +56,90 @@ export function objectKind(category: string | null, title: string | null): Objec
   return null
 }
 
-const DECOR_TRADES: readonly string[] = ['brocanteur', 'antiquaire', 'decoratrice'] satisfies Persona[]
-
-const BY_KIND: Record<Exclude<ObjectKind, 'home'>, SaleTarget[]> = {
-  fashion: ['vinted', 'vestiaire_collective'],
-  music: ['reverb', 'leboncoin'],
-  device: ['leboncoin', 'vinted'],
-  equipment: ['leboncoin'],
-  leisure: ['vinted', 'leboncoin'],
+type Ranking = {
+  /** Toutes les plateformes proposées dans ce pays. */
+  offered: readonly SaleTarget[]
+  /** Les métiers de la décoration, pour qui `homeTrade` remplace `byKind.home`. */
+  decorTrades: readonly Persona[]
+  homeTrade: SaleTarget[]
+  byKind: Record<ObjectKind, SaleTarget[]>
+  /** Type d'objet inconnu : le métier décide ; à défaut, `fallback`. */
+  byPersona: Partial<Record<Persona, SaleTarget[]>>
+  fallback: SaleTarget[]
 }
 
-const BY_PERSONA: Partial<Record<Persona, SaleTarget[]>> = {
-  costumiere: ['vinted', 'vestiaire_collective'],
-  brocanteur: ['selency', 'leboncoin'],
-  antiquaire: ['selency', 'leboncoin'],
-  decoratrice: ['selency', 'leboncoin'],
-  musicien: ['reverb', 'leboncoin'],
-  photographe: ['leboncoin'],
-  videaste: ['leboncoin'],
-  artisan: ['leboncoin'],
-  mecano: ['leboncoin'],
-  cuisinier: ['leboncoin'],
-  famille: ['vinted', 'leboncoin'],
+const FRANCE: Ranking = {
+  offered: SALE_TARGETS,
+  decorTrades: ['brocanteur', 'antiquaire', 'decoratrice'],
+  homeTrade: ['selency', 'leboncoin'],
+  byKind: {
+    fashion: ['vinted', 'vestiaire_collective'],
+    home: ['leboncoin', 'selency'],
+    music: ['reverb', 'leboncoin'],
+    device: ['leboncoin', 'vinted'],
+    equipment: ['leboncoin'],
+    leisure: ['vinted', 'leboncoin'],
+  },
+  byPersona: {
+    costumiere: ['vinted', 'vestiaire_collective'],
+    brocanteur: ['selency', 'leboncoin'],
+    antiquaire: ['selency', 'leboncoin'],
+    decoratrice: ['selency', 'leboncoin'],
+    musicien: ['reverb', 'leboncoin'],
+    photographe: ['leboncoin'],
+    videaste: ['leboncoin'],
+    artisan: ['leboncoin'],
+    mecano: ['leboncoin'],
+    cuisinier: ['leboncoin'],
+    famille: ['vinted', 'leboncoin'],
+  },
+  fallback: ['leboncoin', 'vinted'],
 }
 
-/** Les plateformes conseillées, la meilleure d'abord ; vide si Tiroir n'a pas d'avis (profils de santé). */
-export function adviseTargets(input: { category: string | null; title: string | null; persona: string | null }): SaleTarget[] {
+/** Les pays dont le classement est décidé (code ISO à deux lettres). */
+export const RANKINGS: Partial<Record<string, Ranking>> = { FR: FRANCE }
+
+/** Pays sans classement : les ponts d'avant le conseil, dans le même ordre. */
+export const DEFAULT_TARGETS: readonly SaleTarget[] = ['vinted', 'vestiaire_collective']
+
+/** Les départements d'outre-mer ont leur propre code dans les adresses de connexion : c'est la France. */
+const OVERSEAS_FRANCE = ['GP', 'MQ', 'GF', 'RE', 'YT']
+
+const countryCode = (raw: unknown): string | null => {
+  const c = typeof raw === 'string' ? raw.trim().toUpperCase() : ''
+  if (!/^[A-Z]{2}$/.test(c)) return null
+  return OVERSEAS_FRANCE.includes(c) ? 'FR' : c
+}
+
+/**
+ * Le pays du vendeur : celui qu'il a déclaré pour facturer, sinon celui
+ * d'où il se connecte. Jamais la langue de la page (un vendeur en France
+ * peut lire Tiroir en anglais). Inconnu : null, donc aucun conseil.
+ */
+export const sellerCountry = (declared: unknown, visit: unknown): string | null => countryCode(declared) ?? countryCode(visit)
+
+/** Le pays de connexion, posé par Vercel sur chaque requête ; lu pour cette page, jamais enregistré. */
+export function visitCountry(req: { headers: Record<string, string | string[] | undefined> }): string | null {
+  const raw = req.headers['x-vercel-ip-country']
+  return countryCode(Array.isArray(raw) ? raw[0] : raw)
+}
+
+/**
+ * Les plateformes conseillées, la meilleure d'abord. Vide si Tiroir n'a pas
+ * d'avis : pays sans classement, ou profil de santé et objet inconnu.
+ */
+export function adviseTargets(input: { category: string | null; title: string | null; persona: string | null; country: string | null }): SaleTarget[] {
+  const ranking = RANKINGS[input.country ?? '']
+  if (!ranking) return []
   const kind = objectKind(input.category, input.title)
-  if (kind === 'home') return DECOR_TRADES.includes(input.persona ?? '') ? ['selency', 'leboncoin'] : ['leboncoin', 'selency']
-  if (kind) return BY_KIND[kind]
+  if (kind === 'home' && (ranking.decorTrades as readonly string[]).includes(input.persona ?? '')) return ranking.homeTrade
+  if (kind) return ranking.byKind[kind]
   if (familyOf(input.persona) === 'health') return []
-  return BY_PERSONA[input.persona as Persona] ?? ['leboncoin', 'vinted']
+  return ranking.byPersona[input.persona as Persona] ?? ranking.fallback
 }
 
-/** Toutes les plateformes, les conseillées en tête. */
-export const orderTargets = (advised: readonly SaleTarget[]): SaleTarget[] =>
-  [...advised, ...SALE_TARGETS.filter(t => !advised.includes(t))]
+/** Les plateformes proposées dans ce pays, les conseillées en tête. */
+export function offeredTargets(country: string | null, advised: readonly SaleTarget[]): SaleTarget[] {
+  const offered = RANKINGS[country ?? '']?.offered ?? DEFAULT_TARGETS
+  return [...advised, ...offered.filter(t => !advised.includes(t))]
+}

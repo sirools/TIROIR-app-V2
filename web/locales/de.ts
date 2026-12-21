@@ -721,6 +721,7 @@ const de: Copy = {
       bridges: {
         title: 'Andere Plattformen: neu einstellen, ohne doppelt zu verkaufen',
         intro: 'Solange ein Teil versteigert wird oder zugeschlagen ist, bleiben die anderen Plattformen gesperrt. Danach sind die unverkauften Teile bereit: Tiroir empfiehlt dir je nach Teil und Beruf, wo du sie verkaufst, und bereitet die Anzeige zum Einfügen vor. Ein Teil, das woanders im Verkauf ist, nimmt hier keine Gebote und Angebote mehr an.',
+        introPlain: 'Solange ein Teil versteigert wird oder zugeschlagen ist, bleiben die anderen Plattformen gesperrt. Danach sind die unverkauften Teile bereit: Tiroir bereitet die Anzeige vor, du fügst sie auf der Plattform deiner Wahl ein. Ein Teil, das woanders im Verkauf ist, nimmt hier keine Gebote und Angebote mehr an.',
         inAuction: 'In der Auktion bis {date}: andere Plattformen gesperrt',
         awarded: 'Zugeschlagen: an den Gewinner zu übergeben, andere Plattformen gesperrt',
         ready: 'Bereit für eine andere Plattform',
@@ -752,6 +753,8 @@ const de: Copy = {
         notAllowed: 'Für dieses Teil gerade nicht möglich: Vielleicht wird es versteigert. Lade die Seite neu.',
         error: 'Das hat nicht geklappt. Versuch es gleich noch einmal.',
       },
+      showMore: 'Mehr anzeigen ({n})',
+      showLess: 'Weniger anzeigen',
     },
     persona: {
       label: 'Dein Profil',
