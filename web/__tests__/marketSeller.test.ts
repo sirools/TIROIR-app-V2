@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { sellerStatus, sellerStateOf } from '../lib/market/stripe'
+import { accountKey, sellerStatus, sellerStateOf } from '../lib/market/stripe'
 
 describe('état du compte vendeur (Mes ventes)', () => {
   const acct = (o: Record<string, unknown>) => sellerStateOf({ details_submitted: false, capabilities: {}, requirements: {}, ...o })
@@ -17,5 +17,14 @@ describe('état du compte vendeur (Mes ventes)', () => {
   })
   test('transferts actifs → actif', () => {
     expect(sellerStatus(acct({ details_submitted: true, capabilities: { transfers: 'active' } }))).toBe('active')
+  })
+})
+
+describe('création du compte vendeur', () => {
+  test('un double clic garde la même clé, un essai plus tard en prend une autre (un refus de Stripe n’est pas resservi)', () => {
+    const t = 300_000 * 1000
+    expect(accountKey('u1', t)).toBe(accountKey('u1', t + 2_000))
+    expect(accountKey('u1', t)).not.toBe(accountKey('u1', t + 300_000))
+    expect(accountKey('u1', t)).not.toBe(accountKey('u2', t))
   })
 })

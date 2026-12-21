@@ -23,6 +23,14 @@ const obj = (v: unknown): Record<string, unknown> => (v && typeof v === 'object'
 const str = (v: unknown): string | null => (typeof v === 'string' && v ? v : null)
 
 // ── Vendeurs : compte connecté et onboarding ────────────────────────
+/**
+ * Clé d'idempotence de la création du compte : la même pendant 5 minutes
+ * (double clic), puis une autre. Stripe garde aussi les REFUS, au moins
+ * 24 h : avec une clé fixe, une erreur corrigée entre-temps (Connect pas
+ * encore validé, le 21/12/2026) était resservie à chaque essai.
+ */
+export const accountKey = (userId: string, now = Date.now()): string => `market-account-${userId}-${Math.floor(now / 300_000)}`
+
 export async function createConnectedAccount(stripe: StripeCall, p: { userId: string; email: string | null }): Promise<string> {
   const account = await stripe<{ id: string }>('POST', '/v1/accounts', {
     country: 'FR',
@@ -37,7 +45,7 @@ export async function createConnectedAccount(stripe: StripeCall, p: { userId: st
     capabilities: { transfers: { requested: true } },
     business_profile: { product_description: 'Vente d’objets personnels entre membres sur Tiroir Market' },
     metadata: { user_id: p.userId, app: 'tiroir_market' },
-  }, { idempotencyKey: `market-account-${p.userId}` })
+  }, { idempotencyKey: accountKey(p.userId) })
   return account.id
 }
 

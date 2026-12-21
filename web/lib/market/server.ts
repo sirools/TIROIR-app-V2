@@ -60,6 +60,9 @@ export async function ensureSeller(admin: SupabaseClient, stripe: StripeCall, us
   const accountId = await createConnectedAccount(stripe, { userId, email })
   const { error } = await admin.from('market_sellers').upsert({ user_id: userId, stripe_mode: mode, stripe_account_id: accountId }, { onConflict: 'user_id,stripe_mode', ignoreDuplicates: true })
   if (error) throw new Error(`market_sellers : ${error.message}`)
+  // Deux essais simultanés : le premier compte enregistré l'emporte.
+  const saved = await loadSeller(admin, userId, mode)
+  if (saved) return saved
   return { stripe_account_id: accountId, details_submitted: false, transfers_active: false, payouts_enabled: false, requirements_due: [] }
 }
 
