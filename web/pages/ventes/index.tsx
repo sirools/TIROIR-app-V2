@@ -36,6 +36,8 @@ import { pillClass } from '../../components/sales/statusPill'
 import { likesForSeller, type SellerLikes } from '../../lib/likesServer'
 import { bridgeBoard, type BridgeRow } from '../../lib/bridgesServer'
 import BridgeBoard from '../../components/sales/BridgeBoard'
+import ShowMore from '../../components/sales/ShowMore'
+import { liveFirst, shortList } from '../../lib/shortList'
 
 /** Bloc « paiement en ligne » : null si le compte n'a pas accès au Market. */
 type Payments = { status: SellerStatus; testMode: boolean; example: { price: number; fee: number; net: number }; bank: PayoutBank | null }
@@ -150,6 +152,10 @@ export default function SalesPage({ sales, auctions, auctionsOn, offers, payment
     ].filter(Boolean).join(' · ')
   }
 
+  // Listes longues : 5 lignes, puis « Voir plus » (lib/shortList.ts).
+  const [opened, setOpened] = useState<Record<string, boolean>>({})
+  const toggle = (key: string) => setOpened(o => ({ ...o, [key]: !o[key] }))
+
   const [payBusy, setPayBusy] = useState(false)
   const [payError, setPayError] = useState(false)
   async function goStripe(action: 'onboard' | 'dashboard') {
@@ -243,10 +249,6 @@ export default function SalesPage({ sales, auctions, auctionsOn, offers, payment
             </section>
           )}
 
-          {billing && <SellerBilling billing={billing.profile} invoices={billing.invoices} />}
-
-          {tax && <TaxProfile summary={tax} />}
-
           {orders.length > 0 && (
             <div className="group" id="commandes">
               <h2>{tp.board.title} <span>{orders.length}</span></h2>
@@ -289,14 +291,12 @@ export default function SalesPage({ sales, auctions, auctionsOn, offers, payment
             </div>
           )}
 
-          {bridges.length > 0 && <BridgeBoard rows={bridges} />}
-
           {likes.length > 0 && (
             <div className="group" id="jaime">
               <h2>{t.likes.title} <span>{likes.reduce((n, l) => n + l.count, 0)}</span></h2>
               <p className="section-intro">{t.likes.intro}</p>
               <ul className="list">
-                {likes.map(l => {
+                {shortList(likes, !!opened.likes).map(l => {
                   const guests = l.count - l.members.length
                   const who = l.members.length
                     ? [fill(t.likes.by, { names: l.members.join(', ') }), guests > 0 ? fill(t.likes.others, { n: guests }) : ''].filter(Boolean).join(' ')
@@ -318,6 +318,7 @@ export default function SalesPage({ sales, auctions, auctionsOn, offers, payment
                   )
                 })}
               </ul>
+              <ShowMore total={likes.length} open={!!opened.likes} onToggle={() => toggle('likes')} section={t.likes.title} />
             </div>
           )}
 
@@ -329,15 +330,16 @@ export default function SalesPage({ sales, auctions, auctionsOn, offers, payment
                 <p className="none">{ta.noneYet}</p>
               ) : (
                 [
-                  { key: 'live', title: tb.live, items: auctions.filter(a => a.role === 'seller' && a.state === 'open') },
+                  { key: 'live', title: tb.live, items: liveFirst(auctions.filter(a => a.role === 'seller' && a.state === 'open')) },
                   { key: 'hand', title: tb.toHandOver, items: auctions.filter(a => a.role === 'seller' && a.state === 'won') },
                   { key: 'ended', title: tb.ended, items: auctions.filter(a => a.role === 'seller' && !['open', 'won'].includes(a.state)) },
                   { key: 'bidder', title: ta.joined, items: auctions.filter(a => a.role === 'bidder') },
                 ].filter(g => g.items.length > 0).map(g => (
                   <div key={g.key} className="sub">
-                    <h3>{g.title}</h3>
+                    <h3>{g.title} <span>{g.items.length}</span></h3>
                     <ul className="list">
-                      {g.items.map(a => (
+                      {/* « À remettre » est une liste de tâches : jamais raccourcie. */}
+                      {shortList(g.items, g.key === 'hand' || !!opened[g.key]).map(a => (
                         <li key={`${g.key}-${a.token}`}>
                           <Link href={`/ventes/${a.token}`} legacyBehavior passHref>
                             <a className="row">
@@ -351,11 +353,14 @@ export default function SalesPage({ sales, auctions, auctionsOn, offers, payment
                         </li>
                       ))}
                     </ul>
+                    {g.key !== 'hand' && <ShowMore total={g.items.length} open={!!opened[g.key]} onToggle={() => toggle(g.key)} section={g.title} />}
                   </div>
                 ))
               )}
             </div>
           )}
+
+          {bridges.length > 0 && <BridgeBoard rows={bridges} />}
 
           {sales.length === 0 && orders.length === 0 && offers.length === 0 && auctions.length === 0 && (
             <div className="empty">
@@ -369,7 +374,7 @@ export default function SalesPage({ sales, auctions, auctionsOn, offers, payment
             <div key={g.key} className="group">
               <h2>{g.title} <span>{g.items.length}</span></h2>
               <ul className="list">
-                {g.items.map(o => (
+                {shortList(g.items, !!opened[g.key]).map(o => (
                   <li key={o.id}>
                     <Link href={`/mes-collections/objets/${o.id}`} legacyBehavior passHref>
                       <a className="row">
@@ -385,8 +390,14 @@ export default function SalesPage({ sales, auctions, auctionsOn, offers, payment
                   </li>
                 ))}
               </ul>
+              <ShowMore total={g.items.length} open={!!opened[g.key]} onToggle={() => toggle(g.key)} section={g.title} />
             </div>
           ))}
+
+          {/* Réglages, après les ventes : la fiche professionnelle ne concerne pas un particulier. */}
+          {billing && <SellerBilling billing={billing.profile} invoices={billing.invoices} />}
+
+          {tax && <TaxProfile summary={tax} />}
         </main>
         <FooterTiroirWeb />
       </div>
@@ -412,7 +423,7 @@ export default function SalesPage({ sales, auctions, auctionsOn, offers, payment
         .pay-bank .pay-note { font-weight: 400; display: block; margin-top: 2px; }
         .pay-steps { margin: 14px 0 0; padding: 14px 16px; border: 1px solid var(--border-light); border-radius: var(--radius); }
         .pay-steps-title { margin: 0 0 8px; font-weight: 600; font-size: 14px; }
-        .pay-steps ol { margin: 0; padding-left: 22px; color: var(--muted); font-size: 14px; }
+        .pay-steps ol { display: block; margin: 0; padding-left: 22px; color: var(--muted); font-size: 14px; }
         .pay-steps li { display: list-item; list-style: decimal outside; margin: 0 0 6px; }
         .pay-steps li.done { color: var(--ink); }
         .done-mark { font-weight: 600; }
@@ -436,6 +447,7 @@ export default function SalesPage({ sales, auctions, auctionsOn, offers, payment
         .none { margin: 0; padding: 16px 18px; background: var(--white); border: 1px solid var(--border-light); border-radius: var(--radius); font-size: 14px; line-height: 1.45; color: var(--muted); }
         .sub { margin-bottom: 16px; }
         h3 { font-size: 13px; font-weight: 700; color: var(--muted); margin: 0 0 8px; }
+        h3 span { font-weight: 400; }
         .text { flex: 1; }
       `}</style>
     </>

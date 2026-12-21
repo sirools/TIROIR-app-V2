@@ -745,6 +745,8 @@ const en: Copy = {
         notAllowed: 'Not possible for this piece right now: it may be at auction. Reload the page.',
         error: 'That didn\'t work. Try again in a moment.',
       },
+      showMore: 'View more ({n})',
+      showLess: 'View less',
     },
     persona: {
       label: 'Your profile',

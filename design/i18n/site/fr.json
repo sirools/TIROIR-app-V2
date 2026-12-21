@@ -1933,7 +1933,9 @@
         "invalidPrice": "Indique un prix entre 1 € et 100 000 €.",
         "notAllowed": "Impossible pour cette pièce maintenant : elle est peut-être aux enchères. Recharge la page.",
         "error": "Ça n'a pas marché. Réessaie dans un instant."
-      }
+      },
+      "showMore": "Voir plus ({n})",
+      "showLess": "Voir moins"
     },
     "persona": {
       "$comment": "Profil choisi à l'inscription (web/lib/personas.ts) : offre gratuite comprise — tutoiement.",

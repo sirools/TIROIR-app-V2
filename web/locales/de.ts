@@ -746,6 +746,8 @@ const de: Copy = {
         notAllowed: 'Für dieses Teil gerade nicht möglich: Vielleicht wird es versteigert. Lade die Seite neu.',
         error: 'Das hat nicht geklappt. Versuch es gleich noch einmal.',
       },
+      showMore: 'Mehr anzeigen ({n})',
+      showLess: 'Weniger anzeigen',
     },
     persona: {
       label: 'Dein Profil',

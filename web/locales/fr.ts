@@ -755,6 +755,8 @@ const fr = {
         notAllowed: 'Impossible pour cette pièce maintenant : elle est peut-être aux enchères. Recharge la page.',
         error: 'Ça n\'a pas marché. Réessaie dans un instant.',
       },
+      showMore: 'Voir plus ({n})',
+      showLess: 'Voir moins',
     },
     persona: {
       // Profil choisi à l'inscription (web/lib/personas.ts) : offre gratuite comprise — tutoiement.

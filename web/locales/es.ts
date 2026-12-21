@@ -746,6 +746,8 @@ const es: Copy = {
         notAllowed: 'No es posible para esta pieza ahora: puede que esté en subasta. Recarga la página.',
         error: 'No ha funcionado. Inténtalo de nuevo en un momento.',
       },
+      showMore: 'Ver más ({n})',
+      showLess: 'Ver menos',
     },
     persona: {
       label: 'Tu perfil',
