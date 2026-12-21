@@ -769,7 +769,8 @@
       "saleOn": "Ja, diese Freigabe ist ein Verkauf",
       "saleOffHint": "„Angebot machen“ erscheint nur bei Artikeln mit dem Status „zu verkaufen“.",
       "saleOnHint": "Jeder Artikel der Freigabe zeigt Besuchern des Links „Angebot machen“. Angebote landen in deinem Tab Verkäufe.",
-      "saleBadge": "Verkauf"
+      "saleBadge": "Verkauf",
+      "stats": "Statistik"
     },
     "errors": {
       "invalidCredentials": "E-Mail oder Passwort falsch. Noch kein Tiroir-Konto? Es ist in einer Minute erstellt.",
@@ -3206,6 +3207,66 @@
     "final": {
       "title": "Tiroir Marketplace ist in der Beta, auf Einladung.",
       "sub": "Schreib uns: Wir schalten deinen Zugang frei und helfen dir, deine ersten Gegenstände anzubieten."
+    }
+  },
+  "shareStats": {
+    "metaTitle": "Statistik — {title} — TiROiR",
+    "back": "Meine Freigaben",
+    "eyebrow": "Statistik der Freigabe",
+    "period": "Vom {from} bis {to}",
+    "open": "Freigabe ansehen",
+    "loading": "Zahlen werden berechnet …",
+    "error": "Die Statistik konnte nicht geladen werden. Versuch es gleich noch einmal.",
+    "retry": "Erneut versuchen",
+    "empty": "Noch keine Besuche. Teile deinen Link, um die ersten Zahlen zu sehen.",
+    "kpi": {
+      "visitors": "Besucher",
+      "visitorsHint": "verschiedene Browser",
+      "views": "Seitenaufrufe",
+      "viewsHint": "Schaufenster, Stücke und Auktionen",
+      "likes": "Gefällt mir",
+      "likesHint": "mit oder ohne Konto",
+      "bids": "Gebote",
+      "biddersOne": "{n} Bieter",
+      "biddersOther": "{n} Bieter"
+    },
+    "daily": {
+      "title": "Besucher pro Tag",
+      "sub": "Ein Balken pro Tag, Pariser Zeit. Fahr über einen Balken oder tipp darauf für Details.",
+      "tooltip": "{visitors} Besucher · {views} Seitenaufrufe",
+      "table": "Zahlen als Tabelle anzeigen",
+      "colDay": "Tag",
+      "colVisitors": "Besucher",
+      "colViews": "Seitenaufrufe"
+    },
+    "sources": {
+      "title": "Woher die Besucher kommen",
+      "sub": "Die Seite, auf der sie deinen Link angeklickt haben. „Direkter Link“: eine Nachricht, ein Lesezeichen oder eine eingetippte Adresse.",
+      "direct": "Direkter Link",
+      "visitors": "{n} Besucher · {views} Seitenaufrufe"
+    },
+    "objects": {
+      "title": "Stück für Stück",
+      "sub": "Die meistgesehenen Stücke zuerst. Ein Besuch zählt auf der Seite des Stücks wie im Raum seiner Auktion.",
+      "colPiece": "Stück",
+      "colVisitors": "Besucher",
+      "colViews": "Aufrufe",
+      "colLikes": "Gefällt mir",
+      "colBids": "Gebote",
+      "best": "höchstes: {price}",
+      "likedBy": "Gefällt {names}",
+      "anonymous": "{n} ohne Konto",
+      "none": "—"
+    },
+    "check": {
+      "title": "Deine Zahlen prüfen",
+      "sub": "Wie jede Zahl gezählt wird, damit du sie abgleichen kannst.",
+      "exclude": "Meine Besuche von diesem Gerät ausschließen",
+      "views": "Von der Website gemessene Seitenaufrufe: {views}, davon {showcase} im Schaufenster, {objects} auf den Seiten der Stücke und {auctions} in den Auktionsräumen. Bots (Linkvorschauen, Suchmaschinen) werden nicht gezählt.",
+      "counter": "Linkzähler: {counter} Aufrufe. Das ist die Zahl in Meine Freigaben: Der Server zählt jede Anzeige des Schaufensters, Bots und deine eigenen Besuche eingeschlossen. Deshalb liegt er über den Seitenaufrufen des Schaufensters.",
+      "visitors": "Ein Besucher ist ein Browser. Dieselbe Person zählt auf ihrem Handy und dann auf ihrem Computer doppelt; im privaten Modus zählt sie bei jedem Besuch.",
+      "excluded": "Ausgeschlossen: {mine} deiner Besuche von diesem Gerät, {dev} Testbesuche.",
+      "likes": "„Gefällt mir“ ohne Konto werden gezählt, ohne Namen. Nur angemeldete Konten werden genannt."
     }
   }
 }

@@ -273,6 +273,7 @@ const accountEs: AccountCopy = {
     saleOffHint: '«Hacer una oferta» solo aparece en los objetos con el estado «en venta».',
     saleOnHint: 'Cada objeto del enlace muestra «Hacer una oferta» a quienes lo visitan. Las ofertas llegan a tu pestaña Ventas.',
     saleBadge: 'Venta',
+    stats: 'Estadísticas',
   },
   errors: {
     invalidCredentials: 'Correo o contraseña incorrectos. ¿Aún no tienes cuenta de Tiroir? Se crea en un minuto.',

@@ -782,7 +782,8 @@
       "saleOn": "Oui, ce partage est une vente",
       "saleOffHint": "« Faire une offre » n'apparaît que sur les objets au statut « en vente ».",
       "saleOnHint": "Chaque objet du partage montre « Faire une offre » aux visiteurs du lien. Les offres arrivent dans ton onglet Ventes.",
-      "saleBadge": "Vente"
+      "saleBadge": "Vente",
+      "stats": "Statistiques"
     },
     "$errors": "Erreurs affichées (Supabase Auth via lib/authErrors.ts, et contrôles du formulaire).",
     "errors": {
@@ -3520,6 +3521,66 @@
     "final": {
       "title": "Tiroir Marketplace est en bêta, sur invitation.",
       "sub": "Écris-nous : on t’ouvre l’accès et on t’aide à mettre en vente tes premiers objets."
+    }
+  },
+  "shareStats": {
+    "metaTitle": "Statistiques — {title} — TiROiR",
+    "back": "Mes partages",
+    "eyebrow": "Statistiques du partage",
+    "period": "Du {from} au {to}",
+    "open": "Voir le partage",
+    "loading": "Calcul des chiffres…",
+    "error": "Impossible de charger les statistiques. Réessaie dans un instant.",
+    "retry": "Réessayer",
+    "empty": "Pas encore de visite. Partage ton lien pour voir arriver les premiers chiffres.",
+    "kpi": {
+      "visitors": "Visiteurs",
+      "visitorsHint": "navigateurs différents",
+      "views": "Pages vues",
+      "viewsHint": "vitrine, fiches et enchères",
+      "likes": "J’aime",
+      "likesHint": "avec ou sans compte",
+      "bids": "Offres",
+      "biddersOne": "{n} enchérisseur",
+      "biddersOther": "{n} enchérisseurs"
+    },
+    "daily": {
+      "title": "Visiteurs par jour",
+      "sub": "Un jour par barre, à l’heure de Paris. Survole ou touche une barre pour le détail.",
+      "tooltip": "{visitors} visiteurs · {views} pages vues",
+      "table": "Voir les chiffres en tableau",
+      "colDay": "Jour",
+      "colVisitors": "Visiteurs",
+      "colViews": "Pages vues"
+    },
+    "sources": {
+      "title": "D’où viennent les visiteurs",
+      "sub": "Le site d’où ils ont cliqué sur ton lien. « Lien direct » : un message, un favori ou une adresse tapée.",
+      "direct": "Lien direct",
+      "visitors": "{n} visiteurs · {views} pages vues"
+    },
+    "objects": {
+      "title": "Pièce par pièce",
+      "sub": "Les pièces les plus regardées d’abord. Une visite compte sur sa fiche comme sur la salle de son enchère.",
+      "colPiece": "Pièce",
+      "colVisitors": "Visiteurs",
+      "colViews": "Vues",
+      "colLikes": "J’aime",
+      "colBids": "Offres",
+      "best": "meilleure : {price}",
+      "likedBy": "Aimée par {names}",
+      "anonymous": "{n} sans compte",
+      "none": "—"
+    },
+    "check": {
+      "title": "Vérifier tes chiffres",
+      "sub": "Comment chaque nombre est compté, pour que tu puisses le recouper.",
+      "exclude": "Exclure mes visites depuis cet appareil",
+      "views": "Pages vues mesurées par le site : {views}, dont {showcase} sur la vitrine, {objects} sur les fiches et {auctions} sur les salles des enchères. Les robots (aperçus de liens, moteurs de recherche) ne sont pas comptés.",
+      "counter": "Compteur du lien : {counter} ouvertures. C’est le nombre affiché dans Mes partages : le serveur compte chaque affichage de la vitrine, robots et tes propres visites compris. Il est donc plus haut que les pages vues de la vitrine.",
+      "visitors": "Un visiteur, c’est un navigateur. La même personne sur son téléphone puis sur son ordinateur compte deux fois ; en navigation privée, elle compte à chaque visite.",
+      "excluded": "Écartées : {mine} de tes visites depuis cet appareil, {dev} visites de test.",
+      "likes": "Les « j’aime » posés sans compte sont comptés, sans nom. Seuls les comptes connectés sont nommés."
     }
   }
 }

@@ -41,7 +41,7 @@ export const TRANSLATED_PREFIXES: readonly string[] = ['/s/', '/share/o/']
  * de TRANSLATED_PREFIXES, qui désigne aussi les pages des destinataires
  * (servies dans la langue du navigateur) : ici la langue reste celle choisie.
  */
-export const OWNER_PREFIXES: readonly string[] = ['/mes-collections/', '/ventes/', '/messages/', '/achats/']
+export const OWNER_PREFIXES: readonly string[] = ['/mes-collections/', '/ventes/', '/messages/', '/achats/', '/statistiques/']
 
 /**
  * Pages d'entrée par cible (/pour/<cible>, lib/usages.ts), traduites dans

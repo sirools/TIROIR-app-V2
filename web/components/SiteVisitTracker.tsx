@@ -7,6 +7,11 @@ import { trackedPath } from '../lib/merciNoel'
 
 const VISITOR_STORAGE_KEY = 'tiroir_visitor_id'
 
+/** L'identifiant de visiteur de cet appareil, sans en créer un (page Statistiques). */
+export function visitorIdOnThisDevice(): string | null {
+  try { return window.localStorage.getItem(VISITOR_STORAGE_KEY) } catch { return null }
+}
+
 function getVisitorId() {
   try {
     const existing = window.localStorage.getItem(VISITOR_STORAGE_KEY)

@@ -363,6 +363,15 @@ export default function MesPartages({ shares: initialShares, sellerPro = false }
                   )}
                   <button
                     type="button"
+                    className="settings-btn stats-btn"
+                    aria-label={`${t.stats} — ${share.title ?? t.untitled}`}
+                    title={t.stats}
+                    onClick={(e) => { e.preventDefault(); e.stopPropagation(); window.location.assign(`${localePrefix(locale)}/statistiques/${share.token}`) }}
+                  >
+                    📊
+                  </button>
+                  <button
+                    type="button"
                     className="settings-btn"
                     aria-label={t.settings}
                     onClick={(e) => { e.preventDefault(); e.stopPropagation(); setEditingToken(share.token) }}
@@ -465,6 +474,7 @@ export default function MesPartages({ shares: initialShares, sellerPro = false }
         }
         .settings-btn:hover { background: var(--beige-2); }
         .copy-btn { right: 52px; }
+        .stats-btn { right: 92px; }
         .filter { display: inline-flex; margin-bottom: 20px; border: 1px solid rgba(0,0,0,0.1); border-radius: 999px; overflow: hidden; background: #fff; }
         .filter button { padding: 9px 16px; border: 0; background: none; font: inherit; font-size: 13px; font-weight: 600; color: #4A443E; cursor: pointer; }
         .filter button[aria-pressed='true'] { background: var(--beige); color: var(--ink); }
