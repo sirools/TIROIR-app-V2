@@ -1,26 +1,30 @@
-// components/sales/BridgeBoard.tsx — Mes ventes › ponts vers Vinted et
-// Vestiaire Collective : les pièces passées par les enchères, et celles en
+// components/sales/BridgeBoard.tsx — Mes ventes › ponts vers Vinted,
+// Vestiaire Collective, Selency et Reverb : les pièces passées par les enchères, et celles en
 // vente ailleurs. Tiroir bloque les ponts tant qu'une pièce est aux enchères
 // ou adjugée, prépare l'annonce des invendues, et passe la pièce en vendue
 // partout quand elle part ailleurs. Règles : lib/bridges.ts ; serveur :
 // pages/api/sales/bridge.ts.
 import { useState } from 'react'
+import Link from 'next/link'
 import { useRouter } from 'next/router'
 import { fill, intlLocale, useCopy } from '../../locales'
 import { canonicalAttributeKey } from '../../lib/listing'
+import { LEBONCOIN_DEPOSIT_URL } from '../../lib/leboncoin'
+import { orderTargets, type SaleTarget } from '../../lib/bridgeAdvice'
 import {
-  BRIDGES, BRIDGE_ATTRS, BRIDGE_NAMES, BRIDGE_URLS, listingText, parseBridgePrice, type Bridge, type BridgeAction,
+  BRIDGE_ATTRS, BRIDGE_NAMES, BRIDGE_URLS, listingText, parseBridgePrice, type Bridge, type BridgeAction,
 } from '../../lib/bridges'
 import type { BridgeRow } from '../../lib/bridgesServer'
 
 /** `piece` : une seule pièce, sur sa fiche (vue du vendeur), sans le titre ni l'introduction de Mes ventes. */
 export default function BridgeBoard({ rows, variant = 'board' }: { rows: BridgeRow[]; variant?: 'board' | 'piece' }) {
   const router = useRouter()
-  const { t: { inventory: { sales: { bridges: t } }, share: ts }, locale } = useCopy()
+  const { t: { inventory: { sales: tsales }, share: ts }, locale } = useCopy()
+  const t = tsales.bridges
   const [open, setOpen] = useState<string | null>(null)
   const [selling, setSelling] = useState<string | null>(null)
   const [prices, setPrices] = useState<Record<string, string>>({})
-  const [targets, setTargets] = useState<Record<string, Bridge>>({})
+  const [targets, setTargets] = useState<Record<string, SaleTarget>>({})
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<{ id: string; text: string } | null>(null)
   const [copied, setCopied] = useState<string | null>(null)
@@ -29,8 +33,11 @@ export default function BridgeBoard({ rows, variant = 'board' }: { rows: BridgeR
     n.toLocaleString(intlLocale(locale), { style: 'currency', currency, maximumFractionDigits: n % 1 ? 2 : 0 })
   const day = (iso: string) => new Date(iso).toLocaleDateString(intlLocale(locale), { day: 'numeric', month: 'long' })
   const priceOf = (r: BridgeRow) => prices[r.id] ?? (r.price !== null ? String(r.price) : '')
-  const targetOf = (r: BridgeRow): Bridge => targets[r.id] ?? 'vinted'
-  const named = (template: string, b: Bridge) => fill(template, { platform: BRIDGE_NAMES[b] })
+  const targetOf = (r: BridgeRow): SaleTarget => targets[r.id] ?? r.advised[0] ?? 'vinted'
+  const nameOf = (b: SaleTarget) => (b === 'leboncoin' ? tsales.leboncoin : BRIDGE_NAMES[b])
+  const named = (template: string, b: SaleTarget) => fill(template, { platform: nameOf(b) })
+  const listingHref = (r: BridgeRow) =>
+    `/mes-collections/annonces?ids=${encodeURIComponent(r.id)}&from=${encodeURIComponent(variant === 'board' ? '/ventes' : `/mes-collections/objets/${r.id}`)}`
 
   function textOf(r: BridgeRow): string {
     const found = new Map<string, string>()
@@ -47,6 +54,10 @@ export default function BridgeBoard({ rows, variant = 'board' }: { rows: BridgeR
       priceLine: price !== null ? fill(t.priceLine, { price: money(price, r.currency) }) : null,
     })
   }
+
+  /** Ce qu'il faut savoir avant de publier, plateforme par plateforme. */
+  const hintOf = (b: Bridge) =>
+    b === 'vestiaire_collective' ? ` ${t.vestiaireHint}` : b === 'selency' ? ` ${t.selencyHint}` : b === 'reverb' ? ` ${t.reverbHint}` : ''
 
   async function act(r: BridgeRow, action: BridgeAction) {
     const raw = priceOf(r)
@@ -83,7 +94,7 @@ export default function BridgeBoard({ rows, variant = 'board' }: { rows: BridgeR
     if (r.state === 'listed' && r.platform) {
       return r.price !== null ? fill(t.listedPrice, { platform: BRIDGE_NAMES[r.platform], price: money(r.price, r.currency) }) : named(t.listed, r.platform)
     }
-    return t.ready
+    return r.advised[0] ? named(t.readyAdvised, r.advised[0]) : t.ready
   }
 
   return (
@@ -95,7 +106,9 @@ export default function BridgeBoard({ rows, variant = 'board' }: { rows: BridgeR
         </>
       )}
       <ul className="list">
-        {rows.map(r => (
+        {rows.map(r => {
+          const target = targetOf(r)
+          return (
           <li key={r.id} className={r.state === 'auction' || r.state === 'awarded' ? 'locked' : ''}>
             <div className="row">
               {/* Sur la fiche, la pièce est déjà au-dessus : seulement son état. */}
@@ -130,27 +143,45 @@ export default function BridgeBoard({ rows, variant = 'board' }: { rows: BridgeR
               <div className="panel">
                 <fieldset className="field platforms">
                   <legend>{t.platformLabel}</legend>
-                  {BRIDGES.map(b => (
-                    <label key={b} className={`choice${targetOf(r) === b ? ' on' : ''}`}>
-                      <input type="radio" name={`platform-${r.id}`} checked={targetOf(r) === b} onChange={() => setTargets({ ...targets, [r.id]: b })} />
-                      {BRIDGE_NAMES[b]}
+                  {orderTargets(r.advised).map(b => (
+                    <label key={b} className={`choice${target === b ? ' on' : ''}`}>
+                      <input type="radio" name={`platform-${r.id}`} checked={target === b} onChange={() => setTargets({ ...targets, [r.id]: b })} />
+                      {nameOf(b)}
+                      {b === r.advised[0] && <span className="advised">{t.advised}</span>}
                     </label>
                   ))}
                 </fieldset>
-                <label className="field">
-                  <span>{t.priceLabel}</span>
-                  <input inputMode="decimal" value={priceOf(r)} onChange={e => setPrices({ ...prices, [r.id]: e.target.value })} />
-                </label>
-                <label className="field">
-                  <span>{named(t.textLabel, targetOf(r))}</span>
-                  <textarea readOnly rows={11} value={textOf(r)} />
-                </label>
-                <p className="hint">{t.photosHint}{targetOf(r) === 'vestiaire_collective' ? ` ${t.vestiaireHint}` : ''}</p>
-                <div className="buttons">
-                  <button type="button" className="ghost-btn" onClick={() => copy(r)}>{copied === r.id ? t.copied : t.copy}</button>
-                  <a className="ghost-btn" href={BRIDGE_URLS[targetOf(r)]} target="_blank" rel="noopener noreferrer">{named(t.open, targetOf(r))}</a>
-                  <button type="button" className="primary-btn" disabled={busy} onClick={() => act(r, 'list')}>{named(t.markListed, targetOf(r))}</button>
-                </div>
+                {target === 'leboncoin' ? (
+                  <>
+                    <p className="hint">{r.canPrepareLeboncoin ? t.leboncoinPrepared : t.leboncoinHint}</p>
+                    <div className="buttons">
+                      {r.canPrepareLeboncoin ? (
+                        <Link href={listingHref(r)} legacyBehavior passHref>
+                          <a className="primary-btn">{t.prepare}</a>
+                        </Link>
+                      ) : (
+                        <a className="ghost-btn" href={LEBONCOIN_DEPOSIT_URL} target="_blank" rel="noopener noreferrer">{named(t.open, target)}</a>
+                      )}
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <label className="field">
+                      <span>{t.priceLabel}</span>
+                      <input inputMode="decimal" value={priceOf(r)} onChange={e => setPrices({ ...prices, [r.id]: e.target.value })} />
+                    </label>
+                    <label className="field">
+                      <span>{named(t.textLabel, target)}</span>
+                      <textarea readOnly rows={11} value={textOf(r)} />
+                    </label>
+                    <p className="hint">{t.photosHint}{hintOf(target)}</p>
+                    <div className="buttons">
+                      <button type="button" className="ghost-btn" onClick={() => copy(r)}>{copied === r.id ? t.copied : t.copy}</button>
+                      <a className="ghost-btn" href={BRIDGE_URLS[target]} target="_blank" rel="noopener noreferrer">{named(t.open, target)}</a>
+                      <button type="button" className="primary-btn" disabled={busy} onClick={() => act(r, 'list')}>{named(t.markListed, target)}</button>
+                    </div>
+                  </>
+                )}
               </div>
             )}
 
@@ -169,7 +200,8 @@ export default function BridgeBoard({ rows, variant = 'board' }: { rows: BridgeR
 
             {error?.id === r.id && <p className="err" role="alert">{error.text}</p>}
           </li>
-        ))}
+          )
+        })}
       </ul>
       <style jsx>{`
         .group { margin-bottom: 28px; }
@@ -199,6 +231,7 @@ export default function BridgeBoard({ rows, variant = 'board' }: { rows: BridgeR
         .platforms legend { padding: 0; margin-bottom: 6px; width: 100%; }
         .choice { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border: 1px solid var(--border-light); border-radius: 999px; font-weight: 600; cursor: pointer; }
         .choice.on { border-color: var(--orange); color: var(--orange); }
+        .advised { padding: 2px 8px; border-radius: 999px; background: var(--beige); color: var(--ink); font-size: 12px; font-weight: 600; }
         .choice input { margin: 0; accent-color: var(--orange); }
         .hint { margin: 0; font-size: 13px; line-height: 1.45; color: var(--muted); }
         .buttons { display: flex; gap: 8px; flex-wrap: wrap; }

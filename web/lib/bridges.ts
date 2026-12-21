@@ -1,26 +1,28 @@
-// lib/bridges.ts — les ponts vers Vinted et Vestiaire Collective : remettre
-// en vente ailleurs, sans jamais vendre deux fois la même pièce.
+// lib/bridges.ts — les ponts vers Vinted, Vestiaire Collective, Selency et
+// Reverb : remettre en vente ailleurs, sans jamais vendre deux fois la même
+// pièce. Laquelle conseiller : lib/bridgeAdvice.ts.
 //
 // Un relais, le temps que la communauté de Tiroir grandisse : tout le pont
 // tient dans ce fichier, lib/bridgesServer.ts, pages/api/sales/bridge.ts et
 // components/sales/BridgeBoard.tsx, pour pouvoir le retirer d'un bloc.
 //
-// Ni Vinted ni Vestiaire Collective n'ouvrent de publication automatique :
-// Tiroir prépare l'annonce (texte, prix fixe), le vendeur la colle sur la
+// Aucune publication automatique vers ces plateformes : Tiroir prépare l'annonce (texte, prix fixe), le vendeur la colle sur la
 // plateforme, puis le dit à Tiroir. Tiroir surveille :
 //   - aux enchères (ou adjugée, pas encore remise) : les ponts sont bloqués ;
 //   - invendue à la fin des enchères : prête pour un pont ;
-//   - en vente sur une plateforme (objects.listing_platform = 'vinted' ou
-//     'vestiaire_collective') : plus d'enchère, d'offre ni de « j'aime »
+//   - en vente sur une plateforme (objects.listing_platform = l'une des
+//     BRIDGES) : plus d'enchère, d'offre ni de « j'aime »
 //     dans Tiroir ; le partage affiche « En vente ailleurs » ;
 //   - vendue là-bas : vendue partout.
 //
 // Sans dépendance serveur : lu par les pages, le navigateur et les tests.
 
-export const BRIDGES = ['vinted', 'vestiaire_collective'] as const
+export const BRIDGES = ['vinted', 'vestiaire_collective', 'selency', 'reverb'] as const
 export type Bridge = typeof BRIDGES[number]
 
-export const BRIDGE_NAMES: Record<Bridge, string> = { vinted: 'Vinted', vestiaire_collective: 'Vestiaire Collective' }
+export const BRIDGE_NAMES: Record<Bridge, string> = {
+  vinted: 'Vinted', vestiaire_collective: 'Vestiaire Collective', selency: 'Selency', reverb: 'Reverb',
+}
 
 /**
  * Où déposer l'annonce. Vinted : la page de dépôt. Vestiaire Collective
@@ -30,6 +32,8 @@ export const BRIDGE_NAMES: Record<Bridge, string> = { vinted: 'Vinted', vestiair
 export const BRIDGE_URLS: Record<Bridge, string> = {
   vinted: 'https://www.vinted.fr/items/new',
   vestiaire_collective: 'https://fr.vestiairecollective.com/',
+  selency: 'https://www.selency.fr/vendre',
+  reverb: 'https://reverb.com/fr/sell',
 }
 
 export const isBridge = (raw: unknown): raw is Bridge => typeof raw === 'string' && (BRIDGES as readonly string[]).includes(raw)

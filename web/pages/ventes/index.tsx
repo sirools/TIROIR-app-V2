@@ -101,7 +101,7 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
     loadPayments(gate.owner.admin, gate.owner.userId).catch(e => { console.error('[ventes] paiements', (e as Error).message); return null }),
     loadOrders(gate.owner.admin, gate.owner.userId).catch(() => []),
     likesForSeller(gate.owner.admin, gate.owner.userId).catch(e => { console.error('[ventes] j’aime', (e as Error).message); return [] }),
-    bridgeBoard(gate.owner.admin, gate.owner.userId).catch(e => { console.error('[ventes] ponts', (e as Error).message); return [] }),
+    bridgeBoard(gate.owner.admin, gate.owner.userId, gate.owner.signupPersona).catch(e => { console.error('[ventes] ponts', (e as Error).message); return [] }),
   ])
   const [tax, billing] = await Promise.all([
     loadTax(gate.owner.admin, gate.owner.userId, payments).catch(e => { console.error('[ventes] DAC7', (e as Error).message); return null }),

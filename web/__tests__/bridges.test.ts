@@ -8,9 +8,9 @@ import { planShareAuctions } from '../lib/shareAuctions'
 
 const forSale = (platform: string | null) => ({ status: 'for_sale', listing_platform: platform })
 
-describe('Ponts Vinted et Vestiaire Collective : jamais deux ventes à la fois', () => {
-  it('connaît les deux plateformes, et elles respectent le format de listing_platform', () => {
-    expect(BRIDGES).toEqual(['vinted', 'vestiaire_collective'])
+describe('Ponts vers les autres plateformes : jamais deux ventes à la fois', () => {
+  it('connaît les quatre plateformes, et elles respectent le format de listing_platform', () => {
+    expect(BRIDGES).toEqual(['vinted', 'vestiaire_collective', 'selency', 'reverb'])
     for (const b of BRIDGES) {
       expect(b).toMatch(/^[a-z0-9_]{2,32}$/)
       expect(BRIDGE_URLS[b]).toMatch(/^https:\/\//)
