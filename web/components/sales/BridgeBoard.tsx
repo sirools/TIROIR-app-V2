@@ -12,6 +12,8 @@ import {
   BRIDGES, BRIDGE_ATTRS, BRIDGE_NAMES, BRIDGE_URLS, listingText, parseBridgePrice, type Bridge, type BridgeAction,
 } from '../../lib/bridges'
 import type { BridgeRow } from '../../lib/bridgesServer'
+import { shortList } from '../../lib/shortList'
+import ShowMore from './ShowMore'
 
 /** `piece` : une seule pièce, sur sa fiche (vue du vendeur), sans le titre ni l'introduction de Mes ventes. */
 export default function BridgeBoard({ rows, variant = 'board' }: { rows: BridgeRow[]; variant?: 'board' | 'piece' }) {
@@ -21,6 +23,7 @@ export default function BridgeBoard({ rows, variant = 'board' }: { rows: BridgeR
   const [selling, setSelling] = useState<string | null>(null)
   const [prices, setPrices] = useState<Record<string, string>>({})
   const [targets, setTargets] = useState<Record<string, Bridge>>({})
+  const [all, setAll] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<{ id: string; text: string } | null>(null)
   const [copied, setCopied] = useState<string | null>(null)
@@ -95,7 +98,7 @@ export default function BridgeBoard({ rows, variant = 'board' }: { rows: BridgeR
         </>
       )}
       <ul className="list">
-        {rows.map(r => (
+        {shortList(rows, all).map(r => (
           <li key={r.id} className={r.state === 'auction' || r.state === 'awarded' ? 'locked' : ''}>
             <div className="row">
               {/* Sur la fiche, la pièce est déjà au-dessus : seulement son état. */}
@@ -171,6 +174,7 @@ export default function BridgeBoard({ rows, variant = 'board' }: { rows: BridgeR
           </li>
         ))}
       </ul>
+      <ShowMore total={rows.length} open={all} onToggle={() => setAll(!all)} section={t.title} />
       <style jsx>{`
         .group { margin-bottom: 28px; }
         .group-piece { margin-bottom: 0; }
