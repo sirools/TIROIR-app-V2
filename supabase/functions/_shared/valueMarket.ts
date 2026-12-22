@@ -34,6 +34,20 @@ const MARKETS: Record<string, Omit<ValueMarket, 'region'>> = {
   CA: { country: 'Canada', currencyCode: 'CAD', stored: 'CAD', marketplaces: ['Kijiji', 'Facebook Marketplace', 'eBay Canada', 'Poshmark Canada'] },
 }
 
+/**
+ * Sites spécialisés par type d'objet, en plus des sites grand public du pays.
+ * Sans eux, une pièce de créateur ou une porcelaine signée était comparée à
+ * des annonces bon marché sans rapport, donc sous-estimée (22/12/2026).
+ */
+export const SPECIALISTS: readonly { kind: string; sites: string[] }[] = [
+  { kind: 'luxury or designer fashion, bags, shoes', sites: ['Vestiaire Collective', 'Collector Square', 'The RealReal', 'Vinted'] },
+  { kind: 'watches and fine jewellery', sites: ['Chrono24', 'Collector Square', 'Catawiki'] },
+  { kind: 'antiques, art, porcelain, collectibles', sites: ['Proantic', 'Drouot', 'Interencheres', 'Catawiki', '1stDibs'] },
+  { kind: 'design furniture and decoration', sites: ['Selency', 'Pamono', '1stDibs', 'Catawiki'] },
+  { kind: 'musical instruments and audio gear', sites: ['Reverb', 'Audiofanzine', 'Thomann'] },
+  { kind: 'cameras and lenses', sites: ['MPB', 'eBay'] },
+]
+
 export const DEFAULT_REGION = 'FR'
 export const VALUE_REGIONS = Object.keys(MARKETS)
 
@@ -66,17 +80,36 @@ export type ObjectForEstimate = {
   attributes?: Record<string, unknown> | null
 }
 
-/** Ce qu'on sait de l'objet, une ligne par information. */
+/** Clés des fiches, dans toutes leurs formes (« Marque », « matière », « tat ») → le libellé envoyé. */
+const FIELDS: [label: string, keys: string[]][] = [
+  ['Brand', ['brand', 'marque']],
+  ['Model', ['model', 'modele', 'modle']],
+  ['Collection or edition', ['collection', 'edition', 'dition']],
+  ['Category', ['category', 'categorie']],
+  ['Size', ['size', 'taille']],
+  ['Material', ['material', 'matiere', 'matire', 'materiau']],
+  ['Color', ['color', 'couleur']],
+  ['Year', ['year', 'annee', 'anne']],
+  ['Condition', ['condition', 'etat', 'tat']],
+]
+
+const plainKey = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim().replace(/\s+/g, '_')
+
+/**
+ * Ce qu'on sait de l'objet, une ligne par information. Seulement les champs
+ * utiles au prix : ni numéro de série, ni emplacement, ni prix d'achat.
+ */
 export function describeForEstimate(obj: ObjectForEstimate): string {
-  const attrs = obj.attributes ?? {}
+  const attrs = new Map<string, string>()
+  for (const [k, v] of Object.entries(obj.attributes ?? {})) {
+    if (typeof v !== 'string' && typeof v !== 'number') continue
+    const text = String(v).trim()
+    if (text && !attrs.has(plainKey(k))) attrs.set(plainKey(k), text)
+  }
   const lines = [`Object: ${obj.title}`]
-  const fields: [string, string][] = [
-    ['brand', 'Brand'], ['model', 'Model'], ['category', 'Category'],
-    ['color', 'Color'], ['condition', 'Condition'],
-  ]
-  for (const [key, label] of fields) {
-    const v = attrs[key]
-    if (typeof v === 'string' && v.trim()) lines.push(`${label}: ${v.trim()}`)
+  for (const [label, keys] of FIELDS) {
+    const found = keys.map(k => attrs.get(k)).find(Boolean)
+    if (found) lines.push(`${label}: ${found}`)
   }
   if (obj.description) lines.push(`Description: ${obj.description}`)
   return lines.join('\n')
@@ -85,7 +118,15 @@ export function describeForEstimate(obj: ObjectForEstimate): string {
 /** Consigne du modèle : chercher sur le marché de la région, répondre dans sa devise. */
 export function estimateSystemPrompt(market: ValueMarket, language: string): string {
   return `You are an expert in the second-hand market value of objects in ${market.country}.
-Search for similar items for sale on ${market.marketplaces.join(', ')} and specialist sites in ${market.country}.
+Search for similar items for sale on ${market.marketplaces.join(', ')} and, depending on the object, on specialist sites:
+${SPECIALISTS.map(x => `- ${x.kind}: ${x.sites.join(', ')}`).join('\n')}
+How to estimate:
+- First identify what the object is: brand or maker, model, collection, year. If the brand is a luxury or designer brand, or the maker is collected, search the matching specialist sites FIRST.
+- Compare like with like: same brand and model first; failing that, same brand, same type of item, similar condition. Never mix in unbranded, mass-market, children's, counterfeit or "inspired by" items, nor spare parts.
+- Never use the price of a new item in a shop as a second-hand price.
+- Ignore outliers, then take the median of the comparable listings you actually found. Take the condition into account.
+- List in "sources" only the comparable listings behind the estimate, never invented ones.
+- "confidence" is "high" only with at least 3 listings of the same model, "medium" with at least 2 close comparables, otherwise "low". If you found no listing of the same model, say so in the summary and widen the range.
 All prices are in ${market.currencyCode}. If a listing is in another currency, convert it to ${market.currencyCode}.
 Return ONLY a valid JSON object with this structure:
 {
@@ -107,5 +148,5 @@ export function estimateUserMessage(market: ValueMarket, objectDescription: stri
 
 ${objectDescription}
 
-Search ${market.marketplaces.join(', ')}. Return the requested JSON.`
+Search the specialist sites that fit this object, then ${market.marketplaces.join(', ')}. Return the requested JSON.`
 }

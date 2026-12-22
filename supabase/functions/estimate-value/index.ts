@@ -165,11 +165,16 @@ Deno.serve(async (req: Request) => {
       messages.push({ role: 'assistant', content: claudeRes.content })
 
       if (stopReason === 'end_turn') {
-        // Récupérer le dernier bloc texte
-        const textBlock = claudeRes.content?.find((b: { type: string }) => b.type === 'text')
-        if (textBlock) finalText = textBlock.text
+        // Après une recherche web, le texte arrive en plusieurs blocs.
+        finalText = (claudeRes.content ?? [])
+          .filter((b: { type: string }) => b.type === 'text')
+          .map((b: { text: string }) => b.text)
+          .join('')
         break
       }
+
+      // Recherche longue mise en pause par l'API : on lui rend la main telle quelle.
+      if (stopReason === 'pause_turn') continue
 
       if (stopReason === 'tool_use') {
         // Traiter chaque appel d'outil
