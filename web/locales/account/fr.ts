@@ -206,6 +206,7 @@ const accountFr = {
     sourceGoogle: 'Abonnement pris dans l’app, facturé par Google Play.',
     sourceApp: 'Abonnement pris dans l’app, facturé par l’App Store ou Google Play.',
     sourceInvoice: 'Offre réglée sur facture, ou incluse dans votre équipe Business.',
+    sourceGift: 'Premium offert par Tiroir, sans date de fin.',
     includesTitle: 'Ce que comprend votre offre',
     manageTitle: 'Gérer ou résilier',
     manageWeb: 'La carte bancaire et le changement d’offre se gèrent dans votre espace de paiement sécurisé (Stripe).',
@@ -215,6 +216,7 @@ const accountFr = {
     manageApple: 'Résilier sur l’App Store',
     manageGoogle: 'Résilier sur Google Play',
     manageInvoice: 'Cette offre ne se renouvelle pas automatiquement : vous n’avez rien à résilier. Pour la modifier, écrivez-nous à {email}.',
+    manageGift: 'Cet accès vous est offert : vous n’avez rien à payer ni à résilier.',
     portalError: 'Impossible d’ouvrir la gestion de l’abonnement. Réessayez dans un instant.',
     invoices: 'Voir mes factures',
     // Résiliation d’un abonnement du site, sur la page même (POST /api/stripe/cancel) : toujours à la fin de la période payée, après confirmation, et réversible tant que la période court.

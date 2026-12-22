@@ -148,6 +148,7 @@ const billingFr = {
     pastDue: 'Le dernier paiement a échoué. Votre offre reste active pendant les nouvelles tentatives : mettez à jour votre carte.',
     fromApp: '{tier}, géré dans l’app (App Store ou Google Play).',
     fromInvoice: '{tier}, sur facture.',
+    fromGift: '{tier}, offert par Tiroir.',
     portalError: 'Impossible d’ouvrir la gestion de l’abonnement. Réessayez dans un instant.',
     invoicesTitle: 'Factures',
     invoicePdf: 'PDF',
