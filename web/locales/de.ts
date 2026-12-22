@@ -1257,6 +1257,18 @@ const de: Copy = {
       self: 'Das ist dein eigener Benutzername.',
       failed: 'Das hat nicht geklappt. Versuch es gleich noch einmal.',
     },
+    attach: {
+      button: 'Anzeige anhängen',
+      chosenOne: '{n} Anzeige angehängt',
+      chosenOther: '{n} Anzeigen angehängt',
+      loading: 'Wird geladen…',
+      failed: 'Deine Anzeigen konnten nicht geladen werden. Versuch es noch einmal.',
+      empty: 'Noch nichts zu verkaufen. Setze ein Stück auf seiner Seite auf „Zu verkaufen“ und komm dann zurück.',
+      publicHint: 'Tiroir hängt die Verkaufsseite jedes Stücks an. Wer den Link bekommt, kann sie sehen, auch ohne Konto.',
+      invalid: 'Eines dieser Stücke steht nicht mehr zum Verkauf. Öffne die Liste erneut und wähle neu.',
+      see: 'Anzeige ansehen',
+      gone: 'Nicht mehr verfügbar',
+    },
   },
   auctions: {
     // Auktionsraum, Fortsetzung.

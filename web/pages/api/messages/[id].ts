@@ -1,5 +1,5 @@
 // pages/api/messages/[id].ts — dans une conversation, selon `action` :
-//   send          répondre ;
+//   send          répondre, avec au besoin des annonces jointes (`listings`) ;
 //   report        signaler la conversation à l'équipe (e-mail à hello@tiroir.app) ;
 //   clear         supprimer la conversation de sa messagerie ;
 //   revoke_links  (invité) bloquer tous ses liens et en recevoir un neuf ;
@@ -14,9 +14,11 @@ import type { NextApiRequest, NextApiResponse } from 'next'
 import { serialize } from 'cookie'
 import { createPagesServerClient } from '@supabase/auth-helpers-nextjs'
 import { adminSupabase } from '../../../lib/supabase'
-import { parseBody } from '../../../lib/messaging'
+import { attachListings } from '../../../lib/messageListings'
+import { siteOrigin } from '../../../lib/linkPreview'
+import { parseBody, viewerParticipant } from '../../../lib/messaging'
 import { guestCookieName } from '../../../lib/messagingCrypto'
-import { answerOffer, clearThread, clientIp, guestFromCookie, originOf, reply, report, revokeGuestLinks, type OfferAnswer } from '../../../lib/messagingServer'
+import { answerOffer, clearThread, clientIp, guestFromCookie, loadThread, originOf, reply, report, revokeGuestLinks, type OfferAnswer } from '../../../lib/messagingServer'
 import { parseOffer } from '../../../lib/saleSheet'
 import { asLocale } from '../../../lib/localeRouting'
 
@@ -38,7 +40,18 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   const admin = adminSupabase()
 
   if (body.action === 'send') {
-    const text = parseBody(body.body)
+    let text = parseBody(body.body)
+    // Annonces jointes (compte connecté seulement) : elles peuvent partir sans texte.
+    if (body.listings !== undefined) {
+      if (!viewer.userId) return res.status(401).json({ error: 'AUTH_REQUIRED' })
+      if (!text && typeof body.body === 'string' && body.body.trim()) return res.status(400).json({ error: 'INVALID_MESSAGE' })
+      // La place dans le fil d'abord : sans elle, aucune page de vente n'est créée.
+      const loaded = await loadThread(admin, threadId)
+      if (!loaded || !viewerParticipant(loaded.participants, viewer)) return res.status(404).json({ error: 'NOT_FOUND' })
+      const attached = await attachListings(admin, viewer.userId, siteOrigin(req.headers.host), text ?? '', body.listings)
+      if (!attached.ok) return res.status(attached.error === 'DB' ? 500 : 400).json({ error: attached.error })
+      text = attached.text
+    }
     if (!text) return res.status(400).json({ error: 'INVALID_MESSAGE' })
     const result = await reply(admin, { threadId, viewer, text, ip: clientIp(req), origin: originOf(req) })
     if (!result.ok) return res.status(STATUS[result.error]).json({ error: result.error })

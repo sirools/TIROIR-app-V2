@@ -1256,6 +1256,18 @@ const en: Copy = {
       self: 'This is your own username.',
       failed: 'That did not work. Try again in a moment.',
     },
+    attach: {
+      button: 'Attach a listing',
+      chosenOne: '{n} listing attached',
+      chosenOther: '{n} listings attached',
+      loading: 'Loading…',
+      failed: 'Your listings could not be loaded. Try again.',
+      empty: 'Nothing for sale yet. Set an item to “For sale” on its page, then come back here.',
+      publicHint: 'Tiroir attaches the sale page of each item. Anyone who receives the link can see it, even without an account.',
+      invalid: 'One of these items is no longer for sale. Reopen the list and choose again.',
+      see: 'See the listing',
+      gone: 'No longer available',
+    },
   },
   auctions: {
     // Auction room, continued.
