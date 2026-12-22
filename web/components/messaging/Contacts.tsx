@@ -58,7 +58,7 @@ export default function Contacts({ contacts: initial, canFavorite }: { contacts:
               </button>
               {canFavorite && (
                 <button type="button" className={c.favorite ? 'star on' : 'star'} aria-pressed={c.favorite} aria-label={fill(t.favorite, { name: c.name })} onClick={() => toggle(c)}>
-                  {c.favorite ? '★' : '☆'}
+                  <span aria-hidden="true">{c.favorite ? '★' : '☆'}</span>
                 </button>
               )}
             </li>
@@ -83,7 +83,8 @@ export default function Contacts({ contacts: initial, canFavorite }: { contacts:
         .person img, .initial { width: 60px; height: 60px; border-radius: 50%; object-fit: cover; }
         .initial { display: grid; place-items: center; background: var(--orange); color: var(--white); font-size: 24px; font-weight: 700; }
         .name { max-width: 100%; font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .star { position: absolute; top: -8px; right: -8px; width: 44px; height: 44px; padding: 0; border: 0; background: none; font-size: 20px; line-height: 1; color: var(--muted); text-shadow: 0 0 3px var(--white), 0 0 3px var(--white); }
+        .star { position: absolute; top: -8px; right: -8px; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: var(--muted); }
+        .star span { display: grid; place-items: center; width: 24px; height: 24px; margin: 0 auto; border: 1px solid var(--border-light); border-radius: 50%; background: var(--white); font-size: 14px; line-height: 1; }
         .star.on { color: var(--orange); }
         label { display: block; margin-bottom: 6px; font-size: 13px; font-weight: 600; }
         .row { display: flex; flex-wrap: wrap; gap: 10px; }
