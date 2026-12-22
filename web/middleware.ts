@@ -3,6 +3,7 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { routeFor } from './lib/backofficeRouting'
 import { isLinkPreviewBot } from './lib/linkPreview'
+import { isPreprodSupabaseUrl } from './lib/preprod'
 import { asLocale, isLegalPage, isRecipientPage, legalPageLocale, recipientLocale, retiredLocaleRedirect, untranslatedRedirect } from './lib/localeRouting'
 
 export function middleware(req: NextRequest) {
@@ -68,7 +69,11 @@ export function middleware(req: NextRequest) {
   } else {
     res = NextResponse.next()
   }
-  if ('noindex' in route && route.noindex) res.headers.set('X-Robots-Tag', 'noindex, nofollow')
+  // Pré-prod (site branché sur la base de pré-prod) : rien n'est indexé,
+  // quel que soit son domaine.
+  if (('noindex' in route && route.noindex) || isPreprodSupabaseUrl(process.env.NEXT_PUBLIC_SUPABASE_URL)) {
+    res.headers.set('X-Robots-Tag', 'noindex, nofollow')
+  }
   return res
 }
 

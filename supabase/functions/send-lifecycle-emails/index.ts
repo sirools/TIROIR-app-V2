@@ -17,6 +17,7 @@
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import { HTML_PRESENTATION } from '../_shared/emailPresentation.ts'
+import { maskAddress, sandboxDecision } from '../_shared/emailSandbox.ts'
 import { PRESENTATION_TEXTS } from '../_shared/emailCopy.generated.ts'
 
 const CAMPAGNE = 'presentation'
@@ -75,6 +76,14 @@ async function envoyer(params: {
   texte: string
   desinscription: string
 }): Promise<{ ok: true; id: string } | { ok: false; erreur: string }> {
+  // Pré-prod : EMAIL_SANDBOX=true ne laisse partir que les adresses
+  // autorisées (_shared/emailSandbox.ts). Refusé : journalisé, compté
+  // comme envoyé pour ne pas être rejoué à l'heure suivante.
+  const decision = sandboxDecision(params.to, name => Deno.env.get(name))
+  if (decision.action === 'drop') {
+    console.info(`[email-sandbox] relance non envoyée (${decision.reason}) : ${maskAddress(decision.originalTo)}`)
+    return { ok: true, id: 'sandbox-dropped' }
+  }
   try {
     const reponse = await fetch('https://api.resend.com/emails', {
       method: 'POST',
@@ -84,8 +93,8 @@ async function envoyer(params: {
       },
       body: JSON.stringify({
         from: EXPEDITEUR,
-        to: [params.to],
-        subject: SUJET,
+        to: [decision.to],
+        subject: decision.subjectPrefix + SUJET,
         html: params.html,
         text: params.texte,
         // Désinscription en un clic depuis l'interface du client mail.

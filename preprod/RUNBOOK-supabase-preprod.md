@@ -44,6 +44,16 @@ supabase secrets set --project-ref <ref-preprod> \
   RESEND_WEBHOOK_SECRET=...    \  # webhook Resend
   REVENUECAT_WEBHOOK_SECRET=...   # webhook abonnements
 ```
+Avant toute clé Resend, **le bac à sable des e-mails** (mêmes règles que le
+site, `_shared/emailSandbox.ts`) :
+```bash
+supabase secrets set --project-ref <ref-preprod> \
+  EMAIL_SANDBOX=true EMAIL_SANDBOX_ALLOW=<adresse-du-fondateur>
+```
+puis redéployer `create-share-link` et `send-lifecycle-emails`. Sans
+`EMAIL_SANDBOX`, une clé Resend en pré-prod écrirait à n'importe quelle
+adresse saisie (partage à un tiers, relance d'un compte).
+
 > `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` sont **injectés
 > automatiquement** par la plateforme dans les functions — ne pas les définir à la main.
 > Utiliser des **clés de test / preprod** (surtout pour les providers payants).

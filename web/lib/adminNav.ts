@@ -14,6 +14,7 @@
 import { isTorixOwner } from './torixOwner'
 import { isMarketingMember } from './marketingAccess'
 import { DEFAULT_SITE_HOST } from './backofficeRouting'
+import { sandboxBackofficeEnabled } from './sandboxBackoffice'
 import type { AdminNav, AdminNavSection } from '../components/admin/adminNavPaths'
 
 export type { AdminNav, AdminNavSection }
@@ -23,7 +24,7 @@ type Viewer = {
   email_confirmed_at?: string | null
 }
 
-type Access = { isAdmin: boolean; isTorixOwner: boolean; isMarketing: boolean; isCohortManager: boolean }
+type Access = { isAdmin: boolean; isTorixOwner: boolean; isMarketing: boolean; isCohortManager: boolean; isSandbox: boolean }
 
 /**
  * Sections du header, dans l'ordre d'affichage. `visible` doit refléter la
@@ -35,6 +36,9 @@ const SECTIONS: (AdminNavSection & { visible: (a: Access) => boolean })[] = [
   { key: 'facturation', label: 'Facturation', href: '/admin/facturation', visible: a => a.isAdmin },
   { key: 'marketing', label: 'Marketing', href: '/admin/marketing', visible: a => a.isAdmin || a.isMarketing },
   { key: 'etudiants', label: 'Étudiants', href: '/admin/etudiants', visible: a => a.isAdmin || a.isCohortManager },
+  // Pré-prod seulement : comptes du bac à sable, et admins de la pré-prod
+  // (lib/sandboxAccessServer.ts). Hors pré-prod, isSandbox est toujours faux.
+  { key: 'bac-a-sable', label: 'Bac à sable', href: '/admin/bac-a-sable', visible: a => a.isSandbox },
   { key: 'ulule', label: 'Ulule', href: '/admin/ulule', visible: a => a.isAdmin && a.isTorixOwner },
   { key: 'market', label: 'Market', href: '/admin/market', visible: a => a.isAdmin && a.isTorixOwner },
   { key: 'financement', label: 'Financement', href: '/admin/financement', visible: a => a.isAdmin && a.isTorixOwner },
@@ -48,12 +52,15 @@ const SECTIONS: (AdminNavSection & { visible: (a: Access) => boolean })[] = [
  * (lu en base par lib/studentsAccessServer.ts ; seule la page Étudiants
  * le passe, puisque c'est la seule qu'un responsable peut ouvrir).
  */
-export function adminNavFor(user: Viewer, isAdmin: boolean, opts: { isCohortManager?: boolean } = {}): AdminNav {
+export function adminNavFor(user: Viewer, isAdmin: boolean, opts: { isCohortManager?: boolean; isSandbox?: boolean } = {}): AdminNav {
   const access: Access = {
     isAdmin,
     isTorixOwner: isTorixOwner(user),
     isMarketing: isMarketingMember(user),
     isCohortManager: !!opts.isCohortManager,
+    // Compte du bac à sable (seule sa page le passe), ou admin d'un serveur
+    // de pré-prod où le bac à sable est allumé.
+    isSandbox: !!opts.isSandbox || (isAdmin && sandboxBackofficeEnabled(name => process.env[name])),
   }
   return {
     sections: SECTIONS.filter(s => s.visible(access)).map(({ visible: _visible, ...s }) => s),

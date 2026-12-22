@@ -48,6 +48,10 @@ echo "✓ espace_etudiant_responsables : tous les tests passent"
 psql "$DB" -q -v ON_ERROR_STOP=1 -f "$HERE/../espace_etudiant_quotas_reduits.sql"
 psql "$DB" -q -tA -c "INSERT INTO public.student_cohorts (name, code, ends_at) VALUES ('Défauts', 'DEFAUTS-8-3', now() + interval '1 day') RETURNING analyses_per_student || '/' || estimates_per_student || '/' || budget_cents" | head -1 | grep -qx "8/3/6000"
 echo "✓ espace_etudiant_quotas_reduits : 8 analyses, 3 estimations et 60 € par défaut"
+psql "$DB" -q -v ON_ERROR_STOP=1 -f "$HERE/../backoffice_bac_a_sable.sql"
+psql "$DB" -q -v ON_ERROR_STOP=1 -f "$HERE/../backoffice_bac_a_sable.sql"   # rejouable
+psql "$DB" -q -f "$HERE/backoffice_bac_a_sable.test.sql" | tee /dev/stderr | tail -3 | grep -qE "^ +0$"
+echo "✓ backoffice_bac_a_sable : tous les tests passent"
 psql "$DB" -q -v ON_ERROR_STOP=1 -f "$HERE/stub_market.sql"
 psql "$DB" -q -v ON_ERROR_STOP=1 -f "$HERE/../market.sql"
 psql "$DB" -q -v ON_ERROR_STOP=1 -f "$HERE/../market.sql"   # rejouable
