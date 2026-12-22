@@ -20,11 +20,13 @@ import { canonicalAttributeKey } from '../../../lib/listing'
 import { loadChannels } from '../../../lib/channels/server'
 import { highlightLeboncoin, visitCountry } from '../../../lib/bridgeAdvice'
 import { bridgeRowFor, type BridgeRow } from '../../../lib/bridgesServer'
-import { sharesToJoin, type JoinableShare } from '../../../lib/shareJoin'
+import { publicSaleToken, sharesToJoin, type JoinableShare } from '../../../lib/shareJoin'
+import { siteOrigin } from '../../../lib/linkPreview'
 import AddToShare from '../../../components/share/AddToShare'
 import BridgeBoard from '../../../components/sales/BridgeBoard'
 import SellElsewhere, { type SellElsewhereProps } from '../../../components/channels/SellElsewhere'
 import PartnerButton from '../../../components/share/PartnerButton'
+import DownloadPhotos from '../../../components/photos/DownloadPhotos'
 import PhotoEditor from '../../../components/photos/PhotoEditor'
 import { fill, intlLocale, useCopy } from '../../../locales'
 
@@ -33,7 +35,7 @@ type Props = {
   canList: boolean
   canAuction: boolean
   /** Bloc « Vendre ailleurs » (MULTI_CHANNEL_SELLING) ; null s'il est fermé à ce compte. */
-  channels: Pick<SellElsewhereProps, 'state' | 'condition'> | null
+  channels: Pick<SellElsewhereProps, 'state' | 'condition' | 'saleToken' | 'origin'> | null
   /** Les autres plateformes (lib/bridges.ts), avec la plateforme conseillée ; null si la pièce est partie. */
   bridge: BridgeRow | null
   /** Les partages actifs du compte où la pièce n'est pas encore. */
@@ -49,7 +51,10 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
   let channels: Props['channels'] = null
   if (channelsEnabledFor({ email: owner.email, email_confirmed_at: owner.emailConfirmedAt })) {
     try {
-      channels = { state: await loadChannels(owner, object.id, ebayEnv()), condition: suggestCondition(object.attributes) }
+      channels = {
+        state: await loadChannels(owner, object.id, ebayEnv()), condition: suggestCondition(object.attributes),
+        saleToken: await publicSaleToken(owner.admin, owner.userId, object.id).catch(() => null), origin: siteOrigin(ctx.req.headers.host),
+      }
     } catch (e) {
       // Tables pas encore créées : la fiche s'affiche sans le bloc.
       console.error('objets/[id] channels', e instanceof Error ? e.message : 'failed')
@@ -154,6 +159,7 @@ export default function InventoryObjectPage({ object: o, canList, canAuction, ch
                 </div>
               )}
               <div className="photo-tools"><PhotoEditor objectId={o.id} /></div>
+              <DownloadPhotos title={o.title} photos={o.photos} />
             </div>
 
             <div className="info">
@@ -196,6 +202,14 @@ export default function InventoryObjectPage({ object: o, canList, canAuction, ch
                 </div>
               )}
 
+              {/* La plateforme conseillée passe avant les enchères et les autres canaux. */}
+              {bridge && !gone && (
+                <section className="block" aria-labelledby="platforms-title">
+                  <h2 id="platforms-title">{share.object.seller.platformsTitle}</h2>
+                  <BridgeBoard rows={[bridge]} variant="piece" />
+                </section>
+              )}
+
               {(showLeboncoin || (canAuction && !gone)) && (
                 <section className="block sell" aria-labelledby="sell-title">
                   <h2 id="sell-title">{t.sellTitle}</h2>
@@ -222,14 +236,8 @@ export default function InventoryObjectPage({ object: o, canList, canAuction, ch
                 <SellElsewhere
                   objectId={o.id} title={o.title} description={o.description} photoCount={o.photos.length}
                   suggestedPrice={salePrice ?? o.user_value ?? o.market_value} condition={channels.condition} state={channels.state}
+                  saleToken={channels.saleToken} origin={channels.origin}
                 />
-              )}
-
-              {bridge && !gone && (
-                <section className="block" aria-labelledby="platforms-title">
-                  <h2 id="platforms-title">{share.object.seller.platformsTitle}</h2>
-                  <BridgeBoard rows={[bridge]} variant="piece" />
-                </section>
               )}
 
               {o.description && (

@@ -2,6 +2,7 @@
 import type { GetServerSidePropsContext } from 'next'
 import Head from 'next/head'
 import { cleanWelcome } from '../../lib/shareWelcome'
+import { isPublicSale } from '../../lib/shareJoin'
 import { canOffer, isSaleShare, saleHref } from '../../lib/shareSale'
 import { auctionsEnabled } from '../../lib/auction'
 import { shareAuctionBadges } from '../../lib/auctionServer'
@@ -32,7 +33,7 @@ import {
   initialTriageState, pendingWishes, showTriage, triageReducer, visibleWishes,
   type TriageDecision, type Wish,
 } from '../../lib/suggestions'
-import { localePrefix, type Locale } from '../../lib/localeRouting'
+import { asLocale, localePrefix, type Locale } from '../../lib/localeRouting'
 import { fill, intlLocale, useCopy } from '../../locales'
 import type { ShareCopy } from '../../locales/share/fr'
 
@@ -184,6 +185,11 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
   if (linkErr || !link) return { props: { error: 'not_found', title: '', objects: [], allowDownload: false, fields: ALL_FIELDS } }
   if (link.is_archived || (link.expires_at && new Date(link.expires_at) < new Date())) {
     return { props: { error: 'expired', title: '', objects: [], allowDownload: false, fields: ALL_FIELDS } }
+  }
+
+  // Lien de vente public : seule la fiche de vente se montre (pas le prix d'achat).
+  if (isPublicSale(link.options) && link.object_ids?.[0]) {
+    return { redirect: { destination: `${localePrefix(asLocale(ctx.locale))}${saleHref(token, link.object_ids[0])}`, permanent: false } }
   }
 
   // Clé SIGNÉE exigée (le cookie non signé `<ts>.ok` se fabriquait à la main).

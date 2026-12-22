@@ -8,6 +8,7 @@ import { fill, intlLocale, useCopy } from '../../locales'
 import type { EbayCategory, EbayCondition } from '../../lib/channels/ebayClient'
 import { EBAY_CONDITIONS } from '../../lib/channels/ebayClient'
 import { AUCTION_DAYS, EBAY_TITLE_MAX, ebayTitle, parseEbayForm, type EbayFormError } from '../../lib/channels/ebayMapping'
+import { saleHref } from '../../lib/shareSale'
 import { nextdoorShareUrl } from '../../lib/channels/nextdoor'
 import PartnerButton from '../share/PartnerButton'
 import type { ChannelListingView, ChannelsState } from '../../lib/channels/server'
@@ -21,18 +22,24 @@ export type SellElsewhereProps = {
   suggestedPrice: number | null
   condition: EbayCondition
   state: ChannelsState
+  /** Le lien de vente public de la pièce (lib/shareJoin.ts), s'il existe déjà. */
+  saleToken: string | null
+  /** L'adresse du site, pour un lien complet. */
+  origin: string
 }
 
 const STATUS_COLOR: Record<ChannelListingView['status'], string> = {
   draft: 'var(--muted)', published: 'var(--success)', error: 'var(--orange)', ended: 'var(--muted)',
 }
 
-export default function SellElsewhere({ objectId, title, description, photoCount, suggestedPrice, condition, state }: SellElsewhereProps) {
+export default function SellElsewhere({ objectId, title, description, photoCount, suggestedPrice, condition, state, saleToken: initialToken, origin }: SellElsewhereProps) {
   const { t: { inventory: { channels: t } }, locale } = useCopy()
   const router = useRouter()
   const testMode = state.ebayEnv !== 'production'
   const [connected, setConnected] = useState(state.ebayConnected)
   const [listings, setListings] = useState(state.listings)
+  const [saleToken, setSaleToken] = useState(initialToken)
+  const [sharing, setSharing] = useState(false)
   const [open, setOpen] = useState(false)
   const [notice, setNotice] = useState<string | null>(null)
   const [alert, setAlert] = useState<string | null>(null)
@@ -60,8 +67,9 @@ export default function SellElsewhere({ objectId, title, description, photoCount
   // Le lien de l'aperçu Nextdoor : la vraie annonce eBay seulement (jamais celle du mode test).
   const shareTarget = ebayLive && ebayListing?.environment === 'production' ? ebayListing.url : null
   const sharePrice = ebayLive ? ebayListing?.buyNowPrice ?? ebayListing?.startPrice ?? null : suggestedPrice
-  const nextdoorHref = nextdoorShareUrl({
-    title, description, url: shareTarget, forSaleLabel: t.forSale, price: sharePrice ? money(sharePrice) : null,
+  // Le lien du post : l'annonce eBay si elle est en ligne, sinon la page de vente publique Tiroir.
+  const nextdoorUrl = (token: string | null) => nextdoorShareUrl({
+    title, description, url: shareTarget ?? (token ? `${origin}${saleHref(token, objectId)}` : null), forSaleLabel: t.forSale, price: sharePrice ? money(sharePrice) : null,
   })
 
   async function disconnect() {
@@ -70,6 +78,29 @@ export default function SellElsewhere({ objectId, title, description, photoCount
     const res = await fetch('/api/integrations/ebay/disconnect', { method: 'POST' }).catch(() => null)
     if (res?.ok) setConnected(false)
     else setAlert(t.disconnectFailed)
+  }
+
+  /** Pas encore de page de vente publique : la créer, puis ouvrir Nextdoor avec son lien. */
+  async function createAndShare() {
+    if (sharing) return
+    setSharing(true); setAlert(null)
+    // Fenêtre ouverte tout de suite, pendant le clic : après l'attente, le navigateur la bloquerait.
+    const win = window.open('about:blank', '_blank')
+    if (win) win.opener = null
+    try {
+      const res = await fetch('/api/shares/sale-link', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ objectId }),
+      })
+      const data = await res.json().catch(() => ({})) as { token?: string }
+      if (!res.ok || !data.token) throw new Error('sale-link')
+      setSaleToken(data.token)
+      // Fenêtre refusée : le bouton porte maintenant le lien, un second clic suffit.
+      if (win) { win.location.href = nextdoorUrl(data.token); shareNextdoor() }
+    } catch {
+      win?.close()
+      setAlert(t.nextdoorFailed)
+    }
+    setSharing(false)
   }
 
   function shareNextdoor() {
@@ -89,7 +120,7 @@ export default function SellElsewhere({ objectId, title, description, photoCount
     <section className="sell-elsewhere" id="vendre-ailleurs" aria-labelledby="vendre-ailleurs-title">
       <div className="head">
         <h2 id="vendre-ailleurs-title">{t.title}</h2>
-        {testMode && <span className="badge" title={t.testModeHint}>{t.testMode}</span>}
+        {testMode && <span className="badge" title={t.testModeHint}>eBay · {t.testMode}</span>}
       </div>
       <p className="note">{t.intro}</p>
 
@@ -137,8 +168,10 @@ export default function SellElsewhere({ objectId, title, description, photoCount
         />
       )}
 
-      <PartnerButton partner="nextdoor" href={nextdoorHref} onClick={shareNextdoor} newWindowLabel={t.nextdoor}>{t.nextdoorShort}</PartnerButton>
-      <p className="note small">{t.nextdoorHint}</p>
+      {shareTarget || saleToken
+        ? <PartnerButton partner="nextdoor" href={nextdoorUrl(saleToken)} onClick={shareNextdoor} newWindowLabel={t.nextdoor}>{t.nextdoorShort}</PartnerButton>
+        : <PartnerButton partner="nextdoor" onClick={createAndShare} disabled={sharing}>{t.nextdoorShort}</PartnerButton>}
+      <p className="note small">{t.nextdoorHint} {shareTarget || saleToken ? t.nextdoorLink : t.nextdoorCreate}</p>
 
       {listings.length > 0 && (
         <>
@@ -178,7 +211,7 @@ export default function SellElsewhere({ objectId, title, description, photoCount
         .connected { color: var(--success); font-weight: 600; }
         .pair { display: grid; grid-template-columns: 1fr 120px; gap: 10px; margin-bottom: 12px; }
         label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; }
-        input { min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1.5px solid var(--border); background: var(--white); color: var(--ink); font: inherit; font-size: 15px; }
+        input { box-sizing: border-box; width: 100%; min-width: 0; min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1.5px solid var(--border); background: var(--white); color: var(--ink); font: inherit; font-size: 15px; }
         .sell-elsewhere :global(.partner-btn) { width: 100%; margin-bottom: 12px; }
         .listings { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; font-size: 14px; }
         .listings li { display: flex; align-items: flex-start; gap: 10px; }

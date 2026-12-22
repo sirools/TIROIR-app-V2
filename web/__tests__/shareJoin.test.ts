@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { joinShare, SHARE_OBJECTS_MAX, sharesToJoin } from '../lib/shareJoin'
+import { ensurePublicSale, joinShare, publicSaleToken, SHARE_OBJECTS_MAX, sharesToJoin } from '../lib/shareJoin'
 
 const U = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`
 const NOW = Date.parse('2026-12-22T08:00:00Z')
@@ -9,11 +9,13 @@ type Row = Record<string, any>
 function db(tables: Record<string, Row[]>) {
   const updates: Row[] = []
   const from = (name: string) => {
-    const eqs: [string, unknown][] = []; let patch: Row | null = null
-    const rows = () => (tables[name] ?? []).filter(r => eqs.every(([k, v]) => r[k] === v))
+    const eqs: [string, unknown][] = []; const has: [string, unknown[]][] = []; let patch: Row | null = null
+    const rows = () => (tables[name] ?? []).filter(r => eqs.every(([k, v]) => r[k] === v) && has.every(([k, v]) => v.every(x => r[k].includes(x))))
     const q: any = {
       select: () => q, order: () => q, limit: () => q,
       eq: (k: string, v: unknown) => { eqs.push([k, v]); return q },
+      contains: (k: string, v: unknown[]) => { has.push([k, v]); return q },
+      insert: async (r: Row) => { (tables[name] ??= []).push({ id: U(99), expires_at: null, is_archived: false, ...r }); return { error: null } },
       update: (p: Row) => { patch = p; return q },
       maybeSingle: async () => ({ data: rows()[0] ?? null }),
       then: (ok: (v: unknown) => void) => { if (patch) { rows().forEach(r => Object.assign(r, patch)); updates.push(patch) } ok({ data: rows(), error: null }) },
@@ -54,5 +56,32 @@ describe('ajouter une pièce à un partage', () => {
   it('ne propose que les partages actifs où la pièce n’est pas', async () => {
     const { admin } = db({ share_links: [link(), link({ id: U(2), object_ids: [U(20)] }), link({ id: U(3), is_archived: true }), link({ id: U(4), user_id: 'autre' })] })
     expect((await sharesToJoin(admin, 'moi', U(20), NOW)).map(s => s.id)).toEqual([U(1)])
+  })
+})
+
+describe('lien de vente public (Nextdoor)', () => {
+  it('crée une page avec cette seule pièce, puis réutilise la même', async () => {
+    const tables: Record<string, Row[]> = { share_links: [link({ object_ids: [U(20)], options: { password_protected: true } })], objects: [object({ title: 'Pantalon' })] }
+    const { admin } = db(tables)
+    const first = await ensurePublicSale(admin, 'moi', U(20), NOW)
+    expect(first.ok).toBe(true)
+    const made = tables.share_links[1]
+    expect(made.object_ids).toEqual([U(20)])
+    expect(made.options).toMatchObject({ public_sale: true, sale_mode: true, password_protected: false, fields: { location: false, insurance: false } })
+    expect(await ensurePublicSale(admin, 'moi', U(20), NOW)).toEqual(first)
+    expect(tables.share_links).toHaveLength(2)
+  })
+  it('ne publie jamais un partage ordinaire, même sans mot de passe', async () => {
+    const { admin } = db({ share_links: [link({ object_ids: [U(20)], options: { password_protected: false } })] })
+    expect(await publicSaleToken(admin, 'moi', U(20), NOW)).toBeNull()
+  })
+  it('refuse la pièce d’un autre compte ou déjà vendue', async () => {
+    expect(await ensurePublicSale(db({ objects: [object({ user_id: 'autre' })] }).admin, 'moi', U(20), NOW)).toEqual({ ok: false, error: 'NOT_FOUND' })
+    expect(await ensurePublicSale(db({ objects: [object({ status: 'sold' })] }).admin, 'moi', U(20), NOW)).toEqual({ ok: false, error: 'NOT_AVAILABLE' })
+  })
+  it('on n’y ajoute pas d’autre pièce', async () => {
+    const { admin } = db({ share_links: [link({ options: { public_sale: true } })], objects: [object()] })
+    expect(await sharesToJoin(admin, 'moi', U(20), NOW)).toEqual([])
+    expect(await joinShare(admin, 'moi', U(1), U(20), NOW)).toEqual({ ok: false, error: 'NOT_AVAILABLE' })
   })
 })
