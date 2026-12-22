@@ -13,9 +13,11 @@ import FooterTiroirWeb from '../../components/layout/FooterTiroirWeb'
 import { adminSupabase, serverSupabase } from '../../lib/supabase'
 import { asLocale, localePrefix } from '../../lib/localeRouting'
 import { listThreads, type InboxItem } from '../../lib/messagingServer'
+import { listContacts, type Contact } from '../../lib/contacts'
+import Contacts from '../../components/messaging/Contacts'
 import { intlLocale, useCopy } from '../../locales'
 
-type Props = { items: InboxItem[] }
+type Props = { items: InboxItem[]; contacts: Contact[]; canFavorite: boolean }
 
 export async function getServerSideProps(ctx: GetServerSidePropsContext) {
   ctx.res.setHeader('X-Robots-Tag', 'noindex, nofollow')
@@ -23,13 +25,15 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
   // getUser() et non getSession() : le jeton est vérifié auprès de Supabase.
   const { data: { user } } = await serverSupabase(ctx).auth.getUser()
   if (!user) {
-    return { redirect: { destination: `${localePrefix(asLocale(ctx.locale))}/login?next=${encodeURIComponent('/messages')}`, permanent: false } }
+    return { redirect: { destination: `${localePrefix(asLocale(ctx.locale))}/login?next=${encodeURIComponent(typeof ctx.query.a === 'string' ? `/messages?a=${encodeURIComponent(ctx.query.a.slice(0, 36))}` : '/messages')}`, permanent: false } }
   }
-  const { items } = await listThreads(adminSupabase(), user.id)
-  return { props: { items } }
+  const admin = adminSupabase()
+  const { items } = await listThreads(admin, user.id)
+  const { contacts, canFavorite } = await listContacts(admin, user.id, items.map(i => i.id)).catch(() => ({ contacts: [], canFavorite: false }))
+  return { props: { items, contacts, canFavorite } }
 }
 
-export default function InboxPage({ items }: Props) {
+export default function InboxPage({ items, contacts, canFavorite }: Props) {
   const router = useRouter()
   const { t: { messages: { inbox: t } }, locale } = useCopy()
   const day = (iso: string) => new Date(iso).toLocaleDateString(intlLocale(locale), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
@@ -55,6 +59,7 @@ export default function InboxPage({ items }: Props) {
         <main className="main">
           <h1>{t.title}</h1>
           <p className="intro">{t.intro}</p>
+          <Contacts contacts={contacts} canFavorite={canFavorite} />
           {items.length === 0 ? <p className="empty">{t.empty}</p> : (
             <ul className="threads">
               {items.map(item => (

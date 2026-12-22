@@ -1750,7 +1750,7 @@ function ProAccountsPanel({ settings }: { settings: AppSettings }) {
             <div key={a.id} style={s.accountRow}>
               <div style={s.spendRow}>
                 <div style={{ flex: 3, minWidth: 0 }}>
-                  <div style={s.accountEmail}>{a.email}</div>
+                  <a href={`/admin/compte?id=${a.id}`} target="_blank" rel="noopener" style={{ ...s.accountEmail, display: 'block', textDecoration: 'underline' }} title="Voir le détail du compte">{a.email}</a>
                   <div style={s.accountMeta}>
                     {a.display_name ? `${a.display_name} · ` : ''}
                     inscrit le {fmtDate(a.created_at)}

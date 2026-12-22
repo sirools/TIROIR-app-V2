@@ -779,6 +779,17 @@ const fr = {
       },
       showMore: 'Voir plus ({n})',
       showLess: 'Voir moins',
+      links: {
+        title: 'Mes annonces ailleurs',
+        hint: 'Colle ici le lien de tes annonces pour les retrouver. Toi seul les vois, et la pièce reste en vente dans Tiroir.',
+        goneHint: 'Cette pièce n’est plus à vendre : retire aussi ces annonces.',
+        label: 'Lien de l’annonce (Vestiaire Collective, Vinted, Leboncoin…)',
+        save: 'Garder le lien',
+        open: 'Voir l’annonce {platform}',
+        remove: 'Enlever le lien',
+        invalid: 'Lien non reconnu. Colle l’adresse complète de l’annonce, pas celle de la page d’accueil.',
+        failed: 'Le lien n’a pas pu être enregistré. Réessaie dans un instant.',
+      },
     },
     persona: {
       // Profil choisi à l'inscription (web/lib/personas.ts) : offre gratuite comprise — tutoiement.
@@ -1207,6 +1218,11 @@ const fr = {
       release: 'Annuler la réservation',
       releaseConfirm: 'Annuler la réservation à {amount} ? {name} sera prévenu, et l’objet pourra recevoir d’autres offres.',
       lineReleased: 'Réservation annulée : l’objet est de nouveau disponible.',
+      nudgeHint: '{name} reçoit un e-mail. Tu peux aussi l’avertir toi-même : le lien ouvre cette conversation dans Tiroir.',
+      nudgeSms: 'Prévenir par SMS',
+      nudgeText: 'Je t’ai écrit sur Tiroir. Mon message est ici :',
+      nudgeGateTitle: 'Un message t’attend sur Tiroir',
+      nudgeGateText: 'Connecte-toi avec ton compte Tiroir pour le lire et y répondre.',
     },
     email: {
       greeting: 'Bonjour {name},',
@@ -1243,6 +1259,17 @@ const fr = {
       counterBody: '{name} te propose {amount} pour « {title} ». Tu peux accepter, refuser ou proposer un autre prix dans la conversation.',
       releasedSubject: 'Réservation annulée pour « {title} »',
       releasedBody: '{name} a annulé la réservation de « {title} » à {amount}. L’objet est de nouveau disponible : tu peux lui faire une nouvelle offre.',
+    },
+    contacts: {
+      title: 'Tes contacts',
+      write: 'Écrire à {name}',
+      favorite: '{name} en favori',
+      newLabel: 'Écrire à quelqu’un, avec son pseudo Tiroir',
+      placeholder: 'Son pseudo exact',
+      newButton: 'Écrire',
+      notFound: 'Personne ne porte ce pseudo. Demande-lui son pseudo exact : il est dans son profil Tiroir.',
+      self: 'C’est ton propre pseudo.',
+      failed: 'Ça n’a pas marché. Réessaie dans un instant.',
     },
   },
   auctions: {

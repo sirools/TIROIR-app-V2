@@ -23,6 +23,8 @@ import { bridgeRowFor, type BridgeRow } from '../../../lib/bridgesServer'
 import { publicSaleToken, sharesToJoin, type JoinableShare } from '../../../lib/shareJoin'
 import { siteOrigin } from '../../../lib/linkPreview'
 import AddToShare from '../../../components/share/AddToShare'
+import { loadListingLinks, type ListingLink } from '../../../lib/listingLinks'
+import ListingLinks from '../../../components/sales/ListingLinks'
 import BridgeBoard from '../../../components/sales/BridgeBoard'
 import SellElsewhere, { type SellElsewhereProps } from '../../../components/channels/SellElsewhere'
 import PartnerButton from '../../../components/share/PartnerButton'
@@ -40,6 +42,8 @@ type Props = {
   bridge: BridgeRow | null
   /** Les partages actifs du compte où la pièce n'est pas encore. */
   shares: JoinableShare[]
+  /** Les liens des annonces déposées ailleurs. */
+  links: ListingLink[]
 }
 
 export async function getServerSideProps(ctx: GetServerSidePropsContext) {
@@ -62,13 +66,14 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
   }
   const bridge = await bridgeRowFor(owner.admin, owner.userId, object.id, { signupPersona: owner.signupPersona, visitCountry: visitCountry(ctx.req) }).catch(() => null)
   const shares = await sharesToJoin(owner.admin, owner.userId, object.id).catch(() => [])
-  return { props: { object, canList: owner.canList, canAuction: auctionsEnabled(), channels, bridge, shares } }
+  const links = await loadListingLinks(owner.admin, owner.userId, object.id).catch(() => [])
+  return { props: { object, canList: owner.canList, canAuction: auctionsEnabled(), channels, bridge, shares, links } }
 }
 
 /** Attributs de service (prêt), montrés ailleurs ou pas du tout. */
 const HIDDEN_ATTRS = ['loaned_to', 'loan_return_date']
 
-export default function InventoryObjectPage({ object: o, canList, canAuction, channels, bridge, shares }: Props) {
+export default function InventoryObjectPage({ object: o, canList, canAuction, channels, bridge, shares, links }: Props) {
   const router = useRouter()
   const { t: { inventory: ti, share }, locale } = useCopy()
   const t = ti.object
@@ -209,6 +214,8 @@ export default function InventoryObjectPage({ object: o, canList, canAuction, ch
                   <BridgeBoard rows={[bridge]} variant="piece" />
                 </section>
               )}
+
+              <ListingLinks objectId={o.id} initial={links} gone={gone} />
 
               {(showLeboncoin || (canAuction && !gone)) && (
                 <section className="block sell" aria-labelledby="sell-title">
