@@ -17,7 +17,7 @@ import {
   type Listing, type ListingDraft, type ListingLabels, type SaleAction,
 } from '../../lib/listing'
 import type { ListingItem as Item, ListingPhoto as Photo, ListingSale as Sale } from '../../lib/listingServer'
-import { uniqueNames, zipStore, type ZipEntry } from '../../lib/zipStore'
+import { downloadPhotos } from '../../lib/downloadPhotos'
 import { leboncoinBridge } from '../../lib/leboncoin'
 import { fill, intlLocale, useCopy } from '../../locales'
 
@@ -31,35 +31,6 @@ export type ListingPanelProps = {
   apiUrl: string
   backHref: string
   backLabel?: string
-}
-
-const EXT: Record<string, string> = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/heic': 'heic' }
-
-/** Télécharge les photos dans le navigateur et les réunit dans une archive. */
-async function downloadPhotos(groups: { folder: string; photos: Photo[] }[], fileName: string) {
-  const names: string[] = []
-  const blobs: Uint8Array[] = []
-  for (const g of groups) {
-    for (let i = 0; i < g.photos.length; i++) {
-      const res = await fetch(g.photos[i].full)
-      if (!res.ok) throw new Error(`photo ${res.status}`)
-      const blob = await res.blob()
-      // Numéro sur deux chiffres : l'ordre des photos tient au tri par nom.
-      const file = `photo-${String(i + 1).padStart(2, '0')}.${EXT[blob.type] ?? 'jpg'}`
-      names.push(groups.length > 1 ? `${g.folder}/${file}` : file)
-      blobs.push(new Uint8Array(await blob.arrayBuffer()))
-    }
-  }
-  const entries: ZipEntry[] = uniqueNames(names).map((name, i) => ({ name, data: blobs[i] }))
-  const zip = zipStore(entries)
-  const url = URL.createObjectURL(new Blob([zip as BlobPart], { type: 'application/zip' }))
-  const a = document.createElement('a')
-  a.href = url
-  a.download = `${fileName}.zip`
-  document.body.appendChild(a)
-  a.click()
-  a.remove()
-  setTimeout(() => URL.revokeObjectURL(url), 10_000)
 }
 
 async function copyText(text: string): Promise<boolean> {

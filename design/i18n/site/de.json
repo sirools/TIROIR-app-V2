@@ -1540,7 +1540,11 @@
       "shareOpen": "Freigabe öffnen",
       "shareFailed": "Das Stück konnte nicht hinzugefügt werden. Versuch es noch einmal.",
       "shareUntitled": "Freigabe ohne Titel",
-      "shareAuctionHint": "Um es mit den anderen zu versteigern, öffne die Freigabe und starte die Auktion: Nur Stücke, die noch nicht versteigert werden, kommen dazu."
+      "shareAuctionHint": "Um es mit den anderen zu versteigern, öffne die Freigabe und starte die Auktion: Nur Stücke, die noch nicht versteigert werden, kommen dazu.",
+      "photosDownload": "Alle {n} Fotos herunterladen",
+      "photosDownloadOne": "Foto herunterladen",
+      "photosBusy": "Fotos werden vorbereitet…",
+      "photosFailed": "Die Fotos konnten nicht heruntergeladen werden. Lade die Seite neu und versuch es noch einmal."
     },
     "home": {
       "metaTitle": "Start — Tiroir",
@@ -1623,10 +1627,10 @@
         "listedPrice": "Auf {platform} im Verkauf für {price}",
         "prepare": "Anzeige vorbereiten",
         "close": "Schließen",
-        "platformLabel": "Wo verkaufen?",
+        "platformLabel": "Wo möchtest du es verkaufen? Wähle eine oder mehrere Plattformen.",
         "priceLabel": "Festpreis (€)",
         "priceLine": "Preis: {price}",
-        "textLabel": "Anzeigentext zum Einfügen bei {platform}",
+        "textLabel": "Anzeigentext",
         "copy": "Text kopieren",
         "copied": "Text kopiert",
         "open": "{platform} öffnen",
@@ -1643,7 +1647,9 @@
         "withdraw": "Von {platform} nehmen",
         "invalidPrice": "Gib einen Preis zwischen 1 € und 100.000 € an.",
         "notAllowed": "Für dieses Teil gerade nicht möglich: Vielleicht wird es versteigert. Lade die Seite neu.",
-        "error": "Das hat nicht geklappt. Versuch es gleich noch einmal."
+        "error": "Das hat nicht geklappt. Versuch es gleich noch einmal.",
+        "copyOpen": "Text kopieren und {platform} öffnen",
+        "severalHint": "Tiroir verfolgt immer nur eine Plattform: Markiere die wichtigste als online. Sobald das Stück verkauft ist, lösche die Anzeige auf den anderen."
       },
       "showMore": "Mehr anzeigen ({n})",
       "showLess": "Weniger anzeigen"
@@ -1913,7 +1919,10 @@
       "listingStart": "ab {price}",
       "listingUpdated": "am {date}",
       "publishShort": "Anzeige veröffentlichen",
-      "nextdoorShort": "Mit der Nachbarschaft teilen"
+      "nextdoorShort": "Mit der Nachbarschaft teilen",
+      "nextdoorLink": "Der Link zu deiner Verkaufsseite steht im Text.",
+      "nextdoorCreate": "Tiroir erstellt zuerst eine öffentliche Verkaufsseite nur mit diesem Stück und setzt den Link in den Text. Du kannst sie in deinen Freigaben archivieren.",
+      "nextdoorFailed": "Der Verkaufslink konnte nicht erstellt werden. Versuch es noch einmal."
     }
   },
   "express": {

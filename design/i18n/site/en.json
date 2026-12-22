@@ -1691,7 +1691,11 @@
       "shareOpen": "Open the share",
       "shareFailed": "The item could not be added. Try again.",
       "shareUntitled": "Untitled share",
-      "shareAuctionHint": "To auction it with the others, open the share and start the auction: only items not yet up for auction are included."
+      "shareAuctionHint": "To auction it with the others, open the share and start the auction: only items not yet up for auction are included.",
+      "photosDownload": "Download all {n} photos",
+      "photosDownloadOne": "Download the photo",
+      "photosBusy": "Getting the photos ready…",
+      "photosFailed": "The photos could not be downloaded. Reload the page and try again."
     },
     "home": {
       "metaTitle": "Home — Tiroir",
@@ -1774,10 +1778,10 @@
         "listedPrice": "For sale on {platform} at {price}",
         "prepare": "Prepare the listing",
         "close": "Close",
-        "platformLabel": "Where to sell it?",
+        "platformLabel": "Where do you want to sell it? Tick one or more platforms.",
         "priceLabel": "Fixed price (€)",
         "priceLine": "Price: {price}",
-        "textLabel": "Listing text, to paste on {platform}",
+        "textLabel": "Listing text",
         "copy": "Copy the text",
         "copied": "Text copied",
         "open": "Open {platform}",
@@ -1794,7 +1798,9 @@
         "withdraw": "Remove from {platform}",
         "invalidPrice": "Enter a price between €1 and €100,000.",
         "notAllowed": "Not possible for this piece right now: it may be at auction. Reload the page.",
-        "error": "That didn't work. Try again in a moment."
+        "error": "That didn't work. Try again in a moment.",
+        "copyOpen": "Copy the text and open {platform}",
+        "severalHint": "Tiroir tracks one platform at a time: mark the main one as live. As soon as the item sells, remove the listing from the others."
       },
       "showMore": "View more ({n})",
       "showLess": "View less"
@@ -2064,7 +2070,10 @@
       "listingStart": "from {price}",
       "listingUpdated": "on {date}",
       "publishShort": "Publish the listing",
-      "nextdoorShort": "Share with neighbours"
+      "nextdoorShort": "Share with neighbours",
+      "nextdoorLink": "The link to your sale page is added to the text.",
+      "nextdoorCreate": "Tiroir first creates a public sale page with this item only, and puts its link in the text. You can archive it in “My shares”.",
+      "nextdoorFailed": "The sale link could not be created. Try again."
     }
   },
   "express": {

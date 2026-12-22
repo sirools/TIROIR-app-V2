@@ -66,7 +66,7 @@ export function objectKind(category: string | null, title: string | null): Objec
 const LUXURY = [
   'acne studios', 'alaia', 'alexander mcqueen', 'ami paris', 'balenciaga', 'balmain', 'bottega veneta', 'burberry', 'cartier', 'casablanca paris',
   'celine', 'chanel', 'chloe', 'christian dior', 'christian louboutin', 'comme des garcons', 'courreges', 'dior', 'dolce ?(?:&|et|and)? ?gabbana',
-  'dries van noten', 'fendi', 'ferragamo', 'givenchy', 'goyard', 'gucci', 'hermes', 'isabel marant', 'issey miyake', 'jacquemus',
+  'dries van noten', 'fendi', 'ferragamo', 'givenchy', 'goyard', 'gucci', 'hermes', 'isabel marant', 'issey miyake', 'jac?quemus',
   'jean paul gaultier', 'jil sander', 'jimmy choo', 'kenzo', 'lanvin', 'lemaire', 'loewe', 'loro piana', 'louboutin', 'louis vuitton',
   'maison margiela', 'manolo blahnik', 'margiela', 'marine serre', 'marni', 'miu miu', 'moncler', 'moschino', 'mugler', 'off-white', 'paco rabanne',
   'prada', 'raf simons', 'rick owens', 'rolex', 'saint laurent', 'sonia rykiel', 'stella mccartney', 'the row', 'thierry mugler', 'tom ford',
@@ -157,9 +157,8 @@ export function adviseTargets(input: { category: string | null; title: string | 
   if (!ranking) return []
   const kind = objectKind(input.category, input.title)
   if (kind === 'home' && (ranking.decorTrades as readonly string[]).includes(input.persona ?? '')) return ranking.homeTrade
-  // Une marque de luxe sans type reconnu, chez un styliste, est une pièce de mode.
-  const luxury = isLuxury(input.brand, input.title)
-  if (luxury && (kind === 'fashion' || (!kind && input.persona === 'costumiere'))) return ranking.luxuryFashion
+  // Une marque de luxe sans type reconnu est une pièce de mode.
+  if (isLuxury(input.brand, input.title) && (kind === 'fashion' || !kind)) return ranking.luxuryFashion
   if (kind) return ranking.byKind[kind]
   if (familyOf(input.persona) === 'health') return []
   return ranking.byPersona[input.persona as Persona] ?? ranking.fallback

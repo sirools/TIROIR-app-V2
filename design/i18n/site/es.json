@@ -1540,7 +1540,11 @@
       "shareOpen": "Abrir el enlace",
       "shareFailed": "No se ha podido añadir el objeto. Inténtalo de nuevo.",
       "shareUntitled": "Enlace sin título",
-      "shareAuctionHint": "Para subastarlo con los demás, abre el enlace e inicia la subasta: solo se incluyen los objetos que aún no están en subasta."
+      "shareAuctionHint": "Para subastarlo con los demás, abre el enlace e inicia la subasta: solo se incluyen los objetos que aún no están en subasta.",
+      "photosDownload": "Descargar las {n} fotos",
+      "photosDownloadOne": "Descargar la foto",
+      "photosBusy": "Preparando las fotos…",
+      "photosFailed": "No se han podido descargar las fotos. Recarga la página e inténtalo de nuevo."
     },
     "home": {
       "metaTitle": "Inicio — Tiroir",
@@ -1623,10 +1627,10 @@
         "listedPrice": "En venta en {platform} por {price}",
         "prepare": "Preparar el anuncio",
         "close": "Cerrar",
-        "platformLabel": "¿Dónde ponerla a la venta?",
+        "platformLabel": "¿Dónde quieres venderla? Marca una o varias plataformas.",
         "priceLabel": "Precio fijo (€)",
         "priceLine": "Precio: {price}",
-        "textLabel": "Texto del anuncio, para pegar en {platform}",
+        "textLabel": "Texto del anuncio",
         "copy": "Copiar el texto",
         "copied": "Texto copiado",
         "open": "Abrir {platform}",
@@ -1643,7 +1647,9 @@
         "withdraw": "Retirar de {platform}",
         "invalidPrice": "Indica un precio entre 1 € y 100 000 €.",
         "notAllowed": "No es posible para esta pieza ahora: puede que esté en subasta. Recarga la página.",
-        "error": "No ha funcionado. Inténtalo de nuevo en un momento."
+        "error": "No ha funcionado. Inténtalo de nuevo en un momento.",
+        "copyOpen": "Copiar el texto y abrir {platform}",
+        "severalHint": "Tiroir sigue una sola plataforma a la vez: marca la principal como publicada. En cuanto se venda, retira el anuncio de las demás."
       },
       "showMore": "Ver más ({n})",
       "showLess": "Ver menos"
@@ -1913,7 +1919,10 @@
       "listingStart": "salida {price}",
       "listingUpdated": "el {date}",
       "publishShort": "Publicar el anuncio",
-      "nextdoorShort": "Compartir con el barrio"
+      "nextdoorShort": "Compartir con el barrio",
+      "nextdoorLink": "El enlace a tu página de venta se añade al texto.",
+      "nextdoorCreate": "Tiroir crea primero una página de venta pública, solo con este objeto, y pone su enlace en el texto. Puedes archivarla en tus enlaces compartidos.",
+      "nextdoorFailed": "No se ha podido crear el enlace de venta. Inténtalo de nuevo."
     }
   },
   "express": {

@@ -26,7 +26,7 @@ export default function BridgeBoard({ rows, variant = 'board' }: { rows: BridgeR
   const [open, setOpen] = useState<string | null>(null)
   const [selling, setSelling] = useState<string | null>(null)
   const [prices, setPrices] = useState<Record<string, string>>({})
-  const [targets, setTargets] = useState<Record<string, SaleTarget>>({})
+  const [targets, setTargets] = useState<Record<string, SaleTarget[]>>({})
   const [all, setAll] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<{ id: string; text: string } | null>(null)
@@ -36,7 +36,12 @@ export default function BridgeBoard({ rows, variant = 'board' }: { rows: BridgeR
     n.toLocaleString(intlLocale(locale), { style: 'currency', currency, maximumFractionDigits: n % 1 ? 2 : 0 })
   const day = (iso: string) => new Date(iso).toLocaleDateString(intlLocale(locale), { day: 'numeric', month: 'long' })
   const priceOf = (r: BridgeRow) => prices[r.id] ?? (r.price !== null ? String(r.price) : '')
-  const targetOf = (r: BridgeRow): SaleTarget => targets[r.id] ?? r.targets[0]
+  /** Les plateformes cochées, dans l'ordre proposé ; au départ, la conseillée. */
+  const chosenOf = (r: BridgeRow): SaleTarget[] => r.targets.filter(b => (targets[r.id] ?? [r.targets[0]]).includes(b))
+  const toggle = (r: BridgeRow, b: SaleTarget) => {
+    const now = chosenOf(r)
+    setTargets({ ...targets, [r.id]: now.includes(b) ? now.filter(x => x !== b) : [...now, b] })
+  }
   const nameOf = (b: SaleTarget) => (b === 'leboncoin' ? tsales.leboncoin : BRIDGE_NAMES[b])
   const named = (template: string, b: SaleTarget) => fill(template, { platform: nameOf(b) })
   const listingHref = (r: BridgeRow) =>
@@ -62,7 +67,7 @@ export default function BridgeBoard({ rows, variant = 'board' }: { rows: BridgeR
   const hintOf = (b: Bridge) =>
     b === 'vestiaire_collective' ? ` ${t.vestiaireHint}` : b === 'selency' ? ` ${t.selencyHint}` : b === 'reverb' ? ` ${t.reverbHint}` : ''
 
-  async function act(r: BridgeRow, action: BridgeAction) {
+  async function act(r: BridgeRow, action: BridgeAction, platform?: Bridge) {
     const raw = priceOf(r)
     const price = raw.trim() ? parseBridgePrice(raw) : null
     if ((action === 'list' && price === null) || (raw.trim() && price === null)) {
@@ -72,7 +77,7 @@ export default function BridgeBoard({ rows, variant = 'board' }: { rows: BridgeR
     try {
       const res = await fetch('/api/sales/bridge', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ objectId: r.id, action, price, platform: action === 'list' ? targetOf(r) : undefined }),
+        body: JSON.stringify({ objectId: r.id, action, price, platform: action === 'list' ? platform : undefined }),
       })
       if (res.ok) {
         setOpen(null); setSelling(null)
@@ -110,7 +115,8 @@ export default function BridgeBoard({ rows, variant = 'board' }: { rows: BridgeR
       )}
       <ul className="list">
         {shortList(rows, all).map(r => {
-          const target = targetOf(r)
+          const chosen = chosenOf(r)
+          const bridges = chosen.filter((b): b is Bridge => b !== 'leboncoin')
           return (
           <li key={r.id} className={r.state === 'auction' || r.state === 'awarded' ? 'locked' : ''}>
             <div className="row">
@@ -147,44 +153,51 @@ export default function BridgeBoard({ rows, variant = 'board' }: { rows: BridgeR
                 <fieldset className="field platforms">
                   <legend>{t.platformLabel}</legend>
                   {r.targets.map(b => (
-                    <label key={b} className={`choice${target === b ? ' on' : ''}`}>
-                      <input type="radio" name={`platform-${r.id}`} checked={target === b} onChange={() => setTargets({ ...targets, [r.id]: b })} />
+                    <label key={b} className={`choice${chosen.includes(b) ? ' on' : ''}`}>
+                      <input type="checkbox" checked={chosen.includes(b)} onChange={() => toggle(r, b)} />
                       {nameOf(b)}
                       {b === r.advised[0] && <span className="advised">{t.advised}</span>}
                     </label>
                   ))}
                 </fieldset>
-                {target === 'leboncoin' ? (
-                  <>
-                    <p className="hint">{r.canPrepareLeboncoin ? t.leboncoinPrepared : t.leboncoinHint}</p>
-                    <div className="buttons">
-                      {r.canPrepareLeboncoin ? (
-                        <Link href={listingHref(r)} legacyBehavior passHref>
-                          <a className="primary-btn">{t.prepare}</a>
-                        </Link>
-                      ) : (
-                        <a className="ghost-btn" href={LEBONCOIN_DEPOSIT_URL} target="_blank" rel="noopener noreferrer">{named(t.open, target)}</a>
-                      )}
-                    </div>
-                  </>
-                ) : (
+                {bridges.length > 0 && (
                   <>
                     <label className="field">
                       <span>{t.priceLabel}</span>
                       <input inputMode="decimal" value={priceOf(r)} onChange={e => setPrices({ ...prices, [r.id]: e.target.value })} />
                     </label>
                     <label className="field">
-                      <span>{named(t.textLabel, target)}</span>
+                      <span>{t.textLabel}</span>
                       <textarea readOnly rows={11} value={textOf(r)} />
                     </label>
-                    <p className="hint">{t.photosHint}{hintOf(target)}</p>
-                    <div className="buttons">
-                      <button type="button" className="ghost-btn" onClick={() => copy(r)}>{copied === r.id ? t.copied : t.copy}</button>
-                      <a className="ghost-btn" href={BRIDGE_URLS[target]} target="_blank" rel="noopener noreferrer">{named(t.open, target)}</a>
-                      <button type="button" className="primary-btn" disabled={busy} onClick={() => act(r, 'list')}>{named(t.markListed, target)}</button>
-                    </div>
+                    <p className="hint" role="status">{copied === r.id ? `${t.copied}. ` : ''}{t.photosHint}</p>
+                    {bridges.map(b => (
+                      <div key={b} className="platform">
+                        <div className="buttons">
+                          {/* Le texte part dans le presse-papiers, puis la plateforme s'ouvre : il reste à coller. */}
+                          <a className="primary-btn" href={BRIDGE_URLS[b]} target="_blank" rel="noopener noreferrer" onClick={() => { void copy(r) }}>{named(t.copyOpen, b)}</a>
+                          <button type="button" className="ghost-btn" disabled={busy} onClick={() => act(r, 'list', b)}>{named(t.markListed, b)}</button>
+                        </div>
+                        {hintOf(b) && <p className="hint">{hintOf(b).trim()}</p>}
+                      </div>
+                    ))}
                   </>
                 )}
+                {chosen.includes('leboncoin') && (
+                  <div className="platform">
+                    <div className="buttons">
+                      {r.canPrepareLeboncoin ? (
+                        <Link href={listingHref(r)} legacyBehavior passHref>
+                          <a className="ghost-btn">{`${t.prepare} · ${nameOf('leboncoin')}`}</a>
+                        </Link>
+                      ) : (
+                        <a className="ghost-btn" href={LEBONCOIN_DEPOSIT_URL} target="_blank" rel="noopener noreferrer">{named(t.open, 'leboncoin')}</a>
+                      )}
+                    </div>
+                    <p className="hint">{r.canPrepareLeboncoin ? t.leboncoinPrepared : t.leboncoinHint}</p>
+                  </div>
+                )}
+                {chosen.length > 1 && <p className="hint">{t.severalHint}</p>}
               </div>
             )}
 
@@ -238,6 +251,7 @@ export default function BridgeBoard({ rows, variant = 'board' }: { rows: BridgeR
         .advised { padding: 2px 8px; border-radius: 999px; background: var(--beige); color: var(--ink); font-size: 12px; font-weight: 600; }
         .choice input { margin: 0; accent-color: var(--orange); }
         .hint { margin: 0; font-size: 13px; line-height: 1.45; color: var(--muted); }
+        .platform { display: flex; flex-direction: column; gap: 6px; padding-top: 10px; border-top: 1px solid var(--border-light); }
         .buttons { display: flex; gap: 8px; flex-wrap: wrap; }
         .err { margin: 0; padding: 0 14px 12px 84px; font-size: 13px; color: var(--error); }
         @media (max-width: 560px) { .panel, .err { padding-left: 14px; } }
