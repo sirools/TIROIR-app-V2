@@ -25,6 +25,7 @@ import {
 import {
   renderNewLink, renderNewMessage, renderNewOffer, renderOfferAnswer, renderOfferCopy, renderVerify, renderVerifyOffer, type OfferAnswerKind,
 } from './messagingEmails'
+import { listingRefs, loadCards, withoutListings, type ListingCard } from './messageListings'
 import { ebayClient } from './channels/config'
 import { withdrawAfterStatus } from './channels/server'
 import { buildSaleSheet, type SaleInput } from './saleSheet'
@@ -198,7 +199,7 @@ export type ListingSummary = {
   currency: string
 }
 
-async function signedFirstPhotos(admin: SupabaseClient, objectIds: string[]): Promise<Map<string, string>> {
+export async function signedFirstPhotos(admin: SupabaseClient, objectIds: string[]): Promise<Map<string, string>> {
   const out = new Map<string, string>()
   const ids = Array.from(new Set(objectIds.filter(Boolean)))
   if (!ids.length) return out
@@ -940,8 +941,8 @@ export type ThreadView = {
   role: ParticipantRow['role']
   /** Statut de l'objet d'un fil d'offre (vendu, en vente…), nul sinon. Visible des deux parties : ni plus ni moins que la fiche. */
   objectStatus: string | null
-  /** `body` nul : message indéchiffrable (clé perdue). */
-  messages: { id: string; body: string | null; at: string; mine: boolean }[]
+  /** `body` nul : message indéchiffrable (clé perdue). `cards` : les annonces jointes, retirées du texte. */
+  messages: { id: string; body: string | null; cards: ListingCard[]; at: string; mine: boolean }[]
 }
 
 /**
@@ -964,6 +965,12 @@ export async function loadThreadView(admin: SupabaseClient, threadId: string, vi
     : { data: null }
   await admin.from('thread_participants').update({ last_read_at: new Date().toISOString() }).eq('id', me.id)
   const other = participants.find(p => p.id !== me.id)
+  const shown = ((rows ?? []) as StoredMessage[]).filter(m => visibleTo(m, me)).map(m => {
+    const body = decryptBody(thread.id, m.body)
+    return { m, body, refs: listingRefs(body) }
+  })
+  // Une carte qui ne se charge pas laisse son adresse dans le texte : rien n'est perdu.
+  const cards = await loadCards(admin, shown.flatMap(x => x.refs), signedFirstPhotos).catch(() => new Map<string, ListingCard>())
   return {
     id: thread.id,
     me: { name: people.get(me.id)?.name ?? '', isGuest: me.user_id === null },
@@ -974,9 +981,13 @@ export async function loadThreadView(admin: SupabaseClient, threadId: string, vi
     offers,
     role: me.role,
     objectStatus: (objectRow?.status as string | undefined) ?? null,
-    messages: ((rows ?? []) as StoredMessage[]).filter(m => visibleTo(m, me)).map(m => ({
-      id: m.id, body: decryptBody(thread.id, m.body), at: m.delivered_at ?? m.created_at, mine: m.author_id === me.id,
-    })),
+    messages: shown.map(({ m, body, refs }) => {
+      const found = refs.filter(r => cards.has(r.url))
+      return {
+        id: m.id, body: body === null ? null : withoutListings(body, found), cards: found.map(r => cards.get(r.url)!),
+        at: m.delivered_at ?? m.created_at, mine: m.author_id === me.id,
+      }
+    }),
   }
 }
 
@@ -989,6 +1000,12 @@ export type InboxItem = {
   lastMine: boolean
   at: string
   unread: number
+}
+
+/** L'extrait, sans l'adresse des annonces jointes ; un message fait seulement d'annonces garde une petite marque. */
+const excerptOf = (body: string): string => {
+  const refs = listingRefs(body)
+  return excerpt(refs.length ? `${withoutListings(body, refs)} ${'📦'.repeat(refs.length)}` : body)
 }
 
 /** La boîte de réception d'un compte : ses fils, le plus récent d'abord. `ready` faux si la base n'a pas encore les tables. */
@@ -1025,7 +1042,7 @@ export async function listThreads(admin: SupabaseClient, userId: string): Promis
       id: t.id, kind: t.kind,
       other: (other && people.get(other.id)) || { name: '', avatarUrl: null },
       listing: listing ? { title: listing.title, photo: listing.photo } : null,
-      excerpt: excerpt(decryptBody(t.id, last.body) ?? ''),
+      excerpt: excerptOf(decryptBody(t.id, last.body) ?? ''),
       lastMine: last.author_id === self.id,
       at: last.delivered_at ?? last.created_at,
       unread: unreadCount(inThread, self),

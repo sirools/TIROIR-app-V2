@@ -1271,6 +1271,18 @@ const fr = {
       self: 'C’est ton propre pseudo.',
       failed: 'Ça n’a pas marché. Réessaie dans un instant.',
     },
+    attach: {
+      button: 'Joindre une annonce',
+      chosenOne: '{n} annonce jointe',
+      chosenOther: '{n} annonces jointes',
+      loading: 'Chargement…',
+      failed: 'Tes annonces n’ont pas pu être chargées. Réessaie.',
+      empty: 'Rien en vente pour l’instant. Passe une pièce « En vente » sur sa fiche, puis reviens ici.',
+      publicHint: 'Tiroir joint la page de vente de chaque pièce. Toute personne qui reçoit le lien peut la voir, même sans compte.',
+      invalid: 'Une de ces pièces n’est plus en vente. Rouvre la liste et choisis de nouveau.',
+      see: 'Voir l’annonce',
+      gone: 'Plus disponible',
+    },
   },
   auctions: {
     // Salle des ventes, suite (étape 4 du brief du 16/12/2026) : fin libre, e-mails d’enchère, clôture, tableau du vendeur. Tutoiement : grand public.

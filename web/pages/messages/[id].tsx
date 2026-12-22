@@ -31,6 +31,8 @@ import { BODY_MAX, viewerParticipant } from '../../lib/messaging'
 import { parseOffer } from '../../lib/saleSheet'
 import { GUEST_LINK_TTL_MS, guestCookieName, readGuestToken } from '../../lib/messagingCrypto'
 import { deliverPending, guestFromCookie, loadThread, loadThreadView, originOf, type ThreadView } from '../../lib/messagingServer'
+import AttachListings from '../../components/messaging/AttachListings'
+import ListingCards from '../../components/messaging/ListingCards'
 import PartnerButton from '../../components/share/PartnerButton'
 import { smsShareUrl, whatsappShareUrl } from '../../components/share/partners'
 import { fill, intlLocale, useCopy } from '../../locales'
@@ -90,8 +92,9 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
 
 export default function ThreadPage({ view, loggedIn, justSent, loginHref, fromShare, origin, payBox }: Props) {
   const router = useRouter()
-  const { t: { messages: { thread: t, contact: tc } }, locale } = useCopy()
+  const { t: { messages: { thread: t, contact: tc, attach: ta } }, locale } = useCopy()
   const [body, setBody] = useState('')
+  const [attached, setAttached] = useState<string[]>([])
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [reported, setReported] = useState(view?.reported ?? false)
@@ -160,15 +163,16 @@ export default function ThreadPage({ view, loggedIn, justSent, loginHref, fromSh
 
   async function send(e: FormEvent) {
     e.preventDefault()
-    if (busy || !body.trim()) return
+    if (busy || (!body.trim() && !attached.length)) return
     setBusy(true)
     setError(null)
-    const r = await call({ action: 'send', body }).catch(() => ({ ok: false, error: null }))
+    const r = await call({ action: 'send', body, ...(attached.length ? { listings: attached } : {}) }).catch(() => ({ ok: false, error: null }))
     setBusy(false)
     if (r.ok) {
       setBody('')
+      setAttached([])
       void refresh()
-    } else setError(r.error === 'RATE_LIMITED' ? t.rateLimited : t.failed)
+    } else setError(r.error === 'RATE_LIMITED' ? t.rateLimited : r.error === 'INVALID_LISTING' ? ta.invalid : t.failed)
   }
 
   /** Répondre à l'offre de l'autre (accepter, refuser, contre-proposer), ou marquer l'objet vendu. */
@@ -332,7 +336,8 @@ export default function ThreadPage({ view, loggedIn, justSent, loginHref, fromSh
                 {view.messages.map(m => (
                   <li key={m.id} className={m.mine ? 'mine' : 'theirs'}>
                     <div className="bubble">
-                      <p className="text">{m.body ?? <em>{t.unreadable}</em>}</p>
+                      {(m.body === null || m.body) && <p className="text">{m.body ?? <em>{t.unreadable}</em>}</p>}
+                      <ListingCards cards={m.cards} />
                       <p className="when">{m.mine ? '' : `${view.other.name} · `}{day(m.at)}</p>
                     </div>
                   </li>
@@ -355,9 +360,10 @@ export default function ThreadPage({ view, loggedIn, justSent, loginHref, fromSh
           <form onSubmit={send} className="reply">
             <label htmlFor="thread-reply">{t.label}</label>
             <textarea id="thread-reply" rows={3} maxLength={BODY_MAX} value={body} placeholder={t.placeholder} onChange={e => setBody(e.target.value)} />
+            {loggedIn && <AttachListings chosen={attached} onChange={setAttached} disabled={busy || notice !== null} />}
             <div role="status" aria-live="polite">{error && <p className="alert">{error}</p>}</div>
             <div className="actions">
-              <button type="submit" className="primary" disabled={busy || !body.trim() || notice !== null}>{busy ? t.sending : t.send}</button>
+              <button type="submit" className="primary" disabled={busy || (!body.trim() && !attached.length) || notice !== null}>{busy ? t.sending : t.send}</button>
               {!reported && <button type="button" className="text-btn" onClick={reportThread}>{t.report}</button>}
             </div>
             {view.me.isGuest && <p className="hint">{fill(t.guestNote, { name: view.me.name })}</p>}

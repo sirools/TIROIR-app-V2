@@ -1257,6 +1257,18 @@ const es: Copy = {
       self: 'Es tu propio nombre de usuario.',
       failed: 'No ha funcionado. Inténtalo de nuevo en un momento.',
     },
+    attach: {
+      button: 'Adjuntar un anuncio',
+      chosenOne: '{n} anuncio adjunto',
+      chosenOther: '{n} anuncios adjuntos',
+      loading: 'Cargando…',
+      failed: 'No se han podido cargar tus anuncios. Inténtalo de nuevo.',
+      empty: 'Aún no tienes nada en venta. Pon un objeto «En venta» en su ficha y vuelve aquí.',
+      publicHint: 'Tiroir adjunta la página de venta de cada objeto. Cualquiera que reciba el enlace puede verla, incluso sin cuenta.',
+      invalid: 'Uno de estos objetos ya no está en venta. Abre de nuevo la lista y elige otra vez.',
+      see: 'Ver el anuncio',
+      gone: 'Ya no disponible',
+    },
   },
   auctions: {
     // Sala de subastas, continuación.
