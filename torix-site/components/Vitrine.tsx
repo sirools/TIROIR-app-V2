@@ -248,7 +248,7 @@ export default function Vitrine({ lang }: { lang: Lang }) {
               <h2 className={s.h2}>{t.join.title}</h2>
               <p className={s.text}>{t.join.text}</p>
             </div>
-            <JoinForm t={t.join} choice={choice} onChoose={path => setChoice({ path, about: null })} />
+            <JoinForm t={t.join} lang={lang} choice={choice} onChoose={path => setChoice({ path, about: null })} />
           </div>
         </section>
       </main>
