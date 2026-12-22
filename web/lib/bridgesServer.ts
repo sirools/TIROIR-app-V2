@@ -66,9 +66,9 @@ export async function bridgeRowFor(admin: SupabaseClient, userId: string, object
 
 const ROW_COLUMNS = 'id, title, description, attributes, status, listing_platform, sale_price, sale_price_lot, quantity, value_currency'
 
-/** La catégorie notée sur la fiche, quelle que soit la forme de sa clé (« Catégorie », `category`). */
-function categoryOf(attributes: BridgeRow['attributes']): string | null {
-  const found = Object.entries(attributes ?? {}).find(([k, v]) => canonicalAttributeKey(k) === 'category' && typeof v === 'string' && v.trim())
+/** Un texte noté sur la fiche, quelle que soit la forme de sa clé (« Catégorie », `category`). */
+function attributeOf(attributes: BridgeRow['attributes'], key: 'category' | 'brand'): string | null {
+  const found = Object.entries(attributes ?? {}).find(([k, v]) => canonicalAttributeKey(k) === key && typeof v === 'string' && v.trim())
   return found ? String(found[1]) : null
 }
 
@@ -99,7 +99,7 @@ async function toRows(admin: SupabaseClient, userId: string, data: unknown[], hi
   }
   const out: BridgeRow[] = []
   for (const r of rows) {
-    const advised = adviseTargets({ category: categoryOf(r.attributes), title: r.title, persona, country })
+    const advised = adviseTargets({ category: attributeOf(r.attributes, 'category'), brand: attributeOf(r.attributes, 'brand'), title: r.title, persona, country })
     const badge = badges[r.id] ?? null
     const state = bridgeStateOf(r, badge)
     if (state === 'gone') continue

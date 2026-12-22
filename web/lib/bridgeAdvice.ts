@@ -56,6 +56,27 @@ export function objectKind(category: string | null, title: string | null): Objec
   return null
 }
 
+/**
+ * Les maisons et créateurs de luxe, tels qu'on les écrit sur une fiche. Une
+ * pièce de mode de ces marques part d'abord sur Vestiaire Collective
+ * (décision du fondateur, 22/12/2026) ; les autres, d'abord sur Vinted.
+ * Mots entiers seulement, dans la marque puis dans le titre. Pas les noms qui
+ * sont aussi des mots courants (« Coach », « Theory ») : ils tromperaient.
+ */
+const LUXURY = [
+  'acne studios', 'alaia', 'alexander mcqueen', 'ami paris', 'balenciaga', 'balmain', 'bottega veneta', 'burberry', 'cartier', 'casablanca paris',
+  'celine', 'chanel', 'chloe', 'christian dior', 'christian louboutin', 'comme des garcons', 'courreges', 'dior', 'dolce ?(?:&|et|and)? ?gabbana',
+  'dries van noten', 'fendi', 'ferragamo', 'givenchy', 'goyard', 'gucci', 'hermes', 'isabel marant', 'issey miyake', 'jacquemus',
+  'jean paul gaultier', 'jil sander', 'jimmy choo', 'kenzo', 'lanvin', 'lemaire', 'loewe', 'loro piana', 'louboutin', 'louis vuitton',
+  'maison margiela', 'manolo blahnik', 'margiela', 'marine serre', 'marni', 'miu miu', 'moncler', 'moschino', 'mugler', 'off-white', 'paco rabanne',
+  'prada', 'raf simons', 'rick owens', 'rolex', 'saint laurent', 'sonia rykiel', 'stella mccartney', 'the row', 'thierry mugler', 'tom ford',
+  'valentino', 'versace', 'vivienne westwood', 'yohji yamamoto', 'yves saint laurent', 'ysl', 'yves salomon',
+]
+const LUXURY_RE = new RegExp(`(?<![a-z0-9])(?:${LUXURY.join('|')})(?![a-z0-9])`)
+
+export const isLuxury = (brand: string | null | undefined, title: string | null | undefined): boolean =>
+  [brand, title].some(text => !!text && LUXURY_RE.test(plain(text)))
+
 type Ranking = {
   /** Toutes les plateformes proposées dans ce pays. */
   offered: readonly SaleTarget[]
@@ -63,6 +84,8 @@ type Ranking = {
   decorTrades: readonly Persona[]
   homeTrade: SaleTarget[]
   byKind: Record<ObjectKind, SaleTarget[]>
+  /** Mode d'une marque de luxe : remplace `byKind.fashion`. */
+  luxuryFashion: SaleTarget[]
   /** Type d'objet inconnu : le métier décide ; à défaut, `fallback`. */
   byPersona: Partial<Record<Persona, SaleTarget[]>>
   fallback: SaleTarget[]
@@ -80,6 +103,7 @@ const FRANCE: Ranking = {
     equipment: ['leboncoin'],
     leisure: ['vinted', 'leboncoin'],
   },
+  luxuryFashion: ['vestiaire_collective', 'vinted'],
   byPersona: {
     costumiere: ['vinted', 'vestiaire_collective'],
     brocanteur: ['selency', 'leboncoin'],
@@ -128,11 +152,14 @@ export function visitCountry(req: { headers: Record<string, string | string[] | 
  * Les plateformes conseillées, la meilleure d'abord. Vide si Tiroir n'a pas
  * d'avis : pays sans classement, ou profil de santé et objet inconnu.
  */
-export function adviseTargets(input: { category: string | null; title: string | null; persona: string | null; country: string | null }): SaleTarget[] {
+export function adviseTargets(input: { category: string | null; title: string | null; persona: string | null; country: string | null; brand?: string | null }): SaleTarget[] {
   const ranking = RANKINGS[input.country ?? '']
   if (!ranking) return []
   const kind = objectKind(input.category, input.title)
   if (kind === 'home' && (ranking.decorTrades as readonly string[]).includes(input.persona ?? '')) return ranking.homeTrade
+  // Une marque de luxe sans type reconnu, chez un styliste, est une pièce de mode.
+  const luxury = isLuxury(input.brand, input.title)
+  if (luxury && (kind === 'fashion' || (!kind && input.persona === 'costumiere'))) return ranking.luxuryFashion
   if (kind) return ranking.byKind[kind]
   if (familyOf(input.persona) === 'health') return []
   return ranking.byPersona[input.persona as Persona] ?? ranking.fallback
@@ -143,3 +170,11 @@ export function offeredTargets(country: string | null, advised: readonly SaleTar
   const offered = RANKINGS[country ?? '']?.offered ?? DEFAULT_TARGETS
   return [...advised, ...offered.filter(t => !advised.includes(t))]
 }
+
+/**
+ * Le bouton Leboncoin, mis en avant à part (Pro et Business) : seulement si
+ * Tiroir n'a pas de meilleur conseil. Sinon Leboncoin reste proposé avec les
+ * autres plateformes, à sa place. `bridge` null : pièce partie, ou sans avis.
+ */
+export const highlightLeboncoin = (bridge: { advised: readonly SaleTarget[] } | null): boolean =>
+  !bridge || bridge.advised.length === 0 || bridge.advised.includes('leboncoin')

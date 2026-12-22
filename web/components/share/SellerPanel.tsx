@@ -8,6 +8,7 @@ import Link from 'next/link'
 import { fill, intlLocale, useCopy } from '../../locales'
 import { BRIDGE_NAMES, bridgeOf } from '../../lib/bridges'
 import type { BridgeRow } from '../../lib/bridgesServer'
+import { highlightLeboncoin } from '../../lib/bridgeAdvice'
 import BridgeBoard from '../sales/BridgeBoard'
 
 export type SellerAuction = { token: string; price: number; currency: string; bids: number; endsAt: string; sold?: boolean }
@@ -80,7 +81,7 @@ export default function SellerPanel({ token, objectId, data, listingHref, contex
         <Link href={`/mes-collections/objets/${objectId}`} legacyBehavior passHref>
           <a className="btn">{t.edit}</a>
         </Link>
-        {listingHref && (
+        {listingHref && highlightLeboncoin(data.bridge) && (
           <Link href={listingHref} legacyBehavior passHref>
             <a className="btn">{tl.entryOne}</a>
           </Link>
