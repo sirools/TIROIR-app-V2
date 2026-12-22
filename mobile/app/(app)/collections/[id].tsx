@@ -35,6 +35,7 @@ const BULK_STATUS_OPTIONS = [
   { value: 'owned',  dot: '#22C55E' },
   { value: 'stored', dot: '#38BDF8' },
   { value: 'loaned', dot: '#E879F9' },
+  { value: 'for_sale', dot: '#F97316' },
   { value: 'sold',   dot: '#FBBF24' },
   { value: 'given',  dot: '#FB7185' },
   { value: 'lost',   dot: '#9CA3AF' },
