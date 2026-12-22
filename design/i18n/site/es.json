@@ -2123,6 +2123,17 @@
       "counterBody": "{name} te propone {amount} por «{title}». Puedes aceptar, rechazar o proponer otro precio en la conversación.",
       "releasedSubject": "Reserva anulada para «{title}»",
       "releasedBody": "{name} ha anulado la reserva de «{title}» a {amount}. El objeto vuelve a estar disponible: puedes hacer una nueva oferta."
+    },
+    "contacts": {
+      "title": "Tus contactos",
+      "write": "Escribir a {name}",
+      "favorite": "{name} como favorito",
+      "newLabel": "Escribe a alguien con su nombre de usuario de Tiroir",
+      "placeholder": "Su nombre de usuario exacto",
+      "newButton": "Escribir",
+      "notFound": "Nadie tiene este nombre de usuario. Pídele el exacto: está en su perfil de Tiroir.",
+      "self": "Es tu propio nombre de usuario.",
+      "failed": "No ha funcionado. Inténtalo de nuevo en un momento."
     }
   },
   "usages": {

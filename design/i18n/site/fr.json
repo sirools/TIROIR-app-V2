@@ -2433,6 +2433,17 @@
       "counterBody": "{name} te propose {amount} pour « {title} ». Tu peux accepter, refuser ou proposer un autre prix dans la conversation.",
       "releasedSubject": "Réservation annulée pour « {title} »",
       "releasedBody": "{name} a annulé la réservation de « {title} » à {amount}. L’objet est de nouveau disponible : tu peux lui faire une nouvelle offre."
+    },
+    "contacts": {
+      "title": "Tes contacts",
+      "write": "Écrire à {name}",
+      "favorite": "{name} en favori",
+      "newLabel": "Écrire à quelqu’un, avec son pseudo Tiroir",
+      "placeholder": "Son pseudo exact",
+      "newButton": "Écrire",
+      "notFound": "Personne ne porte ce pseudo. Demande-lui son pseudo exact : il est dans son profil Tiroir.",
+      "self": "C’est ton propre pseudo.",
+      "failed": "Ça n’a pas marché. Réessaie dans un instant."
     }
   },
   "usages": {

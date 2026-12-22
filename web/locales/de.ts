@@ -1241,6 +1241,17 @@ const de: Copy = {
       releasedSubject: 'Reservierung für „{title}“ aufgehoben',
       releasedBody: '{name} hat die Reservierung von „{title}“ zu {amount} aufgehoben. Der Gegenstand ist wieder verfügbar: Du kannst ein neues Angebot machen.',
     },
+    contacts: {
+      title: 'Deine Kontakte',
+      write: '{name} schreiben',
+      favorite: '{name} als Favorit',
+      newLabel: 'Schreib jemandem über den Tiroir-Benutzernamen',
+      placeholder: 'Genauer Benutzername',
+      newButton: 'Schreiben',
+      notFound: 'Niemand hat diesen Benutzernamen. Frag nach dem genauen Namen: Er steht im Tiroir-Profil.',
+      self: 'Das ist dein eigener Benutzername.',
+      failed: 'Das hat nicht geklappt. Versuch es gleich noch einmal.',
+    },
   },
   auctions: {
     // Auktionsraum, Fortsetzung.

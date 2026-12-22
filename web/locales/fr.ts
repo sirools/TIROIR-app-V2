@@ -1255,6 +1255,17 @@ const fr = {
       releasedSubject: 'Réservation annulée pour « {title} »',
       releasedBody: '{name} a annulé la réservation de « {title} » à {amount}. L’objet est de nouveau disponible : tu peux lui faire une nouvelle offre.',
     },
+    contacts: {
+      title: 'Tes contacts',
+      write: 'Écrire à {name}',
+      favorite: '{name} en favori',
+      newLabel: 'Écrire à quelqu’un, avec son pseudo Tiroir',
+      placeholder: 'Son pseudo exact',
+      newButton: 'Écrire',
+      notFound: 'Personne ne porte ce pseudo. Demande-lui son pseudo exact : il est dans son profil Tiroir.',
+      self: 'C’est ton propre pseudo.',
+      failed: 'Ça n’a pas marché. Réessaie dans un instant.',
+    },
   },
   auctions: {
     // Salle des ventes, suite (étape 4 du brief du 16/12/2026) : fin libre, e-mails d’enchère, clôture, tableau du vendeur. Tutoiement : grand public.

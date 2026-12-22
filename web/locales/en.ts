@@ -1240,6 +1240,17 @@ const en: Copy = {
       releasedSubject: 'Reservation cancelled for “{title}”',
       releasedBody: '{name} cancelled the reservation of “{title}” at {amount}. The item is available again: you can make a new offer.',
     },
+    contacts: {
+      title: 'Your contacts',
+      write: 'Write to {name}',
+      favorite: '{name} as a favourite',
+      newLabel: 'Write to someone, using their Tiroir username',
+      placeholder: 'Their exact username',
+      newButton: 'Write',
+      notFound: 'Nobody has this username. Ask them for the exact one: it is in their Tiroir profile.',
+      self: 'This is your own username.',
+      failed: 'That did not work. Try again in a moment.',
+    },
   },
   auctions: {
     // Auction room, continued.
