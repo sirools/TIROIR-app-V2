@@ -64,6 +64,17 @@ describe('marché d’estimation', () => {
     expect(msg).not.toContain('Color:')
   })
 
+  test('les fiches en français donnent aussi la marque, la taille et la matière', () => {
+    const text = describeForEstimate({ title: 'Pantalon', attributes: { Marque: 'Jacquemus', Taille: 42, 'Matière': 'Laine', tat: 'Très bon', 'Prix d’achat': 900, 'n° série': 'X1' } })
+    expect(text.split('\n')).toEqual(['Object: Pantalon', 'Brand: Jacquemus', 'Size: 42', 'Material: Laine', 'Condition: Très bon'])
+  })
+
+  test('luxe et collection : les sites spécialisés d’abord, à modèle comparable', () => {
+    const sys = estimateSystemPrompt(marketFor('FR'), 'French')
+    for (const site of ['Vestiaire Collective', 'Drouot', 'Proantic', 'Chrono24', 'Reverb', 'leboncoin']) expect(sys).toContain(site)
+    expect(sys).toContain('Compare like with like')
+  })
+
   test('estimate-value range la devise du marché, pas celle que renvoie le modèle', () => {
     const src = read('supabase/functions/estimate-value/index.ts')
     expect(src).toContain('marketFor(body.region)')
