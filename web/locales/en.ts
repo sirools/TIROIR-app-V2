@@ -769,6 +769,17 @@ const en: Copy = {
       },
       showMore: 'View more ({n})',
       showLess: 'View less',
+      links: {
+        title: 'My listings elsewhere',
+        hint: 'Paste the links to your listings here to find them again. Only you can see them, and the item stays for sale in Tiroir.',
+        goneHint: 'This item is no longer for sale: remove these listings too.',
+        label: 'Listing link (Vestiaire Collective, Vinted, Leboncoin…)',
+        save: 'Keep the link',
+        open: 'See the {platform} listing',
+        remove: 'Remove link',
+        invalid: 'Link not recognised. Paste the full address of the listing, not the home page.',
+        failed: 'The link could not be saved. Try again in a moment.',
+      },
     },
     persona: {
       label: 'Your profile',

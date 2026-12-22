@@ -770,6 +770,17 @@ const es: Copy = {
       },
       showMore: 'Ver más ({n})',
       showLess: 'Ver menos',
+      links: {
+        title: 'Mis anuncios en otros sitios',
+        hint: 'Pega aquí los enlaces de tus anuncios para encontrarlos. Solo tú los ves, y el objeto sigue en venta en Tiroir.',
+        goneHint: 'Este objeto ya no está en venta: retira también estos anuncios.',
+        label: 'Enlace del anuncio (Vestiaire Collective, Vinted, Leboncoin…)',
+        save: 'Guardar el enlace',
+        open: 'Ver el anuncio en {platform}',
+        remove: 'Quitar el enlace',
+        invalid: 'Enlace no reconocido. Pega la dirección completa del anuncio, no la de la página de inicio.',
+        failed: 'No se ha podido guardar el enlace. Inténtalo de nuevo en un momento.',
+      },
     },
     persona: {
       label: 'Tu perfil',

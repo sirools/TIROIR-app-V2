@@ -779,6 +779,17 @@ const fr = {
       },
       showMore: 'Voir plus ({n})',
       showLess: 'Voir moins',
+      links: {
+        title: 'Mes annonces ailleurs',
+        hint: 'Colle ici le lien de tes annonces pour les retrouver. Toi seul les vois, et la pièce reste en vente dans Tiroir.',
+        goneHint: 'Cette pièce n’est plus à vendre : retire aussi ces annonces.',
+        label: 'Lien de l’annonce (Vestiaire Collective, Vinted, Leboncoin…)',
+        save: 'Garder le lien',
+        open: 'Voir l’annonce {platform}',
+        remove: 'Enlever le lien',
+        invalid: 'Lien non reconnu. Colle l’adresse complète de l’annonce, pas celle de la page d’accueil.',
+        failed: 'Le lien n’a pas pu être enregistré. Réessaie dans un instant.',
+      },
     },
     persona: {
       // Profil choisi à l'inscription (web/lib/personas.ts) : offre gratuite comprise — tutoiement.

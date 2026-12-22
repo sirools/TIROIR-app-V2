@@ -80,7 +80,7 @@ export async function loadChannels({ admin, userId }: Ctx, objectId: string, env
     admin.from('channel_accounts').select('environment').eq('user_id', userId).eq('channel', 'ebay').maybeSingle(),
     admin.from('channel_listings')
       .select('channel, environment, format, status, url, external_listing_id, start_price, reserve_price, buy_now_price, currency, duration, last_error, updated_at')
-      .eq('user_id', userId).eq('object_id', objectId).order('updated_at', { ascending: false }),
+      .eq('user_id', userId).eq('object_id', objectId).in('channel', ['ebay', 'nextdoor']).order('updated_at', { ascending: false }),
   ])
   return {
     ebayEnv: env,

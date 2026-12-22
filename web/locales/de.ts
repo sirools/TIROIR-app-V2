@@ -770,6 +770,17 @@ const de: Copy = {
       },
       showMore: 'Mehr anzeigen ({n})',
       showLess: 'Weniger anzeigen',
+      links: {
+        title: 'Meine Anzeigen anderswo',
+        hint: 'Füge hier die Links zu deinen Anzeigen ein, um sie wiederzufinden. Nur du siehst sie, und das Stück bleibt in Tiroir zum Verkauf.',
+        goneHint: 'Dieses Stück steht nicht mehr zum Verkauf: Lösche auch diese Anzeigen.',
+        label: 'Link zur Anzeige (Vestiaire Collective, Vinted, Leboncoin…)',
+        save: 'Link speichern',
+        open: 'Anzeige auf {platform} ansehen',
+        remove: 'Link entfernen',
+        invalid: 'Link nicht erkannt. Füge die vollständige Adresse der Anzeige ein, nicht die der Startseite.',
+        failed: 'Der Link konnte nicht gespeichert werden. Versuch es gleich noch einmal.',
+      },
     },
     persona: {
       label: 'Dein Profil',
