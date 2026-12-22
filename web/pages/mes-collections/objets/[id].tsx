@@ -18,8 +18,10 @@ import { channelsEnabledFor, ebayEnv } from '../../../lib/channels/config'
 import { suggestCondition } from '../../../lib/channels/ebayMapping'
 import { canonicalAttributeKey } from '../../../lib/listing'
 import { loadChannels } from '../../../lib/channels/server'
-import { visitCountry } from '../../../lib/bridgeAdvice'
+import { highlightLeboncoin, visitCountry } from '../../../lib/bridgeAdvice'
 import { bridgeRowFor, type BridgeRow } from '../../../lib/bridgesServer'
+import { sharesToJoin, type JoinableShare } from '../../../lib/shareJoin'
+import AddToShare from '../../../components/share/AddToShare'
 import BridgeBoard from '../../../components/sales/BridgeBoard'
 import SellElsewhere, { type SellElsewhereProps } from '../../../components/channels/SellElsewhere'
 import PartnerButton from '../../../components/share/PartnerButton'
@@ -34,6 +36,8 @@ type Props = {
   channels: Pick<SellElsewhereProps, 'state' | 'condition'> | null
   /** Les autres plateformes (lib/bridges.ts), avec la plateforme conseillée ; null si la pièce est partie. */
   bridge: BridgeRow | null
+  /** Les partages actifs du compte où la pièce n'est pas encore. */
+  shares: JoinableShare[]
 }
 
 export async function getServerSideProps(ctx: GetServerSidePropsContext) {
@@ -52,13 +56,14 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
     }
   }
   const bridge = await bridgeRowFor(owner.admin, owner.userId, object.id, { signupPersona: owner.signupPersona, visitCountry: visitCountry(ctx.req) }).catch(() => null)
-  return { props: { object, canList: owner.canList, canAuction: auctionsEnabled(), channels, bridge } }
+  const shares = await sharesToJoin(owner.admin, owner.userId, object.id).catch(() => [])
+  return { props: { object, canList: owner.canList, canAuction: auctionsEnabled(), channels, bridge, shares } }
 }
 
 /** Attributs de service (prêt), montrés ailleurs ou pas du tout. */
 const HIDDEN_ATTRS = ['loaned_to', 'loan_return_date']
 
-export default function InventoryObjectPage({ object: o, canList, canAuction, channels, bridge }: Props) {
+export default function InventoryObjectPage({ object: o, canList, canAuction, channels, bridge, shares }: Props) {
   const router = useRouter()
   const { t: { inventory: ti, share }, locale } = useCopy()
   const t = ti.object
@@ -107,6 +112,8 @@ export default function InventoryObjectPage({ object: o, canList, canAuction, ch
   }
 
   const current = o.photos[photo] ?? null
+  const gone = ['sold', 'given', 'lost'].includes(status ?? '')
+  const showLeboncoin = canList && !gone && highlightLeboncoin(bridge)
 
   return (
     <>
@@ -189,16 +196,16 @@ export default function InventoryObjectPage({ object: o, canList, canAuction, ch
                 </div>
               )}
 
-              {(canList || (canAuction && !['sold', 'given', 'lost'].includes(status ?? ''))) && (
+              {(showLeboncoin || (canAuction && !gone)) && (
                 <section className="block sell" aria-labelledby="sell-title">
                   <h2 id="sell-title">{t.sellTitle}</h2>
-              {canList && (
+              {showLeboncoin && (
                 <PartnerButton partner="leboncoin" emphasis internal href={`/mes-collections/annonces?ids=${encodeURIComponent(o.id)}&from=${encodeURIComponent(`/mes-collections/objets/${o.id}`)}`}>
                   {t.sellShort}
                 </PartnerButton>
               )}
 
-              {canAuction && !['sold', 'given', 'lost'].includes(status ?? '') && (
+              {canAuction && !gone && (
                 <Link
                   href={`/ventes/nouvelle?ids=${encodeURIComponent(o.id)}&from=${encodeURIComponent(`/mes-collections/objets/${o.id}`)}`}
                   legacyBehavior passHref
@@ -209,14 +216,16 @@ export default function InventoryObjectPage({ object: o, canList, canAuction, ch
                 </section>
               )}
 
-              {channels && !['sold', 'given', 'lost'].includes(status ?? '') && (
+              {!gone && <AddToShare objectId={o.id} shares={shares} />}
+
+              {channels && !gone && (
                 <SellElsewhere
                   objectId={o.id} title={o.title} description={o.description} photoCount={o.photos.length}
                   suggestedPrice={salePrice ?? o.user_value ?? o.market_value} condition={channels.condition} state={channels.state}
                 />
               )}
 
-              {bridge && !['sold', 'given', 'lost'].includes(status ?? '') && (
+              {bridge && !gone && (
                 <section className="block" aria-labelledby="platforms-title">
                   <h2 id="platforms-title">{share.object.seller.platformsTitle}</h2>
                   <BridgeBoard rows={[bridge]} variant="piece" />

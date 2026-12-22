@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { adviseTargets, DEFAULT_TARGETS, objectKind, offeredTargets, RANKINGS, SALE_TARGETS, sellerCountry, visitCountry } from '../lib/bridgeAdvice'
+import { adviseTargets, DEFAULT_TARGETS, highlightLeboncoin, isLuxury, objectKind, offeredTargets, RANKINGS, SALE_TARGETS, sellerCountry, visitCountry } from '../lib/bridgeAdvice'
 import { bridgeBoard, bridgeRowFor } from '../lib/bridgesServer'
 import { PERSONAS, needsBusinessContact } from '../lib/personas'
 
@@ -17,6 +17,25 @@ describe('Plateforme conseillée en France : l’objet d’abord, le métier ens
       expect(advise('Roman policier', persona)).toEqual(['vinted', 'leboncoin'])
       expect(advise('Appareil photo Nikon', persona)).toEqual(['leboncoin', 'vinted'])
     }
+  })
+
+  it('mode de luxe : Vestiaire Collective d’abord, par la marque ou le titre', () => {
+    const luxe = ['vestiaire_collective', 'vinted']
+    for (const persona of [null, ...PERSONAS]) expect(advise('Pantalon Jacquemus L’Année 97', persona)).toEqual(luxe)
+    expect(adviseTargets({ category: 'Vêtements', brand: 'Hermès', title: 'Carré', persona: null, country: 'FR' })).toEqual(luxe)
+    expect(adviseTargets({ category: null, brand: 'JACQUEMUS', title: 'L’Année 97', persona: 'costumiere', country: 'FR' })).toEqual(luxe)
+    // Un livre sur Chanel n'est pas une pièce de mode ; une marque courante reste sur Vinted.
+    expect(advise('Livre Chanel')).toEqual(['vinted', 'leboncoin'])
+    expect(advise('Pantalon Zara')).toEqual(['vinted', 'vestiaire_collective'])
+    expect(isLuxury(null, 'Veste diorama')).toBe(false)
+    expect(advise('Pantalon Jacquemus', 'costumiere', null, 'DE')).toEqual([])
+  })
+
+  it('le bouton Leboncoin n’est mis en avant que s’il est conseillé, ou sans avis', () => {
+    expect(highlightLeboncoin({ advised: advise('Pantalon Jacquemus') })).toBe(false)
+    expect(highlightLeboncoin({ advised: advise('Perceuse Bosch') })).toBe(true)
+    expect(highlightLeboncoin({ advised: [] })).toBe(true)
+    expect(highlightLeboncoin(null)).toBe(true)
   })
 
   it('meubles et décoration : Selency pour les métiers de la déco, Leboncoin pour les autres', () => {
