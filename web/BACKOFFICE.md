@@ -100,6 +100,15 @@ avancent la date de fin — ni quotas, ni plafond, ni interrupteur, ni purge
 l'accueil du back-office y est renvoyé. Mise en route :
 `strategie/espace-etudiant.md`.
 
+## Détail d'un compte (`/admin/compte?id=…`)
+
+S'ouvre en cliquant sur l'adresse d'un compte dans la liste. Identifiant,
+pseudo et adresse à copier, forfait, dates, nombre d'objets, de collections
+et de partages — jamais leur contenu, ni les messages. « Lui écrire dans
+Tiroir » ouvre la messagerie du site, champ rempli : par pseudo, ou par
+identifiant s'il n'en a pas (réservé aux admins, `lib/contacts.ts`).
+Garde : `requireAdminPage`.
+
 ## Header du back-office (navigation commune)
 
 Un seul header, sticky, sur toutes les pages admin : logo (retour à

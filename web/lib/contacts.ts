@@ -48,14 +48,27 @@ async function otherMember(admin: SupabaseClient, userId: string, threadId: stri
   return loaded.participants.find(p => p.user_id !== null && p.user_id !== userId)?.user_id ?? null
 }
 
+/**
+ * Un admin peut écrire à un compte par son identifiant, lu au back-office
+ * (/admin/compte) : utile quand la personne n'a pas encore de pseudo. Pour
+ * tout autre compte, l'identifiant n'ouvre rien.
+ */
+async function accountForAdmin(admin: SupabaseClient, userId: string, accountId: string): Promise<string | null> {
+  const { data: me } = await admin.from('profiles').select('is_admin').eq('id', userId).maybeSingle()
+  if (me?.is_admin !== true) return null
+  const { data } = await admin.from('profiles').select('id').eq('id', accountId.toLowerCase()).maybeSingle()
+  return (data?.id as string | undefined) ?? null
+}
+
 export type DirectResult = { ok: true; threadId: string } | { ok: false; error: 'NOT_FOUND' | 'SELF' | 'DB' }
 
 /** Ouvre (ou retrouve) la conversation directe avec un contact, ou avec le membre qui porte ce pseudo exact. */
 export async function openDirect(
-  admin: SupabaseClient, userId: string, target: { threadId: string } | { pseudo: string }, locale: Locale,
+  admin: SupabaseClient, userId: string, target: { threadId: string } | { pseudo: string } | { accountId: string }, locale: Locale,
 ): Promise<DirectResult> {
   let otherId: string | null
   if ('threadId' in target) otherId = await otherMember(admin, userId, target.threadId)
+  else if ('accountId' in target) otherId = await accountForAdmin(admin, userId, target.accountId)
   else {
     const pseudo = parsePseudo(target.pseudo)
     if (!pseudo) return { ok: false, error: 'NOT_FOUND' }

@@ -31,9 +31,11 @@ import { BODY_MAX, viewerParticipant } from '../../lib/messaging'
 import { parseOffer } from '../../lib/saleSheet'
 import { GUEST_LINK_TTL_MS, guestCookieName, readGuestToken } from '../../lib/messagingCrypto'
 import { deliverPending, guestFromCookie, loadThread, loadThreadView, originOf, type ThreadView } from '../../lib/messagingServer'
+import PartnerButton from '../../components/share/PartnerButton'
+import { smsShareUrl, whatsappShareUrl } from '../../components/share/partners'
 import { fill, intlLocale, useCopy } from '../../locales'
 
-type Props = { view: ThreadView | null; loggedIn: boolean; justSent: boolean; loginHref: string; payBox: PayBoxData | null }
+type Props = { view: ThreadView | null; loggedIn: boolean; justSent: boolean; loginHref: string; fromShare: boolean; origin: string; payBox: PayBoxData | null }
 
 export async function getServerSideProps(ctx: GetServerSidePropsContext) {
   ctx.res.setHeader('X-Robots-Tag', 'noindex, nofollow')
@@ -80,11 +82,13 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
     props: {
       view, loggedIn: userId !== null, justSent: ctx.query.envoye === '1', payBox,
       loginHref: `/login?next=${encodeURIComponent(path)}`,
+      // Lien partagé par SMS : la personne n'est pas connectée, son lien n'a pas « expiré ».
+      fromShare: ctx.query.m === '1', origin: originOf(ctx.req),
     },
   }
 }
 
-export default function ThreadPage({ view, loggedIn, justSent, loginHref, payBox }: Props) {
+export default function ThreadPage({ view, loggedIn, justSent, loginHref, fromShare, origin, payBox }: Props) {
   const router = useRouter()
   const { t: { messages: { thread: t, contact: tc } }, locale } = useCopy()
   const [body, setBody] = useState('')
@@ -117,7 +121,7 @@ export default function ThreadPage({ view, loggedIn, justSent, loginHref, payBox
     return (
       <>
         <Head>
-          <title>{`${t.expiredTitle} — Tiroir`}</title>
+          <title>{`${fromShare ? t.nudgeGateTitle : t.expiredTitle} — Tiroir`}</title>
           <meta name="robots" content="noindex,nofollow" />
           <meta name="viewport" content="width=device-width, initial-scale=1" />
         </Head>
@@ -125,8 +129,8 @@ export default function ThreadPage({ view, loggedIn, justSent, loginHref, payBox
           <Header />
           <main className="gate">
             <div className="panel">
-              <h1>{t.expiredTitle}</h1>
-              <p>{t.expiredText}</p>
+              <h1>{fromShare ? t.nudgeGateTitle : t.expiredTitle}</h1>
+              <p>{fromShare ? t.nudgeGateText : t.expiredText}</p>
               <Link href={loginHref} legacyBehavior passHref><a className="primary">{t.signIn}</a></Link>
             </div>
           </main>
@@ -218,6 +222,8 @@ export default function ThreadPage({ view, loggedIn, justSent, loginHref, payBox
 
   const day = (iso: string) => new Date(iso).toLocaleDateString(intlLocale(locale), { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })
   const listing = view.listing
+  // Un lien vers le fil, sans rien de la conversation : seuls ses participants connectés peuvent l'ouvrir.
+  const nudgeUrl = `${origin}${localePrefix(locale)}/messages/${view.id}?m=1`
   // La proposition en cours : la plus récente encore ouverte ; ou celle qui a été acceptée (réservation).
   const offer = view.offers.find(o => o.status === 'open') ?? null
   const accepted = view.offers.find(o => o.status === 'accepted') ?? null
@@ -336,6 +342,16 @@ export default function ThreadPage({ view, loggedIn, justSent, loginHref, payBox
             <div ref={end} />
           </div>
 
+          {loggedIn && view.otherIsMember && !notice && view.messages.some(m => m.mine) && (
+            <div className="nudge">
+              <p className="hint">{fill(t.nudgeHint, { name: view.other.name })}</p>
+              <div className="nudge-row">
+                <PartnerButton partner="sms" href={smsShareUrl(t.nudgeText, nudgeUrl)} app>{t.nudgeSms}</PartnerButton>
+                <PartnerButton partner="whatsapp" href={whatsappShareUrl(t.nudgeText, nudgeUrl)}>WhatsApp</PartnerButton>
+              </div>
+            </div>
+          )}
+
           <form onSubmit={send} className="reply">
             <label htmlFor="thread-reply">{t.label}</label>
             <textarea id="thread-reply" rows={3} maxLength={BODY_MAX} value={body} placeholder={t.placeholder} onChange={e => setBody(e.target.value)} />
@@ -377,6 +393,8 @@ export default function ThreadPage({ view, loggedIn, justSent, loginHref, payBox
         .listing-link { flex: none; font-size: 14px; font-weight: 700; color: var(--orange-700); }
         .notice { margin: 0 0 14px; padding: 12px 14px; border-radius: 10px; background: var(--white); border: 1.5px solid var(--orange); font-size: 15px; font-weight: 600; line-height: 1.45; }
         .thread { background: var(--white); border: 1px solid var(--border-light); border-radius: var(--radius); padding: 16px; margin-bottom: 14px; }
+        .nudge { margin: 0 0 18px; }
+        .nudge-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
         ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
         li { display: flex; }
         li.mine { justify-content: flex-end; }

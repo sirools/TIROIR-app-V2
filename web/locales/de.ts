@@ -1204,6 +1204,11 @@ const de: Copy = {
       release: 'Reservierung aufheben',
       releaseConfirm: 'Reservierung zu {amount} aufheben? {name} wird benachrichtigt, und der Gegenstand kann wieder Angebote erhalten.',
       lineReleased: 'Reservierung aufgehoben: Der Gegenstand ist wieder verfügbar.',
+      nudgeHint: '{name} bekommt eine E-Mail. Du kannst auch selbst Bescheid geben: Der Link öffnet diese Unterhaltung in Tiroir.',
+      nudgeSms: 'Per SMS Bescheid geben',
+      nudgeText: 'Ich habe dir auf Tiroir geschrieben. Hier ist meine Nachricht:',
+      nudgeGateTitle: 'Auf Tiroir wartet eine Nachricht auf dich',
+      nudgeGateText: 'Melde dich mit deinem Tiroir-Konto an, um sie zu lesen und zu antworten.',
     },
     email: {
       greeting: 'Hallo {name},',

@@ -25,7 +25,7 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
   // getUser() et non getSession() : le jeton est vérifié auprès de Supabase.
   const { data: { user } } = await serverSupabase(ctx).auth.getUser()
   if (!user) {
-    return { redirect: { destination: `${localePrefix(asLocale(ctx.locale))}/login?next=${encodeURIComponent('/messages')}`, permanent: false } }
+    return { redirect: { destination: `${localePrefix(asLocale(ctx.locale))}/login?next=${encodeURIComponent(typeof ctx.query.a === 'string' ? `/messages?a=${encodeURIComponent(ctx.query.a.slice(0, 36))}` : '/messages')}`, permanent: false } }
   }
   const admin = adminSupabase()
   const { items } = await listThreads(admin, user.id)

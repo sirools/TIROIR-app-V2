@@ -2396,7 +2396,12 @@
       },
       "release": "Annuler la réservation",
       "releaseConfirm": "Annuler la réservation à {amount} ? {name} sera prévenu, et l’objet pourra recevoir d’autres offres.",
-      "lineReleased": "Réservation annulée : l’objet est de nouveau disponible."
+      "lineReleased": "Réservation annulée : l’objet est de nouveau disponible.",
+      "nudgeHint": "{name} reçoit un e-mail. Tu peux aussi l’avertir toi-même : le lien ouvre cette conversation dans Tiroir.",
+      "nudgeSms": "Prévenir par SMS",
+      "nudgeText": "Je t’ai écrit sur Tiroir. Mon message est ici :",
+      "nudgeGateTitle": "Un message t’attend sur Tiroir",
+      "nudgeGateText": "Connecte-toi avec ton compte Tiroir pour le lire et y répondre."
     },
     "email": {
       "greeting": "Bonjour {name},",

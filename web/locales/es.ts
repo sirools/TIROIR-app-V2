@@ -1204,6 +1204,11 @@ const es: Copy = {
       release: 'Anular la reserva',
       releaseConfirm: '¿Anular la reserva a {amount}? {name} recibirá un aviso y el objeto podrá recibir otras ofertas.',
       lineReleased: 'Reserva anulada: el objeto vuelve a estar disponible.',
+      nudgeHint: '{name} recibe un correo. También puedes avisarle tú: el enlace abre esta conversación en Tiroir.',
+      nudgeSms: 'Avisar por SMS',
+      nudgeText: 'Te he escrito en Tiroir. Mi mensaje está aquí:',
+      nudgeGateTitle: 'Tienes un mensaje en Tiroir',
+      nudgeGateText: 'Inicia sesión con tu cuenta de Tiroir para leerlo y responder.',
     },
     email: {
       greeting: 'Hola, {name}:',

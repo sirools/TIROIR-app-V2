@@ -12,6 +12,8 @@ export default function Contacts({ contacts: initial, canFavorite }: { contacts:
   const [contacts, setContacts] = useState(initial)
   useEffect(() => setContacts(initial), [initial])
   const [pseudo, setPseudo] = useState('')
+  // Arrivée depuis le back-office (/messages?a=…) : le champ est rempli, rien ne part sans un clic.
+  useEffect(() => { if (typeof router.query.a === 'string') setPseudo(router.query.a.slice(0, 36)) }, [router.query.a])
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -68,7 +70,7 @@ export default function Contacts({ contacts: initial, canFavorite }: { contacts:
       <form onSubmit={submit}>
         <label htmlFor="contact-pseudo">{t.newLabel}</label>
         <div className="row">
-          <input id="contact-pseudo" value={pseudo} maxLength={24} autoComplete="off" autoCapitalize="none" spellCheck={false} placeholder={t.placeholder} onChange={e => setPseudo(e.target.value)} />
+          <input id="contact-pseudo" value={pseudo} maxLength={36} autoComplete="off" autoCapitalize="none" spellCheck={false} placeholder={t.placeholder} onChange={e => setPseudo(e.target.value)} />
           <button type="submit" className="write" disabled={busy || !pseudo.trim()}>{t.newButton}</button>
         </div>
       </form>

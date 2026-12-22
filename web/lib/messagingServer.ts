@@ -930,6 +930,8 @@ export type ThreadView = {
   id: string
   me: { name: string; isGuest: boolean }
   other: Person
+  /** L'autre a un compte : un simple lien vers le fil lui suffit (il se connecte). Un invité a besoin de son lien signé. */
+  otherIsMember: boolean
   listing: ListingSummary | null
   reported: boolean
   /** Offres du fil (fiche de vente), la plus récente d'abord ; vide pour une enchère ou un fil direct. */
@@ -966,6 +968,7 @@ export async function loadThreadView(admin: SupabaseClient, threadId: string, vi
     id: thread.id,
     me: { name: people.get(me.id)?.name ?? '', isGuest: me.user_id === null },
     other: (other && people.get(other.id)) || { name: '', avatarUrl: null },
+    otherIsMember: Boolean(other?.user_id),
     listing: listings.get(listingId(thread) ?? '') ?? null,
     reported: thread.reported_at !== null,
     offers,

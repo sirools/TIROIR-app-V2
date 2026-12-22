@@ -48,6 +48,12 @@ describe('écrire à un membre', () => {
     for (const pseudo of ['Gab', 'gabin combes', 'inconnu', '']) expect(await openDirect(db.admin, CLEMENT, { pseudo }, 'fr')).toEqual({ ok: false, error: 'NOT_FOUND' })
     expect(await openDirect(db.admin, CLEMENT, { pseudo: 'Clement' }, 'fr')).toEqual({ ok: false, error: 'SELF' })
   })
+  test('par l’identifiant du compte : un admin seulement', async () => {
+    expect(await openDirect(db.admin, CLEMENT, { accountId: GABIN }, 'fr')).toEqual({ ok: false, error: 'NOT_FOUND' })
+    db.tables.profiles.find(p => p.id === CLEMENT)!.is_admin = true
+    expect((await openDirect(db.admin, CLEMENT, { accountId: GABIN }, 'fr')).ok).toBe(true)
+    expect(await openDirect(db.admin, CLEMENT, { accountId: NORA.replace('c', 'd') }, 'fr')).toEqual({ ok: false, error: 'NOT_FOUND' })
+  })
 })
 
 describe('contacts et favoris', () => {

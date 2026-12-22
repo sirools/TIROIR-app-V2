@@ -1203,6 +1203,11 @@ const en: Copy = {
       release: 'Cancel the reservation',
       releaseConfirm: 'Cancel the reservation at {amount}? {name} will be told, and the item can receive other offers.',
       lineReleased: 'Reservation cancelled: the item is available again.',
+      nudgeHint: '{name} gets an email. You can also let them know yourself: the link opens this conversation in Tiroir.',
+      nudgeSms: 'Send a text',
+      nudgeText: 'I wrote to you on Tiroir. My message is here:',
+      nudgeGateTitle: 'A message is waiting for you on Tiroir',
+      nudgeGateText: 'Sign in to your Tiroir account to read it and reply.',
     },
     email: {
       greeting: 'Hello {name},',
