@@ -3,7 +3,7 @@ import type { GetServerSidePropsContext } from 'next'
 import Head from 'next/head'
 import Link from 'next/link'
 import { isPublicSale } from '../../../lib/shareJoin'
-import { canOffer, isSaleShare, saleHref } from '../../../lib/shareSale'
+import { BUYER_MONEY_COLUMNS, buyerAttributes, buyerFields, canOffer, isSaleShare, managesShare, MANAGE_PARAM, saleHref } from '../../../lib/shareSale'
 import LikeButton from '../../../components/share/LikeButton'
 import SellerPanel, { type SellerPanelData } from '../../../components/share/SellerPanel'
 import { visitCountry } from '../../../lib/bridgeAdvice'
@@ -133,6 +133,10 @@ interface Props {
   loggedIn?: boolean
   /** Le vendeur regarde sa propre pièce : le bloc « mode vendeur » (components/share/SellerPanel). */
   seller?: SellerPanelData | null
+  /** Le vendeur regarde sa vente comme un acheteur. */
+  sellerPreview?: boolean
+  /** Le vendeur est dans ses outils, sur un partage de vente. */
+  sellerTools?: boolean
 }
 
 // Libellés (statuts, types de document, confiance, périodicité) :
@@ -209,7 +213,22 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
     return { props: { token, object: null, images: [], documents: [], insurances: [], error: 'not_found' } }
   }
 
-  const fields: ShareFields = { ...ALL_FIELDS, ...(link.options?.fields ?? {}) }
+  // Qui regarde. Sur un partage de vente, le vendeur voit la fiche comme un
+  // acheteur, sauf s'il vient de ses outils (?gerer=1, lib/shareSale.ts).
+  let viewerId: string | null = null
+  try {
+    const { data } = await serverSupabase(ctx).auth.getUser()
+    viewerId = data.user?.id ?? null
+  } catch {
+    viewerId = null
+  }
+  const isAccountOwner = viewerId !== null && viewerId === link.user_id
+  const saleShare = isSaleShare(link.options)
+  const isOwner = managesShare(saleShare, isAccountOwner, ctx.query[MANAGE_PARAM])
+  const asBuyer = saleShare && !isOwner
+
+  const shared: ShareFields = { ...ALL_FIELDS, ...(link.options?.fields ?? {}) }
+  const fields = asBuyer ? buyerFields(shared) : shared
 
   /**
    * Ce qu'un partage masque n'est PAS chargé — voir la page de liste : les
@@ -221,7 +240,7 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
     ...(fields.description ? ['description'] : []),
     ...(fields.location ? ['location_note'] : []),
     ...(fields.attributes ? ['attributes'] : []),
-    ...(fields.values ? [
+    ...(fields.values ? asBuyer ? BUYER_MONEY_COLUMNS : [
       'market_value', 'user_value', 'value_currency', 'value_estimated_at', 'value_sources',
       'purchase_price', 'purchase_currency', 'purchase_date',
       'sale_price', 'sale_price_lot', 'deposit_amount',
@@ -314,18 +333,8 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
     insured: null, insurance_type: null, insurance_coverage: null,
     insurance_policy_ref: null, insurance_provider: null, insurance_expires_at: null,
     ...obj,
+    ...(asBuyer ? { attributes: buyerAttributes(obj.attributes as Record<string, unknown> | null) } : {}),
   } as unknown as ObjectDetail
-
-  // Prototype de vente (v4/docs/vente.md) : proposé à son seul propriétaire.
-  let isOwner = false
-  let viewerId: string | null = null
-  try {
-    const { data } = await serverSupabase(ctx).auth.getUser()
-    viewerId = data.user?.id ?? null
-    isOwner = !!data.user && data.user.id === link.user_id
-  } catch {
-    isOwner = false
-  }
 
   const canList = isOwner && canPrepareListing(owner?.plan, owner?.pro_expires_at)
   // Visiteurs : « Faire une offre » si le partage est une vente ou l'objet en vente (lib/shareSale).
@@ -337,7 +346,7 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
 
   // Le cœur : objet à vendre (ou aux enchères, pas encore adjugé), pour un visiteur.
   let like: LikeState | null = null
-  if (!isOwner && !badge?.sold && likeable(object, isSaleShare(link.options), Boolean(badge))) {
+  if (!isAccountOwner && !badge?.sold && likeable(object, isSaleShare(link.options), Boolean(badge))) {
     like = (await likesOn(supabase, [object.id], { userId: viewerId, anonId: anonIdOf(ctx.req) }).catch(() => ({})) as Record<string, LikeState>)[object.id] ?? null
   }
 
@@ -347,10 +356,10 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
     seller = await sellerPanelFor(supabase, link.user_id, object, badge, visitCountry(ctx.req))
   }
 
-  return { props: { token, object, images, zoomImages, documents, insurances, fields, isOwner, canList, offerOpen, like, loggedIn: viewerId !== null, seller } }
+  return { props: { token, object, images, zoomImages, documents, insurances, fields, isOwner, canList, offerOpen, like, loggedIn: viewerId !== null, seller, sellerPreview: asBuyer && isAccountOwner, sellerTools: saleShare && isOwner } }
 }
 
-export default function SharedObjectDetailPage({ token, object, images, zoomImages, documents, insurances, fields = ALL_FIELDS, error, gated, isOwner = false, canList = false, offerOpen = false, like = null, loggedIn = false, seller = null }: Props) {
+export default function SharedObjectDetailPage({ token, object, images, zoomImages, documents, insurances, fields = ALL_FIELDS, error, gated, isOwner = false, canList = false, offerOpen = false, like = null, loggedIn = false, seller = null, sellerPreview = false, sellerTools = false }: Props) {
   const { t: { share: t }, locale } = useCopy()
   const to = t.object
   const money = (amount: number, rawCurrency: string | null | undefined) => formatMoney(locale, amount, rawCurrency)
@@ -498,9 +507,17 @@ export default function SharedObjectDetailPage({ token, object, images, zoomImag
         <HeaderTiroirWeb />
 
         <main className="main">
-          <Link href={`/s/${token}`} legacyBehavior passHref>
+          <Link href={`/s/${token}${sellerTools ? `?${MANAGE_PARAM}=1` : ''}`} legacyBehavior passHref>
             <a className="back-link">← {t.common.backToShare}</a>
           </Link>
+          {(sellerPreview || sellerTools) && (
+            <p className="seller-note">
+              {sellerPreview && <>{t.list.buyerPreview} </>}
+              <Link href={`/s/${token}/${object.id}${sellerPreview ? `?${MANAGE_PARAM}=1` : ''}`} legacyBehavior passHref>
+                <a><strong>{sellerPreview ? t.list.manageSale : t.list.asBuyer}</strong></a>
+              </Link>
+            </p>
+          )}
 
           {offerOpen && (
             <Link href={saleHref(token, object.id)} legacyBehavior passHref>
@@ -884,6 +901,7 @@ const styles = `
   .elsewhere { margin: 0 0 14px; font-size: 14px; font-weight: 600; color: var(--muted); }
   .like-row { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin: 0 0 14px; }
   .like-note { margin: 0; font-size: 13px; color: var(--muted); }
+  .seller-note { background: #FDF1E6; border: 1px solid #F8D2AE; color: #8A3D00; border-radius: 12px; padding: 10px 14px; font-size: 14px; margin: 0 0 20px; }
   .share-piece { display: inline-flex; align-items: center; margin: 0 0 16px 12px; padding: 10px 18px; border-radius: 12px; border: 1.5px solid var(--border); background: var(--white); color: var(--ink); font: inherit; font-weight: 700; font-size: 14px; cursor: pointer; }
   .share-piece:hover { border-color: var(--ink); }
   .share-piece:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }

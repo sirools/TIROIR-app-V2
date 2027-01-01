@@ -70,7 +70,7 @@ export default function ShareStatsPage({ token, title }: Props) {
             <h1 className={s.title}>{name}</h1>
             {stats && <p className={s.period}>{fill(t.period, { from: longDay(stats.from), to: longDay(stats.to) })}</p>}
           </div>
-          <a className={s.open} href={`${localePrefix(locale)}/s/${token}`} target="_blank" rel="noopener noreferrer">{t.open} ↗</a>
+          <a className={s.open} href={`${localePrefix(locale)}/s/${token}?gerer=1`} target="_blank" rel="noopener noreferrer">{t.open} ↗</a>
         </header>
 
         {failed && (

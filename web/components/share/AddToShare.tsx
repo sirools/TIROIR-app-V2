@@ -39,7 +39,7 @@ export default function AddToShare({ objectId, shares }: { objectId: string; sha
         <div role="status">
           <p className="done">{fill(t.shareAdded, { title: nameOf(added) })}</p>
           <p className="hint">{t.shareAuctionHint}</p>
-          <Link href={`/s/${added.token}`} legacyBehavior passHref><a className="open">{t.shareOpen}</a></Link>
+          <Link href={`/s/${added.token}?gerer=1`} legacyBehavior passHref><a className="open">{t.shareOpen}</a></Link>
         </div>
       ) : (
         <>

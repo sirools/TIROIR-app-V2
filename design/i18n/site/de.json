@@ -66,6 +66,9 @@
     },
     "list": {
       "backToMyShares": "← Zurück zu meinen Freigaben",
+      "buyerPreview": "Du siehst deinen Verkauf so, wie ihn Käufer sehen.",
+      "manageSale": "Meinen Verkauf verwalten",
+      "asBuyer": "Als Käufer ansehen",
       "notFoundTitle": "Link nicht gefunden",
       "expiredSub": "Bitte den Eigentümer um einen neuen Link.",
       "notFoundSub": "Prüfe die Adresse oder bitte um einen neuen Link.",

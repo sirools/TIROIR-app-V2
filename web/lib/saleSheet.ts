@@ -2,8 +2,10 @@
 // partagé, ce qu'un acheteur doit voir — le produit, à qui il appartient, son
 // histoire, son état, et un prix indicatif « à débattre ».
 //
-// Jamais le prix d'achat : il révèle la marge du vendeur. Module sans
-// dépendance, testable.
+// Jamais le prix d'achat : il révèle la marge du vendeur. Jamais non plus le
+// numéro de série (isPrivateAttribute). Module sans dépendance serveur, testable.
+
+import { isPrivateAttribute } from './listing'
 
 export type SaleInput = {
   title: string
@@ -71,7 +73,8 @@ export function buildSaleSheet(o: SaleInput, ownerFirstName: string): SaleSheet 
 
   const min = positive(o.value_sources?.value_min)
   const max = positive(o.value_sources?.value_max)
-  const range = min && max && max >= min ? { min, max } : null
+  // Le vendeur a fixé son prix : l'estimation reste la sienne.
+  const range = !seller && min && max && max >= min ? { min, max } : null
 
   const story: string[] = []
   const since = monthYear(o.created_at)
@@ -83,7 +86,7 @@ export function buildSaleSheet(o: SaleInput, ownerFirstName: string): SaleSheet 
   const condition: SaleSheet['condition'] = []
   const details: SaleSheet['details'] = []
   for (const [k, v] of Object.entries(o.attributes ?? {})) {
-    if (typeof v !== 'string' || !v.trim()) continue
+    if (typeof v !== 'string' || !v.trim() || isPrivateAttribute(k)) continue
     const label = k.charAt(0).toUpperCase() + k.slice(1)
     ;(CONDITION_KEY.test(k) ? condition : details).push({ label, value: v.trim() })
   }

@@ -324,7 +324,7 @@ export default function MesPartages({ shares: initialShares, sellerPro = false }
               return (
                 <a
                   key={share.token}
-                  href={`${localePrefix(locale)}/s/${share.token}`}
+                  href={`${localePrefix(locale)}/s/${share.token}?gerer=1`}
                   className={`card ${isUnavailable ? 'expired' : ''}`}
                 >
                   <ShareMosaic photos={share.photos} more={Math.max(0, share.objectCount - share.photos.length)} />

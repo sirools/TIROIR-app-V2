@@ -66,6 +66,9 @@
     },
     "list": {
       "backToMyShares": "← Volver a mis enlaces compartidos",
+      "buyerPreview": "Ves tu venta como la ve un comprador.",
+      "manageSale": "Gestionar mi venta",
+      "asBuyer": "Ver como comprador",
       "notFoundTitle": "Enlace no encontrado",
       "expiredSub": "Pide un nuevo enlace al propietario.",
       "notFoundSub": "Comprueba la dirección o pide un nuevo enlace.",
