@@ -62,6 +62,7 @@ export default function DeBody() {
         <ul>
           <li>Supabase — Datenbank und Authentifizierung (EU)</li>
           <li>Anthropic Claude — Bildanalyse und Wertschätzung (Verarbeitung nur auf Anfrage)</li>
+          <li>Google Gemini — Fotoretusche und Erstellung von Vorschaubildern (Verarbeitung nur, wenn Sie diese Funktionen nutzen)</li>
           <li>Expo / React Native — Open-Source-Framework für mobile Apps</li>
         </ul>
         <p>Jeder Dienst ist durch einen DSGVO-konformen Auftragsverarbeitungsvertrag gebunden.</p>

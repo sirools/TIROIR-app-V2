@@ -63,6 +63,7 @@ export default function EnBody() {
         <ul>
           <li>Supabase — database and authentication (EU)</li>
           <li>Anthropic Claude — image analysis and value estimation (on-demand processing only)</li>
+          <li>Google Gemini — photo retouching and thumbnail creation (processed only when you use these features)</li>
           <li>Expo / React Native — open-source mobile framework</li>
         </ul>
         <p>Each service is bound by a GDPR-compliant data processing agreement.</p>
