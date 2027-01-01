@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest'
 import {
   firstNameOf,
+  shownNameOf,
   initialTriageState,
   linkHost,
   parseSuggestionInput,
@@ -56,6 +57,15 @@ describe('affichage', () => {
   test('prénom', () => {
     expect(firstNameOf('Clément Ougier')).toBe('Clément')
     expect(firstNameOf(null)).toBe('Quelqu’un')
+  })
+
+  test('le début d’une adresse e-mail n’est jamais montré comme un nom', () => {
+    for (const handle of ['jean.martin+test1', 'jean.martin', 'jean_m', 'jean92', 'jean@example.com']) {
+      expect(firstNameOf(handle)).toBe('Quelqu’un')
+      expect(shownNameOf(handle)).toBeNull()
+    }
+    expect(shownNameOf('Jean-Luc')).toBe('Jean-Luc')
+    expect(shownNameOf('Jean L. Martin')).toBe('Jean L. Martin')
   })
 
   test('domaine du lien', () => {

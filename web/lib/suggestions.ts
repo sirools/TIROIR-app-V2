@@ -95,9 +95,21 @@ export function parseSuggestionInput(raw: {
   return { ok: true, value: { title, url, price } }
 }
 
+/**
+ * Le nom de profil qu'on peut montrer à d'autres, ou null. Sans nom donné à
+ * l'inscription, la base y met le début de l'adresse e-mail
+ * (handle_new_user) : un seul mot avec un point, un chiffre, « + », « _ » ou
+ * « @ » n'est pas un nom, et n'est jamais montré.
+ */
+export function shownNameOf(displayName: string | null | undefined): string | null {
+  const name = (displayName ?? '').trim()
+  if (!name || name.includes('@')) return null
+  return !/\s/.test(name) && /[.+_\d]/.test(name) ? null : name
+}
+
 /** Prénom affiché pour un auteur : premier mot du nom de profil. */
 export function firstNameOf(displayName: string | null | undefined): string {
-  const first = (displayName ?? '').trim().split(/\s+/)[0]
+  const first = (shownNameOf(displayName) ?? '').split(/\s+/)[0]
   return first || 'Quelqu’un'
 }
 
