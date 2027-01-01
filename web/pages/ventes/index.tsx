@@ -304,7 +304,7 @@ export default function SalesPage({ sales, auctions, auctionsOn, offers, payment
                     : t.likes.allGuests
                   return (
                     <li key={l.objectId}>
-                      <Link href={`/s/${l.shareToken}/${l.objectId}`} legacyBehavior passHref>
+                      <Link href={`/s/${l.shareToken}/${l.objectId}?gerer=1`} legacyBehavior passHref>
                         <a className="row">
                           <span className="thumb">
                             {l.thumb ? <img src={l.thumb} alt="" loading="lazy" /> : <span aria-hidden="true">📦</span>}

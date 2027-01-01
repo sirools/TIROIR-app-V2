@@ -215,7 +215,7 @@ export default function HomePage({ userId, name, persona, cards, stats, collecti
                 {shares.map(s => (
                   <li key={s.id} className="share">
                     <div className="share-text">
-                      <a className="share-title" href={`/s/${s.token}`} target="_blank" rel="noopener noreferrer">
+                      <a className="share-title" href={`/s/${s.token}?gerer=1`} target="_blank" rel="noopener noreferrer">
                         {s.title ?? t.shareUntitled}
                       </a>
                       <span className="share-meta">

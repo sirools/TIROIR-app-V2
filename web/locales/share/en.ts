@@ -67,6 +67,9 @@ const shareEn: ShareCopy = {
   },
   list: {
     backToMyShares: '← Back to my shares',
+    buyerPreview: 'You\'re seeing your sale as a buyer does.',
+    manageSale: 'Manage my sale',
+    asBuyer: 'View as a buyer',
     notFoundTitle: 'Link not found',
     expiredSub: 'Ask the owner for a new link.',
     notFoundSub: 'Check the address or ask for a new link.',
