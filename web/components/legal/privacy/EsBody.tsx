@@ -62,6 +62,7 @@ export default function EsBody() {
         <ul>
           <li>Supabase — base de datos y autenticación (UE)</li>
           <li>Anthropic Claude — análisis de imágenes y estimación de valor (tratamiento únicamente a petición)</li>
+          <li>Google Gemini — retoque de fotos y creación de miniaturas (tratamiento únicamente cuando usted utiliza estas funciones)</li>
           <li>Expo / React Native — framework móvil de código abierto</li>
         </ul>
         <p>Cada servicio está vinculado por un contrato de encargo del tratamiento conforme al RGPD.</p>

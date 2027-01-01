@@ -63,6 +63,7 @@ export default function FrBody() {
         <ul>
           <li>Supabase — base de données et authentification (UE)</li>
           <li>Anthropic Claude — analyse d'images et estimation de valeur (traitement à la demande uniquement)</li>
+          <li>Google Gemini — retouche de photos et création de vignettes (traitement uniquement quand vous utilisez ces fonctions)</li>
           <li>Expo / React Native — framework mobile open source</li>
         </ul>
         <p>Chaque service est lié par un contrat de traitement des données conforme au RGPD.</p>
