@@ -7,7 +7,7 @@
 // avant (ni bouton « + », ni réglage, ni module de tri).
 
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { firstNameOf, type Wish, type WishAuthor, type WishStatus } from './suggestions'
+import { firstNameOf, shownNameOf, type Wish, type WishAuthor, type WishStatus } from './suggestions'
 
 export interface ShareCollection {
   id: string
@@ -59,7 +59,7 @@ export async function loadAuthors(admin: SupabaseClient, ids: string[]): Promise
     out.set(id, {
       id,
       firstName: firstNameOf(p?.display_name),
-      displayName: p?.display_name ?? null,
+      displayName: shownNameOf(p?.display_name),
       avatarUrl: p?.avatar_path ? signedByPath.get(p.avatar_path) ?? null : null,
     })
   }
