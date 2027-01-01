@@ -44,6 +44,7 @@ export default function MySubscription({ sub: initial, email }: { sub: PaidSubsc
     : fill(t.renewsOn, { date })
   const origin = sub.source === 'web' ? t.sourceWeb
     : sub.source === 'invoice' ? t.sourceInvoice
+    : sub.source === 'gift' ? t.sourceGift
     : sub.store === 'apple' ? t.sourceApple
     : sub.store === 'google' ? t.sourceGoogle
     : t.sourceApp
@@ -153,6 +154,7 @@ export default function MySubscription({ sub: initial, email }: { sub: PaidSubsc
             </div>
           </>
         )}
+        {sub.source === 'gift' && <p style={s.text}>{t.manageGift}</p>}
         {sub.source === 'invoice' && (
           <p style={s.text}>
             {t.manageInvoice.split('{email}')[0]}

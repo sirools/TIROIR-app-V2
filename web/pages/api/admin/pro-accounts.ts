@@ -87,6 +87,13 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
     if (!target) return res.status(400).json({ error: 'Palier cible invalide' })
 
+    // Premium à vie offert : seul « Retirer » (/api/admin/premium-gifts) le
+    // change, pour rendre le palier d'avant et garder la trace.
+    const { data: source } = await admin.from('profiles').select('plan_source').eq('id', user_id).single()
+    if (source?.plan_source === 'gift') {
+      return res.status(409).json({ error: 'Ce compte a le Premium à vie offert : utilisez « Retirer » pour le changer.' })
+    }
+
     const now = new Date().toISOString()
     const today = now.slice(0, 10)
 

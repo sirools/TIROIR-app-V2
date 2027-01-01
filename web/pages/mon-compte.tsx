@@ -344,6 +344,7 @@ function SubscriptionCard({ sub }: { sub: Subscription }) {
       )}
       {sub.source === 'app' && <p style={s.cardText}>{fill(t.fromApp, { tier })}</p>}
       {sub.source === 'invoice' && <p style={s.cardText}>{fill(t.fromInvoice, { tier })}</p>}
+      {sub.source === 'gift' && <p style={s.cardText}>{fill(t.fromGift, { tier })}</p>}
       {sub.source === 'web' && (
         <>
           <p style={{ ...s.cardText, marginBottom: 4 }}><strong style={{ color: '#121212' }}>{fill(t.planActive, { tier })}</strong></p>

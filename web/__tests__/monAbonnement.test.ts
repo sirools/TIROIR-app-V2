@@ -192,3 +192,21 @@ describe('résiliation sur le site', () => {
     expect(view.match(/setCancelled\(true\)/g)).toHaveLength(1)
   })
 })
+
+describe('Premium à vie offert (brief du 17/12/2026)', () => {
+  const gift = { ...FREE, plan: 'premium', plan_source: 'gift' }
+
+  test('origine « offert », sans échéance, rien à gérer chez Stripe ni chez les stores', () => {
+    for (const today of [TODAY, '2028-12-17']) {
+      const state = subscriptionFromProfile(gift, today)
+      expect(state).toMatchObject({ plan: 'premium', source: 'gift', periodEnd: null, cancelAtPeriodEnd: false, store: null, canManage: false })
+    }
+  })
+
+  test('textes présents dans les quatre langues du site', () => {
+    for (const copy of [fr, en, es, de]) {
+      expect(copy.subscription.sourceGift).toBeTruthy()
+      expect(copy.subscription.manageGift).toBeTruthy()
+    }
+  })
+})

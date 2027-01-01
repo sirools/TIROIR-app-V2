@@ -61,7 +61,7 @@ export type CurrentProfile = {
   plan: string
   pro_since: string | null
   pro_expires_at: string | null
-  /** Origine du palier payant : 'web' (Stripe, site) ou 'app' (stores). */
+  /** Origine du palier payant : 'web' (Stripe, site), 'app' (stores) ou 'gift' (Premium à vie offert). */
   plan_source?: string | null
   /** Statut Stripe de l'abonnement du site. */
   subscription_status?: string | null
@@ -70,6 +70,9 @@ export type CurrentProfile = {
 /** Abonnement du site (Stripe) en cours : son palier ne regarde que Stripe. */
 export const hasLiveWebSubscription = (p: CurrentProfile) =>
   p.plan_source === 'web' && ['active', 'trialing', 'past_due'].includes(p.subscription_status ?? '')
+
+/** Premium à vie offert depuis le back-office : aucun événement des stores n'y touche. */
+export const isGift = (p: CurrentProfile) => p.plan_source === 'gift'
 
 /** Pro sur facture encore en cours (posé et daté par le back-office). */
 const isInvoicedPro = (p: CurrentProfile, today: string) =>
@@ -83,6 +86,8 @@ const isInvoicedPro = (p: CurrentProfile, today: string) =>
  *   période non échue) n'est jamais modifié par les stores.
  * - Un abonné du site (Stripe) en cours non plus : son palier ne suit que
  *   le webhook Stripe (apply_stripe_subscription).
+ * - Un Premium à vie offert (plan_source = 'gift') non plus : seul le
+ *   bouton « Retirer » du back-office le change.
  * - Changement de produit : c'est le nouveau produit qui compte.
  * - Fin de l'accès (endsAccess) : on ne retombe en gratuit que si c'est
  *   l'abonnement en cours qui s'arrête (la fin d'un Premium remplacé par un
@@ -95,6 +100,7 @@ export function nextPlan(
 ): 'free' | StoreTier | null {
   if (isInvoicedPro(profile, today)) return null
   if (hasLiveWebSubscription(profile)) return null
+  if (isGift(profile)) return null
 
   if (ACTIVE_EVENTS.has(event.type)) {
     const product = event.type === 'PRODUCT_CHANGE' ? event.new_product_id ?? event.product_id : event.product_id
@@ -116,7 +122,8 @@ export function nextPlan(
 
 /**
  * Achat ou renouvellement des stores pris alors que le compte est déjà
- * payé ailleurs (abonnement du site en cours, Pro sur facture en cours) :
+ * payé ailleurs (abonnement du site en cours, Pro sur facture en cours) ou
+ * a reçu le Premium à vie :
  * nextPlan l'ignore, le client paie donc deux fois. Renvoie l'autre source
  * pour le signaler dans activity_log (purchase.duplicate), sinon null.
  */
@@ -124,12 +131,13 @@ export function duplicateSubscription(
   event: StoreEvent,
   profile: CurrentProfile,
   today: string = new Date().toISOString().slice(0, 10),
-): 'web' | 'invoice' | null {
+): 'web' | 'invoice' | 'gift' | null {
   if (!ACTIVE_EVENTS.has(event.type) || event.type === 'TRANSFER') return null
   const product = event.type === 'PRODUCT_CHANGE' ? event.new_product_id ?? event.product_id : event.product_id
   if (!tierForProduct(product)) return null
   if (hasLiveWebSubscription(profile)) return 'web'
   if (isInvoicedPro(profile, today)) return 'invoice'
+  if (isGift(profile)) return 'gift'
   return null
 }
 

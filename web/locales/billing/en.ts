@@ -144,6 +144,7 @@ const billingEn: BillingCopy = {
     pastDue: 'The last payment failed. Your plan stays active while payment is retried: please update your card.',
     fromApp: '{tier}, managed in the app (App Store or Google Play).',
     fromInvoice: '{tier}, invoiced.',
+    fromGift: '{tier}, gifted by Tiroir.',
     portalError: 'Could not open subscription settings. Please try again in a moment.',
     invoicesTitle: 'Invoices',
     invoicePdf: 'PDF',

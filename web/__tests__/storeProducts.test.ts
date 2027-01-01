@@ -111,3 +111,26 @@ describe('double abonnement (audit du 09/11/2026)', () => {
     expect(duplicateSubscription(ev('TRANSFER', 'tiroir_premium_monthly'), webPremium, TODAY)).toBeNull()
   })
 })
+
+describe('Premium à vie offert (brief du 17/12/2026)', () => {
+  const gift = { plan: 'premium', pro_since: null, pro_expires_at: null, plan_source: 'gift', subscription_status: null }
+  const ev = (type: string, product_id?: string, extra: Record<string, unknown> = {}) => ({ type, product_id, ...extra })
+  // Deux ans plus tard : la date ne change rien, le Premium offert n'a pas de fin.
+  const IN_TWO_YEARS = '2028-12-17'
+
+  test('aucun événement des stores ne touche le palier', () => {
+    for (const today of [TODAY, IN_TWO_YEARS]) {
+      expect(nextPlan(ev('EXPIRATION', 'tiroir_premium_monthly'), gift, today)).toBeNull()
+      expect(nextPlan(ev('CANCELLATION', 'tiroir_premium_monthly', { expiration_at_ms: 0 }), gift, today)).toBeNull()
+      expect(nextPlan(ev('INITIAL_PURCHASE', 'tiroir_pro_monthly'), gift, today)).toBeNull()
+      expect(nextPlan(ev('TRANSFER', 'tiroir_premium_annual'), gift, today)).toBeNull()
+      expect(nextPlan(ev('PRODUCT_CHANGE', 'tiroir_premium_monthly', { new_product_id: 'tiroir_pro_annual' }), gift, today)).toBeNull()
+    }
+  })
+
+  test('un achat des stores par-dessus est signalé comme double abonnement', async () => {
+    const { duplicateSubscription } = await import('../../supabase/functions/_shared/storeProducts')
+    expect(duplicateSubscription(ev('INITIAL_PURCHASE', 'tiroir_premium_monthly'), gift, TODAY)).toBe('gift')
+    expect(duplicateSubscription(ev('EXPIRATION', 'tiroir_premium_monthly'), gift, TODAY)).toBeNull()
+  })
+})
