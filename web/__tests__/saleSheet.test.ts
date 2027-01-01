@@ -45,6 +45,16 @@ describe('fiche de vente', () => {
     expect(buildSaleSheet({ ...base, value_sources: { value_min: 90, value_max: 50 } }, 'C').range).toBeNull()
   })
 
+  test('prix fixé par le vendeur : pas de fourchette d’estimation', () => {
+    expect(buildSaleSheet({ ...base, sale_price: 400, value_sources: { value_min: 50, value_max: 90 } }, 'C').range).toBeNull()
+  })
+
+  test('ni numéro de série ni valeur dans les caractéristiques', () => {
+    const s = buildSaleSheet({ ...base, attributes: { color: 'Noir', serial_number: 'ABC', n_srie: 'DEF', estimated_value: '90', "Prix d'achat": '720' } }, 'C')
+    expect(s.details).toEqual([{ label: 'Color', value: 'Noir' }])
+    expect(s.condition).toEqual([])
+  })
+
   test('offre saisie', () => {
     expect(parseOffer('95')).toBe(95)
     expect(parseOffer('1 200,50')).toBe(1200.5)
