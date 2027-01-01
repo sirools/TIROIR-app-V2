@@ -62,6 +62,9 @@ const PRIVATE_KEY = /serie|srie|serial|imei|note|emplacement|location|adresse|ad
 
 const plain = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim()
 
+/** Un attribut à ne jamais montrer à un acheteur (numéro de série, prix d'achat, emplacement…). */
+export const isPrivateAttribute = (key: string): boolean => PRIVATE_KEY.test(plain(key).replace(/\s+/g, '_')) || canonicalAttributeKey(key) === 'serial_number'
+
 /** Les fiches anciennes portent des clés en français : on les ramène aux clés connues. */
 const ALIASES: Record<string, string> = {
   etat: 'condition', marque: 'brand', modele: 'model', dimension: 'dimensions', taille: 'size',

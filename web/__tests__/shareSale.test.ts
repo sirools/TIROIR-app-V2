@@ -1,7 +1,7 @@
 import { readFileSync } from 'fs'
 import { join } from 'path'
 import { describe, expect, test } from 'vitest'
-import { canOffer, isSaleShare, saleHref } from '../lib/shareSale'
+import { BUYER_MONEY_COLUMNS, buyerAttributes, buyerFields, canOffer, isSaleShare, managesShare, saleHref } from '../lib/shareSale'
 import { mergeShareOptions, publicShareOptions } from '../lib/shareSettings'
 
 describe('« Faire une offre » depuis un partage', () => {
@@ -35,7 +35,29 @@ describe('« Faire une offre » depuis un partage', () => {
   test('les pages passent par lib/shareSale', () => {
     const share = readFileSync(join(__dirname, '../pages/s/[token].tsx'), 'utf8')
     const object = readFileSync(join(__dirname, '../pages/s/[token]/[objectId].tsx'), 'utf8')
-    expect(share).toContain('saleShare: isSaleShare(link.options)')
+    expect(share).toContain('const saleShare = isSaleShare(link.options)')
     expect(object).toContain('canOffer(object, isSaleShare(link.options))')
+  })
+})
+
+describe('le lien d’une vente montre la vue acheteur', () => {
+  test('le vendeur voit sa vente comme un acheteur, sauf par ?gerer=1', () => {
+    expect(managesShare(true, true, undefined)).toBe(false)
+    expect(managesShare(true, true, '1')).toBe(true)
+  })
+
+  test('?gerer=1 ne donne rien à un autre compte ni à un visiteur', () => {
+    for (const sale of [true, false]) expect(managesShare(sale, false, '1')).toBe(false)
+  })
+
+  test('partage ordinaire : rien ne change pour son propriétaire', () => {
+    expect(managesShare(false, true, undefined)).toBe(true)
+  })
+
+  test('un acheteur ne reçoit ni prix d’achat, ni estimation, ni emplacement, ni numéro de série', () => {
+    for (const c of ['purchase_price', 'purchase_date', 'market_value', 'user_value', 'deposit_amount']) expect(BUYER_MONEY_COLUMNS).not.toContain(c)
+    expect(buyerFields({ values: true, location: true, insurance: true })).toEqual({ values: true, location: false, insurance: false })
+    expect(buyerAttributes({ brand: 'X', taille: 'M', serial_number: '1', 'n_srie': '2', estimated_value: 3, "Prix d'achat": 4 })).toEqual({ brand: 'X', taille: 'M' })
+    expect(buyerAttributes(null)).toBe(null)
   })
 })

@@ -54,7 +54,7 @@ export default function ShareListingsPage({ token, items, shareUrl, saleReady }:
       shareUrl={shareUrl}
       saleReady={saleReady}
       apiUrl={`/api/shares/${encodeURIComponent(token)}/listing`}
-      backHref={`/s/${token}`}
+      backHref={`/s/${token}?gerer=1`}
     />
   )
 }

@@ -3,7 +3,7 @@ import type { GetServerSidePropsContext } from 'next'
 import Head from 'next/head'
 import { cleanWelcome } from '../../lib/shareWelcome'
 import { isPublicSale } from '../../lib/shareJoin'
-import { canOffer, isSaleShare, saleHref } from '../../lib/shareSale'
+import { BUYER_MONEY_COLUMNS, buyerAttributes, buyerFields, canOffer, isSaleShare, managesShare, MANAGE_PARAM, saleHref } from '../../lib/shareSale'
 import { auctionsEnabled } from '../../lib/auction'
 import { shareAuctionBadges } from '../../lib/auctionServer'
 import type { ShareAuctionBadge } from '../../lib/shareAuctions'
@@ -110,6 +110,10 @@ interface Props {
   welcome?: string | null
   /** « Ce partage est une vente » (options.sale_mode, lib/shareSale). */
   saleShare?: boolean
+  /** Le vendeur regarde sa vente comme un acheteur. */
+  sellerPreview?: boolean
+  /** Le vendeur est dans ses outils, sur un partage de vente. */
+  sellerTools?: boolean
   /** Enchère en cours par objet (une vente par objet, lib/shareAuctions). */
   auctions?: Record<string, ShareAuctionBadge>
   /** Les enchères sont ouvertes sur le site (AUCTIONS). */
@@ -212,7 +216,23 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
   } catch { /* le partage s'affiche quand même */ }
 
   const ids: string[] = Array.isArray(link.object_ids) ? link.object_ids : []
-  const fields: ShareFields = { ...ALL_FIELDS, ...(link.options?.fields ?? {}) }
+  // Qui regarde : getUser() vérifie le jeton auprès de Supabase, une session
+  // simplement décodée ne suffit pas à montrer la vue du propriétaire.
+  let viewerId: string | null = null
+  try {
+    const { data } = await serverSupabase(ctx).auth.getUser()
+    viewerId = data.user?.id ?? null
+  } catch {
+    viewerId = null
+  }
+  const isAccountOwner = viewerId !== null && viewerId === link.user_id
+  const saleShare = isSaleShare(link.options)
+  const isOwner = managesShare(saleShare, isAccountOwner, ctx.query[MANAGE_PARAM])
+  /** Un acheteur devant une vente : rien de ce qui regarde le vendeur seul n'est chargé. */
+  const asBuyer = saleShare && !isOwner
+
+  const shared: ShareFields = { ...ALL_FIELDS, ...(link.options?.fields ?? {}) }
+  const fields = asBuyer ? buyerFields(shared) : shared
 
   /**
    * Ce qu'un partage masque n'est PAS chargé.
@@ -227,7 +247,7 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
     ...(fields.description ? ['description'] : []),
     ...(fields.location ? ['location_note'] : []),
     ...(fields.attributes ? ['attributes'] : []),
-    ...(fields.values ? [
+    ...(fields.values ? asBuyer ? BUYER_MONEY_COLUMNS : [
       'market_value', 'user_value', 'value_currency',
       'purchase_price', 'purchase_currency', 'purchase_date',
       'sale_price', 'sale_price_lot', 'deposit_amount',
@@ -290,30 +310,22 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
     purchase_price: null, purchase_currency: null, purchase_date: null,
     sale_price: null, sale_price_lot: null, deposit_amount: null,
     ...o,
+    ...(asBuyer ? { attributes: buyerAttributes(o.attributes) } : {}),
     insured: fields.insurance ? Boolean(o.insured || insuredIds.has(o.id)) : null,
     cover_url: coverUrls[o.id] ?? null,
   }))
 
-  // Qui regarde : getUser() vérifie le jeton auprès de Supabase, une session
-  // simplement décodée ne suffit pas à montrer la vue du propriétaire.
-  let viewerId: string | null = null
-  try {
-    const { data } = await serverSupabase(ctx).auth.getUser()
-    viewerId = data.user?.id ?? null
-  } catch {
-    viewerId = null
-  }
   const { collection, wishes } = await loadShareSuggestions(supabase, link, viewerId)
   // Le palier n'est lu que pour le propriétaire : aucun autre visiteur n'en a l'usage.
   let canList = false
-  if (viewerId !== null && viewerId === link.user_id) {
+  if (isOwner) {
     const { data: owner } = await supabase.from('profiles').select('plan, pro_expires_at').eq('id', viewerId).single()
     canList = canPrepareListing(owner?.plan, owner?.pro_expires_at)
   }
   const suggestions: SuggestionsProps = {
     collection,
     wishes,
-    isOwner: viewerId !== null && viewerId === link.user_id,
+    isOwner,
     canList,
     isLoggedIn: viewerId !== null,
     suggestLocked: Boolean(link.options?.password_protected) && !hasSignedCookie(token, ctx.req, link.options?.password_hash),
@@ -323,7 +335,7 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
     ? await shareAuctionBadges(supabase, link.user_id, objects.map(o => o.id)).catch(() => ({}))
     : {}
   // Le cœur : sur les objets qu'on peut acheter, pas pour le propriétaire.
-  const likeIds = suggestions.isOwner ? [] : objects
+  const likeIds = isAccountOwner ? [] : objects
     .filter(o => !auctions[o.id]?.sold && likeable(o, isSaleShare(link.options), Boolean(auctions[o.id])))
     .map(o => o.id)
   const likes = await likesOn(supabase, likeIds, { userId: viewerId, anonId: anonIdOf(ctx.req) }).catch(() => ({}))
@@ -337,7 +349,9 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
       allowDownload: link.options?.allow_download ?? false,
       fields,
       expiresAt: link.expires_at ?? null,
-      saleShare: isSaleShare(link.options),
+      saleShare,
+      sellerPreview: asBuyer && isAccountOwner,
+      sellerTools: saleShare && isOwner,
       auctionsOn: auctionsEnabled(),
       auctions,
       likes,
@@ -465,7 +479,7 @@ function sortObjects(objects: SharedObject[], key: SortKey | null, dir: SortDir,
   })
 }
 
-export default function ShareV2Page({ token, title, objects, allowDownload, fields = ALL_FIELDS, expiresAt, error, gated, welcome, saleShare = false, auctions = {}, auctionsOn = false, likes = {}, suggestions }: Props) {
+export default function ShareV2Page({ token, title, objects, allowDownload, fields = ALL_FIELDS, expiresAt, error, gated, welcome, saleShare = false, sellerPreview = false, sellerTools = false, auctions = {}, auctionsOn = false, likes = {}, suggestions }: Props) {
   const router = useRouter()
   const { t: { share: t }, locale } = useCopy()
   const tl = t.list
@@ -484,7 +498,7 @@ export default function ShareV2Page({ token, title, objects, allowDownload, fiel
   const [justSuggested, setJustSuggested] = useState(false)
 
   // Le « + » : collection déterminée, suggestions activées, pas le propriétaire.
-  const canSuggest = Boolean(collection) && suggestionsEnabled && !isOwner
+  const canSuggest = Boolean(collection) && suggestionsEnabled && !isOwner && !sellerPreview
   const wishesInGrid = visibleWishes(triage)
   const pending = pendingWishes(triage)
 
@@ -627,7 +641,8 @@ export default function ShareV2Page({ token, title, objects, allowDownload, fiel
   ]
 
   // Le partage peut masquer tout le bloc monétaire d'un coup.
-  const moneyCols = fields.values ? allMoneyCols : []
+  // Une vente, côté acheteur : le prix de vente seulement.
+  const moneyCols = !fields.values ? [] : saleShare && !isOwner ? allMoneyCols.filter(c => c.key === 'sale_price') : allMoneyCols
 
   /**
    * Total par colonne monétaire (EUR — devise dominante du partage).
@@ -700,9 +715,24 @@ export default function ShareV2Page({ token, title, objects, allowDownload, fiel
         <HeaderTiroirWeb />
 
         <main className="main">
-          <Link href="/mes-partages" legacyBehavior passHref>
-            <a className="back-link">{tl.backToMyShares}</a>
-          </Link>
+          {/* Réservé au propriétaire : un acheteur n'a pas de partages où retourner. */}
+          {(isOwner || sellerPreview) && (
+            <Link href="/mes-partages" legacyBehavior passHref>
+              <a className="back-link">{tl.backToMyShares}</a>
+            </Link>
+          )}
+
+          {sellerPreview && (
+            <p className="suggest-ok" role="status">
+              {tl.buyerPreview}{' '}
+              <Link href={`/s/${token}?${MANAGE_PARAM}=1`} legacyBehavior passHref><a><strong>{tl.manageSale}</strong></a></Link>
+            </p>
+          )}
+          {sellerTools && (
+            <p className="suggest-ok">
+              <Link href={`/s/${token}`} legacyBehavior passHref><a><strong>{tl.asBuyer}</strong></a></Link>
+            </p>
+          )}
 
           {error ? (
             <div className="error-state">
@@ -811,7 +841,7 @@ export default function ShareV2Page({ token, title, objects, allowDownload, fiel
                     <div
                       key={obj.id}
                       className="card"
-                      onClick={() => router.push(`/s/${token}/${obj.id}`)}
+                      onClick={() => router.push(`/s/${token}/${obj.id}${sellerTools ? `?${MANAGE_PARAM}=1` : ''}`)}
                       role="button"
                       tabIndex={0}
                     >
@@ -916,7 +946,7 @@ export default function ShareV2Page({ token, title, objects, allowDownload, fiel
                       {sortedObjects.map(obj => (
                         <tr
                           key={obj.id}
-                          onClick={() => selecting ? toggleSelected(obj.id) : router.push(`/s/${token}/${obj.id}`)}
+                          onClick={() => selecting ? toggleSelected(obj.id) : router.push(`/s/${token}/${obj.id}${sellerTools ? `?${MANAGE_PARAM}=1` : ''}`)}
                         >
                           {selecting && (
                             <td className="td-check" onClick={e => e.stopPropagation()}>

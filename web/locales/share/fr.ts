@@ -77,6 +77,9 @@ const shareFr = {
   },
   list: {
     backToMyShares: '← Retour à mes partages',
+    buyerPreview: 'Tu vois ta vente comme un acheteur.',
+    manageSale: 'Gérer ma vente',
+    asBuyer: 'Voir comme un acheteur',
     notFoundTitle: 'Lien introuvable',
     expiredSub: 'Demande un nouveau lien au propriétaire.',
     notFoundSub: 'Vérifie l\'adresse ou demande un nouveau lien.',
