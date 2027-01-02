@@ -34,14 +34,23 @@ function parseAuthParams(url: string): URLSearchParams {
 export default function ResetPasswordScreen() {
   const router = useRouter()
   const { t } = useTranslation()
-  // useURL couvre les deux cas : app lancée par le lien, et app déjà ouverte.
-  const url = Linking.useURL()
+  // useLinkingURL donne tout de suite le dernier lien reçu. useURL le ratait
+  // quand l'app était déjà ouverte : le lien arrive avant que cet écran
+  // existe, et la page restait sur « Ouverture du lien… ».
+  const url = Linking.useLinkingURL()
 
   const [phase, setPhase] = useState<Phase>('opening')
   const [password, setPassword] = useState('')
   const [confirm, setConfirm] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
+
+  // Filet : jamais bloqué à l'ouverture, on propose un nouveau lien.
+  useEffect(() => {
+    if (phase !== 'opening') return
+    const timer = setTimeout(() => setPhase(p => (p === 'opening' ? 'invalid' : p)), 15000)
+    return () => clearTimeout(timer)
+  }, [phase])
 
   useEffect(() => {
     if (!url || phase === 'ready' || phase === 'done') return
