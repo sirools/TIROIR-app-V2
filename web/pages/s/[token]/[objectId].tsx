@@ -3,7 +3,8 @@ import type { GetServerSidePropsContext } from 'next'
 import Head from 'next/head'
 import Link from 'next/link'
 import { isPublicSale } from '../../../lib/shareJoin'
-import { BUYER_MONEY_COLUMNS, buyerAttributes, buyerFields, canOffer, isSaleShare, managesShare, MANAGE_PARAM, saleHref } from '../../../lib/shareSale'
+import { BUYER_MONEY_COLUMNS, buyerAttributes, canOffer, isSaleShare, managesShare, MANAGE_PARAM, saleHref } from '../../../lib/shareSale'
+import { visibleFields } from '../../../lib/sharePrivacy'
 import LikeButton from '../../../components/share/LikeButton'
 import SellerPanel, { type SellerPanelData } from '../../../components/share/SellerPanel'
 import { visitCountry } from '../../../lib/bridgeAdvice'
@@ -227,8 +228,8 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
   const isOwner = managesShare(saleShare, isAccountOwner, ctx.query[MANAGE_PARAM])
   const asBuyer = saleShare && !isOwner
 
-  const shared: ShareFields = { ...ALL_FIELDS, ...(link.options?.fields ?? {}) }
-  const fields = asBuyer ? buyerFields(shared) : shared
+  // Emplacement et assurance : jamais sur un lien ouvert (lib/sharePrivacy.ts).
+  const fields = visibleFields(link.options, isOwner)
 
   /**
    * Ce qu'un partage masque n'est PAS chargé — voir la page de liste : les
