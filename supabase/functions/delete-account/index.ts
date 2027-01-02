@@ -5,6 +5,35 @@ const CORS_HEADERS: Record<string, string> = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 }
 
+// Site public : c'est lui qui parle à Stripe (la clé n'est que chez lui).
+const SITE = Deno.env.get('SITE_URL') ?? 'https://tiroir.app'
+const SITE_HOSTS = ['tiroir.app', 'www.tiroir.app']
+
+/** Arrête les abonnements du site du compte ; faux si ce n'est pas confirmé. */
+async function endSiteSubscriptions(authorization: string): Promise<boolean> {
+  let url = `${SITE}/api/stripe/end-for-deletion`
+  try {
+    // Redirection (www ou non) suivie à la main : fetch retirerait le jeton.
+    for (let i = 0; i < 2; i++) {
+      const res = await fetch(url, {
+        method: 'POST', redirect: 'manual',
+        headers: { Authorization: authorization, 'Content-Type': 'application/json' }, body: '{}',
+      })
+      const next = res.status >= 300 && res.status < 400 ? res.headers.get('location') : null
+      if (!next) {
+        if (!res.ok) console.error(`[delete-account] arrêt des abonnements : HTTP ${res.status}`)
+        return res.ok
+      }
+      const target = new URL(next, url)
+      if (target.protocol !== 'https:' || !SITE_HOSTS.includes(target.hostname)) return false
+      url = target.href
+    }
+  } catch (e) {
+    console.error('[delete-account] arrêt des abonnements', (e as Error).message)
+  }
+  return false
+}
+
 function err(status: number, code: string, message?: string): Response {
   return new Response(JSON.stringify({ ok: false, code, message }), {
     status,
@@ -43,6 +72,15 @@ Deno.serve(async (req: Request) => {
   })
 
   console.log(`[delete-account] Début suppression pour user ${user.id}`)
+
+  // 0. Abonnement du site : arrêté avant d'effacer quoi que ce soit, sinon
+  //    un compte supprimé continuerait à être prélevé. Un abonnement Apple
+  //    ou Google ne s'arrête que chez eux : l'app prévient avant.
+  const { data: billing, error: billingError } = await adminClient
+    .from('profiles').select('stripe_customer_id').eq('id', user.id).maybeSingle()
+  if (billingError || (billing?.stripe_customer_id && !(await endSiteSubscriptions(authHeader)))) {
+    return err(502, 'BILLING_NOT_STOPPED', "L'abonnement n'a pas pu être arrêté : rien n'a été supprimé.")
+  }
 
   // 1. Supprimer les fichiers Storage (object-images)
   const { data: storageFiles } = await adminClient.storage

@@ -2,7 +2,7 @@
   "expo": {
     "name": "Tiroir",
     "slug": "tiroir-v2",
-    "version": "4.4.1",
+    "version": "4.4.2",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",

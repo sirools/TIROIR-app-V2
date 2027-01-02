@@ -7,6 +7,8 @@ import { useRouter } from 'expo-router'
 import { useTranslation } from 'react-i18next'
 import i18next from 'i18next'
 import { legalUrl } from '@/lib/legalLinks'
+import { subscriptionOwner } from '@/lib/plan'
+import { openManageSubscription } from '@/lib/manageSubscription'
 import { ArrowLeft, ChevronRight, Lock, FileText, Shield, Trash2, Languages, Globe, Compass } from 'lucide-react-native'
 import { supabase } from '@/lib/supabase'
 import { useAuth } from '@/features/auth/AuthContext'
@@ -97,10 +99,28 @@ export default function SettingsScreen() {
 
   // ── Supprimer le compte ──────────────────────────────────────────────────
 
+  // Apple et Google continuent de prélever après la suppression du compte :
+  // seul le client peut les arrêter, on le dit avant. L'abonnement du site,
+  // lui, est arrêté par la fonction delete-account.
   function handleDeleteAccount() {
+    if (subscriptionOwner(profile) !== 'store') return askDeleteAccount()
+    Alert.alert(t('settings.deleteStoreTitle'), t('settings.deleteStoreMessage'), [
+      {
+        text: t('profile.manageSubscription'),
+        onPress: () => {
+          openManageSubscription('store').catch(() => Alert.alert(t('common.error'), t('profile.manageSubError')))
+        },
+      },
+      { text: t('settings.deleteStoreContinue'), style: 'destructive', onPress: askDeleteAccount },
+      { text: t('common.cancel'), style: 'cancel' },
+    ])
+  }
+
+  function askDeleteAccount() {
+    const message = t('settings.deleteMessage')
     Alert.alert(
       t('settings.deleteTitle'),
-      t('settings.deleteMessage'),
+      subscriptionOwner(profile) === 'web' ? `${message}\n\n${t('settings.deleteWebNotice')}` : message,
       [
         { text: t('common.cancel'), style: 'cancel' },
         {
@@ -137,7 +157,10 @@ export default function SettingsScreen() {
       await signOut()
     } catch (e: any) {
       setDeletingAccount(false)
-      Alert.alert(t('common.error'), e.message ?? t('settings.deleteFailed'))
+      // Réponse de la fonction : l'abonnement du site n'a pas pu être
+      // arrêté, rien n'a été supprimé.
+      const body = await e?.context?.json?.().catch(() => null)
+      Alert.alert(t('common.error'), t(body?.code === 'BILLING_NOT_STOPPED' ? 'settings.deleteBillingFailed' : 'settings.deleteFailed'))
     }
   }
 
