@@ -39,11 +39,16 @@ export function tierForProduct(productId: unknown): StoreTier | null {
 }
 
 // Événements RevenueCat : abonnement actif…
+//
+// PRODUCT_CHANGE n'y est pas : il annonce un changement sans dire qu'il a
+// pris effet. Une baisse (Pro → Premium) ne compte qu'au renouvellement,
+// le client a payé Pro jusque-là. Dans tous les cas RevenueCat envoie
+// RENEWAL (ou INITIAL_PURCHASE chez Google) avec le nouveau produit quand
+// le changement est effectif : c'est lui qui change le palier.
 export const ACTIVE_EVENTS = new Set([
   'INITIAL_PURCHASE',
   'RENEWAL',
   'UNCANCELLATION',
-  'PRODUCT_CHANGE',
   'TRANSFER',
 ])
 
@@ -54,7 +59,6 @@ export const ACTIVE_EVENTS = new Set([
 export type StoreEvent = {
   type: string
   product_id?: unknown
-  new_product_id?: unknown
   expiration_at_ms?: unknown
 }
 export type CurrentProfile = {
@@ -83,7 +87,8 @@ const isInvoicedPro = (p: CurrentProfile, today: string) =>
  *   période non échue) n'est jamais modifié par les stores.
  * - Un abonné du site (Stripe) en cours non plus : son palier ne suit que
  *   le webhook Stripe (apply_stripe_subscription).
- * - Changement de produit : c'est le nouveau produit qui compte.
+ * - Changement de produit annoncé (PRODUCT_CHANGE) : rien, tant que le
+ *   nouveau produit n'est pas effectif (voir ACTIVE_EVENTS).
  * - Fin de l'accès (endsAccess) : on ne retombe en gratuit que si c'est
  *   l'abonnement en cours qui s'arrête (la fin d'un Premium remplacé par un
  *   Pro ne coupe pas le Pro).
@@ -97,8 +102,7 @@ export function nextPlan(
   if (hasLiveWebSubscription(profile)) return null
 
   if (ACTIVE_EVENTS.has(event.type)) {
-    const product = event.type === 'PRODUCT_CHANGE' ? event.new_product_id ?? event.product_id : event.product_id
-    const tier = tierForProduct(product)
+    const tier = tierForProduct(event.product_id)
     if (!tier) return null
     // Un ancien Pro sur facture, échu, qui s'abonne au Pro des stores : on
     // réécrit le palier pour effacer ses dates de facture.
@@ -126,8 +130,7 @@ export function duplicateSubscription(
   today: string = new Date().toISOString().slice(0, 10),
 ): 'web' | 'invoice' | null {
   if (!ACTIVE_EVENTS.has(event.type) || event.type === 'TRANSFER') return null
-  const product = event.type === 'PRODUCT_CHANGE' ? event.new_product_id ?? event.product_id : event.product_id
-  if (!tierForProduct(product)) return null
+  if (!tierForProduct(event.product_id)) return null
   if (hasLiveWebSubscription(profile)) return 'web'
   if (isInvoicedPro(profile, today)) return 'invoice'
   return null
@@ -149,8 +152,7 @@ export function storeSubscriptionRow(event: StoreEvent & {
 }): StoreSubscriptionRow | null {
   const source = event.store === 'APP_STORE' || event.store === 'MAC_APP_STORE' ? 'apple'
     : event.store === 'PLAY_STORE' ? 'google' : null
-  const product = event.type === 'PRODUCT_CHANGE' ? event.new_product_id ?? event.product_id : event.product_id
-  const tier = tierForProduct(product)
+  const tier = tierForProduct(event.product_id)
   const id = event.original_transaction_id ?? event.transaction_id
   if (!source || !tier || (typeof id !== 'string' && typeof id !== 'number')) return null
   const status = ACTIVE_EVENTS.has(event.type) || event.type === 'CANCELLATION' ? 'active'
@@ -162,7 +164,7 @@ export function storeSubscriptionRow(event: StoreEvent & {
     source,
     external_id: String(id),
     tier,
-    period: /annual|yearly|year/.test(String(baseId(product))) ? 'yearly' : 'monthly',
+    period: /annual|yearly|year/.test(String(baseId(event.product_id))) ? 'yearly' : 'monthly',
     status,
     period_end: ms ? new Date(ms).toISOString() : null,
     cancel_at_period_end: event.type === 'CANCELLATION',
