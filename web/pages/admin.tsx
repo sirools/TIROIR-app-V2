@@ -1389,6 +1389,8 @@ interface ProAccount {
   plan_source?: string | null
   stripe_subscription_id?: string | null
   subscription_status?: string | null
+  subscription_period_end?: string | null
+  subscription_cancel_at_period_end?: boolean | null
 }
 
 const EMPTY_PRO_FORM = { pro_expires_at: '', pro_invoice_ref: '', pro_company: '' }
@@ -1570,6 +1572,8 @@ function ProAccountsPanel({ settings }: { settings: AppSettings }) {
   const [stripeId, setStripeId] = useState<string | null>(null)
   const [stripeForm, setStripeForm] = useState(EMPTY_STRIPE_FORM)
   const [notice, setNotice] = useState<string | null>(null)
+  /** Compte payé par Apple ou Google : page où le client arrête lui-même. */
+  const [stopLink, setStopLink] = useState<string | null>(null)
 
   function openStripeForm(a: ProAccount) {
     setOpenId(null)
@@ -1641,10 +1645,15 @@ function ProAccountsPanel({ settings }: { settings: AppSettings }) {
   async function setPlan(a: ProAccount, target: PlanKey) {
     if (target === a.effective_plan) return
     const label = PLAN_META[target].label
-    if (!window.confirm(`Passer ${a.email} en « ${label} » ?`)) return
+    const paidOnSite = a.plan_source === 'web' && !!a.stripe_subscription_id && LIVE_SUB.includes(a.subscription_status ?? '')
+    if (!window.confirm(target === 'free' && paidOnSite
+      ? `Arrêter l’abonnement de ${a.email} à la fin de la période déjà payée ? L’accès reste ouvert jusque-là.`
+      : `Passer ${a.email} en « ${label} » ?`)) return
 
     setBusy(true)
     setError(null)
+    setNotice(null)
+    setStopLink(null)
     const res = await fetch('/api/admin/pro-accounts', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -1657,10 +1666,14 @@ function ProAccountsPanel({ settings }: { settings: AppSettings }) {
       }),
     })
     setBusy(false)
+    const j = await res.json().catch(() => ({}))
     if (!res.ok) {
-      const j = await res.json().catch(() => ({}))
       setError(j.error ?? 'Échec de la mise à jour')
+      if (j.manageUrl && !j.cancelled) setStopLink(j.manageUrl)
       return
+    }
+    if (j.outcome === 'cancel_scheduled') {
+      setNotice(`${a.email} : plus aucun prélèvement. Accès jusqu’${j.periodEnd ? `au ${fmtDate(j.periodEnd)}` : 'à la fin de la période payée'}, puis gratuit.`)
     }
     setOpenId(null)
     setForm(EMPTY_PRO_FORM)
@@ -1714,6 +1727,20 @@ function ProAccountsPanel({ settings }: { settings: AppSettings }) {
       {error && (
         <div style={{ ...s.settingsCard, borderColor: '#C0392B' }}>
           <span style={s.alertText}>{error}</span>
+          {stopLink && (
+            <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center', marginTop: 10 }}>
+              <a href={stopLink} target="_blank" rel="noreferrer" style={{ fontSize: 14, wordBreak: 'break-all' }}>{stopLink}</a>
+              <button
+                style={s.scenarioBtn}
+                onClick={() => {
+                  navigator.clipboard?.writeText(`Bonjour, pour arrêter votre abonnement Tiroir, ouvrez cette page et choisissez Tiroir : ${stopLink}\nVous gardez votre accès jusqu’à la fin de la période déjà payée.`)
+                    .then(() => setNotice('Message copié, à coller dans un e-mail au client.'), () => {})
+                }}
+              >
+                Copier le message pour le client
+              </button>
+            </div>
+          )}
         </div>
       )}
       {notice && (
@@ -1759,7 +1786,8 @@ function ProAccountsPanel({ settings }: { settings: AppSettings }) {
                     {a.pro_expires_at ? ` · ${expired ? 'expiré le' : "jusqu'au"} ${a.pro_expires_at}` : ''}
                     {a.pro_invoice_ref ? ` · facture ${a.pro_invoice_ref}` : ''}
                     {a.stripe_subscription_id && LIVE_SUB.includes(a.subscription_status ?? '')
-                      ? ` · abonnement Stripe ${a.subscription_status === 'past_due' ? 'en retard de paiement' : 'actif'}`
+                      ? ` · abonnement Stripe ${a.subscription_status === 'past_due' ? 'en retard de paiement' : 'actif'}${a.subscription_cancel_at_period_end
+                        ? `, arrêté${a.subscription_period_end ? ` : accès jusqu’au ${fmtDate(a.subscription_period_end)}` : ''}` : ''}`
                       : a.plan_source === 'app' ? ' · abonnement des stores' : ''}
                   </div>
                   {a.effective_plan === 'pro' && a.plan_source !== 'app'
@@ -1914,6 +1942,8 @@ function ProAccountsPanel({ settings }: { settings: AppSettings }) {
 
       <p style={s.footnote}>
         Le palier Professionnel se vend sur facture : laisser la date de fin vide = abonnement ouvert, sans échéance.
+        « Gratuit » arrête aussi le paiement d&apos;un abonnement du site, à la fin de la période payée. Un abonnement Apple ou
+        Google ne peut être arrêté que par le client : la page donne le lien à lui envoyer.{' '}
         Passer un compte en Premium à la main reste possible, mais une synchronisation RevenueCat le réécrira s&apos;il
         possède un abonnement store — les comptes Pro, eux, sont exclus de cette synchronisation.
       </p>

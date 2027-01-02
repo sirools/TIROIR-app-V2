@@ -32,11 +32,20 @@ describe('produits des stores', () => {
 describe('nextPlan', () => {
   const ev = (type: string, product_id?: string, new_product_id?: string) => ({ type, product_id, new_product_id })
 
-  test('achat Premium, puis Pro', () => {
+  test('achat Premium, ou Pro', () => {
     expect(nextPlan(ev('INITIAL_PURCHASE', 'tiroir_premium_monthly'), free, TODAY)).toBe('premium')
     expect(nextPlan(ev('INITIAL_PURCHASE', 'tiroir_pro_monthly'), free, TODAY)).toBe('pro')
-    expect(nextPlan(ev('PRODUCT_CHANGE', 'tiroir_premium_monthly', 'tiroir_pro_monthly'), premium, TODAY)).toBe('pro')
-    expect(nextPlan(ev('PRODUCT_CHANGE', 'tiroir_pro_monthly', 'tiroir_premium_annual'), storePro, TODAY)).toBe('premium')
+  })
+
+  test('Pro → Premium : Pro gardé jusqu’au renouvellement, déjà payé', () => {
+    expect(nextPlan(ev('PRODUCT_CHANGE', 'tiroir_pro_monthly', 'tiroir_premium_annual'), storePro, TODAY)).toBeNull()
+    expect(nextPlan(ev('RENEWAL', 'tiroir_premium_annual'), storePro, TODAY)).toBe('premium')
+  })
+
+  test('Premium → Pro : immédiat, par l’événement qui accompagne l’annonce', () => {
+    expect(nextPlan(ev('PRODUCT_CHANGE', 'tiroir_premium_monthly', 'tiroir_pro_monthly'), premium, TODAY)).toBeNull()
+    expect(nextPlan(ev('RENEWAL', 'tiroir_pro_monthly'), premium, TODAY)).toBe('pro') // Apple
+    expect(nextPlan(ev('INITIAL_PURCHASE', 'tiroir_pro_monthly:monthly'), premium, TODAY)).toBe('pro') // Google
   })
 
   test('renouvellement sans changement : rien à écrire', () => {
@@ -76,6 +85,8 @@ describe('journal des abonnements (stores)', () => {
     expect(storeSubscriptionRow({ ...base, type: 'BILLING_ISSUE' })?.status).toBe('past_due')
     expect(storeSubscriptionRow({ ...base, type: 'CANCELLATION' })).toMatchObject({ status: 'active', cancel_at_period_end: true })
     expect(storeSubscriptionRow({ ...base, type: 'EXPIRATION', store: 'PLAY_STORE', product_id: 'tiroir_pro_monthly' })).toMatchObject({ source: 'google', tier: 'pro', period: 'monthly', status: 'expired' })
+    // Changement annoncé : le journal garde l'offre en cours.
+    expect(storeSubscriptionRow({ ...base, type: 'PRODUCT_CHANGE' })).toBeNull()
     // Pack de crédits, store inconnu : pas d'abonnement.
     expect(storeSubscriptionRow({ ...base, type: 'NON_RENEWING_PURCHASE', product_id: 'tiroir_credits_50' })).toBeNull()
     expect(storeSubscriptionRow({ ...base, type: 'INITIAL_PURCHASE', store: 'STRIPE' })).toBeNull()
@@ -92,7 +103,6 @@ describe('double abonnement (audit du 09/11/2026)', () => {
     expect(nextPlan(ev('INITIAL_PURCHASE', 'tiroir_pro_monthly'), webPremium, TODAY)).toBeNull()
     expect(duplicateSubscription(ev('INITIAL_PURCHASE', 'tiroir_pro_monthly'), webPremium, TODAY)).toBe('web')
     expect(duplicateSubscription(ev('RENEWAL', 'premiummensuel'), webPremium, TODAY)).toBe('web')
-    expect(duplicateSubscription(ev('PRODUCT_CHANGE', 'tiroir_premium_monthly', 'tiroir_pro_annual'), webPremium, TODAY)).toBe('web')
   })
 
   test('Pro sur facture en cours : signalé ; échu : achat normal', async () => {

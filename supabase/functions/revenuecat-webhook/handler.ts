@@ -112,7 +112,7 @@ export async function handleRevenueCatWebhook(req: Request, deps: WebhookDeps): 
       action: 'purchase.duplicate',
       payload: {
         other_source: duplicate, event_type: eventType, plan: profile?.plan ?? null,
-        product_id: event.new_product_id ?? event.product_id ?? null, store: event.store ?? null,
+        product_id: event.product_id ?? null, store: event.store ?? null,
       },
     })
     if (dupError) console.warn('[revenuecat-webhook] activity_log duplicate', dupError.message)
