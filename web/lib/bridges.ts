@@ -43,8 +43,13 @@ export function bridgeOf(obj: { status: string | null; listing_platform?: string
   return obj.status === 'for_sale' && isBridge(obj.listing_platform) ? obj.listing_platform : null
 }
 
-/** La pièce est en vente sur une autre plateforme : plus d'enchère, d'offre ni de « j'aime » ici. */
-export const onOtherPlatform = (obj: { status: string | null; listing_platform?: string | null }) => bridgeOf(obj) !== null
+/**
+ * La pièce est en vente sur une autre plateforme, qui encaisse elle-même
+ * (eBay compris) : plus d'enchère, d'offre ni de « j'aime » ici. Leboncoin
+ * n'en est pas : l'annonce sert de vitrine et peut renvoyer vers Tiroir.
+ */
+export const onOtherPlatform = (obj: { status: string | null; listing_platform?: string | null }) =>
+  bridgeOf(obj) !== null || (obj.status === 'for_sale' && obj.listing_platform === 'ebay')
 
 const GONE = ['sold', 'given', 'lost']
 

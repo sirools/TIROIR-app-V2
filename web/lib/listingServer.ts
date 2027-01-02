@@ -3,6 +3,7 @@
 // lien de partage et de l'inventaire, qui font d'abord leurs contrôles
 // (session vérifiée, propriétaire, palier). Tout est borné à `userId`.
 import type { SupabaseClient } from '@supabase/supabase-js'
+import { afterGone, isPromised, isSaleLocked } from './saleLock'
 import { saleUpdate, type ListingInput, type Platform, type SaleAction } from './listing'
 
 export type ListingPhoto = { thumb: string; full: string }
@@ -74,9 +75,18 @@ export async function loadListingItems(
 export async function declareSale(
   admin: SupabaseClient, userId: string, ids: string[],
   opts: { action: SaleAction; price: number | null; platform: Platform },
-): Promise<{ ok: boolean; reason?: 'NOT_OWNED' | 'DB'; objects: unknown[] }> {
-  const { data: rows } = await admin.from('objects').select('id, quantity').in('id', ids).eq('user_id', userId)
+): Promise<{ ok: boolean; reason?: 'NOT_OWNED' | 'NOT_AVAILABLE' | 'DB'; objects: unknown[] }> {
+  const { data: rows } = await admin.from('objects').select('id, quantity, status').in('id', ids).eq('user_id', userId)
   if (!rows || rows.length !== ids.length) return { ok: false, reason: 'NOT_OWNED', objects: [] }
+
+  // Déjà vendu, réservé ou en cours de paiement : pas d'annonce par-dessus.
+  if (opts.action === 'list') {
+    try {
+      for (const row of rows) {
+        if (['sold', 'given', 'lost'].includes(row.status ?? '') || await isPromised(admin, row.id)) return { ok: false, reason: 'NOT_AVAILABLE', objects: [] }
+      }
+    } catch (e) { console.error('declareSale', (e as Error).message); return { ok: false, reason: 'DB', objects: [] } }
+  }
 
   const now = new Date().toISOString()
   const objects: unknown[] = []
@@ -85,11 +95,13 @@ export async function declareSale(
     const { data, error } = await admin
       .from('objects').update(patch).eq('id', row.id).eq('user_id', userId)
       .select(SALE_COLUMNS).single()
+    if (isSaleLocked(error)) return { ok: false, reason: 'NOT_AVAILABLE', objects }
     if (error || !data) {
       console.error('declareSale', opts.action, error?.message)
       return { ok: false, reason: 'DB', objects }
     }
     objects.push(data)
   }
+  if (opts.action === 'sold') await afterGone({ admin, userId }, ids, 'vendu sur Leboncoin')
   return { ok: true, objects }
 }

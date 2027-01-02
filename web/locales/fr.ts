@@ -772,7 +772,7 @@ const fr = {
         confirmSold: 'Confirmer la vente',
         withdraw: 'Retirer de {platform}',
         invalidPrice: 'Indique un prix entre 1 € et 100 000 €.',
-        notAllowed: 'Impossible pour cette pièce maintenant : elle est peut-être aux enchères. Recharge la page.',
+        notAllowed: 'Impossible pour cette pièce maintenant : elle est peut-être aux enchères, réservée ou en cours de paiement. Recharge la page.',
         error: 'Ça n\'a pas marché. Réessaie dans un instant.',
         copyOpen: 'Copier le texte et ouvrir {platform}',
         severalHint: 'Tiroir suit une seule plateforme à la fois : choisis la principale avec « C\'est en ligne ». Dès que la pièce est vendue, retire l\'annonce des autres.',

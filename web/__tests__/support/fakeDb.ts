@@ -45,12 +45,16 @@ export function fakeDb(seed: Record<string, Row[]>, emails: Record<string, strin
     neq(col: string, v: unknown) { this.filters.push(r => r[col] !== v); return this }
     in(col: string, vs: unknown[]) { this.filters.push(r => vs.includes(r[col])); return this }
     is(col: string, v: null) { this.filters.push(r => r[col] === v); return this }
-    not(col: string, _op: 'is', v: null) { this.filters.push(r => r[col] !== v); return this }
+    not(col: string, op: 'is' | 'in', v: null | string) {
+      const out = op === 'in' ? String(v).replace(/[()]/g, '').split(',') : null
+      this.filters.push(r => (out ? !out.includes(String(r[col])) : r[col] !== v)); return this
+    }
     gt(col: string, v: string) { this.filters.push(r => String(r[col]) > v); return this }
     gte(col: string, v: string) { this.filters.push(r => r[col] != null && String(r[col]) >= v); return this }
     lt(col: string, v: string) { this.filters.push(r => r[col] != null && String(r[col]) < v); return this }
     lte(col: string, v: string) { this.filters.push(r => String(r[col]) <= v); return this }
     contains(col: string, vs: unknown[]) { this.filters.push(r => Array.isArray(r[col]) && vs.every(v => (r[col] as unknown[]).includes(v))); return this }
+    overlaps(col: string, vs: unknown[]) { this.filters.push(r => Array.isArray(r[col]) && vs.some(v => (r[col] as unknown[]).includes(v))); return this }
     order(col: string, opts?: { ascending?: boolean }) { this.sort = { col, asc: opts?.ascending !== false }; return this }
     limit(n: number) { this.max = n; return this }
     single() { this.one = 'single'; return this }

@@ -763,7 +763,7 @@ const de: Copy = {
         confirmSold: 'Verkauf bestätigen',
         withdraw: 'Von {platform} nehmen',
         invalidPrice: 'Gib einen Preis zwischen 1 € und 100.000 € an.',
-        notAllowed: 'Für dieses Teil gerade nicht möglich: Vielleicht wird es versteigert. Lade die Seite neu.',
+        notAllowed: 'Für dieses Teil gerade nicht möglich: Vielleicht wird es versteigert, ist reserviert oder wird gerade bezahlt. Lade die Seite neu.',
         error: 'Das hat nicht geklappt. Versuch es gleich noch einmal.',
         copyOpen: 'Text kopieren und {platform} öffnen',
         severalHint: 'Tiroir verfolgt immer nur eine Plattform: Markiere die wichtigste als online. Sobald das Stück verkauft ist, lösche die Anzeige auf den anderen.',

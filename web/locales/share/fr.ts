@@ -378,6 +378,7 @@ const shareFr = {
     soldFor: 'Prix obtenu : {price}.',
     saving: 'Enregistrement…',
     saveFailed: 'L’enregistrement n’a pas abouti. Réessayez.',
+    saleLocked: 'Annonce non enregistrée : cet objet est déjà vendu, réservé ou en cours de paiement dans Tiroir.',
     priceInvalid: 'Indiquez un prix en chiffres, par exemple 120 ou 120,50.',
   },
   suggest: {
