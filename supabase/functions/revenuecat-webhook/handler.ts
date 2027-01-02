@@ -8,6 +8,7 @@
 // NON_RENEWING_PURCHASE ; il crédite le compte et ne touche JAMAIS au plan
 // d'abonnement.
 import { creditsForProduct, duplicateSubscription, nextPlan, storeSubscriptionRow } from '../_shared/storeProducts.ts'
+import { applyTransfer, isAccountId } from '../_shared/storeTransfer.ts'
 import { isAuthorizedAny, matchingSecret, MIN_SECRET_LENGTH, secretWeakness } from '../_shared/webhookAuth.ts'
 
 // deno-lint-ignore no-explicit-any
@@ -60,6 +61,25 @@ export async function handleRevenueCatWebhook(req: Request, deps: WebhookDeps): 
   console.log(`[revenuecat-webhook] ${eventType} for user ${appUserId}`)
 
   const admin = deps.db()
+
+  // ── Abonnement passé d'un compte Tiroir à un autre ──
+  // Sans app_user_id : à traiter avant tout le reste.
+  if (eventType === 'TRANSFER') {
+    try {
+      console.log(`[revenuecat-webhook] transfert : ${await applyTransfer(admin, event)}`)
+      return new Response('OK', { status: 200 })
+    } catch (e) {
+      console.error('[revenuecat-webhook] transfert', (e as Error).message)
+      return new Response('Internal error', { status: 500 })
+    }
+  }
+
+  // Achat fait avant la connexion (identifiant anonyme de RevenueCat) :
+  // aucun compte à mettre à jour, et renvoyer l'événement n'y changerait rien.
+  if (!isAccountId(appUserId)) {
+    console.warn(`[revenuecat-webhook] ${eventType} sans compte Tiroir : ignoré`)
+    return new Response('OK', { status: 200 })
+  }
 
   // ── Pack de crédits : créditer, une seule fois par transaction ──
   const packCredits = creditsForProduct(event.product_id)
