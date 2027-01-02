@@ -45,7 +45,7 @@ interface ShareFields {
 }
 
 const DEFAULT_FIELDS: ShareFields = {
-  values: true, location: true, attributes: true, description: true, insurance: true,
+  values: true, location: false, attributes: true, description: true, insurance: false,
 }
 
 /** Durées proposées. `null` = sans expiration. */

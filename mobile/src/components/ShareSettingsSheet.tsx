@@ -29,7 +29,7 @@ export interface ShareFields {
 }
 
 const ALL_FIELDS: ShareFields = {
-  values: true, location: true, attributes: true, description: true, insurance: true,
+  values: true, location: false, attributes: true, description: true, insurance: false,
 }
 
 export interface EditableShare {

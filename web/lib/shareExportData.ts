@@ -6,6 +6,8 @@ import type { NextApiRequest } from 'next'
 import { adminSupabase } from './supabase'
 import { makeCookieName } from './shareAuth'
 import { hasSignedCookie } from './shareCookieSignature'
+import { visibleFields } from './sharePrivacy'
+import { isSaleShare } from './shareSale'
 
 export type ShareFields = {
   values: boolean
@@ -166,10 +168,10 @@ export async function resolveShareExport(
     return { ok: false, status: 410, error: 'SHARE_EXPIRED' }
   }
 
-  const shareFields: ShareFields = {
-    values: true, location: true, attributes: true, description: true, insurance: true,
-    ...(shareLink.options?.fields ?? {}),
-  }
+  // Mêmes règles que la page : ni emplacement ni assurance sur un lien ouvert ou une vente.
+  const shareFields: ShareFields = visibleFields(shareLink.options, false)
+  // Une vente n'exporte pas non plus les prix d'achat ni les estimations.
+  if (isSaleShare(shareLink.options)) shareFields.values = false
 
   if (!shareLink.options?.allow_download) return { ok: false, status: 403, error: 'DOWNLOAD_DISABLED' }
   if (shareLink.options?.password_protected && !hasSignedShareCookie(req, token, shareLink.options?.password_hash)) {

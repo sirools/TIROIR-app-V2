@@ -3,7 +3,8 @@ import type { GetServerSidePropsContext } from 'next'
 import Head from 'next/head'
 import { cleanWelcome } from '../../lib/shareWelcome'
 import { isPublicSale } from '../../lib/shareJoin'
-import { BUYER_MONEY_COLUMNS, buyerAttributes, buyerFields, canOffer, isSaleShare, managesShare, MANAGE_PARAM, saleHref } from '../../lib/shareSale'
+import { BUYER_MONEY_COLUMNS, buyerAttributes, canOffer, isSaleShare, managesShare, MANAGE_PARAM, saleHref } from '../../lib/shareSale'
+import { visibleFields } from '../../lib/sharePrivacy'
 import { auctionsEnabled } from '../../lib/auction'
 import { shareAuctionBadges } from '../../lib/auctionServer'
 import type { ShareAuctionBadge } from '../../lib/shareAuctions'
@@ -19,6 +20,9 @@ import { useEffect, useReducer, useState } from 'react'
 import { createClient } from '@supabase/supabase-js'
 import HeaderTiroirWeb from '../../components/layout/HeaderTiroirWeb'
 import FooterTiroirWeb from '../../components/layout/FooterTiroirWeb'
+import BuyerTrust from '../../components/share/BuyerTrust'
+import { marketStripeEnv } from '../../lib/market/config'
+import { sellerPayable } from '../../lib/market/sales'
 import WishCard from '../../components/share/WishCard'
 import SuggestModal, { type SuggestStep } from '../../components/share/SuggestModal'
 import { SUGGEST_PARAM } from '../../lib/authFlow'
@@ -110,6 +114,10 @@ interface Props {
   welcome?: string | null
   /** « Ce partage est une vente » (options.sale_mode, lib/shareSale). */
   saleShare?: boolean
+  /** Ce vendeur peut être payé en ligne dans Tiroir : l'argent est gardé jusqu'à la remise. */
+  payOnline?: boolean
+  /** Le visiteur a déjà un compte. */
+  member?: boolean
   /** Le vendeur regarde sa vente comme un acheteur. */
   sellerPreview?: boolean
   /** Le vendeur est dans ses outils, sur un partage de vente. */
@@ -231,8 +239,8 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
   /** Un acheteur devant une vente : rien de ce qui regarde le vendeur seul n'est chargé. */
   const asBuyer = saleShare && !isOwner
 
-  const shared: ShareFields = { ...ALL_FIELDS, ...(link.options?.fields ?? {}) }
-  const fields = asBuyer ? buyerFields(shared) : shared
+  // Emplacement et assurance : jamais sur un lien ouvert (lib/sharePrivacy.ts).
+  const fields = visibleFields(link.options, isOwner)
 
   /**
    * Ce qu'un partage masque n'est PAS chargé.
@@ -340,6 +348,9 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
     .map(o => o.id)
   const likes = await likesOn(supabase, likeIds, { userId: viewerId, anonId: anonIdOf(ctx.req) }).catch(() => ({}))
 
+  const env = marketStripeEnv()
+  const payOnline = env ? await sellerPayable(supabase, env, link.user_id).catch(() => false) : false
+
   return {
     props: {
       suggestions,
@@ -355,6 +366,8 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
       auctionsOn: auctionsEnabled(),
       auctions,
       likes,
+      payOnline,
+      member: viewerId !== null,
     },
   }
 }
@@ -479,7 +492,7 @@ function sortObjects(objects: SharedObject[], key: SortKey | null, dir: SortDir,
   })
 }
 
-export default function ShareV2Page({ token, title, objects, allowDownload, fields = ALL_FIELDS, expiresAt, error, gated, welcome, saleShare = false, sellerPreview = false, sellerTools = false, auctions = {}, auctionsOn = false, likes = {}, suggestions }: Props) {
+export default function ShareV2Page({ token, title, objects, allowDownload, fields = ALL_FIELDS, expiresAt, error, gated, welcome, saleShare = false, sellerPreview = false, sellerTools = false, auctions = {}, auctionsOn = false, likes = {}, payOnline = false, member = false, suggestions }: Props) {
   const router = useRouter()
   const { t: { share: t }, locale } = useCopy()
   const tl = t.list
@@ -1148,10 +1161,7 @@ export default function ShareV2Page({ token, title, objects, allowDownload, fiel
               )}
 
               {anyOffer ? (
-                <div className="app-cta">
-                  <h2 className="app-cta-title">{tl.saleCtaTitle}</h2>
-                  <p className="app-cta-sub sale-cta-sub">{tl.saleCtaSub}</p>
-                </div>
+                <BuyerTrust payOnline={payOnline} member={member} />
               ) : (
                 <div className="app-cta">
                   <h2 className="app-cta-title">{tl.ctaTitle}</h2>
@@ -1392,7 +1402,6 @@ export default function ShareV2Page({ token, title, objects, allowDownload, fiel
         }
         .app-cta-title { font-size: 22px; font-weight: 800; color: var(--ink); }
         .app-cta-sub { font-size: 14px; color: var(--muted); margin: 8px 0 20px; }
-        .sale-cta-sub { max-width: 520px; margin: 8px auto 0; line-height: 1.5; }
         .offer-btn {
           display: inline-flex; align-items: center; white-space: nowrap; margin-top: 10px;
           padding: 8px 14px; border-radius: 10px; background: var(--orange); color: var(--white);
