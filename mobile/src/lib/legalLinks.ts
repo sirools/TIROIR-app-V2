@@ -8,8 +8,21 @@ export type LegalPage = 'cgu' | 'privacy' | 'conditions-ventes'
 const SITE = 'https://www.tiroir.app'
 const SITE_LANGUAGES = ['en', 'es', 'de'] as const
 
-export function legalUrl(page: LegalPage, language: string | undefined): string {
+function sitePrefix(language: string | undefined): string {
   const lang = (language ?? '').toLowerCase().split('-')[0]
-  const prefix = lang === 'fr' ? '' : `/${(SITE_LANGUAGES as readonly string[]).includes(lang) ? lang : 'en'}`
-  return `${SITE}${prefix}/${page}`
+  return lang === 'fr' ? '' : `/${(SITE_LANGUAGES as readonly string[]).includes(lang) ? lang : 'en'}`
+}
+
+export function legalUrl(page: LegalPage, language: string | undefined): string {
+  return `${SITE}${sitePrefix(language)}/${page}`
+}
+
+/**
+ * « Mon abonnement » sur le site, en passant par la connexion : déjà
+ * connecté, on y arrive directement ; sinon après s'être identifié. Ouvrir
+ * /abonnement sans session renverrait vers la page des prix.
+ * Domaine sans www : celui où la session du site est ouverte.
+ */
+export function siteSubscriptionUrl(language: string | undefined): string {
+  return `https://tiroir.app${sitePrefix(language)}/login?next=%2Fabonnement`
 }

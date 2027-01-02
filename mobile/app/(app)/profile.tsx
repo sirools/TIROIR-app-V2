@@ -9,10 +9,10 @@ import * as ImagePicker from 'expo-image-picker'
 import * as ImageManipulator from 'expo-image-manipulator'
 import * as FileSystem from 'expo-file-system/legacy'
 import { ArrowLeft, Edit3, Check, Package, FolderOpen, TrendingUp, Link2, Brain, Camera, Zap, Sparkles } from 'lucide-react-native'
-import Purchases from 'react-native-purchases'
 import { supabase } from '@/lib/supabase'
 import { useAuth } from '@/features/auth/AuthContext'
-import { isPaidPlan, isProPlan, planLabelKey } from '@/lib/plan'
+import { isPaidPlan, isProPlan, planLabelKey, subscriptionOwner } from '@/lib/plan'
+import { openManageSubscription } from '@/lib/manageSubscription'
 import { Screen, FormScrollView, Input, ActionSheet, Colors, Typography, Spacing, Radius } from '@/components/ui'
 import { UserAvatar } from '@/components/ui/UserAvatar'
 import { AvatarViewer } from '@/components/ui/AvatarViewer'
@@ -54,8 +54,9 @@ export default function ProfileScreen() {
 
   const plan: string = (profile as any)?.plan ?? 'free'
   const isPaid = isPaidPlan(plan)
-  // Le Professionnel est facturé en direct : pas d'abonnement store à gérer.
   const isPro = isProPlan(plan)
+  // Qui encaisse l'abonnement : Apple ou Google, le site, ou une facture.
+  const owner = subscriptionOwner(profile)
 
   // Recharge les stats au montage et à chaque retour en foreground
   useEffect(() => {
@@ -113,8 +114,9 @@ export default function ProfileScreen() {
   }
 
   async function handleManageSubscription() {
+    if (!owner) return
     try {
-      await Purchases.showManageSubscriptions()
+      await openManageSubscription(owner)
     } catch {
       Alert.alert(t('common.error'), t('profile.manageSubError'))
     }
@@ -439,13 +441,20 @@ export default function ProfileScreen() {
           {t('profile.emailHint')}
         </Text>
 
-        {isPro ? (
+        {/* Résilier : toujours possible d'ici, là où l'abonnement est payé. */}
+        {owner === 'invoice' ? (
           <Text style={styles.hint}>{t('profile.proBilling')}</Text>
-        ) : isPaid ? (
-          <TouchableOpacity onPress={handleManageSubscription} hitSlop={8} style={styles.manageSubBtn}>
+        ) : owner ? (<>
+          <TouchableOpacity
+            onPress={handleManageSubscription}
+            style={styles.manageSubBtn}
+            activeOpacity={0.7}
+            accessibilityRole="button"
+          >
             <Text style={styles.manageSubText}>{t('profile.manageSubscription')}</Text>
           </TouchableOpacity>
-        ) : null}
+          <Text style={styles.hint}>{t(owner === 'web' ? 'profile.manageHintWeb' : 'profile.manageHintStore')}</Text>
+        </>) : null}
       </FormScrollView>
 
       <AvatarViewer
@@ -589,6 +598,9 @@ const styles = StyleSheet.create({
 
   hint: { fontSize: Typography.xs, color: Colors.textTertiary, lineHeight: 18, paddingHorizontal: Spacing.xs },
 
-  manageSubBtn: { alignItems: 'center', paddingVertical: Spacing.sm },
-  manageSubText: { fontSize: Typography.xs, color: Colors.textTertiary, fontWeight: Typography.medium, textDecorationLine: 'underline' },
+  manageSubBtn: {
+    alignItems: 'center', justifyContent: 'center', minHeight: 44, marginTop: Spacing.md,
+    borderRadius: Radius.md, borderWidth: 1, borderColor: Colors.border, backgroundColor: Colors.surface,
+  },
+  manageSubText: { fontSize: Typography.base, color: Colors.textPrimary, fontWeight: Typography.medium },
 })

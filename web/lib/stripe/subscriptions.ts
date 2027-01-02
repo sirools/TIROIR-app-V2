@@ -95,6 +95,8 @@ export async function readSubscription(stripe: StripeCall, id: string): Promise<
 
 async function apply(sub: IndividualSubscription, hint: string | null, { subscribers }: SubscriptionDeps): Promise<string> {
   const userId = sub.userId ?? hint ?? await subscribers.findUser({ subscriptionId: sub.id, customerId: sub.customerId })
+  // Compte supprimé (lib/stripe/accountDeletion.ts) : la fin arrive après lui.
+  if (!userId && sub.status === 'canceled') return 'ignoré (abonnement terminé, compte inconnu)'
   if (!userId) throw new Error(`Abonnement ${sub.id} sans compte Tiroir`)
   return subscribers.apply(userId, sub)
 }

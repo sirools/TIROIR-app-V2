@@ -64,3 +64,22 @@ export function storeSubscribeGate(
  */
 export const isProProduct = (productId?: string | null): boolean =>
   !!productId && productId.split(':')[0].startsWith('tiroir_pro')
+
+/**
+ * Qui encaisse l'abonnement, donc où il se résilie :
+ *   - 'store'   : acheté dans l'app → Apple ou Google ;
+ *   - 'web'     : pris sur tiroir.app → « Mon abonnement », sur le site ;
+ *   - 'invoice' : Pro sur facture ou offert → rien à résilier, on écrit ;
+ *   - null      : gratuit (ou Pro sur facture échu).
+ * Un Premium sans origine connue date d'avant plan_source : store.
+ */
+export type SubscriptionOwner = 'store' | 'web' | 'invoice'
+export function subscriptionOwner(
+  profile: PlanProfile | null | undefined,
+  today: string = new Date().toISOString().slice(0, 10),
+): SubscriptionOwner | null {
+  if (storeSubscribeGate(profile, today) === 'all') return null
+  if (profile?.plan_source === 'web') return 'web'
+  if (profile?.plan_source === 'app') return 'store'
+  return isProPlan(profile?.plan) ? 'invoice' : 'store'
+}
