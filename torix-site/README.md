@@ -40,9 +40,9 @@ Lab, invitation, formulaire.
   écrire « disponible » tant que Torix n'est pas ouvert au public.
 - `components/Header.tsx` : en-tête toujours visible, resserré au défilement ;
   l'entrée de la partie en cours passe en bleu.
-- `components/JoinForm.tsx` : un seul formulaire pour quatre demandes. Il
-  prépare un e-mail dans la messagerie du visiteur ; le site n'envoie et ne
-  stocke rien.
+- `components/JoinForm.tsx` : un seul formulaire pour quatre demandes, envoyé par
+  `pages/api/contact.ts` au moyen de Resend. Le site ne stocke rien. Variable
+  Vercel nécessaire : `RESEND_API_KEY` (clé propre à Torix, envoi seulement).
 - Police Geist (licence OFL), servie par le site. Couleurs dans `pages/_app.tsx`.
 
 ## En local
