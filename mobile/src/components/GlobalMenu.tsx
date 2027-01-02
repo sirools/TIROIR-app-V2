@@ -10,7 +10,7 @@ import { Settings, LogOut, Link, Zap, MessageCircle } from 'lucide-react-native'
 import { Colors, Typography, Spacing, Radius } from '@/components/ui'
 import { UserAvatar } from '@/components/ui/UserAvatar'
 import { useAuth } from '@/features/auth/AuthContext'
-import { isPaidPlan, isProPlan, planLabelKey } from '@/lib/plan'
+import { isPaidPlan, isProPlan, planLabelKey, storeSubscribeGate } from '@/lib/plan'
 import { useFeatureFlags } from '@/features/objects/useFeatureFlags'
 
 const MENU_WIDTH = Dimensions.get('window').width * 0.78
@@ -29,6 +29,7 @@ export function GlobalMenu({ visible, onClose }: GlobalMenuProps) {
   const isPremium = isPaidPlan(plan)
   const { flags } = useFeatureFlags()
   const isPro = isProPlan(plan)
+  const gate = storeSubscribeGate(profile)
   const translateX = useRef(new Animated.Value(-MENU_WIDTH)).current
   const opacity = useRef(new Animated.Value(0)).current
 
@@ -134,17 +135,19 @@ export function GlobalMenu({ visible, onClose }: GlobalMenuProps) {
           onPress={() => navigate('/settings')}
         />
 
-        {isPremium ? (
+        {isPremium && gate !== 'all' && (
           <View style={[styles.premiumActive, isPro && styles.proActive]}>
             <Zap size={14} color={isPro ? '#B4690E' : '#7c3aed'} strokeWidth={2} />
             <Text style={[styles.premiumActiveText, isPro && styles.proActiveText]}>
               {isPro ? t('menu.proActive') : t('menu.premiumActive')}
             </Text>
           </View>
-        ) : (
-          <TouchableOpacity style={styles.upgradeRow} onPress={() => navigate('/paywall')} activeOpacity={0.85}>
+        )}
+        {/* Un Premium de l'app peut encore monter en Pro. */}
+        {gate !== 'none' && (
+          <TouchableOpacity style={styles.upgradeRow} onPress={() => navigate('/paywall')} activeOpacity={0.85} accessibilityRole="button">
             <Zap size={15} color="white" strokeWidth={2.2} />
-            <Text style={styles.upgradeText}>{t('profile.upgrade')}</Text>
+            <Text style={styles.upgradeText}>{t(gate === 'pro_only' ? 'profile.upgradePro' : 'profile.upgrade')}</Text>
           </TouchableOpacity>
         )}
 

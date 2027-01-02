@@ -14,6 +14,7 @@ import { Colors, Typography, Spacing, Radius } from '@/components/ui'
 import { supabase } from '@/lib/supabase'
 import { CREDITS_OFFERING, creditsForProduct } from '@/lib/creditPacks'
 import { isProProduct, storeSubscribeGate } from '@/lib/plan'
+import { storeChange } from '@/lib/storeChange'
 import { useAuth } from '@/features/auth/AuthContext'
 
 // Maquettes pour le rendu web seulement (aucun achat possible) : prix TTC de
@@ -159,7 +160,21 @@ export default function PaywallScreen() {
     if (!selected || !canSubscribe) return
     setPurchasing(true)
     try {
-      await Purchases.purchasePackage(selected)
+      // Premium → Pro : remplacer l'abonnement en cours, pas en ajouter un.
+      // Google facture Pro tout de suite et rend le temps Premium restant
+      // (comme Apple) ; son réglage par défaut offrirait Pro jusqu'à
+      // l'échéance, un an pour un Premium annuel.
+      const active = gate === 'pro_only'
+        ? Object.values((await Purchases.getCustomerInfo()).subscriptionsByProductIdentifier).filter(s => s.isActive)
+        : []
+      const change = storeChange(Platform.OS, active)
+      if (change.kind === 'other_store') {
+        Alert.alert(t('paywall.otherStoreTitle'), t('paywall.otherStoreBody'))
+        return
+      }
+      await Purchases.purchasePackage(selected, null, change.kind === 'replace'
+        ? { oldProductIdentifier: change.oldProductId, replacementMode: Purchases.STORE_REPLACEMENT_MODE.CHARGE_FULL_PRICE }
+        : null)
       // Le webhook RevenueCat pose le palier en quelques secondes : on relit
       // le profil pour que l'app passe Premium ou Pro sans redémarrage.
       setTimeout(() => { void refreshProfile() }, 4000)
@@ -173,7 +188,7 @@ export default function PaywallScreen() {
     } finally {
       setPurchasing(false)
     }
-  }, [selected, isPro, canSubscribe, refreshProfile])
+  }, [selected, isPro, canSubscribe, gate, refreshProfile])
 
   const handleRestore = useCallback(async () => {
     setPurchasing(true)

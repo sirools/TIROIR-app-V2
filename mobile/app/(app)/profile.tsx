@@ -11,7 +11,8 @@ import * as FileSystem from 'expo-file-system/legacy'
 import { ArrowLeft, Edit3, Check, Package, FolderOpen, TrendingUp, Link2, Brain, Camera, Zap, Sparkles } from 'lucide-react-native'
 import { supabase } from '@/lib/supabase'
 import { useAuth } from '@/features/auth/AuthContext'
-import { isPaidPlan, isProPlan, planLabelKey, subscriptionOwner } from '@/lib/plan'
+import { isPaidPlan, isProPlan, planLabelKey, storeSubscribeGate, subscriptionOwner } from '@/lib/plan'
+import { BUY_CREDITS_ROUTE } from '@/lib/buyCredits'
 import { openManageSubscription } from '@/lib/manageSubscription'
 import { Screen, FormScrollView, Input, ActionSheet, Colors, Typography, Spacing, Radius } from '@/components/ui'
 import { UserAvatar } from '@/components/ui/UserAvatar'
@@ -57,6 +58,8 @@ export default function ProfileScreen() {
   const isPro = isProPlan(plan)
   // Qui encaisse l'abonnement : Apple ou Google, le site, ou une facture.
   const owner = subscriptionOwner(profile)
+  // Ce que l'app peut encore vendre : tout, la montée en Pro, ou rien.
+  const gate = storeSubscribeGate(profile)
 
   // Recharge les stats au montage et à chaque retour en foreground
   useEffect(() => {
@@ -402,12 +405,20 @@ export default function ProfileScreen() {
               )}
             </View>
 
-            {!isPaid && (
-              <TouchableOpacity style={styles.upgradeBtn} activeOpacity={0.85} onPress={() => router.push('/paywall')}>
+            {gate !== 'none' && (
+              <TouchableOpacity style={styles.upgradeBtn} activeOpacity={0.85} accessibilityRole="button" onPress={() => router.push('/paywall')}>
                 <Zap size={14} color="white" strokeWidth={2.2} />
-                <Text style={styles.upgradeBtnText}>{t('profile.upgrade')}</Text>
+                <Text style={styles.upgradeBtnText}>{t(gate === 'pro_only' ? 'profile.upgradePro' : 'profile.upgrade')}</Text>
               </TouchableOpacity>
             )}
+            <TouchableOpacity
+              style={[styles.creditsBtn, gate === 'none' && styles.creditsBtnAlone]}
+              activeOpacity={0.7}
+              accessibilityRole="button"
+              onPress={() => router.push(BUY_CREDITS_ROUTE)}
+            >
+              <Text style={styles.creditsBtnText}>{t('credits.buy')}</Text>
+            </TouchableOpacity>
           </View>
         </>)}
 
@@ -580,6 +591,13 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.accent, borderRadius: Radius.md, paddingVertical: 12,
   },
   upgradeBtnText: { fontSize: Typography.sm, fontWeight: Typography.bold, color: 'white' },
+  creditsBtn: {
+    alignItems: 'center', justifyContent: 'center', minHeight: 44,
+    marginHorizontal: Spacing.md, marginBottom: Spacing.md,
+    borderRadius: Radius.md, borderWidth: 1, borderColor: Colors.border,
+  },
+  creditsBtnAlone: { marginTop: Spacing.sm },
+  creditsBtnText: { fontSize: Typography.sm, fontWeight: Typography.semibold, color: Colors.textPrimary },
 
   group: {
     backgroundColor: Colors.surface, borderRadius: Radius.lg,
