@@ -30,7 +30,7 @@ interface Props {
 }
 
 export default function Profil({ userId, email, displayName, avatarUrl, avatarPath, memberSince, persona: initialPersona, pseudo: initialPseudo }: Props) {
-  const { t: { account: { profile: t }, inventory: { persona: tp } }, locale } = useCopy()
+  const { t: { account: { profile: t, common, myAccount }, inventory: { persona: tp } }, locale } = useCopy()
   const [name, setName] = useState(displayName)
   const [savedName, setSavedName] = useState(displayName)
   const [saving, setSaving] = useState(false)
@@ -300,6 +300,10 @@ export default function Profil({ userId, email, displayName, avatarUrl, avatarPa
             <div className="meta-row">
               <dt>{t.email}</dt>
               <dd>{email}</dd>
+            </div>
+            <div className="meta-row">
+              <dt>{common.password}</dt>
+              <dd><a className="link-btn" href={`${localePrefix(locale)}/mon-compte#mot-de-passe`}>{myAccount.changePasswordTitle}</a></dd>
             </div>
             {memberSince && (
               <div className="meta-row">
