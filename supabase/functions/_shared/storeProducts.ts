@@ -45,11 +45,11 @@ export function tierForProduct(productId: unknown): StoreTier | null {
 // le client a payé Pro jusque-là. Dans tous les cas RevenueCat envoie
 // RENEWAL (ou INITIAL_PURCHASE chez Google) avec le nouveau produit quand
 // le changement est effectif : c'est lui qui change le palier.
+// TRANSFER non plus : il ne dit pas le produit (storeTransfer.ts).
 export const ACTIVE_EVENTS = new Set([
   'INITIAL_PURCHASE',
   'RENEWAL',
   'UNCANCELLATION',
-  'TRANSFER',
 ])
 
 // La fin de l'accès payant (EXPIRATION, remboursement) : endsAccess(),
@@ -129,7 +129,7 @@ export function duplicateSubscription(
   profile: CurrentProfile,
   today: string = new Date().toISOString().slice(0, 10),
 ): 'web' | 'invoice' | null {
-  if (!ACTIVE_EVENTS.has(event.type) || event.type === 'TRANSFER') return null
+  if (!ACTIVE_EVENTS.has(event.type)) return null
   if (!tierForProduct(event.product_id)) return null
   if (hasLiveWebSubscription(profile)) return 'web'
   if (isInvoicedPro(profile, today)) return 'invoice'

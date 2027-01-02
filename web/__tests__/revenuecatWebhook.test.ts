@@ -7,7 +7,7 @@ import { handleRevenueCatWebhook } from '../../supabase/functions/revenuecat-web
 const SECRET = 'rc_7f3a9c1e5b2d4f6a8c0e1b3d5f7a9c2e4b6d8f0a'
 const NEXT = 'rc_next_0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c'
 
-const purchase = { event: { type: 'NON_RENEWING_PURCHASE', app_user_id: 'u1', product_id: 'tiroir_credits_50', transaction_id: 'tx1', store: 'APP_STORE' } }
+const purchase = { event: { type: 'NON_RENEWING_PURCHASE', app_user_id: '11111111-1111-4111-8111-111111111111', product_id: 'tiroir_credits_50', transaction_id: 'tx1', store: 'APP_STORE' } }
 
 function request(auth: string | null, body: unknown = purchase, method = 'POST') {
   const headers: Record<string, string> = { 'Content-Type': 'application/json' }
