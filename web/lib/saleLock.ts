@@ -1,7 +1,7 @@
 // lib/saleLock.ts — un objet ne se promet qu'une fois, et une fois parti il
 // ne se vend plus nulle part. Le même contrôle pour tous les chemins du site
 // (offre, paiement, Vinted, Leboncoin, eBay). La base tranche en dernier,
-// app mobile comprise : supabase/drafts/verrou_vente.sql ; ici on prévient
+// app mobile comprise : supabase/migrations/20270102094526_verrou_vente.sql ; ici on prévient
 // avant, et on fait ce que la base ne sait pas faire (Stripe, eBay).
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { ebayClient } from './channels/config'

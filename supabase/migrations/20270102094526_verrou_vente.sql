@@ -1,5 +1,5 @@
 -- ================================================================
--- verrou_vente.sql — BROUILLON, pas encore appliqué
+-- 20270102094526_verrou_vente.sql — appliquée en production le 02/01/2027
 --
 -- Un objet ne se promet qu'une fois. Jusqu'ici chaque chemin de vente
 -- (offre, enchère, paiement, Vinted, Leboncoin, téléphone) faisait ses
@@ -23,7 +23,7 @@
 -- objet déjà réservé ou en cours de paiement.
 --
 -- Additive : aucune donnée modifiée, rejouable. Retour arrière :
--- rollback/verrou_vente.rollback.sql.
+-- supabase/drafts/rollback/verrou_vente.rollback.sql.
 -- ================================================================
 
 -- La vente se passe-t-elle sur une autre plateforme, qui encaisse elle-même ?

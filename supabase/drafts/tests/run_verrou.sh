@@ -20,8 +20,8 @@ CREATE FUNCTION cron.unschedule(text) RETURNS boolean LANGUAGE sql AS 'SELECT tr
 CREATE FUNCTION cron.schedule(text, text, text) RETURNS bigint LANGUAGE sql AS 'SELECT 1::bigint';
 SQL
 psql "$DB" -q -v ON_ERROR_STOP=1 -f "$M/20261216200000_paiement_vente.sql"
-psql "$DB" -q -v ON_ERROR_STOP=1 -f "$HERE/../verrou_vente.sql"
-psql "$DB" -q -v ON_ERROR_STOP=1 -f "$HERE/../verrou_vente.sql" # rejouable
+psql "$DB" -q -v ON_ERROR_STOP=1 -f "$M/20270102094526_verrou_vente.sql"
+psql "$DB" -q -v ON_ERROR_STOP=1 -f "$M/20270102094526_verrou_vente.sql" # rejouable
 psql "$DB" -q -f "$HERE/verrou_vente.test.sql" | tee /dev/stderr | tail -3 | grep -qE "^ +0$"
 # Deux gestes au même instant : acheter ici, mettre sur Vinted.
 O=00000000-0000-4000-8000-0000000000aa
