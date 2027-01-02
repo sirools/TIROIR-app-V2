@@ -215,7 +215,7 @@ export default function PaywallScreen() {
         <TouchableOpacity onPress={() => router.back()} hitSlop={12} style={s.backBtn}>
           <ArrowLeft size={22} color={Colors.textPrimary} strokeWidth={1.8} />
         </TouchableOpacity>
-        <Text style={s.headerTitle}>{t('paywall.title')}</Text>
+        <Text style={s.headerTitle}>{t(isPro ? 'paywall.titlePro' : 'paywall.title')}</Text>
         <View style={{ width: 40 }} />
       </View>
 
