@@ -367,6 +367,7 @@ const shareEn: ShareCopy = {
     soldFor: 'Price obtained: {price}.',
     saving: 'Saving…',
     saveFailed: 'Saving did not work. Try again.',
+    saleLocked: 'Listing not saved: this item is already sold, reserved or being paid for in Tiroir.',
     priceInvalid: 'Enter a price in figures, for example 120 or 120.50.',
   },
   suggest: {

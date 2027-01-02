@@ -26,8 +26,7 @@ import {
   renderNewLink, renderNewMessage, renderNewOffer, renderOfferAnswer, renderOfferCopy, renderVerify, renderVerifyOffer, type OfferAnswerKind,
 } from './messagingEmails'
 import { listingRefs, loadCards, withoutListings, type ListingCard } from './messageListings'
-import { ebayClient } from './channels/config'
-import { withdrawAfterStatus } from './channels/server'
+import { afterGone, isSaleLocked } from './saleLock'
 import { buildSaleSheet, type SaleInput } from './saleSheet'
 import { firstNameOf } from './suggestions'
 import { loadAuthors } from './shareSuggestions'
@@ -729,8 +728,8 @@ export async function answerOffer(admin: SupabaseClient, input: {
     const { error } = await admin.from('objects').update({ status: 'sold', sold_at: now, sold_price: offer.amount })
       .eq('id', objectId).eq('user_id', me.user_id)
     if (error) return dbFailure('vendu', error)
-    // Vendu ici : l'annonce eBay éventuelle est retirée (pas de double vente).
-    await withdrawAfterStatus({ admin, userId: me.user_id }, [objectId], ebayClient)
+    // Vendu ici : paiement en cours fermé, annonce eBay éventuelle retirée (pas de double vente).
+    await afterGone({ admin, userId: me.user_id }, [objectId], 'vendu en main propre')
     return { ok: true, notified: true }
   }
 
@@ -767,8 +766,8 @@ export async function answerOffer(admin: SupabaseClient, input: {
   // Conditionnel : deux clics simultanés ne répondent pas deux fois à la même offre.
   const { data: changed, error } = await admin.from('sale_offers').update({ status, answered_at: now })
     .eq('id', row.id).eq('status', 'open').select('id')
-  // Index unique sale_offers_one_accepted : une autre offre vient d'être acceptée pour cet objet.
-  if (error?.code === '23505') return { ok: false, error: 'RESERVED' }
+  // Une autre offre vient d'être acceptée (index unique), ou l'objet est promis ailleurs (verrou_vente.sql).
+  if (error?.code === '23505' || isSaleLocked(error)) return { ok: false, error: 'RESERVED' }
   if (error) return dbFailure('réponse à l’offre', error)
   if (!changed?.length) return { ok: false, error: 'NOT_OPEN' }
 

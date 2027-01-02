@@ -762,7 +762,7 @@ const en: Copy = {
         confirmSold: 'Confirm the sale',
         withdraw: 'Remove from {platform}',
         invalidPrice: 'Enter a price between €1 and €100,000.',
-        notAllowed: 'Not possible for this piece right now: it may be at auction. Reload the page.',
+        notAllowed: 'Not possible for this piece right now: it may be at auction, reserved or being paid for. Reload the page.',
         error: 'That didn\'t work. Try again in a moment.',
         copyOpen: 'Copy the text and open {platform}',
         severalHint: 'Tiroir tracks one platform at a time: mark the main one as live. As soon as the item sells, remove the listing from the others.',

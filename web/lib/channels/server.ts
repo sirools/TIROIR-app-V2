@@ -197,6 +197,13 @@ export async function publishObjectOnEbay(ctx: Ctx, client: EbayClient, objectId
   if (['sold', 'given', 'lost'].includes(object.status ?? '')) return { ok: false, error: 'NOT_AVAILABLE' }
   if (previous?.status === 'published' && previous.environment === client.env) return { ok: false, error: 'NOT_AVAILABLE' }
 
+  // Réservé, aux enchères ou en cours de paiement dans Tiroir : pas d'annonce eBay par-dessus.
+  const { isPromised } = await import('../saleLock')
+  const { shareAuctionBadges } = await import('../auctionServer')
+  if (client.env !== 'mock' && (await isPromised(admin, objectId) || (await shareAuctionBadges(admin, userId, [objectId]))[objectId])) {
+    return { ok: false, error: 'NOT_AVAILABLE' }
+  }
+
   const paths = (images ?? []).map(i => i.storage_path as string).filter(Boolean)
   if (!paths.length) return { ok: false, error: 'NO_PHOTO' }
   const { data: signed } = await admin.storage.from('object-images').createSignedUrls(paths, PHOTO_URL_TTL)

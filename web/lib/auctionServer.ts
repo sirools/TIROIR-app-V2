@@ -11,9 +11,8 @@ import { publicAttributes } from './listing'
 import { outcome, minNextBid, type AuctionRow, type AuctionState, type BidRow, type NewAuction } from './auction'
 import { loadAuthors } from './shareSuggestions'
 import { planShareAuctions, type AuctionableObject, type BulkAuctionInput, type ShareAuctionBadge, type SkipReason } from './shareAuctions'
-import { ebayClient } from './channels/config'
 import { onOtherPlatform } from './bridges'
-import { withdrawAfterStatus } from './channels/server'
+import { afterGone, isPromised, isSaleLocked } from './saleLock'
 
 export type AuctionRecord = AuctionRow & {
   id: string
@@ -183,6 +182,11 @@ export async function createAuction(
     .gt('ends_at', new Date().toISOString()).overlaps('object_ids', input.ids).limit(1)
   if (running?.length) return { ok: false, error: 'ALREADY_IN_AUCTION' }
 
+  // Réservé ou en cours de paiement : pas d'enchère par-dessus (lib/saleLock.ts).
+  try {
+    for (const id of input.ids) if (await isPromised(admin, id)) return { ok: false, error: 'NOT_AVAILABLE' }
+  } catch (e) { console.error('createAuction', (e as Error).message); return { ok: false, error: 'DB' } }
+
   const token = randomBytes(8).toString('hex').slice(0, 12)
   const currency = rows[0]?.value_currency === '$' ? 'USD' : rows[0]?.value_currency === '£' ? 'GBP' : 'EUR'
   const now = new Date()
@@ -194,6 +198,7 @@ export async function createAuction(
     // Colonne ajoutée par 20261216130000_encheres_cloture.sql : écrite seulement quand elle sert.
     ...(input.endsAt ? { ends_custom: true } : {}),
   })
+  if (isSaleLocked(error)) return { ok: false, error: 'NOT_AVAILABLE' }
   if (error) {
     console.error('createAuction', error.message)
     return { ok: false, error: 'DB' }
@@ -237,8 +242,8 @@ export async function manageAuction(
   await admin.from('objects')
     .update({ status: 'sold', sold_at: now, sold_price: auction.object_ids.length === 1 ? result.winner.amount : null })
     .in('id', auction.object_ids).eq('user_id', auction.user_id)
-  // Vendu en vente privée Tiroir : l'annonce eBay éventuelle est retirée.
-  await withdrawAfterStatus({ admin, userId: auction.user_id }, auction.object_ids, ebayClient)
+  // Remis en main propre : paiement en ligne pas fait fermé, annonce eBay éventuelle retirée.
+  await afterGone({ admin, userId: auction.user_id }, auction.object_ids, 'remis en main propre')
   return { ok: true }
 }
 

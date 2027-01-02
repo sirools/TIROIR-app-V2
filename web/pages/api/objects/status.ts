@@ -9,8 +9,8 @@ import type { NextApiRequest, NextApiResponse } from 'next'
 import { createPagesServerClient } from '@supabase/auth-helpers-nextjs'
 import { adminSupabase } from '../../../lib/supabase'
 import { isStatus, statusPatch } from '../../../lib/inventory'
-import { ebayClient } from '../../../lib/channels/config'
-import { GONE_STATUSES, withdrawAfterStatus } from '../../../lib/channels/server'
+import { GONE_STATUSES } from '../../../lib/channels/server'
+import { afterGone } from '../../../lib/saleLock'
 
 const MAX_IDS = 500
 
@@ -40,9 +40,9 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     console.error('objects/status', error.message)
     return res.status(500).json({ error: 'INTERNAL_ERROR' })
   }
-  // Vendu, donné ou perdu : l'annonce eBay éventuelle est retirée (pas de double vente).
+  // Vendu, donné ou perdu : paiements en cours fermés, annonce eBay retirée (pas de double vente).
   if (GONE_STATUSES.includes(body.status) && data?.length) {
-    await withdrawAfterStatus({ admin, userId: user.id }, data.map(o => o.id), ebayClient)
+    await afterGone({ admin, userId: user.id }, data.map(o => o.id))
   }
   return res.status(200).json({ objects: data ?? [] })
 }

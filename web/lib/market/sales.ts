@@ -28,6 +28,7 @@ import { alertFounder } from './alerts'
 import { DISPUTE_MAX, isDisputeReason } from './rules'
 import { orderAmounts, snapshotOf } from './fees'
 import { loadSeller } from './server'
+import { afterGone } from '../saleLock'
 import { sellerStatus, checkoutExpiry } from './stripe'
 import { deliveryOf, nextBidder, payBlock, payByOf, toCents, type PayBlock, type SaleSource } from './saleRules'
 import { sellerInvoices } from './saleInvoiceServer'
@@ -288,6 +289,8 @@ export async function ensureOrder(
     hand_delivery: true, fee_snapshot: snapshotOf(cfg), price_cents: sale.priceCents, shipping_cents: 0,
     pay_by: payByOf(sale.source, now, cfg.paymentHours), last_actor: 'system',
   }).select(SALE_ORDER_COLUMNS).single()
+  // Vendu, parti ailleurs ou promis entre-temps (verrou_vente.sql).
+  if (error?.message?.includes('SALE_LOCKED')) return { ok: false, error: 'NOT_AVAILABLE' }
   if (error?.code === '23505') {
     // Deux clics simultanés : l'autre commande a gagné.
     const again = sale.auctionId ? await liveOrder(admin, 'auction_id', sale.auctionId) : sale.objectId ? await liveOrder(admin, 'object_id', sale.objectId) : null
@@ -453,6 +456,8 @@ export async function saleSold(admin: SupabaseClient, order: SaleOrder | OrderRe
       .update({ status: 'sold', sold_at: at, sold_price: objectIds.length === 1 ? price : null, listing_platform: 'tiroir' })
       .in('id', objectIds).eq('user_id', o.seller_id)
     if (error) console.error('[ventes] objet vendu', error.message)
+    // Payé ici : l'annonce eBay éventuelle est retirée, plus aucun autre paiement ouvert.
+    await afterGone({ admin, userId: o.seller_id }, objectIds, 'vendu en ligne')
   }
   // Fil de la vente : le vendeur y voit que c'est payé ; au prix affiché, le fil est ouvert ici.
   const text = (locale: Locale) => {

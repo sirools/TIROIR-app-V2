@@ -367,6 +367,7 @@ const shareEs: ShareCopy = {
     soldFor: 'Precio obtenido: {price}.',
     saving: 'Guardando…',
     saveFailed: 'No se ha podido guardar. Inténtelo de nuevo.',
+    saleLocked: 'Anuncio no guardado: este objeto ya está vendido, reservado o en proceso de pago en Tiroir.',
     priceInvalid: 'Indique un precio en cifras, por ejemplo 120 o 120,50.',
   },
   suggest: {

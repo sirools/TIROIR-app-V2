@@ -3,10 +3,9 @@
 // ligne, vendue, retirer). Règles : lib/bridges.ts.
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { shareAuctionBadges } from './auctionServer'
-import { ebayClient } from './channels/config'
-import { withdrawAfterStatus } from './channels/server'
 import { adviseTargets, offeredTargets, sellerCountry, type SaleTarget } from './bridgeAdvice'
 import { canonicalAttributeKey, canPrepareListing } from './listing'
+import { afterGone, isPromised, isSaleLocked } from './saleLock'
 import { BRIDGES, bridgeAllowed, bridgeOf, bridgeStateOf, type Bridge, type BridgeAction, type BridgeState } from './bridges'
 
 export type BridgeRow = {
@@ -133,6 +132,12 @@ export async function applyBridge(admin: SupabaseClient, userId: string, input: 
   if (badges === null) return { ok: false, error: 'DB' }
   const state = bridgeStateOf(obj, badges[obj.id] ?? null)
   if (!bridgeAllowed(state, input.action)) return { ok: false, error: 'NOT_ALLOWED' }
+  // Réservée ou en cours de paiement ici : elle ne part pas ailleurs (lib/saleLock.ts).
+  if (input.action === 'list') {
+    try {
+      if (await isPromised(admin, obj.id)) return { ok: false, error: 'NOT_ALLOWED' }
+    } catch (e) { console.error('[ponts]', (e as Error).message); return { ok: false, error: 'DB' } }
+  }
 
   const now = new Date().toISOString()
   // La garde se répète dans la requête : un changement entre la lecture et l'écriture ne passe pas.
@@ -152,9 +157,10 @@ export async function applyBridge(admin: SupabaseClient, userId: string, input: 
       .eq('id', obj.id).eq('user_id', userId).eq('status', 'for_sale').in('listing_platform', [...BRIDGES])
   }
   const { data: changed, error } = await query.select('id')
+  if (isSaleLocked(error)) return { ok: false, error: 'NOT_ALLOWED' }
   if (error) { console.error('[ponts]', error.message); return { ok: false, error: 'DB' } }
   if (!changed?.length) return { ok: false, error: 'NOT_ALLOWED' }
-  // Vendue : l'annonce eBay éventuelle est retirée aussi.
-  if (input.action === 'sold') await withdrawAfterStatus({ admin, userId }, [obj.id], ebayClient).catch(() => {})
+  // Vendue : paiements en cours fermés, annonce eBay éventuelle retirée.
+  if (input.action === 'sold') await afterGone({ admin, userId }, [obj.id], 'vendu sur une autre plateforme')
   return { ok: true, state: input.action === 'list' ? 'listed' : input.action === 'sold' ? 'gone' : 'ready' }
 }

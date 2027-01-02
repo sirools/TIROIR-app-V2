@@ -37,6 +37,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
   const result = await declareSale(admin, user.id, ids, { action, price, platform })
   if (!result.ok) {
+    if (result.reason === 'NOT_AVAILABLE') return res.status(409).json({ error: 'NOT_AVAILABLE', objects: result.objects })
     return result.reason === 'NOT_OWNED'
       ? res.status(400).json({ error: 'INVALID_INPUT' })
       : res.status(500).json({ error: 'INTERNAL_ERROR', objects: result.objects })

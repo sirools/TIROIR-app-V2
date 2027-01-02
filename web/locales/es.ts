@@ -763,7 +763,7 @@ const es: Copy = {
         confirmSold: 'Confirmar la venta',
         withdraw: 'Retirar de {platform}',
         invalidPrice: 'Indica un precio entre 1 € y 100 000 €.',
-        notAllowed: 'No es posible para esta pieza ahora: puede que esté en subasta. Recarga la página.',
+        notAllowed: 'No es posible para esta pieza ahora: puede que esté en subasta, reservada o en proceso de pago. Recarga la página.',
         error: 'No ha funcionado. Inténtalo de nuevo en un momento.',
         copyOpen: 'Copiar el texto y abrir {platform}',
         severalHint: 'Tiroir sigue una sola plataforma a la vez: marca la principal como publicada. En cuanto se venda, retira el anuncio de las demás.',

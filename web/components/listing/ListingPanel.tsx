@@ -144,7 +144,7 @@ export default function ListingPanel({ items, shareUrl, saleReady, apiUrl, backH
       const data = await res.json().catch(() => ({}))
       const rows = (data.objects ?? []) as (Sale & { id: string })[]
       if (rows.length) setSales(prev => ({ ...prev, ...Object.fromEntries(rows.map(({ id, ...sale }) => [id, sale])) }))
-      if (!res.ok) setSaveError(tl.saveFailed)
+      if (!res.ok) setSaveError(data.error === 'NOT_AVAILABLE' ? tl.saleLocked : tl.saveFailed)
       else setSoldForm(null)
     } catch {
       setSaveError(tl.saveFailed)

@@ -367,6 +367,7 @@ const shareDe: ShareCopy = {
     soldFor: 'Erzielter Preis: {price}.',
     saving: 'Wird gespeichert…',
     saveFailed: 'Das Speichern hat nicht geklappt. Versuchen Sie es erneut.',
+    saleLocked: 'Anzeige nicht gespeichert: Dieser Gegenstand ist in Tiroir bereits verkauft, reserviert oder wird gerade bezahlt.',
     priceInvalid: 'Geben Sie einen Preis in Ziffern an, zum Beispiel 120 oder 120,50.',
   },
   suggest: {
