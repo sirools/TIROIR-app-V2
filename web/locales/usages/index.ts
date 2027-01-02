@@ -7,7 +7,8 @@ import en from './en'
 import es from './es'
 import de from './de'
 
-export const USAGES_COPY: Record<Locale, UsagesCopy> = { fr, en, es, de }
+// Portugais : homepage seule (LOCALE_PATHS), ces pages renvoient vers l'anglais.
+export const USAGES_COPY: Record<Locale, UsagesCopy> = { fr, en, es, de, pt: en }
 
 export function useUsagesCopy(): { t: UsagesCopy; locale: Locale } {
   const { locale } = useCopy()

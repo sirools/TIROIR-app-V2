@@ -3,10 +3,13 @@ import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import { USAGES, USAGE_PERSONA, USAGES_INDEXED, usagePath } from '../lib/usages'
 import { isPersona } from '../lib/personas'
-import { isRecipientPage, LOCALES, localeUrl, untranslatedRedirect } from '../lib/localeRouting'
+import { isRecipientPage, LOCALE_PATHS, LOCALES, localeUrl, untranslatedRedirect } from '../lib/localeRouting'
 import { USAGES_COPY } from '../locales/usages'
 
 const web = (...p: string[]) => path.join(__dirname, '..', ...p)
+
+/** Langues où ces pages sont servies (pas celles limitées par LOCALE_PATHS, comme pt). */
+const SERVED = LOCALES.filter(l => !LOCALE_PATHS[l])
 
 /** Tous les textes d'un objet, à plat. */
 const texts = (v: unknown): string[] =>
@@ -14,7 +17,7 @@ const texts = (v: unknown): string[] =>
 
 describe('pages d’entrée par cible (/pour/<cible>)', () => {
   test('chaque langue du site a les textes de chaque cible, et rien de plus', () => {
-    for (const l of LOCALES) {
+    for (const l of SERVED) {
       expect(Object.keys(USAGES_COPY[l].cibles)).toEqual([...USAGES])
       for (const u of USAGES) {
         const c = USAGES_COPY[l].cibles[u]
@@ -50,6 +53,7 @@ describe('pages d’entrée par cible (/pour/<cible>)', () => {
       // Une cible inconnue : 404 dans la langue demandée.
       expect(untranslatedRedirect(l, '/pour/inconnue')).toBeNull()
     }
+    expect(untranslatedRedirect('pt', '/pour')).toBe('/en/pour')
     expect(isRecipientPage('/pour/mecano')).toBe(false)
   })
 
@@ -60,7 +64,7 @@ describe('pages d’entrée par cible (/pour/<cible>)', () => {
   test('plan du site : les pages y sont si, et seulement si, elles sont indexées', () => {
     const sitemap = readFileSync(web('public/sitemap.xml'), 'utf8')
     for (const p of ['/pour', ...USAGES.map(usagePath)]) {
-      for (const l of LOCALES) {
+      for (const l of SERVED) {
         expect(sitemap.includes(`<loc>${localeUrl('https://www.tiroir.app', l, p)}</loc>`), `${l} ${p}`).toBe(USAGES_INDEXED)
       }
     }

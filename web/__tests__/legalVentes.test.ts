@@ -6,7 +6,7 @@ import { join } from 'node:path'
 import { describe, expect, test } from 'vitest'
 import { SALES_TERMS } from '../components/legal/ventes/terms'
 import { marketConfig } from '../lib/market/config'
-import { isTranslated, LOCALES } from '../lib/localeRouting'
+import { isTranslated, LOCALE_PATHS, LOCALES } from '../lib/localeRouting'
 
 const read = (p: string) => readFileSync(join(__dirname, '..', p), 'utf8')
 
@@ -42,7 +42,8 @@ describe('conditions des ventes', () => {
     for (const p of ['components/sales/PayBox.tsx', 'pages/achats/[id].tsx', 'pages/ventes/index.tsx', 'components/layout/FooterTiroirWeb.tsx']) {
       expect(read(p), p).toContain('href="/conditions-ventes"')
     }
-    for (const l of LOCALES) expect(isTranslated(l, '/conditions-ventes')).toBe(true)
+    // Portugais : homepage seule (LOCALE_PATHS), la page renvoie vers l'anglais.
+    for (const l of LOCALES) expect(isTranslated(l, '/conditions-ventes')).toBe(!LOCALE_PATHS[l])
   })
 })
 

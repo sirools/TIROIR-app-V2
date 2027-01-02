@@ -11,4 +11,6 @@ export { SALES_TERMS_UPDATED } from './terms'
 
 export const SALES_TERMS_BODIES: Record<Locale, ComponentType> = {
   fr: FrBody, en: EnBody, de: DeBody, es: EsBody,
+  // Portugais : homepage seule (LOCALE_PATHS), cette page renvoie vers l'anglais.
+  pt: EnBody,
 }
